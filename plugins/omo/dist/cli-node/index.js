@@ -60,2080 +60,12 @@ var __esm = (fn, res, err) => () => {
 };
 var __require = /* @__PURE__ */ createRequire(import.meta.url);
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/error.js
-var CommanderError, InvalidArgumentError;
-var init_error = __esm(() => {
-  CommanderError = class CommanderError extends Error {
-    constructor(exitCode, code, message) {
-      super(message);
-      Error.captureStackTrace(this, this.constructor);
-      this.name = this.constructor.name;
-      this.code = code;
-      this.exitCode = exitCode;
-      this.nestedError = undefined;
-    }
-  };
-  InvalidArgumentError = class InvalidArgumentError extends CommanderError {
-    constructor(message) {
-      super(1, "commander.invalidArgument", message);
-      Error.captureStackTrace(this, this.constructor);
-      this.name = this.constructor.name;
-    }
-  };
-});
-
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/argument.js
-class Argument {
-  constructor(name, description) {
-    this.description = description || "";
-    this.variadic = false;
-    this.parseArg = undefined;
-    this.defaultValue = undefined;
-    this.defaultValueDescription = undefined;
-    this.argChoices = undefined;
-    switch (name[0]) {
-      case "<":
-        this.required = true;
-        this._name = name.slice(1, -1);
-        break;
-      case "[":
-        this.required = false;
-        this._name = name.slice(1, -1);
-        break;
-      default:
-        this.required = true;
-        this._name = name;
-        break;
-    }
-    if (this._name.endsWith("...")) {
-      this.variadic = true;
-      this._name = this._name.slice(0, -3);
-    }
-  }
-  name() {
-    return this._name;
-  }
-  _collectValue(value, previous) {
-    if (previous === this.defaultValue || !Array.isArray(previous)) {
-      return [value];
-    }
-    previous.push(value);
-    return previous;
-  }
-  default(value, description) {
-    this.defaultValue = value;
-    this.defaultValueDescription = description;
-    return this;
-  }
-  argParser(fn) {
-    this.parseArg = fn;
-    return this;
-  }
-  choices(values) {
-    this.argChoices = values.slice();
-    this.parseArg = (arg, previous) => {
-      if (!this.argChoices.includes(arg)) {
-        throw new InvalidArgumentError(`Allowed choices are ${this.argChoices.join(", ")}.`);
-      }
-      if (this.variadic) {
-        return this._collectValue(arg, previous);
-      }
-      return arg;
-    };
-    return this;
-  }
-  argRequired() {
-    this.required = true;
-    return this;
-  }
-  argOptional() {
-    this.required = false;
-    return this;
-  }
-}
-function humanReadableArgName(arg) {
-  const nameOutput = arg.name() + (arg.variadic === true ? "..." : "");
-  return arg.required ? "<" + nameOutput + ">" : "[" + nameOutput + "]";
-}
-var init_argument = __esm(() => {
-  init_error();
-});
-
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/help.js
-import { stripVTControlCharacters } from "node:util";
-
-class Help {
-  constructor() {
-    this.helpWidth = undefined;
-    this.minWidthToWrap = 40;
-    this.sortSubcommands = false;
-    this.sortOptions = false;
-    this.showGlobalOptions = false;
-  }
-  prepareContext(contextOptions) {
-    this.helpWidth = this.helpWidth ?? contextOptions.helpWidth ?? 80;
-  }
-  visibleCommands(cmd) {
-    const visibleCommands = cmd.commands.filter((cmd) => !cmd._hidden);
-    const helpCommand = cmd._getHelpCommand();
-    if (helpCommand && !helpCommand._hidden) {
-      visibleCommands.push(helpCommand);
-    }
-    if (this.sortSubcommands) {
-      visibleCommands.sort((a, b) => {
-        return a.name().localeCompare(b.name());
-      });
-    }
-    return visibleCommands;
-  }
-  compareOptions(a, b) {
-    const getSortKey = (option) => {
-      return option.short ? option.short.replace(/^-/, "") : option.long.replace(/^--/, "");
-    };
-    return getSortKey(a).localeCompare(getSortKey(b));
-  }
-  visibleOptions(cmd) {
-    const visibleOptions = cmd.options.filter((option) => !option.hidden);
-    const helpOption = cmd._getHelpOption();
-    if (helpOption && !helpOption.hidden) {
-      const removeShort = helpOption.short && cmd._findOption(helpOption.short);
-      const removeLong = helpOption.long && cmd._findOption(helpOption.long);
-      if (!removeShort && !removeLong) {
-        visibleOptions.push(helpOption);
-      } else if (helpOption.long && !removeLong) {
-        visibleOptions.push(cmd.createOption(helpOption.long, helpOption.description));
-      } else if (helpOption.short && !removeShort) {
-        visibleOptions.push(cmd.createOption(helpOption.short, helpOption.description));
-      }
-    }
-    if (this.sortOptions) {
-      visibleOptions.sort(this.compareOptions);
-    }
-    return visibleOptions;
-  }
-  visibleGlobalOptions(cmd) {
-    if (!this.showGlobalOptions)
-      return [];
-    const globalOptions = [];
-    for (let ancestorCmd = cmd.parent;ancestorCmd; ancestorCmd = ancestorCmd.parent) {
-      const visibleOptions = ancestorCmd.options.filter((option) => !option.hidden);
-      globalOptions.push(...visibleOptions);
-    }
-    if (this.sortOptions) {
-      globalOptions.sort(this.compareOptions);
-    }
-    return globalOptions;
-  }
-  visibleArguments(cmd) {
-    if (cmd._argsDescription) {
-      cmd.registeredArguments.forEach((argument) => {
-        argument.description = argument.description || cmd._argsDescription[argument.name()] || "";
-      });
-    }
-    if (cmd.registeredArguments.find((argument) => argument.description)) {
-      return cmd.registeredArguments;
-    }
-    return [];
-  }
-  subcommandTerm(cmd) {
-    const args = cmd.registeredArguments.map((arg) => humanReadableArgName(arg)).join(" ");
-    return cmd._name + (cmd._aliases[0] ? "|" + cmd._aliases[0] : "") + (cmd.options.length ? " [options]" : "") + (args ? " " + args : "");
-  }
-  optionTerm(option) {
-    return option.flags;
-  }
-  argumentTerm(argument) {
-    return argument.name();
-  }
-  longestSubcommandTermLength(cmd, helper) {
-    return helper.visibleCommands(cmd).reduce((max, command) => {
-      return Math.max(max, this.displayWidth(helper.styleSubcommandTerm(helper.subcommandTerm(command))));
-    }, 0);
-  }
-  longestOptionTermLength(cmd, helper) {
-    return helper.visibleOptions(cmd).reduce((max, option) => {
-      return Math.max(max, this.displayWidth(helper.styleOptionTerm(helper.optionTerm(option))));
-    }, 0);
-  }
-  longestGlobalOptionTermLength(cmd, helper) {
-    return helper.visibleGlobalOptions(cmd).reduce((max, option) => {
-      return Math.max(max, this.displayWidth(helper.styleOptionTerm(helper.optionTerm(option))));
-    }, 0);
-  }
-  longestArgumentTermLength(cmd, helper) {
-    return helper.visibleArguments(cmd).reduce((max, argument) => {
-      return Math.max(max, this.displayWidth(helper.styleArgumentTerm(helper.argumentTerm(argument))));
-    }, 0);
-  }
-  commandUsage(cmd) {
-    let cmdName = cmd._name;
-    if (cmd._aliases[0]) {
-      cmdName = cmdName + "|" + cmd._aliases[0];
-    }
-    let ancestorCmdNames = "";
-    for (let ancestorCmd = cmd.parent;ancestorCmd; ancestorCmd = ancestorCmd.parent) {
-      ancestorCmdNames = ancestorCmd.name() + " " + ancestorCmdNames;
-    }
-    return ancestorCmdNames + cmdName + " " + cmd.usage();
-  }
-  commandDescription(cmd) {
-    return cmd.description();
-  }
-  subcommandDescription(cmd) {
-    return cmd.summary() || cmd.description();
-  }
-  optionDescription(option) {
-    const extraInfo = [];
-    if (option.argChoices) {
-      extraInfo.push(`choices: ${option.argChoices.map((choice) => JSON.stringify(choice)).join(", ")}`);
-    }
-    if (option.defaultValue !== undefined) {
-      const showDefault = option.required || option.optional || option.isBoolean() && typeof option.defaultValue === "boolean";
-      if (showDefault) {
-        extraInfo.push(`default: ${option.defaultValueDescription || JSON.stringify(option.defaultValue)}`);
-      }
-    }
-    if (option.presetArg !== undefined && option.optional) {
-      extraInfo.push(`preset: ${JSON.stringify(option.presetArg)}`);
-    }
-    if (option.envVar !== undefined) {
-      extraInfo.push(`env: ${option.envVar}`);
-    }
-    if (extraInfo.length > 0) {
-      const extraDescription = `(${extraInfo.join(", ")})`;
-      if (option.description) {
-        return `${option.description} ${extraDescription}`;
-      }
-      return extraDescription;
-    }
-    return option.description;
-  }
-  argumentDescription(argument) {
-    const extraInfo = [];
-    if (argument.argChoices) {
-      extraInfo.push(`choices: ${argument.argChoices.map((choice) => JSON.stringify(choice)).join(", ")}`);
-    }
-    if (argument.defaultValue !== undefined) {
-      extraInfo.push(`default: ${argument.defaultValueDescription || JSON.stringify(argument.defaultValue)}`);
-    }
-    if (extraInfo.length > 0) {
-      const extraDescription = `(${extraInfo.join(", ")})`;
-      if (argument.description) {
-        return `${argument.description} ${extraDescription}`;
-      }
-      return extraDescription;
-    }
-    return argument.description;
-  }
-  formatItemList(heading, items, helper) {
-    if (items.length === 0)
-      return [];
-    return [helper.styleTitle(heading), ...items, ""];
-  }
-  groupItems(unsortedItems, visibleItems, getGroup) {
-    const result = new Map;
-    unsortedItems.forEach((item) => {
-      const group = getGroup(item);
-      if (!result.has(group))
-        result.set(group, []);
-    });
-    visibleItems.forEach((item) => {
-      const group = getGroup(item);
-      if (!result.has(group)) {
-        result.set(group, []);
-      }
-      result.get(group).push(item);
-    });
-    return result;
-  }
-  formatHelp(cmd, helper) {
-    const termWidth = helper.padWidth(cmd, helper);
-    const helpWidth = helper.helpWidth ?? 80;
-    function callFormatItem(term, description) {
-      return helper.formatItem(term, termWidth, description, helper);
-    }
-    let output = [
-      `${helper.styleTitle("Usage:")} ${helper.styleUsage(helper.commandUsage(cmd))}`,
-      ""
-    ];
-    const commandDescription = helper.commandDescription(cmd);
-    if (commandDescription.length > 0) {
-      output = output.concat([
-        helper.boxWrap(helper.styleCommandDescription(commandDescription), helpWidth),
-        ""
-      ]);
-    }
-    const argumentList = helper.visibleArguments(cmd).map((argument) => {
-      return callFormatItem(helper.styleArgumentTerm(helper.argumentTerm(argument)), helper.styleArgumentDescription(helper.argumentDescription(argument)));
-    });
-    output = output.concat(this.formatItemList("Arguments:", argumentList, helper));
-    const optionGroups = this.groupItems(cmd.options, helper.visibleOptions(cmd), (option) => option.helpGroupHeading ?? "Options:");
-    optionGroups.forEach((options, group) => {
-      const optionList = options.map((option) => {
-        return callFormatItem(helper.styleOptionTerm(helper.optionTerm(option)), helper.styleOptionDescription(helper.optionDescription(option)));
-      });
-      output = output.concat(this.formatItemList(group, optionList, helper));
-    });
-    if (helper.showGlobalOptions) {
-      const globalOptionList = helper.visibleGlobalOptions(cmd).map((option) => {
-        return callFormatItem(helper.styleOptionTerm(helper.optionTerm(option)), helper.styleOptionDescription(helper.optionDescription(option)));
-      });
-      output = output.concat(this.formatItemList("Global Options:", globalOptionList, helper));
-    }
-    const commandGroups = this.groupItems(cmd.commands, helper.visibleCommands(cmd), (sub) => sub.helpGroup() || "Commands:");
-    commandGroups.forEach((commands, group) => {
-      const commandList = commands.map((sub) => {
-        return callFormatItem(helper.styleSubcommandTerm(helper.subcommandTerm(sub)), helper.styleSubcommandDescription(helper.subcommandDescription(sub)));
-      });
-      output = output.concat(this.formatItemList(group, commandList, helper));
-    });
-    return output.join(`
-`);
-  }
-  displayWidth(str) {
-    return stripVTControlCharacters(str).length;
-  }
-  styleTitle(str) {
-    return str;
-  }
-  styleUsage(str) {
-    return str.split(" ").map((word) => {
-      if (word === "[options]")
-        return this.styleOptionText(word);
-      if (word === "[command]")
-        return this.styleSubcommandText(word);
-      if (word[0] === "[" || word[0] === "<")
-        return this.styleArgumentText(word);
-      return this.styleCommandText(word);
-    }).join(" ");
-  }
-  styleCommandDescription(str) {
-    return this.styleDescriptionText(str);
-  }
-  styleOptionDescription(str) {
-    return this.styleDescriptionText(str);
-  }
-  styleSubcommandDescription(str) {
-    return this.styleDescriptionText(str);
-  }
-  styleArgumentDescription(str) {
-    return this.styleDescriptionText(str);
-  }
-  styleDescriptionText(str) {
-    return str;
-  }
-  styleOptionTerm(str) {
-    return this.styleOptionText(str);
-  }
-  styleSubcommandTerm(str) {
-    return str.split(" ").map((word) => {
-      if (word === "[options]")
-        return this.styleOptionText(word);
-      if (word[0] === "[" || word[0] === "<")
-        return this.styleArgumentText(word);
-      return this.styleSubcommandText(word);
-    }).join(" ");
-  }
-  styleArgumentTerm(str) {
-    return this.styleArgumentText(str);
-  }
-  styleOptionText(str) {
-    return str;
-  }
-  styleArgumentText(str) {
-    return str;
-  }
-  styleSubcommandText(str) {
-    return str;
-  }
-  styleCommandText(str) {
-    return str;
-  }
-  padWidth(cmd, helper) {
-    return Math.max(helper.longestOptionTermLength(cmd, helper), helper.longestGlobalOptionTermLength(cmd, helper), helper.longestSubcommandTermLength(cmd, helper), helper.longestArgumentTermLength(cmd, helper));
-  }
-  preformatted(str) {
-    return /\n[^\S\r\n]/.test(str);
-  }
-  formatItem(term, termWidth, description, helper) {
-    const itemIndent = 2;
-    const itemIndentStr = " ".repeat(itemIndent);
-    if (!description)
-      return itemIndentStr + term;
-    const paddedTerm = term.padEnd(termWidth + term.length - helper.displayWidth(term));
-    const spacerWidth = 2;
-    const helpWidth = this.helpWidth ?? 80;
-    const remainingWidth = helpWidth - termWidth - spacerWidth - itemIndent;
-    let formattedDescription;
-    if (remainingWidth < this.minWidthToWrap || helper.preformatted(description)) {
-      formattedDescription = description;
-    } else {
-      const wrappedDescription = helper.boxWrap(description, remainingWidth);
-      formattedDescription = wrappedDescription.replace(/\n/g, `
-` + " ".repeat(termWidth + spacerWidth));
-    }
-    return itemIndentStr + paddedTerm + " ".repeat(spacerWidth) + formattedDescription.replace(/\n/g, `
-${itemIndentStr}`);
-  }
-  boxWrap(str, width) {
-    if (width < this.minWidthToWrap)
-      return str;
-    const rawLines = str.split(/\r\n|\n/);
-    const chunkPattern = /[\s]*[^\s]+/g;
-    const wrappedLines = [];
-    rawLines.forEach((line) => {
-      const chunks = line.match(chunkPattern);
-      if (chunks === null) {
-        wrappedLines.push("");
-        return;
-      }
-      let sumChunks = [chunks.shift()];
-      let sumWidth = this.displayWidth(sumChunks[0]);
-      chunks.forEach((chunk) => {
-        const visibleWidth = this.displayWidth(chunk);
-        if (sumWidth + visibleWidth <= width) {
-          sumChunks.push(chunk);
-          sumWidth += visibleWidth;
-          return;
-        }
-        wrappedLines.push(sumChunks.join(""));
-        const nextChunk = chunk.trimStart();
-        sumChunks = [nextChunk];
-        sumWidth = this.displayWidth(nextChunk);
-      });
-      wrappedLines.push(sumChunks.join(""));
-    });
-    return wrappedLines.join(`
-`);
-  }
-}
-var init_help = __esm(() => {
-  init_argument();
-});
-
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/option.js
-class Option {
-  constructor(flags, description) {
-    this.flags = flags;
-    this.description = description || "";
-    this.required = flags.includes("<");
-    this.optional = flags.includes("[");
-    this.variadic = /\w\.\.\.[>\]]$/.test(flags);
-    this.mandatory = false;
-    const optionFlags = splitOptionFlags(flags);
-    this.short = optionFlags.shortFlag;
-    this.long = optionFlags.longFlag;
-    this.negate = false;
-    if (this.long) {
-      this.negate = this.long.startsWith("--no-");
-    }
-    this.defaultValue = undefined;
-    this.defaultValueDescription = undefined;
-    this.presetArg = undefined;
-    this.envVar = undefined;
-    this.parseArg = undefined;
-    this.hidden = false;
-    this.argChoices = undefined;
-    this.conflictsWith = [];
-    this.implied = undefined;
-    this.helpGroupHeading = undefined;
-  }
-  default(value, description) {
-    this.defaultValue = value;
-    this.defaultValueDescription = description;
-    return this;
-  }
-  preset(arg) {
-    this.presetArg = arg;
-    return this;
-  }
-  conflicts(names) {
-    this.conflictsWith = this.conflictsWith.concat(names);
-    return this;
-  }
-  implies(impliedOptionValues) {
-    let newImplied = impliedOptionValues;
-    if (typeof impliedOptionValues === "string") {
-      newImplied = { [impliedOptionValues]: true };
-    }
-    this.implied = Object.assign(this.implied || {}, newImplied);
-    return this;
-  }
-  env(name) {
-    this.envVar = name;
-    return this;
-  }
-  argParser(fn) {
-    this.parseArg = fn;
-    return this;
-  }
-  makeOptionMandatory(mandatory = true) {
-    this.mandatory = !!mandatory;
-    return this;
-  }
-  hideHelp(hide = true) {
-    this.hidden = !!hide;
-    return this;
-  }
-  _collectValue(value, previous) {
-    if (previous === this.defaultValue || !Array.isArray(previous)) {
-      return [value];
-    }
-    previous.push(value);
-    return previous;
-  }
-  choices(values) {
-    this.argChoices = values.slice();
-    this.parseArg = (arg, previous) => {
-      if (!this.argChoices.includes(arg)) {
-        throw new InvalidArgumentError(`Allowed choices are ${this.argChoices.join(", ")}.`);
-      }
-      if (this.variadic) {
-        return this._collectValue(arg, previous);
-      }
-      return arg;
-    };
-    return this;
-  }
-  name() {
-    if (this.long) {
-      return this.long.replace(/^--/, "");
-    }
-    return this.short.replace(/^-/, "");
-  }
-  attributeName() {
-    if (this.negate) {
-      return camelcase(this.name().replace(/^no-/, ""));
-    }
-    return camelcase(this.name());
-  }
-  helpGroup(heading) {
-    this.helpGroupHeading = heading;
-    return this;
-  }
-  is(arg) {
-    return this.short === arg || this.long === arg;
-  }
-  isBoolean() {
-    return !this.required && !this.optional && !this.negate;
-  }
-}
-
-class DualOptions {
-  constructor(options) {
-    this.positiveOptions = new Map;
-    this.negativeOptions = new Map;
-    this.dualOptions = new Set;
-    options.forEach((option) => {
-      if (option.negate) {
-        this.negativeOptions.set(option.attributeName(), option);
-      } else {
-        this.positiveOptions.set(option.attributeName(), option);
-      }
-    });
-    this.negativeOptions.forEach((value, key) => {
-      if (this.positiveOptions.has(key)) {
-        this.dualOptions.add(key);
-      }
-    });
-  }
-  valueFromOption(value, option) {
-    const optionKey = option.attributeName();
-    if (!this.dualOptions.has(optionKey))
-      return true;
-    const preset = this.negativeOptions.get(optionKey).presetArg;
-    const negativeValue = preset !== undefined ? preset : false;
-    return option.negate === (negativeValue === value);
-  }
-}
-function camelcase(str) {
-  return str.split("-").reduce((str, word) => {
-    return str + word[0].toUpperCase() + word.slice(1);
-  });
-}
-function splitOptionFlags(flags) {
-  let shortFlag;
-  let longFlag;
-  const shortFlagExp = /^-[^-]$/;
-  const longFlagExp = /^--[^-]/;
-  const flagParts = flags.split(/[ |,]+/).concat("guard");
-  if (shortFlagExp.test(flagParts[0]))
-    shortFlag = flagParts.shift();
-  if (longFlagExp.test(flagParts[0]))
-    longFlag = flagParts.shift();
-  if (!shortFlag && shortFlagExp.test(flagParts[0]))
-    shortFlag = flagParts.shift();
-  if (!shortFlag && longFlagExp.test(flagParts[0])) {
-    shortFlag = longFlag;
-    longFlag = flagParts.shift();
-  }
-  if (flagParts[0].startsWith("-")) {
-    const unsupportedFlag = flagParts[0];
-    const baseError = `option creation failed due to '${unsupportedFlag}' in option flags '${flags}'`;
-    if (/^-[^-][^-]/.test(unsupportedFlag))
-      throw new Error(`${baseError}
-- a short flag is a single dash and a single character
-  - either use a single dash and a single character (for a short flag)
-  - or use a double dash for a long option (and can have two, like '--ws, --workspace')`);
-    if (shortFlagExp.test(unsupportedFlag))
-      throw new Error(`${baseError}
-- too many short flags`);
-    if (longFlagExp.test(unsupportedFlag))
-      throw new Error(`${baseError}
-- too many long flags`);
-    throw new Error(`${baseError}
-- unrecognised flag format`);
-  }
-  if (shortFlag === undefined && longFlag === undefined)
-    throw new Error(`option creation failed due to no flags found in '${flags}'.`);
-  return { shortFlag, longFlag };
-}
-var init_option = __esm(() => {
-  init_error();
-});
-
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/suggestSimilar.js
-function editDistance(a, b) {
-  if (Math.abs(a.length - b.length) > maxDistance)
-    return Math.max(a.length, b.length);
-  const d = [];
-  for (let i = 0;i <= a.length; i++) {
-    d[i] = [i];
-  }
-  for (let j = 0;j <= b.length; j++) {
-    d[0][j] = j;
-  }
-  for (let j = 1;j <= b.length; j++) {
-    for (let i = 1;i <= a.length; i++) {
-      let cost;
-      if (a[i - 1] === b[j - 1]) {
-        cost = 0;
-      } else {
-        cost = 1;
-      }
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-      }
-    }
-  }
-  return d[a.length][b.length];
-}
-function suggestSimilar(word, candidates) {
-  if (!candidates || candidates.length === 0)
-    return "";
-  candidates = Array.from(new Set(candidates));
-  const searchingOptions = word.startsWith("--");
-  if (searchingOptions) {
-    word = word.slice(2);
-    candidates = candidates.map((candidate) => candidate.slice(2));
-  }
-  let similar = [];
-  let bestDistance = maxDistance;
-  const minSimilarity = 0.4;
-  candidates.forEach((candidate) => {
-    if (candidate.length <= 1)
-      return;
-    const distance = editDistance(word, candidate);
-    const length = Math.max(word.length, candidate.length);
-    const similarity = (length - distance) / length;
-    if (similarity > minSimilarity) {
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        similar = [candidate];
-      } else if (distance === bestDistance) {
-        similar.push(candidate);
-      }
-    }
-  });
-  similar.sort((a, b) => a.localeCompare(b));
-  if (searchingOptions) {
-    similar = similar.map((candidate) => `--${candidate}`);
-  }
-  if (similar.length > 1) {
-    return `
-(Did you mean one of ${similar.join(", ")}?)`;
-  }
-  if (similar.length === 1) {
-    return `
-(Did you mean ${similar[0]}?)`;
-  }
-  return "";
-}
-var maxDistance = 3;
-
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/command.js
-import { EventEmitter } from "node:events";
-import childProcess from "node:child_process";
-import path from "node:path";
-import fs from "node:fs";
-import process2 from "node:process";
-import { stripVTControlCharacters as stripVTControlCharacters2 } from "node:util";
-function incrementNodeInspectorPort(args) {
-  return args.map((arg) => {
-    if (!arg.startsWith("--inspect")) {
-      return arg;
-    }
-    let debugOption;
-    let debugHost = "127.0.0.1";
-    let debugPort = "9229";
-    let match;
-    if ((match = arg.match(/^(--inspect(-brk)?)$/)) !== null) {
-      debugOption = match[1];
-    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+)$/)) !== null) {
-      debugOption = match[1];
-      if (/^\d+$/.test(match[3])) {
-        debugPort = match[3];
-      } else {
-        debugHost = match[3];
-      }
-    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+):(\d+)$/)) !== null) {
-      debugOption = match[1];
-      debugHost = match[3];
-      debugPort = match[4];
-    }
-    if (debugOption && debugPort !== "0") {
-      return `${debugOption}=${debugHost}:${parseInt(debugPort) + 1}`;
-    }
-    return arg;
-  });
-}
-function useColor() {
-  if (process2.env.NO_COLOR || process2.env.FORCE_COLOR === "0" || process2.env.FORCE_COLOR === "false")
-    return false;
-  if (process2.env.FORCE_COLOR || process2.env.CLICOLOR_FORCE !== undefined)
-    return true;
-  return;
-}
-var Command;
-var init_command = __esm(() => {
-  init_argument();
-  init_error();
-  init_help();
-  init_option();
-  Command = class Command extends EventEmitter {
-    constructor(name) {
-      super();
-      this.commands = [];
-      this.options = [];
-      this.parent = null;
-      this._allowUnknownOption = false;
-      this._allowExcessArguments = false;
-      this.registeredArguments = [];
-      this._args = this.registeredArguments;
-      this.args = [];
-      this.rawArgs = [];
-      this.processedArgs = [];
-      this._scriptPath = null;
-      this._name = name || "";
-      this._optionValues = {};
-      this._optionValueSources = {};
-      this._storeOptionsAsProperties = false;
-      this._actionHandler = null;
-      this._executableHandler = false;
-      this._executableFile = null;
-      this._executableDir = null;
-      this._defaultCommandName = null;
-      this._exitCallback = null;
-      this._aliases = [];
-      this._combineFlagAndOptionalValue = true;
-      this._description = "";
-      this._summary = "";
-      this._argsDescription = undefined;
-      this._enablePositionalOptions = false;
-      this._passThroughOptions = false;
-      this._lifeCycleHooks = {};
-      this._showHelpAfterError = false;
-      this._showSuggestionAfterError = true;
-      this._savedState = null;
-      this._outputConfiguration = {
-        writeOut: (str) => process2.stdout.write(str),
-        writeErr: (str) => process2.stderr.write(str),
-        outputError: (str, write) => write(str),
-        getOutHelpWidth: () => process2.stdout.isTTY ? process2.stdout.columns : undefined,
-        getErrHelpWidth: () => process2.stderr.isTTY ? process2.stderr.columns : undefined,
-        getOutHasColors: () => useColor() ?? (process2.stdout.isTTY && process2.stdout.hasColors?.()),
-        getErrHasColors: () => useColor() ?? (process2.stderr.isTTY && process2.stderr.hasColors?.()),
-        stripColor: (str) => stripVTControlCharacters2(str)
-      };
-      this._hidden = false;
-      this._helpOption = undefined;
-      this._addImplicitHelpCommand = undefined;
-      this._helpCommand = undefined;
-      this._helpConfiguration = {};
-      this._helpGroupHeading = undefined;
-      this._defaultCommandGroup = undefined;
-      this._defaultOptionGroup = undefined;
-    }
-    copyInheritedSettings(sourceCommand) {
-      this._outputConfiguration = sourceCommand._outputConfiguration;
-      this._helpOption = sourceCommand._helpOption;
-      this._helpCommand = sourceCommand._helpCommand;
-      this._helpConfiguration = sourceCommand._helpConfiguration;
-      this._exitCallback = sourceCommand._exitCallback;
-      this._storeOptionsAsProperties = sourceCommand._storeOptionsAsProperties;
-      this._combineFlagAndOptionalValue = sourceCommand._combineFlagAndOptionalValue;
-      this._allowExcessArguments = sourceCommand._allowExcessArguments;
-      this._enablePositionalOptions = sourceCommand._enablePositionalOptions;
-      this._showHelpAfterError = sourceCommand._showHelpAfterError;
-      this._showSuggestionAfterError = sourceCommand._showSuggestionAfterError;
-      return this;
-    }
-    _getCommandAndAncestors() {
-      const result = [];
-      for (let command = this;command; command = command.parent) {
-        result.push(command);
-      }
-      return result;
-    }
-    command(nameAndArgs, actionOptsOrExecDesc, execOpts) {
-      let desc = actionOptsOrExecDesc;
-      let opts = execOpts;
-      if (typeof desc === "object" && desc !== null) {
-        opts = desc;
-        desc = null;
-      }
-      opts = opts || {};
-      const [, name, args] = nameAndArgs.match(/([^ ]+) *(.*)/);
-      const cmd = this.createCommand(name);
-      if (desc) {
-        cmd.description(desc);
-        cmd._executableHandler = true;
-      }
-      if (opts.isDefault)
-        this._defaultCommandName = cmd._name;
-      cmd._hidden = !!(opts.noHelp || opts.hidden);
-      cmd._executableFile = opts.executableFile || null;
-      if (args)
-        cmd.arguments(args);
-      this._registerCommand(cmd);
-      cmd.parent = this;
-      cmd.copyInheritedSettings(this);
-      if (desc)
-        return this;
-      return cmd;
-    }
-    createCommand(name) {
-      return new Command(name);
-    }
-    createHelp() {
-      return Object.assign(new Help, this.configureHelp());
-    }
-    configureHelp(configuration) {
-      if (configuration === undefined)
-        return this._helpConfiguration;
-      this._helpConfiguration = configuration;
-      return this;
-    }
-    configureOutput(configuration) {
-      if (configuration === undefined)
-        return this._outputConfiguration;
-      this._outputConfiguration = {
-        ...this._outputConfiguration,
-        ...configuration
-      };
-      return this;
-    }
-    showHelpAfterError(displayHelp = true) {
-      if (typeof displayHelp !== "string")
-        displayHelp = !!displayHelp;
-      this._showHelpAfterError = displayHelp;
-      return this;
-    }
-    showSuggestionAfterError(displaySuggestion = true) {
-      this._showSuggestionAfterError = !!displaySuggestion;
-      return this;
-    }
-    addCommand(cmd, opts) {
-      if (!cmd._name) {
-        throw new Error(`Command passed to .addCommand() must have a name
-- specify the name in Command constructor or using .name()`);
-      }
-      opts = opts || {};
-      if (opts.isDefault)
-        this._defaultCommandName = cmd._name;
-      if (opts.noHelp || opts.hidden)
-        cmd._hidden = true;
-      this._registerCommand(cmd);
-      cmd.parent = this;
-      cmd._checkForBrokenPassThrough();
-      return this;
-    }
-    createArgument(name, description) {
-      return new Argument(name, description);
-    }
-    argument(name, description, parseArg, defaultValue) {
-      const argument = this.createArgument(name, description);
-      if (typeof parseArg === "function") {
-        argument.default(defaultValue).argParser(parseArg);
-      } else {
-        argument.default(parseArg);
-      }
-      this.addArgument(argument);
-      return this;
-    }
-    arguments(names) {
-      names.trim().split(/ +/).forEach((detail) => {
-        this.argument(detail);
-      });
-      return this;
-    }
-    addArgument(argument) {
-      const previousArgument = this.registeredArguments.slice(-1)[0];
-      if (previousArgument?.variadic) {
-        throw new Error(`only the last argument can be variadic '${previousArgument.name()}'`);
-      }
-      if (argument.required && argument.defaultValue !== undefined && argument.parseArg === undefined) {
-        throw new Error(`a default value for a required argument is never used: '${argument.name()}'`);
-      }
-      this.registeredArguments.push(argument);
-      return this;
-    }
-    helpCommand(enableOrNameAndArgs, description) {
-      if (typeof enableOrNameAndArgs === "boolean") {
-        this._addImplicitHelpCommand = enableOrNameAndArgs;
-        if (enableOrNameAndArgs && this._defaultCommandGroup) {
-          this._initCommandGroup(this._getHelpCommand());
-        }
-        return this;
-      }
-      const nameAndArgs = enableOrNameAndArgs ?? "help [command]";
-      const [, helpName, helpArgs] = nameAndArgs.match(/([^ ]+) *(.*)/);
-      const helpDescription = description ?? "display help for command";
-      const helpCommand = this.createCommand(helpName);
-      helpCommand.helpOption(false);
-      if (helpArgs)
-        helpCommand.arguments(helpArgs);
-      if (helpDescription)
-        helpCommand.description(helpDescription);
-      this._addImplicitHelpCommand = true;
-      this._helpCommand = helpCommand;
-      if (enableOrNameAndArgs || description)
-        this._initCommandGroup(helpCommand);
-      return this;
-    }
-    addHelpCommand(helpCommand, deprecatedDescription) {
-      if (typeof helpCommand !== "object") {
-        this.helpCommand(helpCommand, deprecatedDescription);
-        return this;
-      }
-      this._addImplicitHelpCommand = true;
-      this._helpCommand = helpCommand;
-      this._initCommandGroup(helpCommand);
-      return this;
-    }
-    _getHelpCommand() {
-      const hasImplicitHelpCommand = this._addImplicitHelpCommand ?? (this.commands.length && !this._actionHandler && !this._findCommand("help"));
-      if (hasImplicitHelpCommand) {
-        if (this._helpCommand === undefined) {
-          this.helpCommand(undefined, undefined);
-        }
-        return this._helpCommand;
-      }
-      return null;
-    }
-    hook(event, listener) {
-      const allowedValues = ["preSubcommand", "preAction", "postAction"];
-      if (!allowedValues.includes(event)) {
-        throw new Error(`Unexpected value for event passed to hook : '${event}'.
-Expecting one of '${allowedValues.join("', '")}'`);
-      }
-      if (this._lifeCycleHooks[event]) {
-        this._lifeCycleHooks[event].push(listener);
-      } else {
-        this._lifeCycleHooks[event] = [listener];
-      }
-      return this;
-    }
-    exitOverride(fn) {
-      if (fn) {
-        this._exitCallback = fn;
-      } else {
-        this._exitCallback = (err) => {
-          if (err.code !== "commander.executeSubCommandAsync") {
-            throw err;
-          }
-        };
-      }
-      return this;
-    }
-    _exit(exitCode, code, message) {
-      if (this._exitCallback) {
-        this._exitCallback(new CommanderError(exitCode, code, message));
-      }
-      process2.exit(exitCode);
-    }
-    action(fn) {
-      const listener = (args) => {
-        const expectedArgsCount = this.registeredArguments.length;
-        const actionArgs = args.slice(0, expectedArgsCount);
-        if (this._storeOptionsAsProperties) {
-          actionArgs[expectedArgsCount] = this;
-        } else {
-          actionArgs[expectedArgsCount] = this.opts();
-        }
-        actionArgs.push(this);
-        return fn.apply(this, actionArgs);
-      };
-      this._actionHandler = listener;
-      return this;
-    }
-    createOption(flags, description) {
-      return new Option(flags, description);
-    }
-    _callParseArg(target, value, previous, invalidArgumentMessage) {
-      try {
-        return target.parseArg(value, previous);
-      } catch (err) {
-        if (err.code === "commander.invalidArgument") {
-          const message = `${invalidArgumentMessage} ${err.message}`;
-          this.error(message, { exitCode: err.exitCode, code: err.code });
-        }
-        throw err;
-      }
-    }
-    _registerOption(option) {
-      const matchingOption = option.short && this._findOption(option.short) || option.long && this._findOption(option.long);
-      if (matchingOption) {
-        const matchingFlag = option.long && this._findOption(option.long) ? option.long : option.short;
-        throw new Error(`Cannot add option '${option.flags}'${this._name && ` to command '${this._name}'`} due to conflicting flag '${matchingFlag}'
--  already used by option '${matchingOption.flags}'`);
-      }
-      this._initOptionGroup(option);
-      this.options.push(option);
-    }
-    _registerCommand(command) {
-      const knownBy = (cmd) => {
-        return [cmd.name()].concat(cmd.aliases());
-      };
-      const alreadyUsed = knownBy(command).find((name) => this._findCommand(name));
-      if (alreadyUsed) {
-        const existingCmd = knownBy(this._findCommand(alreadyUsed)).join("|");
-        const newCmd = knownBy(command).join("|");
-        throw new Error(`cannot add command '${newCmd}' as already have command '${existingCmd}'`);
-      }
-      this._initCommandGroup(command);
-      this.commands.push(command);
-    }
-    addOption(option) {
-      this._registerOption(option);
-      const oname = option.name();
-      const name = option.attributeName();
-      if (option.defaultValue !== undefined) {
-        this.setOptionValueWithSource(name, option.defaultValue, "default");
-      }
-      const handleOptionValue = (val, invalidValueMessage, valueSource) => {
-        if (val == null && option.presetArg !== undefined) {
-          val = option.presetArg;
-        }
-        const oldValue = this.getOptionValue(name);
-        if (val !== null && option.parseArg) {
-          val = this._callParseArg(option, val, oldValue, invalidValueMessage);
-        } else if (val !== null && option.variadic) {
-          val = option._collectValue(val, oldValue);
-        }
-        if (val == null) {
-          if (option.negate) {
-            val = false;
-          } else if (option.isBoolean() || option.optional) {
-            val = true;
-          } else {
-            val = "";
-          }
-        }
-        this.setOptionValueWithSource(name, val, valueSource);
-      };
-      this.on("option:" + oname, (val) => {
-        const invalidValueMessage = `error: option '${option.flags}' argument '${val}' is invalid.`;
-        handleOptionValue(val, invalidValueMessage, "cli");
-      });
-      if (option.envVar) {
-        this.on("optionEnv:" + oname, (val) => {
-          const invalidValueMessage = `error: option '${option.flags}' value '${val}' from env '${option.envVar}' is invalid.`;
-          handleOptionValue(val, invalidValueMessage, "env");
-        });
-      }
-      return this;
-    }
-    _optionEx(config, flags, description, fn, defaultValue) {
-      if (typeof flags === "object" && flags instanceof Option) {
-        throw new Error("To add an Option object use addOption() instead of option() or requiredOption()");
-      }
-      const option = this.createOption(flags, description);
-      option.makeOptionMandatory(!!config.mandatory);
-      if (typeof fn === "function") {
-        option.default(defaultValue).argParser(fn);
-      } else if (fn instanceof RegExp) {
-        const regex = fn;
-        fn = (val, def) => {
-          const m = regex.exec(val);
-          return m ? m[0] : def;
-        };
-        option.default(defaultValue).argParser(fn);
-      } else {
-        option.default(fn);
-      }
-      return this.addOption(option);
-    }
-    option(flags, description, parseArg, defaultValue) {
-      return this._optionEx({}, flags, description, parseArg, defaultValue);
-    }
-    requiredOption(flags, description, parseArg, defaultValue) {
-      return this._optionEx({ mandatory: true }, flags, description, parseArg, defaultValue);
-    }
-    combineFlagAndOptionalValue(combine = true) {
-      this._combineFlagAndOptionalValue = !!combine;
-      return this;
-    }
-    allowUnknownOption(allowUnknown = true) {
-      this._allowUnknownOption = !!allowUnknown;
-      return this;
-    }
-    allowExcessArguments(allowExcess = true) {
-      this._allowExcessArguments = !!allowExcess;
-      return this;
-    }
-    enablePositionalOptions(positional = true) {
-      this._enablePositionalOptions = !!positional;
-      return this;
-    }
-    passThroughOptions(passThrough = true) {
-      this._passThroughOptions = !!passThrough;
-      this._checkForBrokenPassThrough();
-      return this;
-    }
-    _checkForBrokenPassThrough() {
-      if (this.parent && this._passThroughOptions && !this.parent._enablePositionalOptions) {
-        throw new Error(`passThroughOptions cannot be used for '${this._name}' without turning on enablePositionalOptions for parent command(s)`);
-      }
-    }
-    storeOptionsAsProperties(storeAsProperties = true) {
-      if (this.options.length) {
-        throw new Error("call .storeOptionsAsProperties() before adding options");
-      }
-      if (Object.keys(this._optionValues).length) {
-        throw new Error("call .storeOptionsAsProperties() before setting option values");
-      }
-      this._storeOptionsAsProperties = !!storeAsProperties;
-      return this;
-    }
-    getOptionValue(key) {
-      if (this._storeOptionsAsProperties) {
-        return this[key];
-      }
-      return this._optionValues[key];
-    }
-    setOptionValue(key, value) {
-      return this.setOptionValueWithSource(key, value, undefined);
-    }
-    setOptionValueWithSource(key, value, source) {
-      if (this._storeOptionsAsProperties) {
-        this[key] = value;
-      } else {
-        this._optionValues[key] = value;
-      }
-      this._optionValueSources[key] = source;
-      return this;
-    }
-    getOptionValueSource(key) {
-      return this._optionValueSources[key];
-    }
-    getOptionValueSourceWithGlobals(key) {
-      let source;
-      this._getCommandAndAncestors().forEach((cmd) => {
-        if (cmd.getOptionValueSource(key) !== undefined) {
-          source = cmd.getOptionValueSource(key);
-        }
-      });
-      return source;
-    }
-    _prepareUserArgs(argv, parseOptions) {
-      if (argv !== undefined && !Array.isArray(argv)) {
-        throw new Error("first parameter to parse must be array or undefined");
-      }
-      parseOptions = parseOptions || {};
-      if (argv === undefined && parseOptions.from === undefined) {
-        if (process2.versions?.electron) {
-          parseOptions.from = "electron";
-        }
-        const execArgv = process2.execArgv ?? [];
-        if (execArgv.includes("-e") || execArgv.includes("--eval") || execArgv.includes("-p") || execArgv.includes("--print")) {
-          parseOptions.from = "eval";
-        }
-      }
-      if (argv === undefined) {
-        argv = process2.argv;
-      }
-      this.rawArgs = argv.slice();
-      let userArgs;
-      switch (parseOptions.from) {
-        case undefined:
-        case "node":
-          this._scriptPath = argv[1];
-          userArgs = argv.slice(2);
-          break;
-        case "electron":
-          if (process2.defaultApp) {
-            this._scriptPath = argv[1];
-            userArgs = argv.slice(2);
-          } else {
-            userArgs = argv.slice(1);
-          }
-          break;
-        case "user":
-          userArgs = argv.slice(0);
-          break;
-        case "eval":
-          userArgs = argv.slice(1);
-          break;
-        default:
-          throw new Error(`unexpected parse option { from: '${parseOptions.from}' }`);
-      }
-      if (!this._name && this._scriptPath)
-        this.nameFromFilename(this._scriptPath);
-      this._name = this._name || "program";
-      return userArgs;
-    }
-    parse(argv, parseOptions) {
-      this._prepareForParse();
-      const userArgs = this._prepareUserArgs(argv, parseOptions);
-      this._parseCommand([], userArgs);
-      return this;
-    }
-    async parseAsync(argv, parseOptions) {
-      this._prepareForParse();
-      const userArgs = this._prepareUserArgs(argv, parseOptions);
-      await this._parseCommand([], userArgs);
-      return this;
-    }
-    _prepareForParse() {
-      if (this._savedState === null) {
-        this.options.filter((option) => option.negate && option.defaultValue === undefined && this.getOptionValue(option.attributeName()) === undefined).forEach((option) => {
-          const positiveLongFlag = option.long.replace(/^--no-/, "--");
-          if (!this._findOption(positiveLongFlag)) {
-            this.setOptionValueWithSource(option.attributeName(), true, "default");
-          }
-        });
-        this.saveStateBeforeParse();
-      } else {
-        this.restoreStateBeforeParse();
-      }
-    }
-    saveStateBeforeParse() {
-      this._savedState = {
-        _name: this._name,
-        _optionValues: { ...this._optionValues },
-        _optionValueSources: { ...this._optionValueSources }
-      };
-    }
-    restoreStateBeforeParse() {
-      if (this._storeOptionsAsProperties)
-        throw new Error(`Can not call parse again when storeOptionsAsProperties is true.
-- either make a new Command for each call to parse, or stop storing options as properties`);
-      this._name = this._savedState._name;
-      this._scriptPath = null;
-      this.rawArgs = [];
-      this._optionValues = { ...this._savedState._optionValues };
-      this._optionValueSources = { ...this._savedState._optionValueSources };
-      this.args = [];
-      this.processedArgs = [];
-    }
-    _checkForMissingExecutable(executableFile, executableDir, subcommandName) {
-      if (fs.existsSync(executableFile))
-        return;
-      const executableDirMessage = executableDir ? `searched for local subcommand relative to directory '${executableDir}'` : "no directory for search for local subcommand, use .executableDir() to supply a custom directory";
-      const executableMissing = `'${executableFile}' does not exist
- - if '${subcommandName}' is not meant to be an executable command, remove description parameter from '.command()' and use '.description()' instead
- - if the default executable name is not suitable, use the executableFile option to supply a custom name or path
- - ${executableDirMessage}`;
-      throw new Error(executableMissing);
-    }
-    _executeSubCommand(subcommand, args) {
-      args = args.slice();
-      const sourceExt = [".js", ".ts", ".tsx", ".mjs", ".cjs"];
-      function findFile(baseDir, baseName) {
-        const localBin = path.resolve(baseDir, baseName);
-        if (fs.existsSync(localBin))
-          return localBin;
-        if (sourceExt.includes(path.extname(baseName)))
-          return;
-        const foundExt = sourceExt.find((ext) => fs.existsSync(`${localBin}${ext}`));
-        if (foundExt)
-          return `${localBin}${foundExt}`;
-        return;
-      }
-      this._checkForMissingMandatoryOptions();
-      this._checkForConflictingOptions();
-      let executableFile = subcommand._executableFile || `${this._name}-${subcommand._name}`;
-      let executableDir = this._executableDir || "";
-      if (this._scriptPath) {
-        let resolvedScriptPath;
-        try {
-          resolvedScriptPath = fs.realpathSync(this._scriptPath);
-        } catch {
-          resolvedScriptPath = this._scriptPath;
-        }
-        executableDir = path.resolve(path.dirname(resolvedScriptPath), executableDir);
-      }
-      if (executableDir) {
-        let localFile = findFile(executableDir, executableFile);
-        if (!localFile && !subcommand._executableFile && this._scriptPath) {
-          const legacyName = path.basename(this._scriptPath, path.extname(this._scriptPath));
-          if (legacyName !== this._name) {
-            localFile = findFile(executableDir, `${legacyName}-${subcommand._name}`);
-          }
-        }
-        executableFile = localFile || executableFile;
-      }
-      const launchWithNode = sourceExt.includes(path.extname(executableFile));
-      let proc;
-      if (process2.platform !== "win32") {
-        if (launchWithNode) {
-          args.unshift(executableFile);
-          args = incrementNodeInspectorPort(process2.execArgv).concat(args);
-          proc = childProcess.spawn(process2.argv[0], args, { stdio: "inherit" });
-        } else {
-          proc = childProcess.spawn(executableFile, args, { stdio: "inherit" });
-        }
-      } else {
-        this._checkForMissingExecutable(executableFile, executableDir, subcommand._name);
-        args.unshift(executableFile);
-        args = incrementNodeInspectorPort(process2.execArgv).concat(args);
-        proc = childProcess.spawn(process2.execPath, args, { stdio: "inherit" });
-      }
-      if (!proc.killed) {
-        const signals = ["SIGUSR1", "SIGUSR2", "SIGTERM", "SIGINT", "SIGHUP"];
-        signals.forEach((signal) => {
-          process2.on(signal, () => {
-            if (proc.killed === false && proc.exitCode === null) {
-              proc.kill(signal);
-            }
-          });
-        });
-      }
-      const exitCallback = this._exitCallback;
-      proc.on("close", (code) => {
-        code = code ?? 1;
-        if (!exitCallback) {
-          process2.exit(code);
-        } else {
-          exitCallback(new CommanderError(code, "commander.executeSubCommandAsync", "(close)"));
-        }
-      });
-      proc.on("error", (err) => {
-        if (err.code === "ENOENT") {
-          this._checkForMissingExecutable(executableFile, executableDir, subcommand._name);
-        } else if (err.code === "EACCES") {
-          throw new Error(`'${executableFile}' not executable`);
-        }
-        if (!exitCallback) {
-          process2.exit(1);
-        } else {
-          const wrappedError = new CommanderError(1, "commander.executeSubCommandAsync", "(error)");
-          wrappedError.nestedError = err;
-          exitCallback(wrappedError);
-        }
-      });
-      this.runningCommand = proc;
-    }
-    _dispatchSubcommand(commandName, operands, unknown) {
-      const subCommand = this._findCommand(commandName);
-      if (!subCommand)
-        this.help({ error: true });
-      subCommand._prepareForParse();
-      let promiseChain;
-      promiseChain = this._chainOrCallSubCommandHook(promiseChain, subCommand, "preSubcommand");
-      promiseChain = this._chainOrCall(promiseChain, () => {
-        if (subCommand._executableHandler) {
-          this._executeSubCommand(subCommand, operands.concat(unknown));
-        } else {
-          return subCommand._parseCommand(operands, unknown);
-        }
-      });
-      return promiseChain;
-    }
-    _dispatchHelpCommand(subcommandName) {
-      if (!subcommandName) {
-        this.help();
-      }
-      const subCommand = this._findCommand(subcommandName);
-      if (subCommand && !subCommand._executableHandler) {
-        subCommand.help();
-      }
-      return this._dispatchSubcommand(subcommandName, [], [this._getHelpOption()?.long ?? this._getHelpOption()?.short ?? "--help"]);
-    }
-    _checkNumberOfArguments() {
-      this.registeredArguments.forEach((arg, i) => {
-        if (arg.required && this.args[i] == null) {
-          this.missingArgument(arg.name());
-        }
-      });
-      if (this.registeredArguments.length > 0 && this.registeredArguments[this.registeredArguments.length - 1].variadic) {
-        return;
-      }
-      if (this.args.length > this.registeredArguments.length) {
-        this._excessArguments(this.args);
-      }
-    }
-    _processArguments() {
-      const myParseArg = (argument, value, previous) => {
-        let parsedValue = value;
-        if (value !== null && argument.parseArg) {
-          const invalidValueMessage = `error: command-argument value '${value}' is invalid for argument '${argument.name()}'.`;
-          parsedValue = this._callParseArg(argument, value, previous, invalidValueMessage);
-        }
-        return parsedValue;
-      };
-      this._checkNumberOfArguments();
-      const processedArgs = [];
-      this.registeredArguments.forEach((declaredArg, index) => {
-        let value = declaredArg.defaultValue;
-        if (declaredArg.variadic) {
-          if (index < this.args.length) {
-            value = this.args.slice(index);
-            if (declaredArg.parseArg) {
-              value = value.reduce((processed, v) => {
-                return myParseArg(declaredArg, v, processed);
-              }, declaredArg.defaultValue);
-            }
-          } else if (value === undefined) {
-            value = [];
-          }
-        } else if (index < this.args.length) {
-          value = this.args[index];
-          if (declaredArg.parseArg) {
-            value = myParseArg(declaredArg, value, declaredArg.defaultValue);
-          }
-        }
-        processedArgs[index] = value;
-      });
-      this.processedArgs = processedArgs;
-    }
-    _chainOrCall(promise, fn) {
-      if (promise?.then && typeof promise.then === "function") {
-        return promise.then(() => fn());
-      }
-      return fn();
-    }
-    _chainOrCallHooks(promise, event) {
-      let result = promise;
-      const hooks = [];
-      this._getCommandAndAncestors().reverse().filter((cmd) => cmd._lifeCycleHooks[event] !== undefined).forEach((hookedCommand) => {
-        hookedCommand._lifeCycleHooks[event].forEach((callback) => {
-          hooks.push({ hookedCommand, callback });
-        });
-      });
-      if (event === "postAction") {
-        hooks.reverse();
-      }
-      hooks.forEach((hookDetail) => {
-        result = this._chainOrCall(result, () => {
-          return hookDetail.callback(hookDetail.hookedCommand, this);
-        });
-      });
-      return result;
-    }
-    _chainOrCallSubCommandHook(promise, subCommand, event) {
-      let result = promise;
-      if (this._lifeCycleHooks[event] !== undefined) {
-        this._lifeCycleHooks[event].forEach((hook) => {
-          result = this._chainOrCall(result, () => {
-            return hook(this, subCommand);
-          });
-        });
-      }
-      return result;
-    }
-    _parseCommand(operands, unknown) {
-      const parsed = this.parseOptions(unknown);
-      this._parseOptionsEnv();
-      this._parseOptionsImplied();
-      operands = operands.concat(parsed.operands);
-      unknown = parsed.unknown;
-      this.args = operands.concat(unknown);
-      if (operands && this._findCommand(operands[0])) {
-        return this._dispatchSubcommand(operands[0], operands.slice(1), unknown);
-      }
-      if (this._getHelpCommand() && operands[0] === this._getHelpCommand().name()) {
-        return this._dispatchHelpCommand(operands[1]);
-      }
-      if (this._defaultCommandName) {
-        this._outputHelpIfRequested(unknown);
-        return this._dispatchSubcommand(this._defaultCommandName, operands, unknown);
-      }
-      if (this.commands.length && this.args.length === 0 && !this._actionHandler && !this._defaultCommandName) {
-        this.help({ error: true });
-      }
-      this._outputHelpIfRequested(parsed.unknown);
-      this._checkForMissingMandatoryOptions();
-      this._checkForConflictingOptions();
-      const checkForUnknownOptions = () => {
-        if (parsed.unknown.length > 0) {
-          this.unknownOption(parsed.unknown[0]);
-        }
-      };
-      const commandEvent = `command:${this.name()}`;
-      if (this._actionHandler) {
-        checkForUnknownOptions();
-        this._processArguments();
-        let promiseChain;
-        promiseChain = this._chainOrCallHooks(promiseChain, "preAction");
-        promiseChain = this._chainOrCall(promiseChain, () => this._actionHandler(this.processedArgs));
-        if (this.parent) {
-          promiseChain = this._chainOrCall(promiseChain, () => {
-            this.parent.emit(commandEvent, operands, unknown);
-          });
-        }
-        promiseChain = this._chainOrCallHooks(promiseChain, "postAction");
-        return promiseChain;
-      }
-      if (this.parent?.listenerCount(commandEvent)) {
-        checkForUnknownOptions();
-        this._processArguments();
-        this.parent.emit(commandEvent, operands, unknown);
-      } else if (operands.length) {
-        if (this._findCommand("*")) {
-          return this._dispatchSubcommand("*", operands, unknown);
-        }
-        if (this.listenerCount("command:*")) {
-          this.emit("command:*", operands, unknown);
-        } else if (this.commands.length) {
-          this.unknownCommand();
-        } else {
-          checkForUnknownOptions();
-          this._processArguments();
-        }
-      } else if (this.commands.length) {
-        checkForUnknownOptions();
-        this.help({ error: true });
-      } else {
-        checkForUnknownOptions();
-        this._processArguments();
-      }
-    }
-    _findCommand(name) {
-      if (!name)
-        return;
-      return this.commands.find((cmd) => cmd._name === name || cmd._aliases.includes(name));
-    }
-    _findOption(arg) {
-      return this.options.find((option) => option.is(arg));
-    }
-    _checkForMissingMandatoryOptions() {
-      this._getCommandAndAncestors().forEach((cmd) => {
-        cmd.options.forEach((anOption) => {
-          if (anOption.mandatory && cmd.getOptionValue(anOption.attributeName()) === undefined) {
-            cmd.missingMandatoryOptionValue(anOption);
-          }
-        });
-      });
-    }
-    _checkForConflictingLocalOptions() {
-      const definedNonDefaultOptions = this.options.filter((option) => {
-        const optionKey = option.attributeName();
-        if (this.getOptionValue(optionKey) === undefined) {
-          return false;
-        }
-        return this.getOptionValueSource(optionKey) !== "default";
-      });
-      const optionsWithConflicting = definedNonDefaultOptions.filter((option) => option.conflictsWith.length > 0);
-      optionsWithConflicting.forEach((option) => {
-        const conflictingAndDefined = definedNonDefaultOptions.find((defined) => option.conflictsWith.includes(defined.attributeName()));
-        if (conflictingAndDefined) {
-          this._conflictingOption(option, conflictingAndDefined);
-        }
-      });
-    }
-    _checkForConflictingOptions() {
-      this._getCommandAndAncestors().forEach((cmd) => {
-        cmd._checkForConflictingLocalOptions();
-      });
-    }
-    parseOptions(args) {
-      const operands = [];
-      const unknown = [];
-      let dest = operands;
-      function maybeOption(arg) {
-        return arg.length > 1 && arg[0] === "-";
-      }
-      const negativeNumberArg = (arg) => {
-        if (!/^-(\d+|\d*\.\d+)(e[+-]?\d+)?$/.test(arg))
-          return false;
-        return !this._getCommandAndAncestors().some((cmd) => cmd.options.map((opt) => opt.short).some((short) => /^-\d$/.test(short)));
-      };
-      let activeVariadicOption = null;
-      let activeGroup = null;
-      let i = 0;
-      while (i < args.length || activeGroup) {
-        const arg = activeGroup ?? args[i++];
-        activeGroup = null;
-        if (arg === "--") {
-          if (dest === unknown)
-            dest.push(arg);
-          dest.push(...args.slice(i));
-          break;
-        }
-        if (activeVariadicOption && (!maybeOption(arg) || negativeNumberArg(arg))) {
-          this.emit(`option:${activeVariadicOption.name()}`, arg);
-          continue;
-        }
-        activeVariadicOption = null;
-        if (maybeOption(arg)) {
-          const option = this._findOption(arg);
-          if (option) {
-            if (option.required) {
-              const value = args[i++];
-              if (value === undefined)
-                this.optionMissingArgument(option);
-              this.emit(`option:${option.name()}`, value);
-            } else if (option.optional) {
-              let value = null;
-              if (i < args.length && (!maybeOption(args[i]) || negativeNumberArg(args[i]))) {
-                value = args[i++];
-              }
-              this.emit(`option:${option.name()}`, value);
-            } else {
-              this.emit(`option:${option.name()}`);
-            }
-            activeVariadicOption = option.variadic ? option : null;
-            continue;
-          }
-        }
-        if (arg.length > 2 && arg[0] === "-" && arg[1] !== "-") {
-          const option = this._findOption(`-${arg[1]}`);
-          if (option) {
-            if (option.required || option.optional && this._combineFlagAndOptionalValue) {
-              this.emit(`option:${option.name()}`, arg.slice(2));
-            } else {
-              this.emit(`option:${option.name()}`);
-              activeGroup = `-${arg.slice(2)}`;
-            }
-            continue;
-          }
-        }
-        if (/^--[^=]+=/.test(arg)) {
-          const index = arg.indexOf("=");
-          const option = this._findOption(arg.slice(0, index));
-          if (option && (option.required || option.optional)) {
-            this.emit(`option:${option.name()}`, arg.slice(index + 1));
-            continue;
-          }
-        }
-        if (dest === operands && maybeOption(arg) && !(this.commands.length === 0 && negativeNumberArg(arg))) {
-          dest = unknown;
-        }
-        if ((this._enablePositionalOptions || this._passThroughOptions) && operands.length === 0 && unknown.length === 0) {
-          if (this._findCommand(arg)) {
-            operands.push(arg);
-            unknown.push(...args.slice(i));
-            break;
-          } else if (this._getHelpCommand() && arg === this._getHelpCommand().name()) {
-            operands.push(arg, ...args.slice(i));
-            break;
-          } else if (this._defaultCommandName) {
-            unknown.push(arg, ...args.slice(i));
-            break;
-          }
-        }
-        if (this._passThroughOptions) {
-          dest.push(arg, ...args.slice(i));
-          break;
-        }
-        dest.push(arg);
-      }
-      return { operands, unknown };
-    }
-    opts() {
-      if (this._storeOptionsAsProperties) {
-        const result = {};
-        const len = this.options.length;
-        for (let i = 0;i < len; i++) {
-          const key = this.options[i].attributeName();
-          result[key] = key === this._versionOptionName ? this._version : this[key];
-        }
-        return result;
-      }
-      return this._optionValues;
-    }
-    optsWithGlobals() {
-      return this._getCommandAndAncestors().reduce((combinedOptions, cmd) => Object.assign(combinedOptions, cmd.opts()), {});
-    }
-    error(message, errorOptions) {
-      this._outputConfiguration.outputError(`${message}
-`, this._outputConfiguration.writeErr);
-      if (typeof this._showHelpAfterError === "string") {
-        this._outputConfiguration.writeErr(`${this._showHelpAfterError}
-`);
-      } else if (this._showHelpAfterError) {
-        this._outputConfiguration.writeErr(`
-`);
-        this.outputHelp({ error: true });
-      }
-      const config = errorOptions || {};
-      const exitCode = config.exitCode || 1;
-      const code = config.code || "commander.error";
-      this._exit(exitCode, code, message);
-    }
-    _parseOptionsEnv() {
-      this.options.forEach((option) => {
-        if (option.envVar && option.envVar in process2.env) {
-          const optionKey = option.attributeName();
-          if (this.getOptionValue(optionKey) === undefined || ["default", "config", "env"].includes(this.getOptionValueSource(optionKey))) {
-            if (option.required || option.optional) {
-              this.emit(`optionEnv:${option.name()}`, process2.env[option.envVar]);
-            } else {
-              this.emit(`optionEnv:${option.name()}`);
-            }
-          }
-        }
-      });
-    }
-    _parseOptionsImplied() {
-      const dualHelper = new DualOptions(this.options);
-      const hasCustomOptionValue = (optionKey) => {
-        return this.getOptionValue(optionKey) !== undefined && !["default", "implied"].includes(this.getOptionValueSource(optionKey));
-      };
-      this.options.filter((option) => option.implied !== undefined && hasCustomOptionValue(option.attributeName()) && dualHelper.valueFromOption(this.getOptionValue(option.attributeName()), option)).forEach((option) => {
-        Object.keys(option.implied).filter((impliedKey) => !hasCustomOptionValue(impliedKey)).forEach((impliedKey) => {
-          this.setOptionValueWithSource(impliedKey, option.implied[impliedKey], "implied");
-        });
-      });
-    }
-    missingArgument(name) {
-      const message = `error: missing required argument '${name}'`;
-      this.error(message, { code: "commander.missingArgument" });
-    }
-    optionMissingArgument(option) {
-      const message = `error: option '${option.flags}' argument missing`;
-      this.error(message, { code: "commander.optionMissingArgument" });
-    }
-    missingMandatoryOptionValue(option) {
-      const message = `error: required option '${option.flags}' not specified`;
-      this.error(message, { code: "commander.missingMandatoryOptionValue" });
-    }
-    _conflictingOption(option, conflictingOption) {
-      const findBestOptionFromValue = (option) => {
-        const optionKey = option.attributeName();
-        const optionValue = this.getOptionValue(optionKey);
-        const negativeOption = this.options.find((target) => target.negate && optionKey === target.attributeName());
-        const positiveOption = this.options.find((target) => !target.negate && optionKey === target.attributeName());
-        if (negativeOption && (negativeOption.presetArg === undefined && optionValue === false || negativeOption.presetArg !== undefined && optionValue === negativeOption.presetArg)) {
-          return negativeOption;
-        }
-        return positiveOption || option;
-      };
-      const getErrorMessage = (option) => {
-        const bestOption = findBestOptionFromValue(option);
-        const optionKey = bestOption.attributeName();
-        const source = this.getOptionValueSource(optionKey);
-        if (source === "env") {
-          return `environment variable '${bestOption.envVar}'`;
-        }
-        return `option '${bestOption.flags}'`;
-      };
-      const message = `error: ${getErrorMessage(option)} cannot be used with ${getErrorMessage(conflictingOption)}`;
-      this.error(message, { code: "commander.conflictingOption" });
-    }
-    unknownOption(flag) {
-      if (this._allowUnknownOption)
-        return;
-      let suggestion = "";
-      if (flag.startsWith("--") && this._showSuggestionAfterError) {
-        let candidateFlags = [];
-        let command = this;
-        do {
-          const moreFlags = command.createHelp().visibleOptions(command).filter((option) => option.long).map((option) => option.long);
-          candidateFlags = candidateFlags.concat(moreFlags);
-          command = command.parent;
-        } while (command && !command._enablePositionalOptions);
-        suggestion = suggestSimilar(flag, candidateFlags);
-      }
-      const message = `error: unknown option '${flag}'${suggestion}`;
-      this.error(message, { code: "commander.unknownOption" });
-    }
-    _excessArguments(receivedArgs) {
-      if (this._allowExcessArguments)
-        return;
-      const expected = this.registeredArguments.length;
-      const s = expected === 1 ? "" : "s";
-      const received = receivedArgs.length;
-      const forSubcommand = this.parent ? ` for '${this.name()}'` : "";
-      const details = receivedArgs.join(", ");
-      const message = `error: too many arguments${forSubcommand}. Expected ${expected} argument${s} but got ${received}: ${details}.`;
-      this.error(message, { code: "commander.excessArguments" });
-    }
-    unknownCommand() {
-      const unknownName = this.args[0];
-      let suggestion = "";
-      if (this._showSuggestionAfterError) {
-        const candidateNames = [];
-        this.createHelp().visibleCommands(this).forEach((command) => {
-          candidateNames.push(command.name());
-          if (command.alias())
-            candidateNames.push(command.alias());
-        });
-        suggestion = suggestSimilar(unknownName, candidateNames);
-      }
-      const message = `error: unknown command '${unknownName}'${suggestion}`;
-      this.error(message, { code: "commander.unknownCommand" });
-    }
-    version(str, flags, description) {
-      if (str === undefined)
-        return this._version;
-      this._version = str;
-      flags = flags || "-V, --version";
-      description = description || "output the version number";
-      const versionOption = this.createOption(flags, description);
-      this._versionOptionName = versionOption.attributeName();
-      this._registerOption(versionOption);
-      this.on("option:" + versionOption.name(), () => {
-        this._outputConfiguration.writeOut(`${str}
-`);
-        this._exit(0, "commander.version", str);
-      });
-      return this;
-    }
-    description(str, argsDescription) {
-      if (str === undefined && argsDescription === undefined)
-        return this._description;
-      this._description = str;
-      if (argsDescription) {
-        this._argsDescription = argsDescription;
-      }
-      return this;
-    }
-    summary(str) {
-      if (str === undefined)
-        return this._summary;
-      this._summary = str;
-      return this;
-    }
-    alias(alias) {
-      if (alias === undefined)
-        return this._aliases[0];
-      let command = this;
-      if (this.commands.length !== 0 && this.commands[this.commands.length - 1]._executableHandler) {
-        command = this.commands[this.commands.length - 1];
-      }
-      if (alias === command._name)
-        throw new Error("Command alias can't be the same as its name");
-      const matchingCommand = this.parent?._findCommand(alias);
-      if (matchingCommand) {
-        const existingCmd = [matchingCommand.name()].concat(matchingCommand.aliases()).join("|");
-        throw new Error(`cannot add alias '${alias}' to command '${this.name()}' as already have command '${existingCmd}'`);
-      }
-      command._aliases.push(alias);
-      return this;
-    }
-    aliases(aliases) {
-      if (aliases === undefined)
-        return this._aliases;
-      aliases.forEach((alias) => this.alias(alias));
-      return this;
-    }
-    usage(str) {
-      if (str === undefined) {
-        if (this._usage)
-          return this._usage;
-        const args = this.registeredArguments.map((arg) => {
-          return humanReadableArgName(arg);
-        });
-        return [].concat(this.options.length || this._helpOption !== null ? "[options]" : [], this.commands.length ? "[command]" : [], this.registeredArguments.length ? args : []).join(" ");
-      }
-      this._usage = str;
-      return this;
-    }
-    name(str) {
-      if (str === undefined)
-        return this._name;
-      this._name = str;
-      return this;
-    }
-    helpGroup(heading) {
-      if (heading === undefined)
-        return this._helpGroupHeading ?? "";
-      this._helpGroupHeading = heading;
-      return this;
-    }
-    commandsGroup(heading) {
-      if (heading === undefined)
-        return this._defaultCommandGroup ?? "";
-      this._defaultCommandGroup = heading;
-      return this;
-    }
-    optionsGroup(heading) {
-      if (heading === undefined)
-        return this._defaultOptionGroup ?? "";
-      this._defaultOptionGroup = heading;
-      return this;
-    }
-    _initOptionGroup(option) {
-      if (this._defaultOptionGroup && !option.helpGroupHeading)
-        option.helpGroup(this._defaultOptionGroup);
-    }
-    _initCommandGroup(cmd) {
-      if (this._defaultCommandGroup && !cmd.helpGroup())
-        cmd.helpGroup(this._defaultCommandGroup);
-    }
-    nameFromFilename(filename) {
-      this._name = path.basename(filename, path.extname(filename));
-      return this;
-    }
-    executableDir(path2) {
-      if (path2 === undefined)
-        return this._executableDir;
-      this._executableDir = path2;
-      return this;
-    }
-    helpInformation(contextOptions) {
-      const helper = this.createHelp();
-      const context = this._getOutputContext(contextOptions);
-      helper.prepareContext({
-        error: context.error,
-        helpWidth: context.helpWidth,
-        outputHasColors: context.hasColors
-      });
-      const text = helper.formatHelp(this, helper);
-      if (context.hasColors)
-        return text;
-      return this._outputConfiguration.stripColor(text);
-    }
-    _getOutputContext(contextOptions) {
-      contextOptions = contextOptions || {};
-      const error = !!contextOptions.error;
-      let baseWrite;
-      let hasColors;
-      let helpWidth;
-      if (error) {
-        baseWrite = (str) => this._outputConfiguration.writeErr(str);
-        hasColors = this._outputConfiguration.getErrHasColors();
-        helpWidth = this._outputConfiguration.getErrHelpWidth();
-      } else {
-        baseWrite = (str) => this._outputConfiguration.writeOut(str);
-        hasColors = this._outputConfiguration.getOutHasColors();
-        helpWidth = this._outputConfiguration.getOutHelpWidth();
-      }
-      const write = (str) => {
-        if (!hasColors)
-          str = this._outputConfiguration.stripColor(str);
-        return baseWrite(str);
-      };
-      return { error, write, hasColors, helpWidth };
-    }
-    outputHelp(contextOptions) {
-      let deprecatedCallback;
-      if (typeof contextOptions === "function") {
-        deprecatedCallback = contextOptions;
-        contextOptions = undefined;
-      }
-      const outputContext = this._getOutputContext(contextOptions);
-      const eventContext = {
-        error: outputContext.error,
-        write: outputContext.write,
-        command: this
-      };
-      this._getCommandAndAncestors().reverse().forEach((command) => command.emit("beforeAllHelp", eventContext));
-      this.emit("beforeHelp", eventContext);
-      let helpInformation = this.helpInformation({ error: outputContext.error });
-      if (deprecatedCallback) {
-        helpInformation = deprecatedCallback(helpInformation);
-        if (typeof helpInformation !== "string" && !Buffer.isBuffer(helpInformation)) {
-          throw new Error("outputHelp callback must return a string or a Buffer");
-        }
-      }
-      outputContext.write(helpInformation);
-      if (this._getHelpOption()?.long) {
-        this.emit(this._getHelpOption().long);
-      }
-      this.emit("afterHelp", eventContext);
-      this._getCommandAndAncestors().forEach((command) => command.emit("afterAllHelp", eventContext));
-    }
-    helpOption(flags, description) {
-      if (typeof flags === "boolean") {
-        if (flags) {
-          if (this._helpOption === null)
-            this._helpOption = undefined;
-          if (this._defaultOptionGroup) {
-            this._initOptionGroup(this._getHelpOption());
-          }
-        } else {
-          this._helpOption = null;
-        }
-        return this;
-      }
-      this._helpOption = this.createOption(flags ?? "-h, --help", description ?? "display help for command");
-      if (flags || description)
-        this._initOptionGroup(this._helpOption);
-      return this;
-    }
-    _getHelpOption() {
-      if (this._helpOption === undefined) {
-        this.helpOption(undefined, undefined);
-      }
-      return this._helpOption;
-    }
-    addHelpOption(option) {
-      this._helpOption = option;
-      this._initOptionGroup(option);
-      return this;
-    }
-    help(contextOptions) {
-      this.outputHelp(contextOptions);
-      let exitCode = Number(process2.exitCode ?? 0);
-      if (exitCode === 0 && contextOptions && typeof contextOptions !== "function" && contextOptions.error) {
-        exitCode = 1;
-      }
-      this._exit(exitCode, "commander.help", "(outputHelp)");
-    }
-    addHelpText(position, text) {
-      const allowedValues = ["beforeAll", "before", "after", "afterAll"];
-      if (!allowedValues.includes(position)) {
-        throw new Error(`Unexpected value for position to addHelpText.
-Expecting one of '${allowedValues.join("', '")}'`);
-      }
-      const helpEvent = `${position}Help`;
-      this.on(helpEvent, (context) => {
-        let helpStr;
-        if (typeof text === "function") {
-          helpStr = text({ error: context.error, command: context.command });
-        } else {
-          helpStr = text;
-        }
-        if (helpStr) {
-          context.write(`${helpStr}
-`);
-        }
-      });
-      return this;
-    }
-    _outputHelpIfRequested(args) {
-      const helpOption = this._getHelpOption();
-      const helpRequested = helpOption && args.find((arg) => helpOption.is(arg));
-      if (helpRequested) {
-        this.outputHelp();
-        this._exit(0, "commander.helpDisplayed", "(outputHelp)");
-      }
-    }
-  };
-});
-
-// node_modules/.bun/commander@15.0.0/node_modules/commander/index.js
-var program;
-var init_commander = __esm(() => {
-  init_argument();
-  init_command();
-  init_error();
-  init_help();
-  init_option();
-  program = new Command;
-});
-
 // package.json
 var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.86",
+    version: "5.1.88",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -2220,6 +152,7 @@ var init_package = __esm(() => {
       "packages/shared-skills/skill-source-filter.d.ts",
       "packages/shared-skills/skill-source-filter.mjs",
       "packages/shared-skills/skills",
+      "!dist/skills",
       "packages/omo-codex/THIRD-PARTY-NOTICES.md",
       "packages/omo-codex/marketplace.json",
       "packages/omo-codex/lazycodex-repository",
@@ -2243,7 +176,10 @@ var init_package = __esm(() => {
       "!packages/omo-codex/plugin/**/node_modules",
       "!packages/omo-codex/plugin/components/workflow-selector",
       "packages/omo-codex/scripts",
-      "!packages/omo-codex/scripts/install"
+      "!packages/omo-codex/scripts/install",
+      "!**/*.test.*",
+      "!**/__tests__/**",
+      "!**/scripts/tests/**"
     ],
     exports: {
       ".": {
@@ -2252,7 +188,9 @@ var init_package = __esm(() => {
       },
       "./server": "./dist/index.js",
       "./tui": "./dist/tui.js",
-      "./schema.json": "./dist/oh-my-opencode.schema.json"
+      "./schema.json": "./dist/oh-my-opencode.schema.json",
+      "./package.json": "./package.json",
+      "./bin/oh-my-opencode.js": "./bin/oh-my-opencode.js"
     },
     scripts: {
       build: "bun run script/build.ts",
@@ -2285,8 +223,9 @@ var init_package = __esm(() => {
       prepublishOnly: "bun run clean && bun run build:lsp-tools-mcp && bun run build:lsp-daemon && bun run build",
       "test:model-capabilities": "bun test --timeout 20000 packages/model-core/src/model-capability-aliases.test.ts packages/model-core/src/model-capability-guardrails.test.ts packages/model-core/src/model-capabilities.test.ts packages/omo-opencode/src/cli/doctor/checks/model-resolution.test.ts --bail",
       "check:copy": "bun script/check-copy.ts",
+      "check:tls-client": "bun script/no-raw-tls-client-check.ts",
       typecheck: "bun run check:copy && bun check --no-script --all -p tsconfig.json && bun run typecheck:script && bun run typecheck:packages && bun run typecheck:skill-scripts",
-      "typecheck:skill-scripts": "bun check --no-script --all -p packages/shared-skills/skills/frontend/scripts/detect/tsconfig.json && bun check --no-script --all -p packages/omo-senpi/skills/omo-relay/scripts/sdk/tsconfig.json",
+      "typecheck:skill-scripts": "bun check --no-script --all -p packages/shared-skills/skills/frontend/scripts/detect/tsconfig.json && bun check --no-script --all -p packages/shared-skills/skills/coding-agent-sessions/scripts/tsconfig.json && bun check --no-script --all -p packages/omo-senpi/skills/omo-relay/scripts/sdk/tsconfig.json",
       "typecheck:packages": "bun check --no-script --all -p packages/rules-engine/tsconfig.json && bun check --no-script --all -p packages/delegate-core/tsconfig.json && bun check --no-script --all -p packages/thread-address-core/tsconfig.json && bun check --no-script --all -p packages/thread-address-core/tsconfig.test.json && bun check --no-script --all -p packages/mcp-stdio-core/tsconfig.json && bun check --no-script --all -p packages/mcp-client-core/tsconfig.json && bun check --no-script --all -p packages/git-bash-mcp/tsconfig.json && bun check --no-script --all -p packages/ast-grep-mcp/tsconfig.json && bun check --no-script --all -p packages/lsp-core/tsconfig.json && bun check --no-script --all -p packages/utils/tsconfig.json && bun check --no-script --all -p packages/device-service-core/tsconfig.json && bun check --no-script --all -p packages/model-core/tsconfig.json && bun check --no-script --all -p packages/omo-config-core/tsconfig.json && bun check --no-script --all -p packages/prompts-core/tsconfig.json && bun check --no-script --all -p packages/comment-checker-core/tsconfig.json && bun check --no-script --all -p packages/hashline-core/tsconfig.json && bun check --no-script --all -p packages/tmux-core/tsconfig.json && bun check --no-script --all -p packages/team-core/tsconfig.json && bun check --no-script --all -p packages/openclaw-core/tsconfig.json && bun check --no-script --all -p packages/boulder-state/tsconfig.json && bun check --no-script --all -p packages/isolation-core/tsconfig.json && bun check --no-script --all -p packages/memory-core/tsconfig.json && bun check --no-script --all -p packages/telemetry-core/tsconfig.json && bun check --no-script --all -p packages/claude-code-compat-core/tsconfig.json && bun check --no-script --all -p packages/skills-loader-core/tsconfig.json && bun check --no-script --all -p packages/agents-md-core/tsconfig.json && bun check --no-script --all -p packages/omo-codex/plugin/shared/tsconfig.json && bun check --no-script --all -p packages/omo-codex/tsconfig.json && bun check --no-script --all -p packages/omo-senpi/tsconfig.json && bun check --no-script --all -p packages/senpi-task/tsconfig.json && bun check --no-script --all -p packages/omo-opencode/tsconfig.json && bun check --no-script --all -p packages/omo-native/tsconfig.json && bun check --no-script --all -p packages/senpi-desktop-protocol/tsconfig.json && bun check --no-script --all -p packages/senpi-desktop-engine/tsconfig.json && bun check --no-script --all -p packages/senpi-desktop-prelude/tsconfig.json && bun check --no-script --all -p packages/senpi-desktop-sdk/tsconfig.json && bun check --no-script --all -p packages/senpi-desktop-service/tsconfig.json && bun check --no-script --all -p packages/senpi-desktop-tool/tsconfig.json && bun check --no-script --all -p packages/omo-computer-protocol/tsconfig.json && bun check --no-script --all -p packages/omo-computer-sdk/tsconfig.json && bun check --no-script --all -p packages/omo-computer-engine/tsconfig.json && bun check --no-script --all -p packages/omo-computer-hand/tsconfig.json && bun check --no-script --all -p packages/omo-computer-carriers/tsconfig.json && bun check --no-script --all -p packages/omo-computer-tool/tsconfig.json && bun check --no-script --all -p packages/omo-computer-prelude/tsconfig.json",
       "typecheck:script": "bun check --no-script --all -p script/tsconfig.json",
       test: "bun test --timeout 20000",
@@ -2334,7 +273,7 @@ var init_package = __esm(() => {
     },
     devDependencies: {
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.11.23",
+      "@code-yeongyu/senpi": "2026.11.29-4",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/agents-md-core": "workspace:*",
       "@oh-my-opencode/ast-grep-mcp": "workspace:*",
@@ -2409,18 +348,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.86",
-      "oh-my-opencode-darwin-x64": "5.1.86",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.86",
-      "oh-my-opencode-linux-arm64": "5.1.86",
-      "oh-my-opencode-linux-arm64-musl": "5.1.86",
-      "oh-my-opencode-linux-x64": "5.1.86",
-      "oh-my-opencode-linux-x64-baseline": "5.1.86",
-      "oh-my-opencode-linux-x64-musl": "5.1.86",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.86",
-      "oh-my-opencode-windows-arm64": "5.1.86",
-      "oh-my-opencode-windows-x64": "5.1.86",
-      "oh-my-opencode-windows-x64-baseline": "5.1.86"
+      "oh-my-opencode-darwin-arm64": "5.1.88",
+      "oh-my-opencode-darwin-x64": "5.1.88",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.88",
+      "oh-my-opencode-linux-arm64": "5.1.88",
+      "oh-my-opencode-linux-arm64-musl": "5.1.88",
+      "oh-my-opencode-linux-x64": "5.1.88",
+      "oh-my-opencode-linux-x64-baseline": "5.1.88",
+      "oh-my-opencode-linux-x64-musl": "5.1.88",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.88",
+      "oh-my-opencode-windows-arm64": "5.1.88",
+      "oh-my-opencode-windows-x64": "5.1.88",
+      "oh-my-opencode-windows-x64-baseline": "5.1.88"
     },
     overrides: {
       hono: "^4.13.8",
@@ -7131,12 +5070,20 @@ var init_jsonc_parser = __esm(() => {
   pluginConfigFileDetectionCache = new Map;
 });
 
+// packages/utils/src/home-directory.ts
+import { homedir } from "node:os";
+function userHomeDir(env = process.env, platform = process.platform) {
+  const fromEnv = platform === "win32" ? env["USERPROFILE"] : env["HOME"];
+  return fromEnv ? fromEnv : homedir();
+}
+var init_home_directory = () => {};
+
 // packages/utils/src/xdg-data-dir.ts
 import { accessSync, constants, mkdirSync } from "node:fs";
 import os from "node:os";
 import path2 from "node:path";
 function resolveXdgDataDir(appName, options = {}) {
-  const osProvider = options.osProvider ?? os;
+  const osProvider = options.osProvider ?? { homedir: () => userHomeDir(), tmpdir: os.tmpdir };
   const env = options.env ?? process.env;
   const preferredDir = env.XDG_DATA_HOME ?? path2.join(osProvider.homedir(), ".local", "share");
   return resolveWritableDirectory(preferredDir, `${appName}-data`, osProvider);
@@ -7154,7 +5101,9 @@ function resolveWritableDirectory(preferredDir, fallbackSuffix, osProvider) {
     return fallbackDir;
   }
 }
-var init_xdg_data_dir = () => {};
+var init_xdg_data_dir = __esm(() => {
+  init_home_directory();
+});
 
 // packages/utils/src/atomic-write.ts
 import {
@@ -7879,7 +5828,6 @@ var init_install_script = __esm(() => {
 var SG_PATH_ENV_KEY = "OMO_AST_GREP_SG_PATH", SG_BINARY_NOT_FOUND = "BINARY_NOT_FOUND";
 
 // packages/utils/src/ast-grep/sg-candidates.ts
-import { homedir } from "node:os";
 import { join as join4 } from "node:path";
 function nonEmptyValue(value) {
   const trimmed = value?.trim();
@@ -7926,7 +5874,7 @@ function planSgCandidates(options) {
   const env = options.env ?? process.env;
   const platform = options.platform ?? process.platform;
   const arch = options.arch ?? process.arch;
-  const homeDir = options.homeDir ?? homedir();
+  const homeDir = options.homeDir ?? userHomeDir();
   return {
     afterPath: homebrewCandidates(platform),
     beforePath: [
@@ -7939,6 +5887,7 @@ function planSgCandidates(options) {
 }
 var HOMEBREW_PREFIXES;
 var init_sg_candidates = __esm(() => {
+  init_home_directory();
   init_install_script();
   init_sg_manifest();
   HOMEBREW_PREFIXES = {
@@ -8102,7 +6051,6 @@ var init_ast_grep = __esm(() => {
 });
 
 // packages/utils/src/classify-path-environment.ts
-import { homedir as homedir2 } from "node:os";
 import path4 from "node:path";
 function normalizeInputPath(absolutePath) {
   return absolutePath.replaceAll("\\", "/");
@@ -8130,7 +6078,7 @@ function classifyPathEnvironment(absolutePath) {
   if (normalizedPath.startsWith("/Users/") && (normalizedPath.includes("/Desktop/") || normalizedPath.endsWith("/Desktop") || normalizedPath.includes("/Documents/") || normalizedPath.endsWith("/Documents"))) {
     return "desktop-sync";
   }
-  const normalizedHome = normalizeInputPath(homedir2());
+  const normalizedHome = normalizeInputPath(userHomeDir());
   const desktopPath = normalizeInputPath(path4.join(normalizedHome, "Desktop"));
   const documentsPath = normalizeInputPath(path4.join(normalizedHome, "Documents"));
   if (isUnderPath(normalizedPath, desktopPath) || isUnderPath(normalizedPath, documentsPath)) {
@@ -8138,18 +6086,21 @@ function classifyPathEnvironment(absolutePath) {
   }
   return "unknown";
 }
-var init_classify_path_environment = () => {};
+var init_classify_path_environment = __esm(() => {
+  init_home_directory();
+});
 
 // packages/utils/src/command-executor/home-directory.ts
-import { homedir as homedir3 } from "node:os";
 function getHomeDirectory() {
-  return process.env.HOME || process.env.USERPROFILE || homedir3();
+  return process.env.HOME || process.env.USERPROFILE || userHomeDir();
 }
-var init_home_directory = () => {};
+var init_home_directory2 = __esm(() => {
+  init_home_directory();
+});
 
 // packages/utils/src/command-executor.ts
 var init_command_executor = __esm(() => {
-  init_home_directory();
+  init_home_directory2();
 });
 
 // packages/utils/src/git-worktree/index.ts
@@ -11506,7 +9457,7 @@ function getOpenCodeStorageDir() {
   return path5.join(getDataDir(), "opencode", "storage");
 }
 function getCacheDir() {
-  const preferredDir = process.env.XDG_CACHE_HOME ?? path5.join(os3.homedir(), ".cache");
+  const preferredDir = process.env.XDG_CACHE_HOME ?? path5.join(userHomeDir(), ".cache");
   return resolveWritableDirectory2(preferredDir, "opencode-cache");
 }
 function getOmoOpenCodeCacheDir() {
@@ -11516,6 +9467,7 @@ function getOpenCodeCacheDir() {
   return path5.join(getCacheDir(), "opencode");
 }
 var init_data_path = __esm(() => {
+  init_home_directory();
   init_src();
   init_plugin_identity();
 });
@@ -12008,7 +9960,6 @@ var init_migration2 = __esm(() => {
 
 // packages/omo-opencode/src/shared/opencode-config-dir.ts
 import { existsSync as existsSync5, realpathSync as realpathSync2 } from "node:fs";
-import { homedir as homedir5 } from "node:os";
 import { join as join6, posix, resolve, win32 } from "node:path";
 function isDevBuild(version) {
   if (!version)
@@ -12019,14 +9970,14 @@ function getTauriConfigDir(identifier) {
   const platform = process.platform;
   switch (platform) {
     case "darwin":
-      return join6(homedir5(), "Library", "Application Support", identifier);
+      return join6(userHomeDir(), "Library", "Application Support", identifier);
     case "win32": {
-      const appData = process.env.APPDATA || join6(homedir5(), "AppData", "Roaming");
+      const appData = process.env.APPDATA || join6(userHomeDir(), "AppData", "Roaming");
       return win32.join(appData, identifier);
     }
     case "linux":
     default: {
-      const xdgConfig = process.env.XDG_CONFIG_HOME || join6(homedir5(), ".config");
+      const xdgConfig = process.env.XDG_CONFIG_HOME || join6(userHomeDir(), ".config");
       return join6(xdgConfig, identifier);
     }
   }
@@ -12070,7 +10021,7 @@ function getWslLinuxHomeDir(windowsConfigRoot) {
 function getCliDefaultConfigDir() {
   const envXdgConfig = process.env.XDG_CONFIG_HOME?.trim();
   const shouldIgnoreWindowsXdg = envXdgConfig !== undefined && envXdgConfig.length > 0 && isWslEnvironment() && isWindowsUserConfigRoot(envXdgConfig);
-  const xdgConfig = shouldIgnoreWindowsXdg ? posix.join(getWslLinuxHomeDir(envXdgConfig) ?? "/home", ".config") : envXdgConfig || join6(homedir5(), ".config");
+  const xdgConfig = shouldIgnoreWindowsXdg ? posix.join(getWslLinuxHomeDir(envXdgConfig) ?? "/home", ".config") : envXdgConfig || join6(userHomeDir(), ".config");
   const configDir = isWslEnvironment() ? posix.join(xdgConfig, "opencode") : join6(xdgConfig, "opencode");
   return resolveConfigPath(configDir);
 }
@@ -12112,7 +10063,9 @@ function getOpenCodeConfigPaths(options) {
   };
 }
 var TAURI_APP_IDENTIFIER = "ai.opencode.desktop", TAURI_APP_IDENTIFIER_DEV = "ai.opencode.desktop.dev";
-var init_opencode_config_dir = () => {};
+var init_opencode_config_dir = __esm(() => {
+  init_home_directory();
+});
 
 // packages/omo-opencode/src/shared/opencode-plugin-sandbox.ts
 import {
@@ -67668,7 +65621,6 @@ function detectShellType(platform = process.platform, env = process.env) {
   }
   return platform === "win32" ? "cmd" : "unix";
 }
-var init_shell_env = () => {};
 
 // packages/omo-opencode/src/shared/system-directive.ts
 var init_system_directive = () => {};
@@ -70727,7 +68679,6 @@ var init_discovery_core = __esm(() => {
 // packages/claude-code-compat-core/src/features/claude-code-plugin-loader/discovery.ts
 var init_discovery = __esm(() => {
   init_discovery_core();
-  init_install_path_resolver();
   init_plugin_manifest();
 });
 
@@ -77790,7 +75741,7 @@ var init_task = __esm(() => {
     process_runner: _enum(["host", "child-process"]).default("host"),
     host_engine_policy: _enum(["upgrade", "fallback"]).default("upgrade"),
     host_idle_exit_ms: number2().int().positive().optional(),
-    host_shard_prewarm: _enum(["off", "first-turn", "session-start"]).default("first-turn"),
+    host_shard_prewarm: _enum(["off", "intent", "first-turn", "session-start"]).default("intent"),
     default_concurrency: number2().int().nonnegative().default(5),
     global_concurrency: number2().int().nonnegative().default(8),
     provider_concurrency: record(string2(), number2().int().nonnegative()).optional(),
@@ -77840,7 +75791,7 @@ var init_task = __esm(() => {
     process_runner: _enum(["host", "child-process"]).optional(),
     host_engine_policy: _enum(["upgrade", "fallback"]).optional(),
     host_idle_exit_ms: number2().int().positive().optional(),
-    host_shard_prewarm: _enum(["off", "first-turn", "session-start"]).optional(),
+    host_shard_prewarm: _enum(["off", "intent", "first-turn", "session-start"]).optional(),
     default_concurrency: number2().int().nonnegative().optional(),
     global_concurrency: number2().int().nonnegative().optional(),
     provider_concurrency: record(string2(), number2().int().nonnegative()).optional(),
@@ -77997,7 +75948,7 @@ var init_operator_alerts = __esm(() => {
 });
 
 // packages/omo-config-core/src/schema/config.ts
-var OmoOpenCodeHarnessConfigSchema, OmoDisabledSkillsSchema, OmoExcludedModelsSchema, OmoTypedHarnessConfigSchema, OmoConfigProfileSchema, OmoConfigSchema, OmoConfigLayerSchema;
+var OmoOpenCodeHarnessConfigSchema, OmoDisabledSkillsSchema, OmoEnabledSkillsSchema, OmoExcludedModelsSchema, OmoTypedHarnessConfigSchema, OmoConfigProfileSchema, OmoConfigSchema, OmoConfigLayerSchema;
 var init_config = __esm(() => {
   init_zod();
   init_agent();
@@ -78020,6 +75971,7 @@ var init_config = __esm(() => {
   init_operator_alerts();
   OmoOpenCodeHarnessConfigSchema = record(string2(), unknown());
   OmoDisabledSkillsSchema = array(string2());
+  OmoEnabledSkillsSchema = array(string2());
   OmoExcludedModelsSchema = array(string2());
   OmoTypedHarnessConfigSchema = object({
     provenance: OmoProvenanceSettingsSchema.optional(),
@@ -78041,6 +75993,7 @@ var init_config = __esm(() => {
     side_panel: OmoSidePanelSettingsLayerSchema.optional(),
     computer: OmoComputerSettingsLayerSchema.optional(),
     disabled_skills: OmoDisabledSkillsSchema.optional(),
+    enabled_skills: OmoEnabledSkillsSchema.optional(),
     keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
     exclude_models: OmoExcludedModelsSchema.optional()
   }).strict();
@@ -78064,6 +76017,7 @@ var init_config = __esm(() => {
     side_panel: OmoSidePanelSettingsLayerSchema.optional(),
     computer: OmoComputerSettingsLayerSchema.optional(),
     disabled_skills: OmoDisabledSkillsSchema.optional(),
+    enabled_skills: OmoEnabledSkillsSchema.optional(),
     keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
     exclude_models: OmoExcludedModelsSchema.optional(),
     "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
@@ -78092,6 +76046,7 @@ var init_config = __esm(() => {
     side_panel: OmoSidePanelSettingsSchema.optional(),
     computer: OmoComputerSettingsSchema.optional(),
     disabled_skills: OmoDisabledSkillsSchema.optional(),
+    enabled_skills: OmoEnabledSkillsSchema.optional(),
     keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
     exclude_models: OmoExcludedModelsSchema.optional(),
     "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
@@ -78123,6 +76078,7 @@ var init_config = __esm(() => {
     side_panel: OmoSidePanelSettingsLayerSchema.optional(),
     computer: OmoComputerSettingsLayerSchema.optional(),
     disabled_skills: OmoDisabledSkillsSchema.optional(),
+    enabled_skills: OmoEnabledSkillsSchema.optional(),
     keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
     exclude_models: OmoExcludedModelsSchema.optional(),
     "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
@@ -78279,6 +76235,29 @@ var init_schema = __esm(() => {
   init_computer();
 });
 
+// packages/omo-config-core/src/internal/jsonc-parse.ts
+function stripBom3(content) {
+  return content.charCodeAt(0) === 65279 ? content.slice(1) : content;
+}
+function parseJsoncSafe2(content) {
+  const errors = [];
+  const data = parse2(stripBom3(content), errors, {
+    allowTrailingComma: true,
+    disallowComments: false
+  });
+  return {
+    data: errors.length > 0 ? null : data,
+    errors: errors.map((e) => ({
+      message: printParseErrorCode(e.error),
+      offset: e.offset,
+      length: e.length
+    }))
+  };
+}
+var init_jsonc_parse = __esm(() => {
+  init_main();
+});
+
 // packages/omo-config-core/src/loader/types.ts
 import { existsSync as existsSync13, lstatSync as lstatSync2, readFileSync as readFileSync5, realpathSync as realpathSync5 } from "node:fs";
 var MERGED_OMO_CONFIG_PATH = "(merged omo config)", DEFAULT_READ_FILE_SYSTEM;
@@ -78289,6 +76268,70 @@ var init_types3 = __esm(() => {
     readFileSync: readFileSync5,
     realpathSync: realpathSync5
   };
+});
+
+// packages/omo-config-core/src/loader/agent-dir-only.ts
+import { join as join16, resolve as resolve3 } from "node:path";
+function envFlag(value) {
+  switch (value?.trim().toLowerCase()) {
+    case "1":
+    case "true":
+    case "yes":
+    case "on":
+      return true;
+    case "0":
+    case "false":
+    case "no":
+    case "off":
+      return false;
+    default:
+      return;
+  }
+}
+function explicitAgentDir(env = process.env) {
+  for (const name of AGENT_DIR_ENV_NAMES) {
+    const configured = env[name]?.trim();
+    if (configured)
+      return resolve3(configured);
+  }
+  return;
+}
+function resolveAgentDirOnly(options) {
+  const env = options.env ?? process.env;
+  for (const name of AGENT_DIR_ONLY_ENV_NAMES) {
+    const flag = envFlag(env[name]);
+    if (flag !== undefined)
+      return flag;
+  }
+  const agentDir = options.agentDir ?? explicitAgentDir(env);
+  if (agentDir === undefined)
+    return false;
+  const fileSystem = options.fileSystem ?? DEFAULT_READ_FILE_SYSTEM;
+  const file = [join16(agentDir, "settings.jsonc"), join16(agentDir, "settings.json")].find((path) => fileSystem.existsSync(path));
+  if (file === undefined)
+    return false;
+  let raw;
+  try {
+    raw = fileSystem.readFileSync(file, "utf-8");
+  } catch {
+    return false;
+  }
+  const parsed = parseJsoncSafe2(raw).data;
+  if (typeof parsed !== "object" || parsed === null)
+    return false;
+  const contextFiles = Reflect.get(parsed, "contextFiles");
+  return typeof contextFiles === "object" && contextFiles !== null && Reflect.get(contextFiles, "agentDirOnly") === true;
+}
+var AGENT_DIR_ENV_NAMES, AGENT_DIR_ONLY_ENV_NAMES;
+var init_agent_dir_only = __esm(() => {
+  init_jsonc_parse();
+  init_types3();
+  AGENT_DIR_ENV_NAMES = ["OMO_CODING_AGENT_DIR", "SENPI_CODING_AGENT_DIR", "PI_CODING_AGENT_DIR"];
+  AGENT_DIR_ONLY_ENV_NAMES = [
+    "OMO_CONTEXT_FILES_AGENT_DIR_ONLY",
+    "SENPI_CONTEXT_FILES_AGENT_DIR_ONLY",
+    "PI_CONTEXT_FILES_AGENT_DIR_ONLY"
+  ];
 });
 
 // packages/omo-config-core/src/loader/diagnostic-lines.ts
@@ -78709,23 +76752,26 @@ var init_posix_path = () => {};
 
 // packages/omo-config-core/src/loader/paths.ts
 import { userInfo } from "node:os";
-import { dirname as dirname4, join as join16, posix as posix2, resolve as resolve3 } from "node:path";
+import { dirname as dirname4, join as join17, posix as posix2, resolve as resolve4 } from "node:path";
 function resolveHomeDir(env = process.env) {
   const homeDir = env.HOME ?? env.USERPROFILE ?? process.cwd();
-  return homeDir.startsWith("/") ? posix2.resolve(homeDir) : toPosixPath(resolve3(homeDir));
+  return homeDir.startsWith("/") ? posix2.resolve(homeDir) : toPosixPath(resolve4(homeDir));
 }
 function resolveUserOmoConfigPath(env = process.env) {
-  return join16(resolveUserOmoConfigDirectory(env), "omo.jsonc");
+  return join17(resolveUserOmoConfigDirectory(env), "omo.jsonc");
 }
 function resolveUserOmoConfigDirectory(env = process.env) {
-  return join16(resolveHomeDir(env), ".omo");
+  const agentDir = explicitAgentDir(env);
+  if (agentDir !== undefined && resolveAgentDirOnly({ env, agentDir }))
+    return agentDir;
+  return join17(resolveHomeDir(env), ".omo");
 }
 function detectUserOmoJsonPath(env, fileSystem) {
   const configDir = resolveUserOmoConfigDirectory(env);
-  const jsoncPath = join16(configDir, "omo.jsonc");
+  const jsoncPath = join17(configDir, "omo.jsonc");
   if (fileSystem.existsSync(jsoncPath))
     return jsoncPath;
-  const jsonPath = join16(configDir, "omo.json");
+  const jsonPath = join17(configDir, "omo.json");
   return fileSystem.existsSync(jsonPath) ? jsonPath : jsoncPath;
 }
 function isSymlinkedProjectPath(path, fileSystem) {
@@ -78743,13 +76789,13 @@ function isLoadableProjectConfigFile(path, fileSystem) {
   return fileSystem.existsSync(path) && !isSymlinkedProjectPath(path, fileSystem);
 }
 function detectOmoJsonPath(dir, fileSystem) {
-  const omoDir = join16(dir, ".omo");
+  const omoDir = join17(dir, ".omo");
   if (isSymlinkedProjectPath(omoDir, fileSystem))
     return null;
-  const jsoncPath = join16(omoDir, "omo.jsonc");
+  const jsoncPath = join17(omoDir, "omo.jsonc");
   if (isLoadableProjectConfigFile(jsoncPath, fileSystem))
     return jsoncPath;
-  const jsonPath = join16(omoDir, "omo.json");
+  const jsonPath = join17(omoDir, "omo.json");
   return isLoadableProjectConfigFile(jsonPath, fileSystem) ? jsonPath : null;
 }
 function realpathOrSelf(path, fileSystem) {
@@ -78762,8 +76808,8 @@ function realpathOrSelf(path, fileSystem) {
   }
 }
 function findProjectConfigPathsFarthestFirst(cwd, homeDir, fileSystem, accountHomeDir = homeDir) {
-  const startDir = resolve3(cwd);
-  const boundaryDirs = [...new Set([resolve3(homeDir), resolve3(accountHomeDir)])];
+  const startDir = resolve4(cwd);
+  const boundaryDirs = [...new Set([resolve4(homeDir), resolve4(accountHomeDir)])];
   const realBoundaryDirs = new Set(boundaryDirs.map((path) => realpathOrSelf(path, fileSystem)));
   const nearestFirst = [];
   let currentDir = startDir;
@@ -78794,6 +76840,7 @@ function resolveOmoConfigPaths(options) {
 var MAX_PROJECT_CONFIG_DIRECTORY_DEPTH = 256, ACCOUNT_HOME_DIR;
 var init_paths = __esm(() => {
   init_posix_path();
+  init_agent_dir_only();
   init_types3();
   ACCOUNT_HOME_DIR = userInfo().homedir;
 });
@@ -78869,7 +76916,7 @@ var init_resolution = __esm(() => {
 });
 
 // packages/omo-config-core/src/loader/loader.ts
-function parseJsoncSafe2(content) {
+function parseJsoncSafe3(content) {
   const errors = [];
   const data = parse2(content.charCodeAt(0) === 65279 ? content.slice(1) : content, errors, {
     allowTrailingComma: true,
@@ -78908,7 +76955,7 @@ function readConfigSource(path, scope, fileSystem) {
       source: { exists: true, loaded: false, path, scope }
     };
   }
-  const parsed = parseJsoncSafe2(content);
+  const parsed = parseJsoncSafe3(content);
   if (parsed.errors.length > 0) {
     return {
       diagnostics: [
@@ -79046,6 +77093,7 @@ var init_loader2 = __esm(() => {
 
 // packages/omo-config-core/src/loader/index.ts
 var init_loader3 = __esm(() => {
+  init_agent_dir_only();
   init_diagnostic_lines();
   init_disabled_skills();
   init_loader2();
@@ -79269,29 +77317,6 @@ var init_types4 = __esm(() => {
   };
 });
 
-// packages/omo-config-core/src/internal/jsonc-parse.ts
-function stripBom3(content) {
-  return content.charCodeAt(0) === 65279 ? content.slice(1) : content;
-}
-function parseJsoncSafe3(content) {
-  const errors = [];
-  const data = parse2(stripBom3(content), errors, {
-    allowTrailingComma: true,
-    disallowComments: false
-  });
-  return {
-    data: errors.length > 0 ? null : data,
-    errors: errors.map((e) => ({
-      message: printParseErrorCode(e.error),
-      offset: e.offset,
-      length: e.length
-    }))
-  };
-}
-var init_jsonc_parse = __esm(() => {
-  init_main();
-});
-
 // packages/omo-config-core/src/writer/surgical-edit.ts
 function applyOmoConfigEdit(content, edit) {
   const fallback = formattedModify(content, edit);
@@ -79318,7 +77343,7 @@ function surgicalEditPreservingEol(content, edit) {
 `) : edited;
 }
 function parses(content) {
-  return parseJsoncSafe3(content).errors.length === 0;
+  return parseJsoncSafe2(content).errors.length === 0;
 }
 function surgicalEdit(content, edit) {
   const root = parseTree2(content);
@@ -79332,8 +77357,8 @@ function surgicalEdit(content, edit) {
   return insertMember(content, root, edit);
 }
 function sameData(surgical, fallback) {
-  const left = parseJsoncSafe3(surgical);
-  const right = parseJsoncSafe3(fallback);
+  const left = parseJsoncSafe2(surgical);
+  const right = parseJsoncSafe2(fallback);
   if (left.errors.length > 0 || right.errors.length > 0)
     return false;
   return JSON.stringify(left.data) === JSON.stringify(right.data);
@@ -79475,7 +77500,7 @@ var init_surgical_edit = __esm(() => {
 
 // packages/omo-config-core/src/writer/writer.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
-import { dirname as dirname5, join as join17, posix as posix3 } from "node:path";
+import { dirname as dirname5, join as join18, posix as posix3 } from "node:path";
 function backupSuffix() {
   return new Date().toISOString().replace(/[:.]/g, "-");
 }
@@ -79517,13 +77542,13 @@ function resolveWritePath(options) {
     const jsoncPath = resolveUserOmoConfigPath(options.env);
     if (fileSystem.existsSync(jsoncPath))
       return jsoncPath;
-    const jsonPath = join17(dirname5(jsoncPath), "omo.json");
+    const jsonPath = join18(dirname5(jsoncPath), "omo.json");
     return fileSystem.existsSync(jsonPath) ? jsonPath : jsoncPath;
   }
-  const jsoncPath = join17(options.projectDir ?? process.cwd(), ".omo", "omo.jsonc");
+  const jsoncPath = join18(options.projectDir ?? process.cwd(), ".omo", "omo.jsonc");
   if (fileSystem.existsSync(jsoncPath))
     return jsoncPath;
-  const jsonPath = join17(dirname5(jsoncPath), "omo.json");
+  const jsonPath = join18(dirname5(jsoncPath), "omo.json");
   return fileSystem.existsSync(jsonPath) ? jsonPath : jsoncPath;
 }
 function directoryPath(path) {
@@ -79570,7 +77595,7 @@ function assertProjectConfigDirectoryIsSafe(directory, fileSystem) {
   }
 }
 function assertJsoncCanBeModified(path, content) {
-  const parsed = parseJsoncSafe3(content);
+  const parsed = parseJsoncSafe2(content);
   if (parsed.errors.length === 0)
     return;
   const message = parsed.errors.map((error) => `${error.message} at offset ${error.offset}`).join(", ");
@@ -79858,9 +77883,9 @@ var init_types5 = __esm(() => {
 });
 
 // packages/omo-config-core/src/migration/commit.ts
-import { basename as basename2, dirname as dirname6, join as join18, resolve as resolve4 } from "node:path";
+import { basename as basename2, dirname as dirname6, join as join19, resolve as resolve5 } from "node:path";
 function parseDocument(path, content) {
-  const parsed = parseJsoncSafe3(content);
+  const parsed = parseJsoncSafe2(content);
   if (parsed.errors.length > 0 || !isPlainObject5(parsed.data)) {
     const detail = parsed.errors.map((error) => `${error.message} at ${error.offset}`).join(", ");
     throw new MigrationTransactionError(`Migration document at ${path} is not a JSONC object${detail === "" ? "" : `: ${detail}`}`);
@@ -79922,7 +77947,7 @@ function validateTarget(targetPath, document) {
 }
 function writerInput(targetPath, env) {
   const homeDir = resolveHomeDir(env);
-  const userDirectory = toPosixPath(join18(homeDir, ".omo"));
+  const userDirectory = toPosixPath(join19(homeDir, ".omo"));
   const fileName = basename2(targetPath);
   if (toPosixPath(dirname6(targetPath)) === userDirectory && (fileName === "omo.json" || fileName === "omo.jsonc")) {
     return { scope: "user" };
@@ -79933,7 +77958,7 @@ function writerInput(targetPath, env) {
   throw new MigrationTransactionError(`Migration target is not an omo config path: ${targetPath}`);
 }
 function sameResolvedPath(a, b) {
-  return toPosixPath(resolve4(a)) === toPosixPath(resolve4(b));
+  return toPosixPath(resolve5(a)) === toPosixPath(resolve5(b));
 }
 function prepareTargetWrite(input) {
   const targetCleanup = stripRetiredCodegraph(input.target);
@@ -80013,9 +78038,9 @@ var init_commit = __esm(() => {
 });
 
 // packages/omo-config-core/src/migration/journal.ts
-import { join as join19 } from "node:path";
+import { join as join20 } from "node:path";
 function migrationJournalPath(env) {
-  return toPosixPath(join19(resolveHomeDir(env), ".omo", ".migration-journal.json"));
+  return toPosixPath(join20(resolveHomeDir(env), ".omo", ".migration-journal.json"));
 }
 function isFileExistsError2(error) {
   return error instanceof Error && Reflect.get(error, "code") === "EEXIST";
@@ -80112,9 +78137,9 @@ var init_journal = __esm(() => {
 });
 
 // packages/omo-config-core/src/migration/lock.ts
-import { join as join20 } from "node:path";
+import { join as join21 } from "node:path";
 function migrationLockPath(env) {
-  return toPosixPath(join20(resolveHomeDir(env), ".omo", ".migration.lock"));
+  return toPosixPath(join21(resolveHomeDir(env), ".omo", ".migration.lock"));
 }
 function mutationGuardPath(env) {
   return `${migrationLockPath(env)}.guard`;
@@ -80191,7 +78216,7 @@ function releaseMutationGuard(input) {
 function acquireMigrationLock(input) {
   const leaseDurationMs = input.leaseDurationMs ?? DEFAULT_LEASE_DURATION_MS;
   const path = migrationLockPath(input.env);
-  input.fileSystem.mkdirSync(toPosixPath(join20(resolveHomeDir(input.env), ".omo")), { recursive: true });
+  input.fileSystem.mkdirSync(toPosixPath(join21(resolveHomeDir(input.env), ".omo")), { recursive: true });
   for (let attempt = 0;attempt < 3; attempt += 1) {
     const currentContent = leaseContent(input.process, input.clock, leaseDurationMs);
     try {
@@ -80336,7 +78361,7 @@ var init_recovery = __esm(() => {
 // packages/omo-config-core/src/migration/batch.ts
 import { dirname as dirname7, posix as posix4 } from "node:path";
 function parseSource(path, content) {
-  const parsed = parseJsoncSafe3(content);
+  const parsed = parseJsoncSafe2(content);
   if (parsed.errors.length > 0) {
     const detail = parsed.errors.map((error) => `${error.message} at ${error.offset}`).join(", ");
     throw new MigrationTransactionError(`Migration source at ${path} is invalid JSONC: ${detail}`);
@@ -80583,7 +78608,6 @@ var init_replace_tool_args = () => {};
 // packages/omo-opencode/src/shared/index.ts
 var init_shared = __esm(() => {
   init_model_normalization();
-  init_model_resolver2();
   init_model_resolution_pipeline();
   init_session_category_registry();
   init_model_string_parser2();
@@ -80615,7 +78639,6 @@ var init_shared = __esm(() => {
   init_write_file_atomically();
   init_agent_variant();
   init_session_cursor();
-  init_shell_env();
   init_system_directive();
   init_agent_tool_restrictions();
   init_model_requirements2();
@@ -80943,10 +78966,10 @@ function extractVersionFromPluginEntry(entry) {
 
 // packages/omo-opencode/src/cli/config-manager/add-plugin-to-opencode-config.ts
 import { existsSync as existsSync18, readdirSync as readdirSync5, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
-import { basename as basename3, dirname as dirname9, join as join21 } from "node:path";
+import { basename as basename3, dirname as dirname9, join as join22 } from "node:path";
 function detectConfigFormatInDir(configDir) {
-  const configJsonc = join21(configDir, "opencode.jsonc");
-  const configJson = join21(configDir, "opencode.json");
+  const configJsonc = join22(configDir, "opencode.jsonc");
+  const configJson = join22(configDir, "opencode.json");
   if (existsSync18(configJsonc)) {
     return { format: "jsonc", path: configJsonc };
   }
@@ -80962,10 +78985,10 @@ function getParentConfigDirForProfile(configDir) {
   return dirname9(parentDir);
 }
 function listProfileConfigDirs(rootConfigDir) {
-  const profilesDir = join21(rootConfigDir, "profiles");
+  const profilesDir = join22(rootConfigDir, "profiles");
   if (!existsSync18(profilesDir))
     return [];
-  return readdirSync5(profilesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => join21(profilesDir, entry.name)).filter((profileDir) => detectConfigFormatInDir(profileDir).format !== "none");
+  return readdirSync5(profilesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => join22(profilesDir, entry.name)).filter((profileDir) => detectConfigFormatInDir(profileDir).format !== "none");
 }
 function getConfigTargets() {
   const primaryConfigDir = getConfigDir();
@@ -82871,9 +80894,9 @@ var init_detect_current_config = __esm(() => {
 
 // packages/omo-opencode/src/cli/config-manager/bun-install.ts
 import { existsSync as existsSync22 } from "node:fs";
-import { join as join22 } from "node:path";
+import { join as join23 } from "node:path";
 function getDefaultWorkspaceDir() {
-  return join22(getOpenCodeCacheDir(), "packages");
+  return join23(getOpenCodeCacheDir(), "packages");
 }
 function readProcessOutput(stream) {
   if (!stream) {
@@ -82976,7 +80999,6 @@ var init_config_manager = __esm(() => {
   init_opencode_binary();
   init_detect_current_config();
   init_bun_install();
-  init_backup_config();
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/checker/bundled-version.ts
@@ -83015,9 +81037,9 @@ function extractChannel(version) {
 
 // packages/telemetry-core/src/day-claim.ts
 import { closeSync as closeSync3, mkdirSync as mkdirSync9, openSync as openSync3, readdirSync as readdirSync8, rmSync as rmSync4 } from "node:fs";
-import { join as join55 } from "node:path";
+import { join as join56 } from "node:path";
 function getTelemetryDayClaimFilePath(stateDir, dayUTC) {
-  return join55(stateDir, `${CLAIM_PREFIX}${dayUTC}${CLAIM_SUFFIX}`);
+  return join56(stateDir, `${CLAIM_PREFIX}${dayUTC}${CLAIM_SUFFIX}`);
 }
 function claimUtcDay(stateDir, dayUTC) {
   try {
@@ -83043,7 +81065,7 @@ function pruneSupersededClaims(stateDir, dayUTC) {
     if (!entry.startsWith(CLAIM_PREFIX) || !entry.endsWith(CLAIM_SUFFIX))
       continue;
     try {
-      rmSync4(join55(stateDir, entry), { force: true });
+      rmSync4(join56(stateDir, entry), { force: true });
     } catch {}
   }
 }
@@ -83052,20 +81074,20 @@ var init_day_claim = () => {};
 
 // packages/telemetry-core/src/activity-state.ts
 import { existsSync as existsSync25, mkdirSync as mkdirSync10, readFileSync as readFileSync12 } from "node:fs";
-import { basename as basename9, join as join56 } from "node:path";
+import { basename as basename9, join as join57 } from "node:path";
 function resolveTelemetryStateDir(product, options = {}) {
   const dataDir = resolveXdgDataDir(product.cacheDirName, {
     env: options.env,
     osProvider: options.osProvider
   });
-  const xdgStateDir = options.env?.XDG_DATA_HOME === undefined ? undefined : join56(options.env.XDG_DATA_HOME, product.cacheDirName);
+  const xdgStateDir = options.env?.XDG_DATA_HOME === undefined ? undefined : join57(options.env.XDG_DATA_HOME, product.cacheDirName);
   if (dataDir === xdgStateDir || xdgStateDir === undefined && basename9(dataDir) === product.cacheDirName) {
     return dataDir;
   }
-  return join56(dataDir, product.cacheDirName);
+  return join57(dataDir, product.cacheDirName);
 }
 function getTelemetryActivityStateFilePath(stateDir) {
-  return join56(stateDir, POSTHOG_ACTIVITY_STATE_FILE);
+  return join57(stateDir, POSTHOG_ACTIVITY_STATE_FILE);
 }
 function getDailyActiveCaptureState(input) {
   const dayUTC = getUtcDayString(input.now ?? new Date);
@@ -83146,9 +81168,9 @@ var init_consent_gated_fetch = () => {};
 
 // packages/telemetry-core/src/diagnostics.ts
 import { appendFileSync as appendFileSync2, existsSync as existsSync26, mkdirSync as mkdirSync11, readFileSync as readFileSync13 } from "node:fs";
-import { join as join57 } from "node:path";
+import { join as join58 } from "node:path";
 function getTelemetryDiagnosticsFilePath(diagnosticsDir) {
-  return join57(diagnosticsDir, DIAGNOSTICS_FILE_NAME);
+  return join58(diagnosticsDir, DIAGNOSTICS_FILE_NAME);
 }
 function writeTelemetryDiagnostic(input, options) {
   const now = options.now ?? new Date;
@@ -92978,9 +91000,9 @@ var init_events = () => {};
 // packages/telemetry-core/src/install-id.ts
 import { createHash as createHash6, randomBytes as randomBytes2 } from "node:crypto";
 import { mkdirSync as mkdirSync12, readFileSync as readFileSync14, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname19, join as join58 } from "node:path";
+import { dirname as dirname19, join as join59 } from "node:path";
 function getTelemetryInstallDistinctId(stateDir) {
-  return createHash6("sha256").update(readOrCreateInstallId(join58(stateDir, TELEMETRY_INSTALL_ID_FILE_NAME))).digest("hex");
+  return createHash6("sha256").update(readOrCreateInstallId(join59(stateDir, TELEMETRY_INSTALL_ID_FILE_NAME))).digest("hex");
 }
 function readOrCreateInstallId(path) {
   const persisted = readInstallId(path);
@@ -93067,7 +91089,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.86",
+    version: "5.1.88",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -93273,26 +91295,26 @@ var init_telemetry2 = __esm(() => {
 
 // packages/senpi-task/src/agent-home.ts
 import { existsSync as existsSync29 } from "node:fs";
-import { homedir as homedir10 } from "node:os";
-import { join as join63, resolve as resolve17 } from "node:path";
+import { join as join64, resolve as resolve18 } from "node:path";
 function resolveAgentHome(options) {
-  const { env, homeDir = homedir10(), exists = existsSync29 } = options;
-  for (const name of AGENT_DIR_ENV_NAMES) {
+  const { env, homeDir = userHomeDir(), exists = existsSync29 } = options;
+  for (const name of AGENT_DIR_ENV_NAMES2) {
     const configured = env[name]?.trim();
     if (configured)
-      return resolve17(configured);
+      return resolve18(configured);
   }
-  const brandedHome = join63(homeDir, ".omo");
-  const canonical = join63(brandedHome, "agent");
-  if (exists(join63(canonical, AGENT_HOME_SENTINEL)))
+  const brandedHome = join64(homeDir, ".omo");
+  const canonical = join64(brandedHome, "agent");
+  if (exists(join64(canonical, AGENT_HOME_SENTINEL)))
     return canonical;
-  if (exists(join63(brandedHome, AGENT_HOME_SENTINEL)))
+  if (exists(join64(brandedHome, AGENT_HOME_SENTINEL)))
     return brandedHome;
-  return join63(homeDir, ".senpi", "agent");
+  return join64(homeDir, ".senpi", "agent");
 }
-var AGENT_DIR_ENV_NAMES, AGENT_HOME_SENTINEL = "settings.json";
+var AGENT_DIR_ENV_NAMES2, AGENT_HOME_SENTINEL = "settings.json";
 var init_agent_home = __esm(() => {
-  AGENT_DIR_ENV_NAMES = ["OMO_CODING_AGENT_DIR", "SENPI_CODING_AGENT_DIR", "PI_CODING_AGENT_DIR"];
+  init_home_directory();
+  AGENT_DIR_ENV_NAMES2 = ["OMO_CODING_AGENT_DIR", "SENPI_CODING_AGENT_DIR", "PI_CODING_AGENT_DIR"];
 });
 
 // packages/omo-senpi/src/components/agent-home/resolve-agent-home.ts
@@ -93360,11 +91382,10 @@ var require_src = __commonJS(function(exports, module) {
 
 // packages/omo-opencode/src/hooks/auto-update-checker/constants.ts
 import * as path7 from "node:path";
-import * as os5 from "node:os";
 function getWindowsAppdataDir() {
   if (process.platform !== "win32")
     return null;
-  return process.env.APPDATA ?? path7.join(os5.homedir(), "AppData", "Roaming");
+  return process.env.APPDATA ?? path7.join(userHomeDir(), "AppData", "Roaming");
 }
 function getUserConfigDir() {
   return getOpenCodeConfigDir({ binary: "opencode" });
@@ -93377,6 +91398,7 @@ function getUserOpencodeConfigJsonc() {
 }
 var PACKAGE_NAME3, ACCEPTED_PACKAGE_NAMES2, NPM_REGISTRY_URL, NPM_FETCH_TIMEOUT = 5000, CACHE_ROOT_DIR, CACHE_DIR, VERSION_FILE, INSTALLED_PACKAGE_JSON, INSTALLED_PACKAGE_JSON_CANDIDATES;
 var init_constants5 = __esm(() => {
+  init_home_directory();
   init_data_path();
   init_opencode_config_dir();
   init_plugin_identity();
@@ -93391,7 +91413,6 @@ var init_constants5 = __esm(() => {
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/checker/config-paths.ts
-import * as os6 from "node:os";
 import * as path8 from "node:path";
 function getConfigPaths(directory) {
   const userConfigDir = getUserConfigDir();
@@ -93402,7 +91423,7 @@ function getConfigPaths(directory) {
     getUserOpencodeConfigJsonc()
   ];
   if (process.platform === "win32") {
-    const crossPlatformDir = path8.join(os6.homedir(), ".config");
+    const crossPlatformDir = path8.join(userHomeDir(), ".config");
     const appdataDir = getWindowsAppdataDir();
     if (appdataDir) {
       const alternateDir = userConfigDir === crossPlatformDir ? appdataDir : crossPlatformDir;
@@ -93419,6 +91440,7 @@ function getConfigPaths(directory) {
   return paths;
 }
 var init_config_paths = __esm(() => {
+  init_home_directory();
   init_constants5();
 });
 
@@ -93629,12 +91651,6 @@ var init_cached_version = __esm(() => {
   init_package_json_locator();
 });
 
-// packages/omo-opencode/src/hooks/auto-update-checker/checker/pinned-version-updater.ts
-var init_pinned_version_updater = __esm(() => {
-  init_logger2();
-  init_constants5();
-});
-
 // packages/omo-opencode/src/hooks/auto-update-checker/checker/latest-version.ts
 async function getLatestVersion(channel = "latest") {
   const controller = new AbortController;
@@ -93656,75 +91672,6 @@ async function getLatestVersion(channel = "latest") {
 }
 var init_latest_version = __esm(() => {
   init_constants5();
-});
-
-// packages/omo-opencode/src/hooks/auto-update-checker/checker/semver-compare.ts
-function parseSemver(version) {
-  const match = SEMVER_REGEX.exec(version.trim());
-  if (!match)
-    return null;
-  const [, major, minor, patch, prerelease] = match;
-  return {
-    core: [Number(major), Number(minor), Number(patch)],
-    prerelease: prerelease ? prerelease.split(".") : []
-  };
-}
-function comparePrerelease(a, b) {
-  if (a.length === 0 && b.length === 0)
-    return 0;
-  if (a.length === 0)
-    return 1;
-  if (b.length === 0)
-    return -1;
-  const length = Math.min(a.length, b.length);
-  for (let i = 0;i < length; i++) {
-    const idA = a[i] ?? "";
-    const idB = b[i] ?? "";
-    if (idA === idB)
-      continue;
-    const numA = /^\d+$/.test(idA);
-    const numB = /^\d+$/.test(idB);
-    if (numA && numB)
-      return Number(idA) < Number(idB) ? -1 : 1;
-    if (numA)
-      return -1;
-    if (numB)
-      return 1;
-    return idA < idB ? -1 : 1;
-  }
-  if (a.length === b.length)
-    return 0;
-  return a.length < b.length ? -1 : 1;
-}
-function compareSemverVersions(a, b) {
-  const parsedA = parseSemver(a);
-  const parsedB = parseSemver(b);
-  if (!parsedA || !parsedB)
-    return null;
-  for (let i = 0;i < 3; i++) {
-    const partA = parsedA.core[i] ?? 0;
-    const partB = parsedB.core[i] ?? 0;
-    if (partA !== partB)
-      return partA < partB ? -1 : 1;
-  }
-  return comparePrerelease(parsedA.prerelease, parsedB.prerelease);
-}
-function isStrictlyNewerVersion(currentVersion, latestVersion) {
-  return compareSemverVersions(currentVersion, latestVersion) === -1;
-}
-var SEMVER_REGEX;
-var init_semver_compare = __esm(() => {
-  SEMVER_REGEX = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
-});
-
-// packages/omo-opencode/src/hooks/auto-update-checker/checker/check-for-update.ts
-var init_check_for_update = __esm(() => {
-  init_logger2();
-  init_local_dev_path();
-  init_plugin_entry();
-  init_cached_version();
-  init_latest_version();
-  init_semver_compare();
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/checker/sync-package-json.ts
@@ -93842,76 +91789,6 @@ var init_sync_package_json = __esm(() => {
   EXACT_SEMVER_REGEX2 = /^\d+\.\d+\.\d+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
 });
 
-// packages/omo-opencode/src/hooks/auto-update-checker/checker/sandbox-refresh.ts
-function refreshMarkedSandbox(sandboxDir, cacheDir, pid) {
-  try {
-    releasePluginSandboxLease(sandboxDir, pid);
-    if (!isPluginSandboxMarkedStale(sandboxDir))
-      return;
-    if (hasOtherLivePluginSandboxLease(sandboxDir, pid)) {
-      markPluginSandboxStale(sandboxDir, cacheDir, "another OpenCode window was still open", pid);
-      log2(`[auto-update-checker] Another OpenCode process still runs from ${sandboxDir}; the last one to exit refreshes it`);
-      return;
-    }
-    const removed = removePluginSandbox(sandboxDir, cacheDir);
-    log2(removed ? `[auto-update-checker] Removed stale OpenCode plugin sandbox on exit: ${sandboxDir}` : `[auto-update-checker] OpenCode plugin sandbox already gone: ${sandboxDir}`);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    log2(`[auto-update-checker] Failed to remove OpenCode plugin sandbox ${sandboxDir}: ${message}`);
-    try {
-      markPluginSandboxStale(sandboxDir, cacheDir, `could not remove it: ${message}`, pid);
-    } catch (markError) {
-      log2(`[auto-update-checker] Could not record the failed refresh of ${sandboxDir}:`, markError);
-    }
-  }
-}
-function trackPluginSandbox(sandboxDir, deps = {}) {
-  const cacheDir = deps.cacheDir ?? getOpenCodeCacheDir();
-  if (!isPluginSandboxDir(sandboxDir, cacheDir))
-    return false;
-  if (trackedSandboxDirs.has(sandboxDir))
-    return true;
-  trackedSandboxDirs.add(sandboxDir);
-  const pid = deps.pid ?? process.pid;
-  try {
-    acquirePluginSandboxLease(sandboxDir, pid);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    log2(`[auto-update-checker] Could not lease OpenCode plugin sandbox ${sandboxDir}: ${message}`);
-  }
-  const onExit = deps.onExit ?? ((callback) => process.once("exit", callback));
-  onExit(() => refreshMarkedSandbox(sandboxDir, cacheDir, pid));
-  return true;
-}
-function scheduleOpenCodeSandboxRefreshOnExit(sandboxDir, deps = {}) {
-  const cacheDir = deps.cacheDir ?? getOpenCodeCacheDir();
-  if (!isPluginSandboxDir(sandboxDir, cacheDir)) {
-    log2(`[auto-update-checker] Not an OpenCode plugin sandbox, leaving it alone: ${sandboxDir}`);
-    return null;
-  }
-  const pid = deps.pid ?? process.pid;
-  let unapplied;
-  try {
-    unapplied = describeUnappliedPluginSandboxRefresh(sandboxDir, pid);
-    markPluginSandboxStale(sandboxDir, cacheDir, "", pid);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    log2(`[auto-update-checker] Could not request a refresh of OpenCode plugin sandbox ${sandboxDir}: ${message}`);
-    return `could not request it: ${message}`;
-  }
-  trackPluginSandbox(sandboxDir, { ...deps, cacheDir });
-  log2(`[auto-update-checker] Scheduled OpenCode plugin sandbox refresh on exit: ${sandboxDir}`);
-  return unapplied;
-}
-var trackedSandboxDirs;
-var init_sandbox_refresh = __esm(() => {
-  init_logger2();
-  init_data_path();
-  init_opencode_plugin_sandbox();
-  init_package_json_locator();
-  trackedSandboxDirs = new Set;
-});
-
 // packages/omo-opencode/src/hooks/auto-update-checker/checker.ts
 var init_checker = __esm(() => {
   init_local_dev_path();
@@ -93919,12 +91796,8 @@ var init_checker = __esm(() => {
   init_plugin_entry();
   init_cached_version();
   init_bundled_version();
-  init_pinned_version_updater();
   init_latest_version();
-  init_check_for_update();
   init_sync_package_json();
-  init_semver_compare();
-  init_sandbox_refresh();
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/cache.ts
@@ -94047,6 +91920,156 @@ var init_cache = __esm(() => {
   init_logger2();
 });
 
+// packages/omo-opencode/src/hooks/auto-update-checker/checker/module-hosting-workspace.ts
+import { basename as basename12, dirname as dirname36 } from "node:path";
+import { fileURLToPath as fileURLToPath5 } from "node:url";
+function findModuleHostingWorkspace(moduleUrl) {
+  const packageJsonPath = findPackageJsonUp(dirname36(fileURLToPath5(moduleUrl)));
+  if (!packageJsonPath)
+    return null;
+  const nodeModulesDir = dirname36(dirname36(packageJsonPath));
+  if (basename12(nodeModulesDir) !== NODE_MODULES)
+    return null;
+  const owner = dirname36(nodeModulesDir);
+  if (basename12(owner) === PACKAGE_NAME3 && basename12(dirname36(owner)) === NODE_MODULES)
+    return dirname36(dirname36(owner));
+  return owner;
+}
+var NODE_MODULES = "node_modules";
+var init_module_hosting_workspace = __esm(() => {
+  init_constants5();
+  init_package_json_locator();
+});
+
+// packages/omo-opencode/src/hooks/auto-update-checker/checker/sandbox-refresh.ts
+function refreshMarkedSandbox(sandboxDir, cacheDir, pid) {
+  try {
+    releasePluginSandboxLease(sandboxDir, pid);
+    if (!isPluginSandboxMarkedStale(sandboxDir))
+      return;
+    if (hasOtherLivePluginSandboxLease(sandboxDir, pid)) {
+      markPluginSandboxStale(sandboxDir, cacheDir, "another OpenCode window was still open", pid);
+      log2(`[auto-update-checker] Another OpenCode process still runs from ${sandboxDir}; the last one to exit refreshes it`);
+      return;
+    }
+    const removed = removePluginSandbox(sandboxDir, cacheDir);
+    log2(removed ? `[auto-update-checker] Removed stale OpenCode plugin sandbox on exit: ${sandboxDir}` : `[auto-update-checker] OpenCode plugin sandbox already gone: ${sandboxDir}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log2(`[auto-update-checker] Failed to remove OpenCode plugin sandbox ${sandboxDir}: ${message}`);
+    try {
+      markPluginSandboxStale(sandboxDir, cacheDir, `could not remove it: ${message}`, pid);
+    } catch (markError) {
+      log2(`[auto-update-checker] Could not record the failed refresh of ${sandboxDir}:`, markError);
+    }
+  }
+}
+function trackPluginSandbox(sandboxDir, deps = {}) {
+  const cacheDir = deps.cacheDir ?? getOpenCodeCacheDir();
+  if (!isPluginSandboxDir(sandboxDir, cacheDir))
+    return false;
+  if (trackedSandboxDirs.has(sandboxDir))
+    return true;
+  trackedSandboxDirs.add(sandboxDir);
+  const pid = deps.pid ?? process.pid;
+  try {
+    acquirePluginSandboxLease(sandboxDir, pid);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log2(`[auto-update-checker] Could not lease OpenCode plugin sandbox ${sandboxDir}: ${message}`);
+  }
+  const onExit = deps.onExit ?? ((callback) => process.once("exit", callback));
+  onExit(() => refreshMarkedSandbox(sandboxDir, cacheDir, pid));
+  return true;
+}
+function scheduleOpenCodeSandboxRefreshOnExit(sandboxDir, deps = {}) {
+  const cacheDir = deps.cacheDir ?? getOpenCodeCacheDir();
+  if (!isPluginSandboxDir(sandboxDir, cacheDir)) {
+    log2(`[auto-update-checker] Not an OpenCode plugin sandbox, leaving it alone: ${sandboxDir}`);
+    return null;
+  }
+  const pid = deps.pid ?? process.pid;
+  let unapplied;
+  try {
+    unapplied = describeUnappliedPluginSandboxRefresh(sandboxDir, pid);
+    markPluginSandboxStale(sandboxDir, cacheDir, "", pid);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log2(`[auto-update-checker] Could not request a refresh of OpenCode plugin sandbox ${sandboxDir}: ${message}`);
+    return `could not request it: ${message}`;
+  }
+  trackPluginSandbox(sandboxDir, { ...deps, cacheDir });
+  log2(`[auto-update-checker] Scheduled OpenCode plugin sandbox refresh on exit: ${sandboxDir}`);
+  return unapplied;
+}
+var trackedSandboxDirs;
+var init_sandbox_refresh = __esm(() => {
+  init_logger2();
+  init_data_path();
+  init_opencode_plugin_sandbox();
+  init_module_hosting_workspace();
+  trackedSandboxDirs = new Set;
+});
+
+// packages/omo-opencode/src/hooks/auto-update-checker/checker/semver-compare.ts
+function parseSemver(version) {
+  const match = SEMVER_REGEX.exec(version.trim());
+  if (!match)
+    return null;
+  const [, major, minor, patch, prerelease] = match;
+  return {
+    core: [Number(major), Number(minor), Number(patch)],
+    prerelease: prerelease ? prerelease.split(".") : []
+  };
+}
+function comparePrerelease(a, b) {
+  if (a.length === 0 && b.length === 0)
+    return 0;
+  if (a.length === 0)
+    return 1;
+  if (b.length === 0)
+    return -1;
+  const length = Math.min(a.length, b.length);
+  for (let i = 0;i < length; i++) {
+    const idA = a[i] ?? "";
+    const idB = b[i] ?? "";
+    if (idA === idB)
+      continue;
+    const numA = /^\d+$/.test(idA);
+    const numB = /^\d+$/.test(idB);
+    if (numA && numB)
+      return Number(idA) < Number(idB) ? -1 : 1;
+    if (numA)
+      return -1;
+    if (numB)
+      return 1;
+    return idA < idB ? -1 : 1;
+  }
+  if (a.length === b.length)
+    return 0;
+  return a.length < b.length ? -1 : 1;
+}
+function compareSemverVersions(a, b) {
+  const parsedA = parseSemver(a);
+  const parsedB = parseSemver(b);
+  if (!parsedA || !parsedB)
+    return null;
+  for (let i = 0;i < 3; i++) {
+    const partA = parsedA.core[i] ?? 0;
+    const partB = parsedB.core[i] ?? 0;
+    if (partA !== partB)
+      return partA < partB ? -1 : 1;
+  }
+  return comparePrerelease(parsedA.prerelease, parsedB.prerelease);
+}
+function isStrictlyNewerVersion(currentVersion, latestVersion) {
+  return compareSemverVersions(currentVersion, latestVersion) === -1;
+}
+var SEMVER_REGEX;
+var init_semver_compare = __esm(() => {
+  SEMVER_REGEX = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+});
+
 // packages/omo-opencode/src/hooks/auto-update-checker/hook/ignore-toast-error.ts
 function ignoreToastError(error) {
   if (!(error instanceof Error)) {
@@ -94084,19 +92107,10 @@ var init_update_toasts = __esm(() => {
 
 // packages/omo-opencode/src/hooks/auto-update-checker/hook/background-update-check.ts
 import { existsSync as existsSync49 } from "node:fs";
-import { dirname as dirname36, join as join87 } from "node:path";
-import { fileURLToPath as fileURLToPath5 } from "node:url";
+import { join as join89 } from "node:path";
 function defaultGetModuleHostingWorkspace() {
   try {
-    const currentDir = dirname36(fileURLToPath5(import.meta.url));
-    const pkgJsonPath = findPackageJsonUp(currentDir);
-    if (!pkgJsonPath)
-      return null;
-    const pkgDir = dirname36(pkgJsonPath);
-    const nodeModulesDir = dirname36(pkgDir);
-    if (nodeModulesDir.split(/[\\/]/).pop() !== "node_modules")
-      return null;
-    return dirname36(nodeModulesDir);
+    return findModuleHostingWorkspace(import.meta.url);
   } catch (error) {
     if (error instanceof Error) {
       return null;
@@ -94238,13 +92252,13 @@ var init_background_update_check = __esm(() => {
   init_cache();
   init_constants5();
   init_checker();
-  init_package_json_locator();
+  init_module_hosting_workspace();
   init_sandbox_refresh();
   init_semver_compare();
   init_update_toasts();
   defaultDeps4 = {
     existsSync: existsSync49,
-    join: join87,
+    join: join89,
     runBunInstallWithDetails,
     log: log2,
     getOpenCodeCacheDir,
@@ -94312,7 +92326,6 @@ var init_hook = __esm(() => {
 // packages/omo-opencode/src/hooks/auto-update-checker/index.ts
 var init_auto_update_checker = __esm(() => {
   init_hook();
-  init_checker();
   init_cache();
 });
 
@@ -94668,14 +92681,14 @@ import {
   chmodSync as chmodSync8,
   closeSync as closeSync6,
   lstatSync as lstatSync8,
-  mkdirSync as mkdirSync21,
+  mkdirSync as mkdirSync20,
   openSync as openSync6,
   readFileSync as readFileSync45,
   renameSync as renameSync10,
   rmSync as rmSync10,
-  writeFileSync as writeFileSync18
+  writeFileSync as writeFileSync17
 } from "node:fs";
-import { dirname as dirname50, join as join121 } from "node:path";
+import { dirname as dirname50, join as join123 } from "node:path";
 var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecure = (detail, cause) => {
   throw new LocalApiError("insecure_state_dir", detail, {
     ...cause === undefined ? {} : { insecure_cause: cause }
@@ -94699,8 +92712,8 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, checkPosixAccess = (stateDir) => {
   const uid = currentUid();
   privateEntry(stateDir, "dir", uid);
-  privateEntry(join121(stateDir, SOCKET_FILE), "socket", uid);
-  privateEntry(join121(stateDir, TOKEN_FILE), "file", uid);
+  privateEntry(join123(stateDir, SOCKET_FILE), "socket", uid);
+  privateEntry(join123(stateDir, TOKEN_FILE), "file", uid);
 }, posixSecureFile = async (path, kind) => {
   const uid = currentUid();
   privateEntry(path, kind, uid, false);
@@ -94709,7 +92722,7 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, readToken = (stateDir) => {
   let value;
   try {
-    value = readFileSync45(join121(stateDir, TOKEN_FILE), "utf8");
+    value = readFileSync45(join123(stateDir, TOKEN_FILE), "utf8");
   } catch (error) {
     if (isMissing(error))
       return insecure("the token is missing");
@@ -97594,7 +95607,7 @@ var init_client_open = __esm(() => {
 // packages/device-service-core/src/local-api/transport.ts
 import { lstatSync as lstatSync9, readFileSync as readFileSync46, unlinkSync as unlinkSync11 } from "node:fs";
 import { createConnection, createServer as createServer4 } from "node:net";
-import { join as join122 } from "node:path";
+import { join as join124 } from "node:path";
 var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -97627,7 +95640,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
     }
   };
 }, readEndpointPort = (stateDir) => {
-  const parsed = JSON.parse(readFileSync46(join122(stateDir, ENDPOINT_FILE), "utf8"));
+  const parsed = JSON.parse(readFileSync46(join124(stateDir, ENDPOINT_FILE), "utf8"));
   const port = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "port") : undefined;
   if (typeof port !== "number" || !Number.isInteger(port) || port < 1 || port > 65535)
     throw new LocalApiError("insecure_state_dir", "endpoint.json holds no port");
@@ -97635,7 +95648,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
 }, connectLocal = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection({ path: join122(stateDir, SOCKET_FILE) }) : createConnection({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection({ path: join124(stateDir, SOCKET_FILE) }) : createConnection({ host: "127.0.0.1", port });
   socket.once("error", reject);
   socket.once("connect", () => {
     socket.off("error", reject);
@@ -97668,7 +95681,7 @@ var init_client4 = __esm(() => {
 
 // packages/device-service-core/src/background-transport.ts
 import { createConnection as createConnection2 } from "node:net";
-import { join as join123 } from "node:path";
+import { join as join125 } from "node:path";
 var wrap2 = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -97703,7 +95716,7 @@ var wrap2 = (socket, endpoint) => {
 }, connectLocalBackground = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection2({ path: join123(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection2({ path: join125(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
   socket.unref();
   socket.once("error", reject);
   socket.once("connect", () => {
@@ -98200,17 +96213,21 @@ var init_version2 = __esm(() => {
 
 // packages/device-service-core/src/state-dir.ts
 import { readFileSync as readFileSync47, statSync as statSync10 } from "node:fs";
-import { homedir as homedir36 } from "node:os";
-import { dirname as dirname51, join as join124, posix as posix17, win32 as win3212 } from "node:path";
+import { dirname as dirname51, join as join126, posix as posix17, win32 as win3212 } from "node:path";
 function defaultStateDir(platform, env, home) {
   if (platform !== "win32")
-    return join124(home, ".omo", "device-service");
-  const localAppData = env.LOCALAPPDATA ?? join124(home, "AppData", "Local");
-  return join124(localAppData, "OmO", "device-service");
+    return home === undefined ? undefined : join126(home, ".omo", "device-service");
+  const given = nonEmpty(env.LOCALAPPDATA);
+  const localAppData = (given !== undefined && isAbsoluteOn(platform, given) ? given : undefined) ?? (home === undefined ? undefined : join126(home, "AppData", "Local"));
+  return localAppData === undefined ? undefined : join126(localAppData, "OmO", "device-service");
+}
+function envHome(platform, env) {
+  const home = nonEmpty(platform === "win32" ? env.USERPROFILE : env.HOME);
+  return home !== undefined && isAbsoluteOn(platform, home) ? home : undefined;
 }
 function discoveredStateDir(platform, defaultDir) {
   try {
-    const parsed = JSON.parse(readFileSync47(join124(dirname51(defaultDir), LOCATION_FILE), "utf8"));
+    const parsed = JSON.parse(readFileSync47(join126(dirname51(defaultDir), LOCATION_FILE), "utf8"));
     if (typeof parsed !== "object" || parsed === null || !("v" in parsed) || !("state_dir" in parsed))
       return;
     const { v, state_dir: stateDir } = parsed;
@@ -98221,15 +96238,22 @@ function discoveredStateDir(platform, defaultDir) {
     return;
   }
 }
-function deviceServiceStateDir(platform = process.platform, env = process.env, home = homedir36()) {
+function deviceServiceStateDir(platform = process.platform, env = process.env, home = envHome(platform, env) ?? userHomeDir()) {
+  return deviceServiceStateDirIn(platform, env, home) ?? join126(home, ".omo", "device-service");
+}
+function deviceServiceStateDirIn(platform, env, home) {
   const explicit = env[DEVICE_SERVICE_STATE_DIR_ENV];
   if (explicit !== undefined && explicit !== "" && isAbsoluteOn(platform, explicit))
     return explicit;
-  const defaultDir = defaultStateDir(platform, env, home);
+  const defaultDir = defaultStateDir(platform, env, home ?? envHome(platform, env));
+  if (defaultDir === undefined)
+    return;
   return discoveredStateDir(platform, defaultDir) ?? defaultDir;
 }
-var DEVICE_SERVICE_STATE_DIR_ENV = "OMO_DEVICE_SERVICE_STATE_DIR", LOCATION_FILE = "device-service.location.json", isAbsoluteOn = (platform, path) => (platform === "win32" ? win3212 : posix17).isAbsolute(path);
-var init_state_dir = () => {};
+var DEVICE_SERVICE_STATE_DIR_ENV = "OMO_DEVICE_SERVICE_STATE_DIR", LOCATION_FILE = "device-service.location.json", isAbsoluteOn = (platform, path) => (platform === "win32" ? win3212 : posix17).isAbsolute(path), nonEmpty = (value) => value === undefined || value === "" ? undefined : value;
+var init_state_dir = __esm(() => {
+  init_home_directory();
+});
 
 // packages/device-service-core/src/engine-endpoint.ts
 async function engineEndpointOf(client, device) {
@@ -98268,7 +96292,7 @@ var init_protocol = __esm(() => {
 });
 
 // packages/device-service-core/src/device-service.ts
-import { join as join125 } from "node:path";
+import { join as join127 } from "node:path";
 import { randomBytes as randomBytes10 } from "node:crypto";
 function sendToEndpoint(client, device, endpoint, rpc, locate, timers, waitMs) {
   return followDelegatedCommand(client, device, timers, (commandId) => {
@@ -98314,7 +96338,7 @@ function followDelegatedCommand(client, device, timers, send, waitMs = ENDPOINT_
   });
 }
 function deviceServiceEndpointPath(stateDir, platform = process.platform) {
-  return join125(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
+  return join127(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
 }
 async function connectDeviceService(options) {
   const stateDir = options.stateDir ?? deviceServiceStateDir();
@@ -98779,6 +96803,7 @@ var init_errors5 = __esm(() => {
     "scope_denied",
     "name_conflict",
     "not_resumable",
+    "target_retired",
     "orphaned",
     "foreign_live_owner",
     "no_active_turn",
@@ -98811,7 +96836,9 @@ var init_errors5 = __esm(() => {
     "device_offline",
     "relay_requires_paid_plan",
     "alias_taken",
-    "gateway_schema_too_new"
+    "gateway_schema_too_new",
+    "not_creator",
+    "metadata_too_large"
   ];
   CODE_SET = new Set(THREAD_ERROR_CODES);
 });
@@ -98844,6 +96871,9 @@ var init_codes = __esm(() => {
     ["handle_lost", { code: "not_found", details: { kind: "handle" } }]
   ]);
 });
+
+// packages/omo-senpi/src/components/process-account.ts
+var init_process_account = () => {};
 
 // packages/omo-senpi/src/components/remote/connection-of.ts
 var lenders;
@@ -98883,7 +96913,7 @@ var init_result = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/thread/remote/outcome.ts
-var READ_UNCERTAIN, UNANSWERED, NOT_SIGNED_IN, ENGINE_NOT_READY;
+var READ_UNCERTAIN, UNANSWERED, LOST_ANSWER, NOT_SIGNED_IN, ENGINE_NOT_READY;
 var init_outcome = __esm(() => {
   init_errors5();
   init_result();
@@ -98909,11 +96939,13 @@ var init_outcome = __esm(() => {
     "request_timeout",
     "handshake_timeout",
     "attach_failed",
-    "reply_lost",
-    "delivered_unconfirmed",
     "host_not_answering",
     "peer_not_found",
-    "engine_stale",
+    "engine_stale"
+  ]);
+  LOST_ANSWER = new Set([
+    "delivered_unconfirmed",
+    "reply_lost",
     ...Object.entries(READ_UNCERTAIN).filter(([, answer]) => answer === "retry").map(([reason]) => reason)
   ]);
   NOT_SIGNED_IN = new Set(["sign_in_required", "signed_out"]);
@@ -99009,6 +97041,12 @@ var init_attach = __esm(() => {
   init_resolve();
   init_seams();
   DIALOG_KINDS = new Set(["select", "confirm", "input", "editor", "question"]);
+});
+// packages/omo-senpi/src/components/remote/device-connection.ts
+var init_device_connection = __esm(() => {
+  init_device_service2();
+  init_codes();
+  init_deadlines();
 });
 
 // packages/omo-senpi/src/components/thread/address/refusals.ts
@@ -104732,6 +102770,9 @@ var init_create_params = __esm(() => {
       additionalProperties: false,
       description: "Create a new git worktree for the new thread and start the thread in it, on the device the thread is created on: from the repository at cwd (the caller's folder when cwd is unset; required with device), on a new branch, in OmO's worktrees folder on that device. The result's thread.worktree names its path, branch and base commit. A folder that is not a git repository, a branch that exists, a path that exists, no disk space or no permission each refuse the create with a typed code and details.reason; nothing is opened then. Only for a new thread."
     })),
+    metadata: Optional(Unknown({
+      description: "One JSON value stored with the new thread and shown by thread_read (tool.thread_read() in an eval cell); omo never reads it. At most 4096 bytes as JSON; a larger value is refused metadata_too_large and nothing is created. Only for a new thread."
+    })),
     fork_from: Optional(String2({
       description: "Durable id of an existing thread to fork. The engine does not fork on open yet (#13031), so this is refused with unsupported (details.reason fork_unsupported) and nothing is created; create a thread and hand it the context with thread_send (tool.thread_send() in an eval cell) instead."
     })),
@@ -104779,6 +102820,10 @@ var init_params = __esm(() => {
     ]), {
       minItems: 1,
       description: "Thread states to list: opening (not yet ready for controls), running, idle, inactive (no engine holds it) or archived; the default lists every state but archived."
+    })),
+    children_of: Optional(String2({
+      minLength: 1,
+      description: "List only the threads this thread opened (a row's created_by.thread). Each listed row names its opener as created_by."
     })),
     idempotency_key: IdempotencyKey
   });
@@ -104831,6 +102876,19 @@ var init_params = __esm(() => {
     thread: SelfOrThread,
     idempotency_key: IdempotencyKey,
     all_scope: AllScope,
+    role: Optional(String2({
+      minLength: 1,
+      maxLength: 200,
+      description: "The role or seat the thread held, when a takeover retires it; a send to the retired thread is refused naming it."
+    })),
+    successor: Optional(String2({
+      minLength: 1,
+      maxLength: 200,
+      description: "The thread that holds the role now; a send to the retired thread is refused pointing at it."
+    })),
+    mine: Optional(Boolean2({
+      description: "Close only a thread this session opened (its created_by); any other is refused not_creator and nothing is closed."
+    })),
     force: Optional(Boolean2({
       description: "Close even when the thread has messages it has not read yet; they are dropped and listed in dropped_deliveries."
     })),
@@ -108969,7 +107027,7 @@ var init_codec = __esm(() => {
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/error.mjs
-var init_error2 = () => {};
+var init_error = () => {};
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_default.mjs
 var init_from_default2 = __esm(() => {
@@ -108981,7 +107039,7 @@ var init_from_default2 = __esm(() => {
 var init_from_array8 = __esm(() => {
   init_types11();
   init_from_type15();
-  init_error2();
+  init_error();
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_bigint.mjs
@@ -109023,7 +107081,7 @@ var init_from_intersect10 = __esm(() => {
 });
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_never.mjs
 var init_from_never = __esm(() => {
-  init_error2();
+  init_error();
 });
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_number.mjs
 var init_from_number2 = __esm(() => {
@@ -109040,14 +107098,14 @@ var init_from_object10 = __esm(() => {
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_record.mjs
 var init_from_record6 = __esm(() => {
   init_types11();
-  init_error2();
+  init_error();
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_ref.mjs
 var init_from_ref5 = __esm(() => {
   init_guard2();
   init_from_type15();
-  init_error2();
+  init_error();
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_string.mjs
@@ -109059,7 +107117,7 @@ var init_from_template_literal4 = __esm(() => {
   init_type3();
   init_template_literal3();
   init_from_type15();
-  init_error2();
+  init_error();
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/from_tuple.mjs
@@ -109103,7 +107161,7 @@ var init_create3 = __esm(() => {
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/create/index.mjs
 var init_create4 = __esm(() => {
-  init_error2();
+  init_error();
   init_create3();
 });
 
@@ -109213,7 +107271,7 @@ var init_delta = __esm(() => {
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/repair/error.mjs
-var init_error3 = () => {};
+var init_error2 = () => {};
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/repair/from_array.mjs
 var init_from_array9 = __esm(() => {
@@ -109223,7 +107281,7 @@ var init_from_array9 = __esm(() => {
   init_create4();
   init_hash3();
   init_from_type16();
-  init_error3();
+  init_error2();
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/repair/from_enum.mjs
@@ -109261,7 +107319,7 @@ var init_from_record7 = __esm(() => {
 var init_from_ref6 = __esm(() => {
   init_guard2();
   init_from_type16();
-  init_error3();
+  init_error2();
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/repair/from_template_literal.mjs
@@ -109320,7 +107378,7 @@ var init_from_type16 = __esm(() => {
   init_from_tuple10();
   init_from_union12();
   init_from_unknown();
-  init_error3();
+  init_error2();
 });
 
 // node_modules/.bun/typebox@1.3.34/node_modules/typebox/build/value/repair/repair.mjs
@@ -109535,6 +107593,11 @@ var init_wait_settled = __esm(() => {
 // packages/omo-senpi/src/components/thread/initial-skills.ts
 var init_initial_skills = () => {};
 
+// packages/omo-senpi/src/components/thread/opened-by.ts
+var init_opened_by = __esm(() => {
+  init_initial_skills();
+});
+
 // packages/omo-senpi/src/components/thread/worktree/failures.ts
 var init_failures = __esm(() => {
   init_errors5();
@@ -109546,14 +107609,20 @@ var init_open_reply = __esm(() => {
   init_outcome();
   init_failures();
 });
-// packages/omo-senpi/src/components/thread/worktree/remote-worktree.ts
-var init_remote_worktree = __esm(() => {
+
+// packages/omo-senpi/src/components/thread/remote/far-request.ts
+var init_far_request = __esm(() => {
   init_close_ladder();
   init_open_reply();
   init_port();
   init_errors5();
   init_outcome();
   init_remote_ops();
+});
+// packages/omo-senpi/src/components/thread/worktree/remote-worktree.ts
+var init_remote_worktree = __esm(() => {
+  init_errors5();
+  init_far_request();
   init_failures();
 });
 
@@ -109572,7 +107641,7 @@ var init_session_host = __esm(() => {
 var init_relay_session_host = __esm(() => {
   init_ports();
   init_errors5();
-  init_initial_skills();
+  init_opened_by();
   init_outcome();
   init_remote_ops();
   init_device();
@@ -109610,6 +107679,9 @@ var init_hash_args = () => {};
 
 // packages/omo-senpi/src/components/thread/gateway/provenance-resolver.ts
 var init_provenance_resolver = () => {};
+
+// packages/omo-senpi/src/components/thread/gateway/adapter.ts
+var init_adapter = () => {};
 // packages/omo-senpi/src/components/thread/gateway/constants.ts
 var QUEUED_TTL_MS, ROOT_LIFETIME_MS, TARGET_MAX_BYTES, STEER_RESERVE_BYTES, GATEWAY_RECEIPT_RETENTION_MS, DELIVERY_RETENTION_MS, RETENTION_SWEEP_INTERVAL_MS;
 var init_constants6 = __esm(() => {
@@ -109629,8 +107701,11 @@ var init_provenance2 = __esm(() => {
 // packages/omo-senpi/src/components/thread/remote/find-session.ts
 var NO_FIND_SESSION;
 var init_find_session = __esm(() => {
+  init_call_deadline();
   init_errors5();
   init_outcome();
+  init_session_state();
+  init_ports();
   init_remote_ops();
   NO_FIND_SESSION = new Set([
     "method_unclassified",
@@ -109641,12 +107716,20 @@ var init_find_session = __esm(() => {
   ]);
 });
 
+// packages/omo-senpi/src/components/thread/remote/prompt-delivery-id.ts
+var init_prompt_delivery_id = () => {};
+
 // packages/omo-senpi/src/components/thread/remote/reopen-parked.ts
 var init_reopen_parked = __esm(() => {
   init_device();
   init_relay_session_host();
   init_errors5();
   init_find_session();
+});
+
+// packages/omo-senpi/src/components/thread/retired-failure.ts
+var init_retired_failure = __esm(() => {
+  init_errors5();
 });
 
 // packages/omo-senpi/src/components/thread/remote/receipt.ts
@@ -109660,6 +107743,7 @@ var ADMIT_UNSUPPORTED, WAITS;
 var init_relay_transport = __esm(() => {
   init_ports();
   init_errors5();
+  init_adapter();
   init_hash_args();
   init_provenance2();
   init_result();
@@ -109667,7 +107751,9 @@ var init_relay_transport = __esm(() => {
   init_device();
   init_outcome();
   init_find_session();
+  init_prompt_delivery_id();
   init_reopen_parked();
+  init_retired_failure();
   init_call_deadline();
   init_receipt();
   ADMIT_UNSUPPORTED = new Set([
@@ -109716,6 +107802,7 @@ var init_sessions = __esm(() => {
   init_send_transcript();
   NO_SESSION = new Set(["unknown_session", "session_not_found"]);
 });
+
 // packages/omo-senpi/src/components/remote/unknown-device.ts
 var init_unknown_device = __esm(() => {
   init_codes();
@@ -109729,6 +107816,7 @@ var init_client5 = __esm(() => {
   init_attach();
   init_codes();
   init_deadlines();
+  init_device_connection();
   init_follow();
   init_resolve();
   init_seams();
@@ -109738,6 +107826,7 @@ var init_client5 = __esm(() => {
 
 // packages/omo-senpi/src/components/remote/factories.ts
 var init_factories = __esm(() => {
+  init_process_account();
   init_client5();
 });
 
@@ -109843,6 +107932,7 @@ var init_local_service = __esm(() => {
 
 // packages/omo-senpi/src/components/remote/port/thread-runtime.ts
 var init_thread_runtime = __esm(() => {
+  init_process_account();
   init_factories();
   init_sessions_port();
 });
@@ -109862,8 +107952,2049 @@ var init_remote = __esm(() => {
   init_thread_runtime();
 });
 
-// packages/omo-opencode/src/cli/cli-program.ts
-init_commander();
+// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/error.js
+class CommanderError extends Error {
+  constructor(exitCode, code, message) {
+    super(message);
+    Error.captureStackTrace(this, this.constructor);
+    this.name = this.constructor.name;
+    this.code = code;
+    this.exitCode = exitCode;
+    this.nestedError = undefined;
+  }
+}
+
+class InvalidArgumentError extends CommanderError {
+  constructor(message) {
+    super(1, "commander.invalidArgument", message);
+    Error.captureStackTrace(this, this.constructor);
+    this.name = this.constructor.name;
+  }
+}
+
+// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/argument.js
+class Argument {
+  constructor(name, description) {
+    this.description = description || "";
+    this.variadic = false;
+    this.parseArg = undefined;
+    this.defaultValue = undefined;
+    this.defaultValueDescription = undefined;
+    this.argChoices = undefined;
+    switch (name[0]) {
+      case "<":
+        this.required = true;
+        this._name = name.slice(1, -1);
+        break;
+      case "[":
+        this.required = false;
+        this._name = name.slice(1, -1);
+        break;
+      default:
+        this.required = true;
+        this._name = name;
+        break;
+    }
+    if (this._name.endsWith("...")) {
+      this.variadic = true;
+      this._name = this._name.slice(0, -3);
+    }
+  }
+  name() {
+    return this._name;
+  }
+  _collectValue(value, previous) {
+    if (previous === this.defaultValue || !Array.isArray(previous)) {
+      return [value];
+    }
+    previous.push(value);
+    return previous;
+  }
+  default(value, description) {
+    this.defaultValue = value;
+    this.defaultValueDescription = description;
+    return this;
+  }
+  argParser(fn) {
+    this.parseArg = fn;
+    return this;
+  }
+  choices(values) {
+    this.argChoices = values.slice();
+    this.parseArg = (arg, previous) => {
+      if (!this.argChoices.includes(arg)) {
+        throw new InvalidArgumentError(`Allowed choices are ${this.argChoices.join(", ")}.`);
+      }
+      if (this.variadic) {
+        return this._collectValue(arg, previous);
+      }
+      return arg;
+    };
+    return this;
+  }
+  argRequired() {
+    this.required = true;
+    return this;
+  }
+  argOptional() {
+    this.required = false;
+    return this;
+  }
+}
+function humanReadableArgName(arg) {
+  const nameOutput = arg.name() + (arg.variadic === true ? "..." : "");
+  return arg.required ? "<" + nameOutput + ">" : "[" + nameOutput + "]";
+}
+
+// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/command.js
+import { EventEmitter } from "node:events";
+import childProcess from "node:child_process";
+import path from "node:path";
+import fs from "node:fs";
+import process2 from "node:process";
+import { stripVTControlCharacters as stripVTControlCharacters2 } from "node:util";
+
+// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/help.js
+import { stripVTControlCharacters } from "node:util";
+
+class Help {
+  constructor() {
+    this.helpWidth = undefined;
+    this.minWidthToWrap = 40;
+    this.sortSubcommands = false;
+    this.sortOptions = false;
+    this.showGlobalOptions = false;
+  }
+  prepareContext(contextOptions) {
+    this.helpWidth = this.helpWidth ?? contextOptions.helpWidth ?? 80;
+  }
+  visibleCommands(cmd) {
+    const visibleCommands = cmd.commands.filter((cmd) => !cmd._hidden);
+    const helpCommand = cmd._getHelpCommand();
+    if (helpCommand && !helpCommand._hidden) {
+      visibleCommands.push(helpCommand);
+    }
+    if (this.sortSubcommands) {
+      visibleCommands.sort((a, b) => {
+        return a.name().localeCompare(b.name());
+      });
+    }
+    return visibleCommands;
+  }
+  compareOptions(a, b) {
+    const getSortKey = (option) => {
+      return option.short ? option.short.replace(/^-/, "") : option.long.replace(/^--/, "");
+    };
+    return getSortKey(a).localeCompare(getSortKey(b));
+  }
+  visibleOptions(cmd) {
+    const visibleOptions = cmd.options.filter((option) => !option.hidden);
+    const helpOption = cmd._getHelpOption();
+    if (helpOption && !helpOption.hidden) {
+      const removeShort = helpOption.short && cmd._findOption(helpOption.short);
+      const removeLong = helpOption.long && cmd._findOption(helpOption.long);
+      if (!removeShort && !removeLong) {
+        visibleOptions.push(helpOption);
+      } else if (helpOption.long && !removeLong) {
+        visibleOptions.push(cmd.createOption(helpOption.long, helpOption.description));
+      } else if (helpOption.short && !removeShort) {
+        visibleOptions.push(cmd.createOption(helpOption.short, helpOption.description));
+      }
+    }
+    if (this.sortOptions) {
+      visibleOptions.sort(this.compareOptions);
+    }
+    return visibleOptions;
+  }
+  visibleGlobalOptions(cmd) {
+    if (!this.showGlobalOptions)
+      return [];
+    const globalOptions = [];
+    for (let ancestorCmd = cmd.parent;ancestorCmd; ancestorCmd = ancestorCmd.parent) {
+      const visibleOptions = ancestorCmd.options.filter((option) => !option.hidden);
+      globalOptions.push(...visibleOptions);
+    }
+    if (this.sortOptions) {
+      globalOptions.sort(this.compareOptions);
+    }
+    return globalOptions;
+  }
+  visibleArguments(cmd) {
+    if (cmd._argsDescription) {
+      cmd.registeredArguments.forEach((argument) => {
+        argument.description = argument.description || cmd._argsDescription[argument.name()] || "";
+      });
+    }
+    if (cmd.registeredArguments.find((argument) => argument.description)) {
+      return cmd.registeredArguments;
+    }
+    return [];
+  }
+  subcommandTerm(cmd) {
+    const args = cmd.registeredArguments.map((arg) => humanReadableArgName(arg)).join(" ");
+    return cmd._name + (cmd._aliases[0] ? "|" + cmd._aliases[0] : "") + (cmd.options.length ? " [options]" : "") + (args ? " " + args : "");
+  }
+  optionTerm(option) {
+    return option.flags;
+  }
+  argumentTerm(argument) {
+    return argument.name();
+  }
+  longestSubcommandTermLength(cmd, helper) {
+    return helper.visibleCommands(cmd).reduce((max, command) => {
+      return Math.max(max, this.displayWidth(helper.styleSubcommandTerm(helper.subcommandTerm(command))));
+    }, 0);
+  }
+  longestOptionTermLength(cmd, helper) {
+    return helper.visibleOptions(cmd).reduce((max, option) => {
+      return Math.max(max, this.displayWidth(helper.styleOptionTerm(helper.optionTerm(option))));
+    }, 0);
+  }
+  longestGlobalOptionTermLength(cmd, helper) {
+    return helper.visibleGlobalOptions(cmd).reduce((max, option) => {
+      return Math.max(max, this.displayWidth(helper.styleOptionTerm(helper.optionTerm(option))));
+    }, 0);
+  }
+  longestArgumentTermLength(cmd, helper) {
+    return helper.visibleArguments(cmd).reduce((max, argument) => {
+      return Math.max(max, this.displayWidth(helper.styleArgumentTerm(helper.argumentTerm(argument))));
+    }, 0);
+  }
+  commandUsage(cmd) {
+    let cmdName = cmd._name;
+    if (cmd._aliases[0]) {
+      cmdName = cmdName + "|" + cmd._aliases[0];
+    }
+    let ancestorCmdNames = "";
+    for (let ancestorCmd = cmd.parent;ancestorCmd; ancestorCmd = ancestorCmd.parent) {
+      ancestorCmdNames = ancestorCmd.name() + " " + ancestorCmdNames;
+    }
+    return ancestorCmdNames + cmdName + " " + cmd.usage();
+  }
+  commandDescription(cmd) {
+    return cmd.description();
+  }
+  subcommandDescription(cmd) {
+    return cmd.summary() || cmd.description();
+  }
+  optionDescription(option) {
+    const extraInfo = [];
+    if (option.argChoices) {
+      extraInfo.push(`choices: ${option.argChoices.map((choice) => JSON.stringify(choice)).join(", ")}`);
+    }
+    if (option.defaultValue !== undefined) {
+      const showDefault = option.required || option.optional || option.isBoolean() && typeof option.defaultValue === "boolean";
+      if (showDefault) {
+        extraInfo.push(`default: ${option.defaultValueDescription || JSON.stringify(option.defaultValue)}`);
+      }
+    }
+    if (option.presetArg !== undefined && option.optional) {
+      extraInfo.push(`preset: ${JSON.stringify(option.presetArg)}`);
+    }
+    if (option.envVar !== undefined) {
+      extraInfo.push(`env: ${option.envVar}`);
+    }
+    if (extraInfo.length > 0) {
+      const extraDescription = `(${extraInfo.join(", ")})`;
+      if (option.description) {
+        return `${option.description} ${extraDescription}`;
+      }
+      return extraDescription;
+    }
+    return option.description;
+  }
+  argumentDescription(argument) {
+    const extraInfo = [];
+    if (argument.argChoices) {
+      extraInfo.push(`choices: ${argument.argChoices.map((choice) => JSON.stringify(choice)).join(", ")}`);
+    }
+    if (argument.defaultValue !== undefined) {
+      extraInfo.push(`default: ${argument.defaultValueDescription || JSON.stringify(argument.defaultValue)}`);
+    }
+    if (extraInfo.length > 0) {
+      const extraDescription = `(${extraInfo.join(", ")})`;
+      if (argument.description) {
+        return `${argument.description} ${extraDescription}`;
+      }
+      return extraDescription;
+    }
+    return argument.description;
+  }
+  formatItemList(heading, items, helper) {
+    if (items.length === 0)
+      return [];
+    return [helper.styleTitle(heading), ...items, ""];
+  }
+  groupItems(unsortedItems, visibleItems, getGroup) {
+    const result = new Map;
+    unsortedItems.forEach((item) => {
+      const group = getGroup(item);
+      if (!result.has(group))
+        result.set(group, []);
+    });
+    visibleItems.forEach((item) => {
+      const group = getGroup(item);
+      if (!result.has(group)) {
+        result.set(group, []);
+      }
+      result.get(group).push(item);
+    });
+    return result;
+  }
+  formatHelp(cmd, helper) {
+    const termWidth = helper.padWidth(cmd, helper);
+    const helpWidth = helper.helpWidth ?? 80;
+    function callFormatItem(term, description) {
+      return helper.formatItem(term, termWidth, description, helper);
+    }
+    let output = [
+      `${helper.styleTitle("Usage:")} ${helper.styleUsage(helper.commandUsage(cmd))}`,
+      ""
+    ];
+    const commandDescription = helper.commandDescription(cmd);
+    if (commandDescription.length > 0) {
+      output = output.concat([
+        helper.boxWrap(helper.styleCommandDescription(commandDescription), helpWidth),
+        ""
+      ]);
+    }
+    const argumentList = helper.visibleArguments(cmd).map((argument) => {
+      return callFormatItem(helper.styleArgumentTerm(helper.argumentTerm(argument)), helper.styleArgumentDescription(helper.argumentDescription(argument)));
+    });
+    output = output.concat(this.formatItemList("Arguments:", argumentList, helper));
+    const optionGroups = this.groupItems(cmd.options, helper.visibleOptions(cmd), (option) => option.helpGroupHeading ?? "Options:");
+    optionGroups.forEach((options, group) => {
+      const optionList = options.map((option) => {
+        return callFormatItem(helper.styleOptionTerm(helper.optionTerm(option)), helper.styleOptionDescription(helper.optionDescription(option)));
+      });
+      output = output.concat(this.formatItemList(group, optionList, helper));
+    });
+    if (helper.showGlobalOptions) {
+      const globalOptionList = helper.visibleGlobalOptions(cmd).map((option) => {
+        return callFormatItem(helper.styleOptionTerm(helper.optionTerm(option)), helper.styleOptionDescription(helper.optionDescription(option)));
+      });
+      output = output.concat(this.formatItemList("Global Options:", globalOptionList, helper));
+    }
+    const commandGroups = this.groupItems(cmd.commands, helper.visibleCommands(cmd), (sub) => sub.helpGroup() || "Commands:");
+    commandGroups.forEach((commands, group) => {
+      const commandList = commands.map((sub) => {
+        return callFormatItem(helper.styleSubcommandTerm(helper.subcommandTerm(sub)), helper.styleSubcommandDescription(helper.subcommandDescription(sub)));
+      });
+      output = output.concat(this.formatItemList(group, commandList, helper));
+    });
+    return output.join(`
+`);
+  }
+  displayWidth(str) {
+    return stripVTControlCharacters(str).length;
+  }
+  styleTitle(str) {
+    return str;
+  }
+  styleUsage(str) {
+    return str.split(" ").map((word) => {
+      if (word === "[options]")
+        return this.styleOptionText(word);
+      if (word === "[command]")
+        return this.styleSubcommandText(word);
+      if (word[0] === "[" || word[0] === "<")
+        return this.styleArgumentText(word);
+      return this.styleCommandText(word);
+    }).join(" ");
+  }
+  styleCommandDescription(str) {
+    return this.styleDescriptionText(str);
+  }
+  styleOptionDescription(str) {
+    return this.styleDescriptionText(str);
+  }
+  styleSubcommandDescription(str) {
+    return this.styleDescriptionText(str);
+  }
+  styleArgumentDescription(str) {
+    return this.styleDescriptionText(str);
+  }
+  styleDescriptionText(str) {
+    return str;
+  }
+  styleOptionTerm(str) {
+    return this.styleOptionText(str);
+  }
+  styleSubcommandTerm(str) {
+    return str.split(" ").map((word) => {
+      if (word === "[options]")
+        return this.styleOptionText(word);
+      if (word[0] === "[" || word[0] === "<")
+        return this.styleArgumentText(word);
+      return this.styleSubcommandText(word);
+    }).join(" ");
+  }
+  styleArgumentTerm(str) {
+    return this.styleArgumentText(str);
+  }
+  styleOptionText(str) {
+    return str;
+  }
+  styleArgumentText(str) {
+    return str;
+  }
+  styleSubcommandText(str) {
+    return str;
+  }
+  styleCommandText(str) {
+    return str;
+  }
+  padWidth(cmd, helper) {
+    return Math.max(helper.longestOptionTermLength(cmd, helper), helper.longestGlobalOptionTermLength(cmd, helper), helper.longestSubcommandTermLength(cmd, helper), helper.longestArgumentTermLength(cmd, helper));
+  }
+  preformatted(str) {
+    return /\n[^\S\r\n]/.test(str);
+  }
+  formatItem(term, termWidth, description, helper) {
+    const itemIndent = 2;
+    const itemIndentStr = " ".repeat(itemIndent);
+    if (!description)
+      return itemIndentStr + term;
+    const paddedTerm = term.padEnd(termWidth + term.length - helper.displayWidth(term));
+    const spacerWidth = 2;
+    const helpWidth = this.helpWidth ?? 80;
+    const remainingWidth = helpWidth - termWidth - spacerWidth - itemIndent;
+    let formattedDescription;
+    if (remainingWidth < this.minWidthToWrap || helper.preformatted(description)) {
+      formattedDescription = description;
+    } else {
+      const wrappedDescription = helper.boxWrap(description, remainingWidth);
+      formattedDescription = wrappedDescription.replace(/\n/g, `
+` + " ".repeat(termWidth + spacerWidth));
+    }
+    return itemIndentStr + paddedTerm + " ".repeat(spacerWidth) + formattedDescription.replace(/\n/g, `
+${itemIndentStr}`);
+  }
+  boxWrap(str, width) {
+    if (width < this.minWidthToWrap)
+      return str;
+    const rawLines = str.split(/\r\n|\n/);
+    const chunkPattern = /[\s]*[^\s]+/g;
+    const wrappedLines = [];
+    rawLines.forEach((line) => {
+      const chunks = line.match(chunkPattern);
+      if (chunks === null) {
+        wrappedLines.push("");
+        return;
+      }
+      let sumChunks = [chunks.shift()];
+      let sumWidth = this.displayWidth(sumChunks[0]);
+      chunks.forEach((chunk) => {
+        const visibleWidth = this.displayWidth(chunk);
+        if (sumWidth + visibleWidth <= width) {
+          sumChunks.push(chunk);
+          sumWidth += visibleWidth;
+          return;
+        }
+        wrappedLines.push(sumChunks.join(""));
+        const nextChunk = chunk.trimStart();
+        sumChunks = [nextChunk];
+        sumWidth = this.displayWidth(nextChunk);
+      });
+      wrappedLines.push(sumChunks.join(""));
+    });
+    return wrappedLines.join(`
+`);
+  }
+}
+
+// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/option.js
+class Option {
+  constructor(flags, description) {
+    this.flags = flags;
+    this.description = description || "";
+    this.required = flags.includes("<");
+    this.optional = flags.includes("[");
+    this.variadic = /\w\.\.\.[>\]]$/.test(flags);
+    this.mandatory = false;
+    const optionFlags = splitOptionFlags(flags);
+    this.short = optionFlags.shortFlag;
+    this.long = optionFlags.longFlag;
+    this.negate = false;
+    if (this.long) {
+      this.negate = this.long.startsWith("--no-");
+    }
+    this.defaultValue = undefined;
+    this.defaultValueDescription = undefined;
+    this.presetArg = undefined;
+    this.envVar = undefined;
+    this.parseArg = undefined;
+    this.hidden = false;
+    this.argChoices = undefined;
+    this.conflictsWith = [];
+    this.implied = undefined;
+    this.helpGroupHeading = undefined;
+  }
+  default(value, description) {
+    this.defaultValue = value;
+    this.defaultValueDescription = description;
+    return this;
+  }
+  preset(arg) {
+    this.presetArg = arg;
+    return this;
+  }
+  conflicts(names) {
+    this.conflictsWith = this.conflictsWith.concat(names);
+    return this;
+  }
+  implies(impliedOptionValues) {
+    let newImplied = impliedOptionValues;
+    if (typeof impliedOptionValues === "string") {
+      newImplied = { [impliedOptionValues]: true };
+    }
+    this.implied = Object.assign(this.implied || {}, newImplied);
+    return this;
+  }
+  env(name) {
+    this.envVar = name;
+    return this;
+  }
+  argParser(fn) {
+    this.parseArg = fn;
+    return this;
+  }
+  makeOptionMandatory(mandatory = true) {
+    this.mandatory = !!mandatory;
+    return this;
+  }
+  hideHelp(hide = true) {
+    this.hidden = !!hide;
+    return this;
+  }
+  _collectValue(value, previous) {
+    if (previous === this.defaultValue || !Array.isArray(previous)) {
+      return [value];
+    }
+    previous.push(value);
+    return previous;
+  }
+  choices(values) {
+    this.argChoices = values.slice();
+    this.parseArg = (arg, previous) => {
+      if (!this.argChoices.includes(arg)) {
+        throw new InvalidArgumentError(`Allowed choices are ${this.argChoices.join(", ")}.`);
+      }
+      if (this.variadic) {
+        return this._collectValue(arg, previous);
+      }
+      return arg;
+    };
+    return this;
+  }
+  name() {
+    if (this.long) {
+      return this.long.replace(/^--/, "");
+    }
+    return this.short.replace(/^-/, "");
+  }
+  attributeName() {
+    if (this.negate) {
+      return camelcase(this.name().replace(/^no-/, ""));
+    }
+    return camelcase(this.name());
+  }
+  helpGroup(heading) {
+    this.helpGroupHeading = heading;
+    return this;
+  }
+  is(arg) {
+    return this.short === arg || this.long === arg;
+  }
+  isBoolean() {
+    return !this.required && !this.optional && !this.negate;
+  }
+}
+
+class DualOptions {
+  constructor(options) {
+    this.positiveOptions = new Map;
+    this.negativeOptions = new Map;
+    this.dualOptions = new Set;
+    options.forEach((option) => {
+      if (option.negate) {
+        this.negativeOptions.set(option.attributeName(), option);
+      } else {
+        this.positiveOptions.set(option.attributeName(), option);
+      }
+    });
+    this.negativeOptions.forEach((value, key) => {
+      if (this.positiveOptions.has(key)) {
+        this.dualOptions.add(key);
+      }
+    });
+  }
+  valueFromOption(value, option) {
+    const optionKey = option.attributeName();
+    if (!this.dualOptions.has(optionKey))
+      return true;
+    const preset = this.negativeOptions.get(optionKey).presetArg;
+    const negativeValue = preset !== undefined ? preset : false;
+    return option.negate === (negativeValue === value);
+  }
+}
+function camelcase(str) {
+  return str.split("-").reduce((str, word) => {
+    return str + word[0].toUpperCase() + word.slice(1);
+  });
+}
+function splitOptionFlags(flags) {
+  let shortFlag;
+  let longFlag;
+  const shortFlagExp = /^-[^-]$/;
+  const longFlagExp = /^--[^-]/;
+  const flagParts = flags.split(/[ |,]+/).concat("guard");
+  if (shortFlagExp.test(flagParts[0]))
+    shortFlag = flagParts.shift();
+  if (longFlagExp.test(flagParts[0]))
+    longFlag = flagParts.shift();
+  if (!shortFlag && shortFlagExp.test(flagParts[0]))
+    shortFlag = flagParts.shift();
+  if (!shortFlag && longFlagExp.test(flagParts[0])) {
+    shortFlag = longFlag;
+    longFlag = flagParts.shift();
+  }
+  if (flagParts[0].startsWith("-")) {
+    const unsupportedFlag = flagParts[0];
+    const baseError = `option creation failed due to '${unsupportedFlag}' in option flags '${flags}'`;
+    if (/^-[^-][^-]/.test(unsupportedFlag))
+      throw new Error(`${baseError}
+- a short flag is a single dash and a single character
+  - either use a single dash and a single character (for a short flag)
+  - or use a double dash for a long option (and can have two, like '--ws, --workspace')`);
+    if (shortFlagExp.test(unsupportedFlag))
+      throw new Error(`${baseError}
+- too many short flags`);
+    if (longFlagExp.test(unsupportedFlag))
+      throw new Error(`${baseError}
+- too many long flags`);
+    throw new Error(`${baseError}
+- unrecognised flag format`);
+  }
+  if (shortFlag === undefined && longFlag === undefined)
+    throw new Error(`option creation failed due to no flags found in '${flags}'.`);
+  return { shortFlag, longFlag };
+}
+
+// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/suggestSimilar.js
+var maxDistance = 3;
+function editDistance(a, b) {
+  if (Math.abs(a.length - b.length) > maxDistance)
+    return Math.max(a.length, b.length);
+  const d = [];
+  for (let i = 0;i <= a.length; i++) {
+    d[i] = [i];
+  }
+  for (let j = 0;j <= b.length; j++) {
+    d[0][j] = j;
+  }
+  for (let j = 1;j <= b.length; j++) {
+    for (let i = 1;i <= a.length; i++) {
+      let cost;
+      if (a[i - 1] === b[j - 1]) {
+        cost = 0;
+      } else {
+        cost = 1;
+      }
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[a.length][b.length];
+}
+function suggestSimilar(word, candidates) {
+  if (!candidates || candidates.length === 0)
+    return "";
+  candidates = Array.from(new Set(candidates));
+  const searchingOptions = word.startsWith("--");
+  if (searchingOptions) {
+    word = word.slice(2);
+    candidates = candidates.map((candidate) => candidate.slice(2));
+  }
+  let similar = [];
+  let bestDistance = maxDistance;
+  const minSimilarity = 0.4;
+  candidates.forEach((candidate) => {
+    if (candidate.length <= 1)
+      return;
+    const distance = editDistance(word, candidate);
+    const length = Math.max(word.length, candidate.length);
+    const similarity = (length - distance) / length;
+    if (similarity > minSimilarity) {
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        similar = [candidate];
+      } else if (distance === bestDistance) {
+        similar.push(candidate);
+      }
+    }
+  });
+  similar.sort((a, b) => a.localeCompare(b));
+  if (searchingOptions) {
+    similar = similar.map((candidate) => `--${candidate}`);
+  }
+  if (similar.length > 1) {
+    return `
+(Did you mean one of ${similar.join(", ")}?)`;
+  }
+  if (similar.length === 1) {
+    return `
+(Did you mean ${similar[0]}?)`;
+  }
+  return "";
+}
+
+// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/command.js
+class Command extends EventEmitter {
+  constructor(name) {
+    super();
+    this.commands = [];
+    this.options = [];
+    this.parent = null;
+    this._allowUnknownOption = false;
+    this._allowExcessArguments = false;
+    this.registeredArguments = [];
+    this._args = this.registeredArguments;
+    this.args = [];
+    this.rawArgs = [];
+    this.processedArgs = [];
+    this._scriptPath = null;
+    this._name = name || "";
+    this._optionValues = {};
+    this._optionValueSources = {};
+    this._storeOptionsAsProperties = false;
+    this._actionHandler = null;
+    this._executableHandler = false;
+    this._executableFile = null;
+    this._executableDir = null;
+    this._defaultCommandName = null;
+    this._exitCallback = null;
+    this._aliases = [];
+    this._combineFlagAndOptionalValue = true;
+    this._description = "";
+    this._summary = "";
+    this._argsDescription = undefined;
+    this._enablePositionalOptions = false;
+    this._passThroughOptions = false;
+    this._lifeCycleHooks = {};
+    this._showHelpAfterError = false;
+    this._showSuggestionAfterError = true;
+    this._savedState = null;
+    this._outputConfiguration = {
+      writeOut: (str) => process2.stdout.write(str),
+      writeErr: (str) => process2.stderr.write(str),
+      outputError: (str, write) => write(str),
+      getOutHelpWidth: () => process2.stdout.isTTY ? process2.stdout.columns : undefined,
+      getErrHelpWidth: () => process2.stderr.isTTY ? process2.stderr.columns : undefined,
+      getOutHasColors: () => useColor() ?? (process2.stdout.isTTY && process2.stdout.hasColors?.()),
+      getErrHasColors: () => useColor() ?? (process2.stderr.isTTY && process2.stderr.hasColors?.()),
+      stripColor: (str) => stripVTControlCharacters2(str)
+    };
+    this._hidden = false;
+    this._helpOption = undefined;
+    this._addImplicitHelpCommand = undefined;
+    this._helpCommand = undefined;
+    this._helpConfiguration = {};
+    this._helpGroupHeading = undefined;
+    this._defaultCommandGroup = undefined;
+    this._defaultOptionGroup = undefined;
+  }
+  copyInheritedSettings(sourceCommand) {
+    this._outputConfiguration = sourceCommand._outputConfiguration;
+    this._helpOption = sourceCommand._helpOption;
+    this._helpCommand = sourceCommand._helpCommand;
+    this._helpConfiguration = sourceCommand._helpConfiguration;
+    this._exitCallback = sourceCommand._exitCallback;
+    this._storeOptionsAsProperties = sourceCommand._storeOptionsAsProperties;
+    this._combineFlagAndOptionalValue = sourceCommand._combineFlagAndOptionalValue;
+    this._allowExcessArguments = sourceCommand._allowExcessArguments;
+    this._enablePositionalOptions = sourceCommand._enablePositionalOptions;
+    this._showHelpAfterError = sourceCommand._showHelpAfterError;
+    this._showSuggestionAfterError = sourceCommand._showSuggestionAfterError;
+    return this;
+  }
+  _getCommandAndAncestors() {
+    const result = [];
+    for (let command = this;command; command = command.parent) {
+      result.push(command);
+    }
+    return result;
+  }
+  command(nameAndArgs, actionOptsOrExecDesc, execOpts) {
+    let desc = actionOptsOrExecDesc;
+    let opts = execOpts;
+    if (typeof desc === "object" && desc !== null) {
+      opts = desc;
+      desc = null;
+    }
+    opts = opts || {};
+    const [, name, args] = nameAndArgs.match(/([^ ]+) *(.*)/);
+    const cmd = this.createCommand(name);
+    if (desc) {
+      cmd.description(desc);
+      cmd._executableHandler = true;
+    }
+    if (opts.isDefault)
+      this._defaultCommandName = cmd._name;
+    cmd._hidden = !!(opts.noHelp || opts.hidden);
+    cmd._executableFile = opts.executableFile || null;
+    if (args)
+      cmd.arguments(args);
+    this._registerCommand(cmd);
+    cmd.parent = this;
+    cmd.copyInheritedSettings(this);
+    if (desc)
+      return this;
+    return cmd;
+  }
+  createCommand(name) {
+    return new Command(name);
+  }
+  createHelp() {
+    return Object.assign(new Help, this.configureHelp());
+  }
+  configureHelp(configuration) {
+    if (configuration === undefined)
+      return this._helpConfiguration;
+    this._helpConfiguration = configuration;
+    return this;
+  }
+  configureOutput(configuration) {
+    if (configuration === undefined)
+      return this._outputConfiguration;
+    this._outputConfiguration = {
+      ...this._outputConfiguration,
+      ...configuration
+    };
+    return this;
+  }
+  showHelpAfterError(displayHelp = true) {
+    if (typeof displayHelp !== "string")
+      displayHelp = !!displayHelp;
+    this._showHelpAfterError = displayHelp;
+    return this;
+  }
+  showSuggestionAfterError(displaySuggestion = true) {
+    this._showSuggestionAfterError = !!displaySuggestion;
+    return this;
+  }
+  addCommand(cmd, opts) {
+    if (!cmd._name) {
+      throw new Error(`Command passed to .addCommand() must have a name
+- specify the name in Command constructor or using .name()`);
+    }
+    opts = opts || {};
+    if (opts.isDefault)
+      this._defaultCommandName = cmd._name;
+    if (opts.noHelp || opts.hidden)
+      cmd._hidden = true;
+    this._registerCommand(cmd);
+    cmd.parent = this;
+    cmd._checkForBrokenPassThrough();
+    return this;
+  }
+  createArgument(name, description) {
+    return new Argument(name, description);
+  }
+  argument(name, description, parseArg, defaultValue) {
+    const argument = this.createArgument(name, description);
+    if (typeof parseArg === "function") {
+      argument.default(defaultValue).argParser(parseArg);
+    } else {
+      argument.default(parseArg);
+    }
+    this.addArgument(argument);
+    return this;
+  }
+  arguments(names) {
+    names.trim().split(/ +/).forEach((detail) => {
+      this.argument(detail);
+    });
+    return this;
+  }
+  addArgument(argument) {
+    const previousArgument = this.registeredArguments.slice(-1)[0];
+    if (previousArgument?.variadic) {
+      throw new Error(`only the last argument can be variadic '${previousArgument.name()}'`);
+    }
+    if (argument.required && argument.defaultValue !== undefined && argument.parseArg === undefined) {
+      throw new Error(`a default value for a required argument is never used: '${argument.name()}'`);
+    }
+    this.registeredArguments.push(argument);
+    return this;
+  }
+  helpCommand(enableOrNameAndArgs, description) {
+    if (typeof enableOrNameAndArgs === "boolean") {
+      this._addImplicitHelpCommand = enableOrNameAndArgs;
+      if (enableOrNameAndArgs && this._defaultCommandGroup) {
+        this._initCommandGroup(this._getHelpCommand());
+      }
+      return this;
+    }
+    const nameAndArgs = enableOrNameAndArgs ?? "help [command]";
+    const [, helpName, helpArgs] = nameAndArgs.match(/([^ ]+) *(.*)/);
+    const helpDescription = description ?? "display help for command";
+    const helpCommand = this.createCommand(helpName);
+    helpCommand.helpOption(false);
+    if (helpArgs)
+      helpCommand.arguments(helpArgs);
+    if (helpDescription)
+      helpCommand.description(helpDescription);
+    this._addImplicitHelpCommand = true;
+    this._helpCommand = helpCommand;
+    if (enableOrNameAndArgs || description)
+      this._initCommandGroup(helpCommand);
+    return this;
+  }
+  addHelpCommand(helpCommand, deprecatedDescription) {
+    if (typeof helpCommand !== "object") {
+      this.helpCommand(helpCommand, deprecatedDescription);
+      return this;
+    }
+    this._addImplicitHelpCommand = true;
+    this._helpCommand = helpCommand;
+    this._initCommandGroup(helpCommand);
+    return this;
+  }
+  _getHelpCommand() {
+    const hasImplicitHelpCommand = this._addImplicitHelpCommand ?? (this.commands.length && !this._actionHandler && !this._findCommand("help"));
+    if (hasImplicitHelpCommand) {
+      if (this._helpCommand === undefined) {
+        this.helpCommand(undefined, undefined);
+      }
+      return this._helpCommand;
+    }
+    return null;
+  }
+  hook(event, listener) {
+    const allowedValues = ["preSubcommand", "preAction", "postAction"];
+    if (!allowedValues.includes(event)) {
+      throw new Error(`Unexpected value for event passed to hook : '${event}'.
+Expecting one of '${allowedValues.join("', '")}'`);
+    }
+    if (this._lifeCycleHooks[event]) {
+      this._lifeCycleHooks[event].push(listener);
+    } else {
+      this._lifeCycleHooks[event] = [listener];
+    }
+    return this;
+  }
+  exitOverride(fn) {
+    if (fn) {
+      this._exitCallback = fn;
+    } else {
+      this._exitCallback = (err) => {
+        if (err.code !== "commander.executeSubCommandAsync") {
+          throw err;
+        }
+      };
+    }
+    return this;
+  }
+  _exit(exitCode, code, message) {
+    if (this._exitCallback) {
+      this._exitCallback(new CommanderError(exitCode, code, message));
+    }
+    process2.exit(exitCode);
+  }
+  action(fn) {
+    const listener = (args) => {
+      const expectedArgsCount = this.registeredArguments.length;
+      const actionArgs = args.slice(0, expectedArgsCount);
+      if (this._storeOptionsAsProperties) {
+        actionArgs[expectedArgsCount] = this;
+      } else {
+        actionArgs[expectedArgsCount] = this.opts();
+      }
+      actionArgs.push(this);
+      return fn.apply(this, actionArgs);
+    };
+    this._actionHandler = listener;
+    return this;
+  }
+  createOption(flags, description) {
+    return new Option(flags, description);
+  }
+  _callParseArg(target, value, previous, invalidArgumentMessage) {
+    try {
+      return target.parseArg(value, previous);
+    } catch (err) {
+      if (err.code === "commander.invalidArgument") {
+        const message = `${invalidArgumentMessage} ${err.message}`;
+        this.error(message, { exitCode: err.exitCode, code: err.code });
+      }
+      throw err;
+    }
+  }
+  _registerOption(option) {
+    const matchingOption = option.short && this._findOption(option.short) || option.long && this._findOption(option.long);
+    if (matchingOption) {
+      const matchingFlag = option.long && this._findOption(option.long) ? option.long : option.short;
+      throw new Error(`Cannot add option '${option.flags}'${this._name && ` to command '${this._name}'`} due to conflicting flag '${matchingFlag}'
+-  already used by option '${matchingOption.flags}'`);
+    }
+    this._initOptionGroup(option);
+    this.options.push(option);
+  }
+  _registerCommand(command) {
+    const knownBy = (cmd) => {
+      return [cmd.name()].concat(cmd.aliases());
+    };
+    const alreadyUsed = knownBy(command).find((name) => this._findCommand(name));
+    if (alreadyUsed) {
+      const existingCmd = knownBy(this._findCommand(alreadyUsed)).join("|");
+      const newCmd = knownBy(command).join("|");
+      throw new Error(`cannot add command '${newCmd}' as already have command '${existingCmd}'`);
+    }
+    this._initCommandGroup(command);
+    this.commands.push(command);
+  }
+  addOption(option) {
+    this._registerOption(option);
+    const oname = option.name();
+    const name = option.attributeName();
+    if (option.defaultValue !== undefined) {
+      this.setOptionValueWithSource(name, option.defaultValue, "default");
+    }
+    const handleOptionValue = (val, invalidValueMessage, valueSource) => {
+      if (val == null && option.presetArg !== undefined) {
+        val = option.presetArg;
+      }
+      const oldValue = this.getOptionValue(name);
+      if (val !== null && option.parseArg) {
+        val = this._callParseArg(option, val, oldValue, invalidValueMessage);
+      } else if (val !== null && option.variadic) {
+        val = option._collectValue(val, oldValue);
+      }
+      if (val == null) {
+        if (option.negate) {
+          val = false;
+        } else if (option.isBoolean() || option.optional) {
+          val = true;
+        } else {
+          val = "";
+        }
+      }
+      this.setOptionValueWithSource(name, val, valueSource);
+    };
+    this.on("option:" + oname, (val) => {
+      const invalidValueMessage = `error: option '${option.flags}' argument '${val}' is invalid.`;
+      handleOptionValue(val, invalidValueMessage, "cli");
+    });
+    if (option.envVar) {
+      this.on("optionEnv:" + oname, (val) => {
+        const invalidValueMessage = `error: option '${option.flags}' value '${val}' from env '${option.envVar}' is invalid.`;
+        handleOptionValue(val, invalidValueMessage, "env");
+      });
+    }
+    return this;
+  }
+  _optionEx(config, flags, description, fn, defaultValue) {
+    if (typeof flags === "object" && flags instanceof Option) {
+      throw new Error("To add an Option object use addOption() instead of option() or requiredOption()");
+    }
+    const option = this.createOption(flags, description);
+    option.makeOptionMandatory(!!config.mandatory);
+    if (typeof fn === "function") {
+      option.default(defaultValue).argParser(fn);
+    } else if (fn instanceof RegExp) {
+      const regex = fn;
+      fn = (val, def) => {
+        const m = regex.exec(val);
+        return m ? m[0] : def;
+      };
+      option.default(defaultValue).argParser(fn);
+    } else {
+      option.default(fn);
+    }
+    return this.addOption(option);
+  }
+  option(flags, description, parseArg, defaultValue) {
+    return this._optionEx({}, flags, description, parseArg, defaultValue);
+  }
+  requiredOption(flags, description, parseArg, defaultValue) {
+    return this._optionEx({ mandatory: true }, flags, description, parseArg, defaultValue);
+  }
+  combineFlagAndOptionalValue(combine = true) {
+    this._combineFlagAndOptionalValue = !!combine;
+    return this;
+  }
+  allowUnknownOption(allowUnknown = true) {
+    this._allowUnknownOption = !!allowUnknown;
+    return this;
+  }
+  allowExcessArguments(allowExcess = true) {
+    this._allowExcessArguments = !!allowExcess;
+    return this;
+  }
+  enablePositionalOptions(positional = true) {
+    this._enablePositionalOptions = !!positional;
+    return this;
+  }
+  passThroughOptions(passThrough = true) {
+    this._passThroughOptions = !!passThrough;
+    this._checkForBrokenPassThrough();
+    return this;
+  }
+  _checkForBrokenPassThrough() {
+    if (this.parent && this._passThroughOptions && !this.parent._enablePositionalOptions) {
+      throw new Error(`passThroughOptions cannot be used for '${this._name}' without turning on enablePositionalOptions for parent command(s)`);
+    }
+  }
+  storeOptionsAsProperties(storeAsProperties = true) {
+    if (this.options.length) {
+      throw new Error("call .storeOptionsAsProperties() before adding options");
+    }
+    if (Object.keys(this._optionValues).length) {
+      throw new Error("call .storeOptionsAsProperties() before setting option values");
+    }
+    this._storeOptionsAsProperties = !!storeAsProperties;
+    return this;
+  }
+  getOptionValue(key) {
+    if (this._storeOptionsAsProperties) {
+      return this[key];
+    }
+    return this._optionValues[key];
+  }
+  setOptionValue(key, value) {
+    return this.setOptionValueWithSource(key, value, undefined);
+  }
+  setOptionValueWithSource(key, value, source) {
+    if (this._storeOptionsAsProperties) {
+      this[key] = value;
+    } else {
+      this._optionValues[key] = value;
+    }
+    this._optionValueSources[key] = source;
+    return this;
+  }
+  getOptionValueSource(key) {
+    return this._optionValueSources[key];
+  }
+  getOptionValueSourceWithGlobals(key) {
+    let source;
+    this._getCommandAndAncestors().forEach((cmd) => {
+      if (cmd.getOptionValueSource(key) !== undefined) {
+        source = cmd.getOptionValueSource(key);
+      }
+    });
+    return source;
+  }
+  _prepareUserArgs(argv, parseOptions) {
+    if (argv !== undefined && !Array.isArray(argv)) {
+      throw new Error("first parameter to parse must be array or undefined");
+    }
+    parseOptions = parseOptions || {};
+    if (argv === undefined && parseOptions.from === undefined) {
+      if (process2.versions?.electron) {
+        parseOptions.from = "electron";
+      }
+      const execArgv = process2.execArgv ?? [];
+      if (execArgv.includes("-e") || execArgv.includes("--eval") || execArgv.includes("-p") || execArgv.includes("--print")) {
+        parseOptions.from = "eval";
+      }
+    }
+    if (argv === undefined) {
+      argv = process2.argv;
+    }
+    this.rawArgs = argv.slice();
+    let userArgs;
+    switch (parseOptions.from) {
+      case undefined:
+      case "node":
+        this._scriptPath = argv[1];
+        userArgs = argv.slice(2);
+        break;
+      case "electron":
+        if (process2.defaultApp) {
+          this._scriptPath = argv[1];
+          userArgs = argv.slice(2);
+        } else {
+          userArgs = argv.slice(1);
+        }
+        break;
+      case "user":
+        userArgs = argv.slice(0);
+        break;
+      case "eval":
+        userArgs = argv.slice(1);
+        break;
+      default:
+        throw new Error(`unexpected parse option { from: '${parseOptions.from}' }`);
+    }
+    if (!this._name && this._scriptPath)
+      this.nameFromFilename(this._scriptPath);
+    this._name = this._name || "program";
+    return userArgs;
+  }
+  parse(argv, parseOptions) {
+    this._prepareForParse();
+    const userArgs = this._prepareUserArgs(argv, parseOptions);
+    this._parseCommand([], userArgs);
+    return this;
+  }
+  async parseAsync(argv, parseOptions) {
+    this._prepareForParse();
+    const userArgs = this._prepareUserArgs(argv, parseOptions);
+    await this._parseCommand([], userArgs);
+    return this;
+  }
+  _prepareForParse() {
+    if (this._savedState === null) {
+      this.options.filter((option) => option.negate && option.defaultValue === undefined && this.getOptionValue(option.attributeName()) === undefined).forEach((option) => {
+        const positiveLongFlag = option.long.replace(/^--no-/, "--");
+        if (!this._findOption(positiveLongFlag)) {
+          this.setOptionValueWithSource(option.attributeName(), true, "default");
+        }
+      });
+      this.saveStateBeforeParse();
+    } else {
+      this.restoreStateBeforeParse();
+    }
+  }
+  saveStateBeforeParse() {
+    this._savedState = {
+      _name: this._name,
+      _optionValues: { ...this._optionValues },
+      _optionValueSources: { ...this._optionValueSources }
+    };
+  }
+  restoreStateBeforeParse() {
+    if (this._storeOptionsAsProperties)
+      throw new Error(`Can not call parse again when storeOptionsAsProperties is true.
+- either make a new Command for each call to parse, or stop storing options as properties`);
+    this._name = this._savedState._name;
+    this._scriptPath = null;
+    this.rawArgs = [];
+    this._optionValues = { ...this._savedState._optionValues };
+    this._optionValueSources = { ...this._savedState._optionValueSources };
+    this.args = [];
+    this.processedArgs = [];
+  }
+  _checkForMissingExecutable(executableFile, executableDir, subcommandName) {
+    if (fs.existsSync(executableFile))
+      return;
+    const executableDirMessage = executableDir ? `searched for local subcommand relative to directory '${executableDir}'` : "no directory for search for local subcommand, use .executableDir() to supply a custom directory";
+    const executableMissing = `'${executableFile}' does not exist
+ - if '${subcommandName}' is not meant to be an executable command, remove description parameter from '.command()' and use '.description()' instead
+ - if the default executable name is not suitable, use the executableFile option to supply a custom name or path
+ - ${executableDirMessage}`;
+    throw new Error(executableMissing);
+  }
+  _executeSubCommand(subcommand, args) {
+    args = args.slice();
+    const sourceExt = [".js", ".ts", ".tsx", ".mjs", ".cjs"];
+    function findFile(baseDir, baseName) {
+      const localBin = path.resolve(baseDir, baseName);
+      if (fs.existsSync(localBin))
+        return localBin;
+      if (sourceExt.includes(path.extname(baseName)))
+        return;
+      const foundExt = sourceExt.find((ext) => fs.existsSync(`${localBin}${ext}`));
+      if (foundExt)
+        return `${localBin}${foundExt}`;
+      return;
+    }
+    this._checkForMissingMandatoryOptions();
+    this._checkForConflictingOptions();
+    let executableFile = subcommand._executableFile || `${this._name}-${subcommand._name}`;
+    let executableDir = this._executableDir || "";
+    if (this._scriptPath) {
+      let resolvedScriptPath;
+      try {
+        resolvedScriptPath = fs.realpathSync(this._scriptPath);
+      } catch {
+        resolvedScriptPath = this._scriptPath;
+      }
+      executableDir = path.resolve(path.dirname(resolvedScriptPath), executableDir);
+    }
+    if (executableDir) {
+      let localFile = findFile(executableDir, executableFile);
+      if (!localFile && !subcommand._executableFile && this._scriptPath) {
+        const legacyName = path.basename(this._scriptPath, path.extname(this._scriptPath));
+        if (legacyName !== this._name) {
+          localFile = findFile(executableDir, `${legacyName}-${subcommand._name}`);
+        }
+      }
+      executableFile = localFile || executableFile;
+    }
+    const launchWithNode = sourceExt.includes(path.extname(executableFile));
+    let proc;
+    if (process2.platform !== "win32") {
+      if (launchWithNode) {
+        args.unshift(executableFile);
+        args = incrementNodeInspectorPort(process2.execArgv).concat(args);
+        proc = childProcess.spawn(process2.argv[0], args, { stdio: "inherit" });
+      } else {
+        proc = childProcess.spawn(executableFile, args, { stdio: "inherit" });
+      }
+    } else {
+      this._checkForMissingExecutable(executableFile, executableDir, subcommand._name);
+      args.unshift(executableFile);
+      args = incrementNodeInspectorPort(process2.execArgv).concat(args);
+      proc = childProcess.spawn(process2.execPath, args, { stdio: "inherit" });
+    }
+    if (!proc.killed) {
+      const signals = ["SIGUSR1", "SIGUSR2", "SIGTERM", "SIGINT", "SIGHUP"];
+      signals.forEach((signal) => {
+        process2.on(signal, () => {
+          if (proc.killed === false && proc.exitCode === null) {
+            proc.kill(signal);
+          }
+        });
+      });
+    }
+    const exitCallback = this._exitCallback;
+    proc.on("close", (code) => {
+      code = code ?? 1;
+      if (!exitCallback) {
+        process2.exit(code);
+      } else {
+        exitCallback(new CommanderError(code, "commander.executeSubCommandAsync", "(close)"));
+      }
+    });
+    proc.on("error", (err) => {
+      if (err.code === "ENOENT") {
+        this._checkForMissingExecutable(executableFile, executableDir, subcommand._name);
+      } else if (err.code === "EACCES") {
+        throw new Error(`'${executableFile}' not executable`);
+      }
+      if (!exitCallback) {
+        process2.exit(1);
+      } else {
+        const wrappedError = new CommanderError(1, "commander.executeSubCommandAsync", "(error)");
+        wrappedError.nestedError = err;
+        exitCallback(wrappedError);
+      }
+    });
+    this.runningCommand = proc;
+  }
+  _dispatchSubcommand(commandName, operands, unknown) {
+    const subCommand = this._findCommand(commandName);
+    if (!subCommand)
+      this.help({ error: true });
+    subCommand._prepareForParse();
+    let promiseChain;
+    promiseChain = this._chainOrCallSubCommandHook(promiseChain, subCommand, "preSubcommand");
+    promiseChain = this._chainOrCall(promiseChain, () => {
+      if (subCommand._executableHandler) {
+        this._executeSubCommand(subCommand, operands.concat(unknown));
+      } else {
+        return subCommand._parseCommand(operands, unknown);
+      }
+    });
+    return promiseChain;
+  }
+  _dispatchHelpCommand(subcommandName) {
+    if (!subcommandName) {
+      this.help();
+    }
+    const subCommand = this._findCommand(subcommandName);
+    if (subCommand && !subCommand._executableHandler) {
+      subCommand.help();
+    }
+    return this._dispatchSubcommand(subcommandName, [], [this._getHelpOption()?.long ?? this._getHelpOption()?.short ?? "--help"]);
+  }
+  _checkNumberOfArguments() {
+    this.registeredArguments.forEach((arg, i) => {
+      if (arg.required && this.args[i] == null) {
+        this.missingArgument(arg.name());
+      }
+    });
+    if (this.registeredArguments.length > 0 && this.registeredArguments[this.registeredArguments.length - 1].variadic) {
+      return;
+    }
+    if (this.args.length > this.registeredArguments.length) {
+      this._excessArguments(this.args);
+    }
+  }
+  _processArguments() {
+    const myParseArg = (argument, value, previous) => {
+      let parsedValue = value;
+      if (value !== null && argument.parseArg) {
+        const invalidValueMessage = `error: command-argument value '${value}' is invalid for argument '${argument.name()}'.`;
+        parsedValue = this._callParseArg(argument, value, previous, invalidValueMessage);
+      }
+      return parsedValue;
+    };
+    this._checkNumberOfArguments();
+    const processedArgs = [];
+    this.registeredArguments.forEach((declaredArg, index) => {
+      let value = declaredArg.defaultValue;
+      if (declaredArg.variadic) {
+        if (index < this.args.length) {
+          value = this.args.slice(index);
+          if (declaredArg.parseArg) {
+            value = value.reduce((processed, v) => {
+              return myParseArg(declaredArg, v, processed);
+            }, declaredArg.defaultValue);
+          }
+        } else if (value === undefined) {
+          value = [];
+        }
+      } else if (index < this.args.length) {
+        value = this.args[index];
+        if (declaredArg.parseArg) {
+          value = myParseArg(declaredArg, value, declaredArg.defaultValue);
+        }
+      }
+      processedArgs[index] = value;
+    });
+    this.processedArgs = processedArgs;
+  }
+  _chainOrCall(promise, fn) {
+    if (promise?.then && typeof promise.then === "function") {
+      return promise.then(() => fn());
+    }
+    return fn();
+  }
+  _chainOrCallHooks(promise, event) {
+    let result = promise;
+    const hooks = [];
+    this._getCommandAndAncestors().reverse().filter((cmd) => cmd._lifeCycleHooks[event] !== undefined).forEach((hookedCommand) => {
+      hookedCommand._lifeCycleHooks[event].forEach((callback) => {
+        hooks.push({ hookedCommand, callback });
+      });
+    });
+    if (event === "postAction") {
+      hooks.reverse();
+    }
+    hooks.forEach((hookDetail) => {
+      result = this._chainOrCall(result, () => {
+        return hookDetail.callback(hookDetail.hookedCommand, this);
+      });
+    });
+    return result;
+  }
+  _chainOrCallSubCommandHook(promise, subCommand, event) {
+    let result = promise;
+    if (this._lifeCycleHooks[event] !== undefined) {
+      this._lifeCycleHooks[event].forEach((hook) => {
+        result = this._chainOrCall(result, () => {
+          return hook(this, subCommand);
+        });
+      });
+    }
+    return result;
+  }
+  _parseCommand(operands, unknown) {
+    const parsed = this.parseOptions(unknown);
+    this._parseOptionsEnv();
+    this._parseOptionsImplied();
+    operands = operands.concat(parsed.operands);
+    unknown = parsed.unknown;
+    this.args = operands.concat(unknown);
+    if (operands && this._findCommand(operands[0])) {
+      return this._dispatchSubcommand(operands[0], operands.slice(1), unknown);
+    }
+    if (this._getHelpCommand() && operands[0] === this._getHelpCommand().name()) {
+      return this._dispatchHelpCommand(operands[1]);
+    }
+    if (this._defaultCommandName) {
+      this._outputHelpIfRequested(unknown);
+      return this._dispatchSubcommand(this._defaultCommandName, operands, unknown);
+    }
+    if (this.commands.length && this.args.length === 0 && !this._actionHandler && !this._defaultCommandName) {
+      this.help({ error: true });
+    }
+    this._outputHelpIfRequested(parsed.unknown);
+    this._checkForMissingMandatoryOptions();
+    this._checkForConflictingOptions();
+    const checkForUnknownOptions = () => {
+      if (parsed.unknown.length > 0) {
+        this.unknownOption(parsed.unknown[0]);
+      }
+    };
+    const commandEvent = `command:${this.name()}`;
+    if (this._actionHandler) {
+      checkForUnknownOptions();
+      this._processArguments();
+      let promiseChain;
+      promiseChain = this._chainOrCallHooks(promiseChain, "preAction");
+      promiseChain = this._chainOrCall(promiseChain, () => this._actionHandler(this.processedArgs));
+      if (this.parent) {
+        promiseChain = this._chainOrCall(promiseChain, () => {
+          this.parent.emit(commandEvent, operands, unknown);
+        });
+      }
+      promiseChain = this._chainOrCallHooks(promiseChain, "postAction");
+      return promiseChain;
+    }
+    if (this.parent?.listenerCount(commandEvent)) {
+      checkForUnknownOptions();
+      this._processArguments();
+      this.parent.emit(commandEvent, operands, unknown);
+    } else if (operands.length) {
+      if (this._findCommand("*")) {
+        return this._dispatchSubcommand("*", operands, unknown);
+      }
+      if (this.listenerCount("command:*")) {
+        this.emit("command:*", operands, unknown);
+      } else if (this.commands.length) {
+        this.unknownCommand();
+      } else {
+        checkForUnknownOptions();
+        this._processArguments();
+      }
+    } else if (this.commands.length) {
+      checkForUnknownOptions();
+      this.help({ error: true });
+    } else {
+      checkForUnknownOptions();
+      this._processArguments();
+    }
+  }
+  _findCommand(name) {
+    if (!name)
+      return;
+    return this.commands.find((cmd) => cmd._name === name || cmd._aliases.includes(name));
+  }
+  _findOption(arg) {
+    return this.options.find((option) => option.is(arg));
+  }
+  _checkForMissingMandatoryOptions() {
+    this._getCommandAndAncestors().forEach((cmd) => {
+      cmd.options.forEach((anOption) => {
+        if (anOption.mandatory && cmd.getOptionValue(anOption.attributeName()) === undefined) {
+          cmd.missingMandatoryOptionValue(anOption);
+        }
+      });
+    });
+  }
+  _checkForConflictingLocalOptions() {
+    const definedNonDefaultOptions = this.options.filter((option) => {
+      const optionKey = option.attributeName();
+      if (this.getOptionValue(optionKey) === undefined) {
+        return false;
+      }
+      return this.getOptionValueSource(optionKey) !== "default";
+    });
+    const optionsWithConflicting = definedNonDefaultOptions.filter((option) => option.conflictsWith.length > 0);
+    optionsWithConflicting.forEach((option) => {
+      const conflictingAndDefined = definedNonDefaultOptions.find((defined) => option.conflictsWith.includes(defined.attributeName()));
+      if (conflictingAndDefined) {
+        this._conflictingOption(option, conflictingAndDefined);
+      }
+    });
+  }
+  _checkForConflictingOptions() {
+    this._getCommandAndAncestors().forEach((cmd) => {
+      cmd._checkForConflictingLocalOptions();
+    });
+  }
+  parseOptions(args) {
+    const operands = [];
+    const unknown = [];
+    let dest = operands;
+    function maybeOption(arg) {
+      return arg.length > 1 && arg[0] === "-";
+    }
+    const negativeNumberArg = (arg) => {
+      if (!/^-(\d+|\d*\.\d+)(e[+-]?\d+)?$/.test(arg))
+        return false;
+      return !this._getCommandAndAncestors().some((cmd) => cmd.options.map((opt) => opt.short).some((short) => /^-\d$/.test(short)));
+    };
+    let activeVariadicOption = null;
+    let activeGroup = null;
+    let i = 0;
+    while (i < args.length || activeGroup) {
+      const arg = activeGroup ?? args[i++];
+      activeGroup = null;
+      if (arg === "--") {
+        if (dest === unknown)
+          dest.push(arg);
+        dest.push(...args.slice(i));
+        break;
+      }
+      if (activeVariadicOption && (!maybeOption(arg) || negativeNumberArg(arg))) {
+        this.emit(`option:${activeVariadicOption.name()}`, arg);
+        continue;
+      }
+      activeVariadicOption = null;
+      if (maybeOption(arg)) {
+        const option = this._findOption(arg);
+        if (option) {
+          if (option.required) {
+            const value = args[i++];
+            if (value === undefined)
+              this.optionMissingArgument(option);
+            this.emit(`option:${option.name()}`, value);
+          } else if (option.optional) {
+            let value = null;
+            if (i < args.length && (!maybeOption(args[i]) || negativeNumberArg(args[i]))) {
+              value = args[i++];
+            }
+            this.emit(`option:${option.name()}`, value);
+          } else {
+            this.emit(`option:${option.name()}`);
+          }
+          activeVariadicOption = option.variadic ? option : null;
+          continue;
+        }
+      }
+      if (arg.length > 2 && arg[0] === "-" && arg[1] !== "-") {
+        const option = this._findOption(`-${arg[1]}`);
+        if (option) {
+          if (option.required || option.optional && this._combineFlagAndOptionalValue) {
+            this.emit(`option:${option.name()}`, arg.slice(2));
+          } else {
+            this.emit(`option:${option.name()}`);
+            activeGroup = `-${arg.slice(2)}`;
+          }
+          continue;
+        }
+      }
+      if (/^--[^=]+=/.test(arg)) {
+        const index = arg.indexOf("=");
+        const option = this._findOption(arg.slice(0, index));
+        if (option && (option.required || option.optional)) {
+          this.emit(`option:${option.name()}`, arg.slice(index + 1));
+          continue;
+        }
+      }
+      if (dest === operands && maybeOption(arg) && !(this.commands.length === 0 && negativeNumberArg(arg))) {
+        dest = unknown;
+      }
+      if ((this._enablePositionalOptions || this._passThroughOptions) && operands.length === 0 && unknown.length === 0) {
+        if (this._findCommand(arg)) {
+          operands.push(arg);
+          unknown.push(...args.slice(i));
+          break;
+        } else if (this._getHelpCommand() && arg === this._getHelpCommand().name()) {
+          operands.push(arg, ...args.slice(i));
+          break;
+        } else if (this._defaultCommandName) {
+          unknown.push(arg, ...args.slice(i));
+          break;
+        }
+      }
+      if (this._passThroughOptions) {
+        dest.push(arg, ...args.slice(i));
+        break;
+      }
+      dest.push(arg);
+    }
+    return { operands, unknown };
+  }
+  opts() {
+    if (this._storeOptionsAsProperties) {
+      const result = {};
+      const len = this.options.length;
+      for (let i = 0;i < len; i++) {
+        const key = this.options[i].attributeName();
+        result[key] = key === this._versionOptionName ? this._version : this[key];
+      }
+      return result;
+    }
+    return this._optionValues;
+  }
+  optsWithGlobals() {
+    return this._getCommandAndAncestors().reduce((combinedOptions, cmd) => Object.assign(combinedOptions, cmd.opts()), {});
+  }
+  error(message, errorOptions) {
+    this._outputConfiguration.outputError(`${message}
+`, this._outputConfiguration.writeErr);
+    if (typeof this._showHelpAfterError === "string") {
+      this._outputConfiguration.writeErr(`${this._showHelpAfterError}
+`);
+    } else if (this._showHelpAfterError) {
+      this._outputConfiguration.writeErr(`
+`);
+      this.outputHelp({ error: true });
+    }
+    const config = errorOptions || {};
+    const exitCode = config.exitCode || 1;
+    const code = config.code || "commander.error";
+    this._exit(exitCode, code, message);
+  }
+  _parseOptionsEnv() {
+    this.options.forEach((option) => {
+      if (option.envVar && option.envVar in process2.env) {
+        const optionKey = option.attributeName();
+        if (this.getOptionValue(optionKey) === undefined || ["default", "config", "env"].includes(this.getOptionValueSource(optionKey))) {
+          if (option.required || option.optional) {
+            this.emit(`optionEnv:${option.name()}`, process2.env[option.envVar]);
+          } else {
+            this.emit(`optionEnv:${option.name()}`);
+          }
+        }
+      }
+    });
+  }
+  _parseOptionsImplied() {
+    const dualHelper = new DualOptions(this.options);
+    const hasCustomOptionValue = (optionKey) => {
+      return this.getOptionValue(optionKey) !== undefined && !["default", "implied"].includes(this.getOptionValueSource(optionKey));
+    };
+    this.options.filter((option) => option.implied !== undefined && hasCustomOptionValue(option.attributeName()) && dualHelper.valueFromOption(this.getOptionValue(option.attributeName()), option)).forEach((option) => {
+      Object.keys(option.implied).filter((impliedKey) => !hasCustomOptionValue(impliedKey)).forEach((impliedKey) => {
+        this.setOptionValueWithSource(impliedKey, option.implied[impliedKey], "implied");
+      });
+    });
+  }
+  missingArgument(name) {
+    const message = `error: missing required argument '${name}'`;
+    this.error(message, { code: "commander.missingArgument" });
+  }
+  optionMissingArgument(option) {
+    const message = `error: option '${option.flags}' argument missing`;
+    this.error(message, { code: "commander.optionMissingArgument" });
+  }
+  missingMandatoryOptionValue(option) {
+    const message = `error: required option '${option.flags}' not specified`;
+    this.error(message, { code: "commander.missingMandatoryOptionValue" });
+  }
+  _conflictingOption(option, conflictingOption) {
+    const findBestOptionFromValue = (option) => {
+      const optionKey = option.attributeName();
+      const optionValue = this.getOptionValue(optionKey);
+      const negativeOption = this.options.find((target) => target.negate && optionKey === target.attributeName());
+      const positiveOption = this.options.find((target) => !target.negate && optionKey === target.attributeName());
+      if (negativeOption && (negativeOption.presetArg === undefined && optionValue === false || negativeOption.presetArg !== undefined && optionValue === negativeOption.presetArg)) {
+        return negativeOption;
+      }
+      return positiveOption || option;
+    };
+    const getErrorMessage = (option) => {
+      const bestOption = findBestOptionFromValue(option);
+      const optionKey = bestOption.attributeName();
+      const source = this.getOptionValueSource(optionKey);
+      if (source === "env") {
+        return `environment variable '${bestOption.envVar}'`;
+      }
+      return `option '${bestOption.flags}'`;
+    };
+    const message = `error: ${getErrorMessage(option)} cannot be used with ${getErrorMessage(conflictingOption)}`;
+    this.error(message, { code: "commander.conflictingOption" });
+  }
+  unknownOption(flag) {
+    if (this._allowUnknownOption)
+      return;
+    let suggestion = "";
+    if (flag.startsWith("--") && this._showSuggestionAfterError) {
+      let candidateFlags = [];
+      let command = this;
+      do {
+        const moreFlags = command.createHelp().visibleOptions(command).filter((option) => option.long).map((option) => option.long);
+        candidateFlags = candidateFlags.concat(moreFlags);
+        command = command.parent;
+      } while (command && !command._enablePositionalOptions);
+      suggestion = suggestSimilar(flag, candidateFlags);
+    }
+    const message = `error: unknown option '${flag}'${suggestion}`;
+    this.error(message, { code: "commander.unknownOption" });
+  }
+  _excessArguments(receivedArgs) {
+    if (this._allowExcessArguments)
+      return;
+    const expected = this.registeredArguments.length;
+    const s = expected === 1 ? "" : "s";
+    const received = receivedArgs.length;
+    const forSubcommand = this.parent ? ` for '${this.name()}'` : "";
+    const details = receivedArgs.join(", ");
+    const message = `error: too many arguments${forSubcommand}. Expected ${expected} argument${s} but got ${received}: ${details}.`;
+    this.error(message, { code: "commander.excessArguments" });
+  }
+  unknownCommand() {
+    const unknownName = this.args[0];
+    let suggestion = "";
+    if (this._showSuggestionAfterError) {
+      const candidateNames = [];
+      this.createHelp().visibleCommands(this).forEach((command) => {
+        candidateNames.push(command.name());
+        if (command.alias())
+          candidateNames.push(command.alias());
+      });
+      suggestion = suggestSimilar(unknownName, candidateNames);
+    }
+    const message = `error: unknown command '${unknownName}'${suggestion}`;
+    this.error(message, { code: "commander.unknownCommand" });
+  }
+  version(str, flags, description) {
+    if (str === undefined)
+      return this._version;
+    this._version = str;
+    flags = flags || "-V, --version";
+    description = description || "output the version number";
+    const versionOption = this.createOption(flags, description);
+    this._versionOptionName = versionOption.attributeName();
+    this._registerOption(versionOption);
+    this.on("option:" + versionOption.name(), () => {
+      this._outputConfiguration.writeOut(`${str}
+`);
+      this._exit(0, "commander.version", str);
+    });
+    return this;
+  }
+  description(str, argsDescription) {
+    if (str === undefined && argsDescription === undefined)
+      return this._description;
+    this._description = str;
+    if (argsDescription) {
+      this._argsDescription = argsDescription;
+    }
+    return this;
+  }
+  summary(str) {
+    if (str === undefined)
+      return this._summary;
+    this._summary = str;
+    return this;
+  }
+  alias(alias) {
+    if (alias === undefined)
+      return this._aliases[0];
+    let command = this;
+    if (this.commands.length !== 0 && this.commands[this.commands.length - 1]._executableHandler) {
+      command = this.commands[this.commands.length - 1];
+    }
+    if (alias === command._name)
+      throw new Error("Command alias can't be the same as its name");
+    const matchingCommand = this.parent?._findCommand(alias);
+    if (matchingCommand) {
+      const existingCmd = [matchingCommand.name()].concat(matchingCommand.aliases()).join("|");
+      throw new Error(`cannot add alias '${alias}' to command '${this.name()}' as already have command '${existingCmd}'`);
+    }
+    command._aliases.push(alias);
+    return this;
+  }
+  aliases(aliases) {
+    if (aliases === undefined)
+      return this._aliases;
+    aliases.forEach((alias) => this.alias(alias));
+    return this;
+  }
+  usage(str) {
+    if (str === undefined) {
+      if (this._usage)
+        return this._usage;
+      const args = this.registeredArguments.map((arg) => {
+        return humanReadableArgName(arg);
+      });
+      return [].concat(this.options.length || this._helpOption !== null ? "[options]" : [], this.commands.length ? "[command]" : [], this.registeredArguments.length ? args : []).join(" ");
+    }
+    this._usage = str;
+    return this;
+  }
+  name(str) {
+    if (str === undefined)
+      return this._name;
+    this._name = str;
+    return this;
+  }
+  helpGroup(heading) {
+    if (heading === undefined)
+      return this._helpGroupHeading ?? "";
+    this._helpGroupHeading = heading;
+    return this;
+  }
+  commandsGroup(heading) {
+    if (heading === undefined)
+      return this._defaultCommandGroup ?? "";
+    this._defaultCommandGroup = heading;
+    return this;
+  }
+  optionsGroup(heading) {
+    if (heading === undefined)
+      return this._defaultOptionGroup ?? "";
+    this._defaultOptionGroup = heading;
+    return this;
+  }
+  _initOptionGroup(option) {
+    if (this._defaultOptionGroup && !option.helpGroupHeading)
+      option.helpGroup(this._defaultOptionGroup);
+  }
+  _initCommandGroup(cmd) {
+    if (this._defaultCommandGroup && !cmd.helpGroup())
+      cmd.helpGroup(this._defaultCommandGroup);
+  }
+  nameFromFilename(filename) {
+    this._name = path.basename(filename, path.extname(filename));
+    return this;
+  }
+  executableDir(path2) {
+    if (path2 === undefined)
+      return this._executableDir;
+    this._executableDir = path2;
+    return this;
+  }
+  helpInformation(contextOptions) {
+    const helper = this.createHelp();
+    const context = this._getOutputContext(contextOptions);
+    helper.prepareContext({
+      error: context.error,
+      helpWidth: context.helpWidth,
+      outputHasColors: context.hasColors
+    });
+    const text = helper.formatHelp(this, helper);
+    if (context.hasColors)
+      return text;
+    return this._outputConfiguration.stripColor(text);
+  }
+  _getOutputContext(contextOptions) {
+    contextOptions = contextOptions || {};
+    const error = !!contextOptions.error;
+    let baseWrite;
+    let hasColors;
+    let helpWidth;
+    if (error) {
+      baseWrite = (str) => this._outputConfiguration.writeErr(str);
+      hasColors = this._outputConfiguration.getErrHasColors();
+      helpWidth = this._outputConfiguration.getErrHelpWidth();
+    } else {
+      baseWrite = (str) => this._outputConfiguration.writeOut(str);
+      hasColors = this._outputConfiguration.getOutHasColors();
+      helpWidth = this._outputConfiguration.getOutHelpWidth();
+    }
+    const write = (str) => {
+      if (!hasColors)
+        str = this._outputConfiguration.stripColor(str);
+      return baseWrite(str);
+    };
+    return { error, write, hasColors, helpWidth };
+  }
+  outputHelp(contextOptions) {
+    let deprecatedCallback;
+    if (typeof contextOptions === "function") {
+      deprecatedCallback = contextOptions;
+      contextOptions = undefined;
+    }
+    const outputContext = this._getOutputContext(contextOptions);
+    const eventContext = {
+      error: outputContext.error,
+      write: outputContext.write,
+      command: this
+    };
+    this._getCommandAndAncestors().reverse().forEach((command) => command.emit("beforeAllHelp", eventContext));
+    this.emit("beforeHelp", eventContext);
+    let helpInformation = this.helpInformation({ error: outputContext.error });
+    if (deprecatedCallback) {
+      helpInformation = deprecatedCallback(helpInformation);
+      if (typeof helpInformation !== "string" && !Buffer.isBuffer(helpInformation)) {
+        throw new Error("outputHelp callback must return a string or a Buffer");
+      }
+    }
+    outputContext.write(helpInformation);
+    if (this._getHelpOption()?.long) {
+      this.emit(this._getHelpOption().long);
+    }
+    this.emit("afterHelp", eventContext);
+    this._getCommandAndAncestors().forEach((command) => command.emit("afterAllHelp", eventContext));
+  }
+  helpOption(flags, description) {
+    if (typeof flags === "boolean") {
+      if (flags) {
+        if (this._helpOption === null)
+          this._helpOption = undefined;
+        if (this._defaultOptionGroup) {
+          this._initOptionGroup(this._getHelpOption());
+        }
+      } else {
+        this._helpOption = null;
+      }
+      return this;
+    }
+    this._helpOption = this.createOption(flags ?? "-h, --help", description ?? "display help for command");
+    if (flags || description)
+      this._initOptionGroup(this._helpOption);
+    return this;
+  }
+  _getHelpOption() {
+    if (this._helpOption === undefined) {
+      this.helpOption(undefined, undefined);
+    }
+    return this._helpOption;
+  }
+  addHelpOption(option) {
+    this._helpOption = option;
+    this._initOptionGroup(option);
+    return this;
+  }
+  help(contextOptions) {
+    this.outputHelp(contextOptions);
+    let exitCode = Number(process2.exitCode ?? 0);
+    if (exitCode === 0 && contextOptions && typeof contextOptions !== "function" && contextOptions.error) {
+      exitCode = 1;
+    }
+    this._exit(exitCode, "commander.help", "(outputHelp)");
+  }
+  addHelpText(position, text) {
+    const allowedValues = ["beforeAll", "before", "after", "afterAll"];
+    if (!allowedValues.includes(position)) {
+      throw new Error(`Unexpected value for position to addHelpText.
+Expecting one of '${allowedValues.join("', '")}'`);
+    }
+    const helpEvent = `${position}Help`;
+    this.on(helpEvent, (context) => {
+      let helpStr;
+      if (typeof text === "function") {
+        helpStr = text({ error: context.error, command: context.command });
+      } else {
+        helpStr = text;
+      }
+      if (helpStr) {
+        context.write(`${helpStr}
+`);
+      }
+    });
+    return this;
+  }
+  _outputHelpIfRequested(args) {
+    const helpOption = this._getHelpOption();
+    const helpRequested = helpOption && args.find((arg) => helpOption.is(arg));
+    if (helpRequested) {
+      this.outputHelp();
+      this._exit(0, "commander.helpDisplayed", "(outputHelp)");
+    }
+  }
+}
+function incrementNodeInspectorPort(args) {
+  return args.map((arg) => {
+    if (!arg.startsWith("--inspect")) {
+      return arg;
+    }
+    let debugOption;
+    let debugHost = "127.0.0.1";
+    let debugPort = "9229";
+    let match;
+    if ((match = arg.match(/^(--inspect(-brk)?)$/)) !== null) {
+      debugOption = match[1];
+    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+)$/)) !== null) {
+      debugOption = match[1];
+      if (/^\d+$/.test(match[3])) {
+        debugPort = match[3];
+      } else {
+        debugHost = match[3];
+      }
+    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+):(\d+)$/)) !== null) {
+      debugOption = match[1];
+      debugHost = match[3];
+      debugPort = match[4];
+    }
+    if (debugOption && debugPort !== "0") {
+      return `${debugOption}=${debugHost}:${parseInt(debugPort) + 1}`;
+    }
+    return arg;
+  });
+}
+function useColor() {
+  if (process2.env.NO_COLOR || process2.env.FORCE_COLOR === "0" || process2.env.FORCE_COLOR === "false")
+    return false;
+  if (process2.env.FORCE_COLOR || process2.env.CLICOLOR_FORCE !== undefined)
+    return true;
+  return;
+}
+
+// node_modules/.bun/commander@15.0.0/node_modules/commander/index.js
+var program = new Command;
 
 // packages/omo-opencode/src/cli/install.ts
 init_package();
@@ -110217,13 +110348,13 @@ function getUnsupportedOpenCodeVersionMessage(openCodeVersion) {
 }
 
 // packages/omo-codex/src/install/install-codex.ts
-import { join as join59, resolve as resolve13 } from "node:path";
+init_home_directory();
+import { join as join60, resolve as resolve14 } from "node:path";
 import { existsSync as existsSync27 } from "node:fs";
-import { homedir as homedir7 } from "node:os";
 
 // packages/omo-codex/src/install/codex-cache-bins.ts
 import { chmod, lstat as lstat4, mkdir, readFile as readFile4, readdir as readdir2, readlink as readlink3, rm as rm3, stat as stat2, symlink, writeFile as writeFile2 } from "node:fs/promises";
-import { basename as basename4, isAbsolute as isAbsolute2, join as join26, relative, resolve as resolve6, sep } from "node:path";
+import { basename as basename4, isAbsolute as isAbsolute2, join as join27, relative, resolve as resolve7, sep } from "node:path";
 
 // packages/omo-codex/src/install/codex-cache-command-shim.ts
 var COMMAND_SHIM_MARKER = ":: generated by oh-my-openagent Codex installer";
@@ -110267,7 +110398,7 @@ function windowsCommandShim(targetPath) {
 
 // packages/omo-codex/src/install/codex-cache-dangling-bins.ts
 import { lstat as lstat2, readFile as readFile2, readdir, readlink, rm, stat } from "node:fs/promises";
-import { dirname as dirname10, isAbsolute, join as join23, resolve as resolve5 } from "node:path";
+import { dirname as dirname10, isAbsolute, join as join24, resolve as resolve6 } from "node:path";
 
 // packages/omo-codex/src/install/codex-cache-fs.ts
 import { lstat } from "node:fs/promises";
@@ -110295,7 +110426,7 @@ async function removeDanglingManagedComponentBins(binDir, platform, managedBinNa
     const binName = managedBinNameForEntry(entry.name, platform);
     if (binName === null || !managedBinNames.has(binName))
       continue;
-    const linkPath = join23(binDir, entry.name);
+    const linkPath = join24(binDir, entry.name);
     if (platform === "win32") {
       await removeDanglingGeneratedCommandShim(linkPath);
       continue;
@@ -110314,7 +110445,7 @@ async function removeDanglingManagedSymlink(linkPath) {
     if (!linkStat.isSymbolicLink())
       return;
     const linkTarget = await readlink(linkPath);
-    const target = isAbsolute(linkTarget) ? linkTarget : resolve5(dirname10(linkPath), linkTarget);
+    const target = isAbsolute(linkTarget) ? linkTarget : resolve6(dirname10(linkPath), linkTarget);
     if (!await isFileSystemEntry(target) && isManagedComponentBinTarget(target))
       await rm(linkPath, { force: true });
   } catch (error) {
@@ -110377,7 +110508,7 @@ function hasOmoCodexPluginPrefix(parts, endExclusive) {
 
 // packages/omo-codex/src/install/codex-cache-legacy-bins.ts
 import { lstat as lstat3, readFile as readFile3, readlink as readlink2, rm as rm2 } from "node:fs/promises";
-import { join as join24 } from "node:path";
+import { join as join25 } from "node:path";
 var LEGACY_CODEX_COMPONENT_BINS = [
   { name: "omo", component: "ulw-loop" },
   { name: "codex-comment-checker", component: "comment-checker" },
@@ -110394,7 +110525,7 @@ function isLegacyCodexBinTarget(binName, target) {
 }
 async function removeLegacyCodexComponentBins(binDir, platform) {
   for (const entry of LEGACY_CODEX_COMPONENT_BINS) {
-    const linkPath = join24(binDir, platform === "win32" ? `${entry.name}.cmd` : entry.name);
+    const linkPath = join25(binDir, platform === "win32" ? `${entry.name}.cmd` : entry.name);
     await removeLegacyCodexComponentBin(linkPath, entry.component, platform);
   }
 }
@@ -110445,10 +110576,10 @@ function isNodeErrorWithCode2(error) {
 }
 
 // packages/omo-codex/src/install/codex-cache-runtime-wrapper.ts
-import { join as join25 } from "node:path";
+import { join as join26 } from "node:path";
 var RUNTIME_WRAPPER_MARKER = "OMO_GENERATED_RUNTIME_WRAPPER";
 function posixRuntimeWrapper(binName, cliPath, codexHome, binDir, nodeCliPath) {
-  const ulwLoopBin = toPosixPath2(join25(binDir, "omo-ulw-loop"));
+  const ulwLoopBin = toPosixPath2(join26(binDir, "omo-ulw-loop"));
   const nodeCli = escapePosixDoubleQuoted(toPosixPath2(nodeCliPath));
   const escapedCliPath = escapePosixDoubleQuoted(toPosixPath2(cliPath));
   const escapedCodexHome = escapePosixDoubleQuoted(toPosixPath2(codexHome));
@@ -110495,7 +110626,7 @@ function posixRuntimeWrapper(binName, cliPath, codexHome, binDir, nodeCliPath) {
 `);
 }
 function windowsRuntimeWrapper(binName, cliPath, codexHome, binDir, nodeCliPath) {
-  const ulwLoopBin = join25(binDir, "omo-ulw-loop.cmd");
+  const ulwLoopBin = join26(binDir, "omo-ulw-loop.cmd");
   return [
     "@echo off",
     `rem ${RUNTIME_WRAPPER_MARKER}`,
@@ -110564,34 +110695,34 @@ async function removeCachedManagedNpmBinShims(pluginRoot) {
   const binLinks = await discoverPackageBins(pluginRoot);
   if (binLinks.length === 0)
     return;
-  const npmBinDir = join26(pluginRoot, "node_modules", ".bin");
+  const npmBinDir = join27(pluginRoot, "node_modules", ".bin");
   if (!await isFileSystemEntry2(npmBinDir))
     return;
   const managedBinNames = new Set(binLinks.map((link) => link.name));
   for (const name of managedBinNames) {
     for (const suffix of ["", ".cmd", ".ps1"]) {
-      await rm3(join26(npmBinDir, `${name}${suffix}`), { force: true });
+      await rm3(join27(npmBinDir, `${name}${suffix}`), { force: true });
     }
   }
 }
 async function linkRootRuntimeBin(input) {
-  const cliPath = join26(input.repoRoot, "dist", "cli", "index.js");
+  const cliPath = join27(input.repoRoot, "dist", "cli", "index.js");
   const platform = input.platform ?? process.platform;
-  const legacyPath = join26(input.binDir, platform === "win32" ? "omo.cmd" : "omo");
+  const legacyPath = join27(input.binDir, platform === "win32" ? "omo.cmd" : "omo");
   if (!await isFile(cliPath)) {
     await removeGeneratedRuntimeWrapper(legacyPath);
     return null;
   }
   const binName = "omo-agent-toolkit";
-  const nodeCliPath = join26(input.repoRoot, "dist", "cli-node", "index.js");
+  const nodeCliPath = join27(input.repoRoot, "dist", "cli-node", "index.js");
   await mkdir(input.binDir, { recursive: true });
   if (platform === "win32") {
-    const linkPath = join26(input.binDir, `${binName}.cmd`);
+    const linkPath = join27(input.binDir, `${binName}.cmd`);
     await replaceRuntimeWrapper(linkPath, windowsRuntimeWrapper(binName, cliPath, input.codexHome, input.binDir, nodeCliPath));
     await removeGeneratedRuntimeWrapper(legacyPath);
     return { name: binName, path: linkPath, target: cliPath };
   }
-  const linkPath = join26(input.binDir, binName);
+  const linkPath = join27(input.binDir, binName);
   await replaceRuntimeWrapper(linkPath, posixRuntimeWrapper(binName, cliPath, input.codexHome, input.binDir, nodeCliPath));
   await chmod(linkPath, 493);
   await removeGeneratedRuntimeWrapper(legacyPath);
@@ -110599,11 +110730,11 @@ async function linkRootRuntimeBin(input) {
 }
 async function linkCachedPluginBin(binDir, link, platform) {
   if (platform === "win32") {
-    const linkPath = join26(binDir, `${link.name}.cmd`);
+    const linkPath = join27(binDir, `${link.name}.cmd`);
     await replaceCommandShim(linkPath, link.target);
     return linkPath;
   }
-  const linkPath = join26(binDir, link.name);
+  const linkPath = join27(binDir, link.name);
   await replaceSymlink(linkPath, link.target);
   return linkPath;
 }
@@ -110634,14 +110765,14 @@ async function discoverPackageBins(root) {
 async function collectPackageBins(directory, root, links) {
   const entries = await readdir2(directory, { withFileTypes: true });
   if (entries.some((entry) => entry.isFile() && entry.name === "package.json")) {
-    await appendPackageBinLinks(join26(directory, "package.json"), directory, root, links);
+    await appendPackageBinLinks(join27(directory, "package.json"), directory, root, links);
   }
   for (const entry of entries) {
     if (!entry.isDirectory())
       continue;
     if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "dist")
       continue;
-    const childPath = join26(directory, entry.name);
+    const childPath = join27(directory, entry.name);
     if (!childPath.startsWith(root))
       continue;
     await collectPackageBins(childPath, root, links);
@@ -110683,8 +110814,8 @@ function isReservedNestedBinName(name, packageRoot, root) {
 function resolvePackageBinTarget(packageRoot, target) {
   if (target.includes("\x00"))
     throw new Error("Package bin target must stay inside package root");
-  const root = resolve6(packageRoot);
-  const resolvedTarget = resolve6(root, target);
+  const root = resolve7(packageRoot);
+  const resolvedTarget = resolve7(root, target);
   const relativeTarget = relative(root, resolvedTarget);
   if (relativeTarget === "" || relativeTarget !== ".." && !relativeTarget.startsWith(`..${sep}`) && !isAbsolute2(relativeTarget)) {
     return resolvedTarget;
@@ -110776,11 +110907,11 @@ async function existingNonSymlink(path) {
 }
 // packages/omo-codex/src/install/codex-cache-install.ts
 import { cp as cp3, mkdir as mkdir3, readFile as readFile9, readdir as readdir5, rename as rename2, rm as rm5 } from "node:fs/promises";
-import { basename as basename5, dirname as dirname13, join as join33, sep as sep6 } from "node:path";
+import { basename as basename5, dirname as dirname13, join as join34, sep as sep6 } from "node:path";
 
 // packages/omo-codex/src/install/codex-cache-bundled-mcps.ts
 import { cp, mkdir as mkdir2, readFile as readFile5, stat as stat3 } from "node:fs/promises";
-import { dirname as dirname11, join as join27, resolve as resolve7 } from "node:path";
+import { dirname as dirname11, join as join28, resolve as resolve8 } from "node:path";
 var BUNDLED_MCP_RUNTIMES = [
   {
     label: "Git Bash MCP",
@@ -110798,7 +110929,7 @@ var BUNDLED_MCP_RUNTIMES = [
   }
 ];
 async function copyBundledMcpRuntimeDists(input) {
-  const sourceArgs = await readSourceMcpArgs(join27(input.sourceRoot, ".mcp.json"));
+  const sourceArgs = await readSourceMcpArgs(join28(input.sourceRoot, ".mcp.json"));
   for (const runtime of BUNDLED_MCP_RUNTIMES) {
     if (!sourceArgs.has(runtime.sourceArg))
       continue;
@@ -110807,14 +110938,14 @@ async function copyBundledMcpRuntimeDists(input) {
 }
 function resolveBundledMcpRuntimeArg(pluginRoot, arg) {
   const runtime = BUNDLED_MCP_RUNTIMES.find((candidate) => candidate.sourceArg === arg);
-  return runtime ? join27(pluginRoot, runtime.destinationArg) : null;
+  return runtime ? join28(pluginRoot, runtime.destinationArg) : null;
 }
 async function copyBundledMcpRuntimeDist(pluginRoot, sourceRoot, runtime) {
-  const sourcePath = resolve7(sourceRoot, runtime.sourceDistFromPlugin);
+  const sourcePath = resolve8(sourceRoot, runtime.sourceDistFromPlugin);
   if (!await isDirectory(sourcePath)) {
     throw new Error(`missing built ${runtime.label} dist at ${sourcePath}`);
   }
-  const destinationPath = join27(pluginRoot, runtime.destinationDistFromPlugin);
+  const destinationPath = join28(pluginRoot, runtime.destinationDistFromPlugin);
   await mkdir2(dirname11(destinationPath), { recursive: true });
   await cp(sourcePath, destinationPath, { recursive: true });
 }
@@ -110853,27 +110984,27 @@ async function isDirectory(path) {
 // packages/omo-codex/src/install/codex-cache-local-dependencies.ts
 import { realpathSync as realpathSync7 } from "node:fs";
 import { readFile as readFile6, readdir as readdir3, writeFile as writeFile3 } from "node:fs/promises";
-import { dirname as dirname12, isAbsolute as isAbsolute4, join as join29, relative as relative3, resolve as resolve9, sep as sep2 } from "node:path";
+import { dirname as dirname12, isAbsolute as isAbsolute4, join as join30, relative as relative3, resolve as resolve10, sep as sep2 } from "node:path";
 
 // packages/omo-codex/src/install/codex-cache-paths.ts
 import { existsSync as existsSync23, readdirSync as readdirSync7 } from "node:fs";
-import { isAbsolute as isAbsolute3, join as join28, relative as relative2, resolve as resolve8 } from "node:path";
+import { isAbsolute as isAbsolute3, join as join29, relative as relative2, resolve as resolve9 } from "node:path";
 var DEFAULT_CODEX_MARKETPLACE_NAME = "sisyphuslabs";
 var DEFAULT_CODEX_PLUGIN_NAME = "omo";
 function resolveDefaultCodexHome(homeDir) {
-  return join28(homeDir, ".codex");
+  return join29(homeDir, ".codex");
 }
 function resolveCodexPluginCacheRoot(codexHome, input = {}) {
-  return join28(codexHome, "plugins", "cache", input.marketplaceName ?? DEFAULT_CODEX_MARKETPLACE_NAME, input.pluginName ?? DEFAULT_CODEX_PLUGIN_NAME);
+  return join29(codexHome, "plugins", "cache", input.marketplaceName ?? DEFAULT_CODEX_MARKETPLACE_NAME, input.pluginName ?? DEFAULT_CODEX_PLUGIN_NAME);
 }
 function resolveCachedCodexComponentCliPath(pluginRoot, componentName) {
-  return join28(pluginRoot, "components", componentName, "dist", "cli.js");
+  return join29(pluginRoot, "components", componentName, "dist", "cli.js");
 }
 function resolveCodexComponentBinCandidates(input) {
   return [
-    input.env.CODEX_LOCAL_BIN_DIR ? join28(input.env.CODEX_LOCAL_BIN_DIR, input.executableName) : undefined,
-    join28(input.homeDir, ".local", "bin", input.executableName),
-    join28(resolveDefaultCodexHome(input.homeDir), "bin", input.executableName)
+    input.env.CODEX_LOCAL_BIN_DIR ? join29(input.env.CODEX_LOCAL_BIN_DIR, input.executableName) : undefined,
+    join29(input.homeDir, ".local", "bin", input.executableName),
+    join29(resolveDefaultCodexHome(input.homeDir), "bin", input.executableName)
   ].filter((value) => typeof value === "string");
 }
 function findNewestCachedCodexComponentCli(input) {
@@ -110882,17 +111013,17 @@ function findNewestCachedCodexComponentCli(input) {
     return null;
   const versions = readdirSync7(versionsRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compareVersionNames).reverse();
   for (const version of versions) {
-    const candidate = resolveCachedCodexComponentCliPath(join28(versionsRoot, version), input.componentName);
+    const candidate = resolveCachedCodexComponentCliPath(join29(versionsRoot, version), input.componentName);
     if (existsSync23(candidate))
       return candidate;
   }
   return null;
 }
 function resolveCachedRuntimePath(pluginRoot, sourceRoot, runtimePath) {
-  const targetPath = resolve8(pluginRoot, runtimePath);
+  const targetPath = resolve9(pluginRoot, runtimePath);
   if (isPathInside(targetPath, pluginRoot))
     return targetPath;
-  return resolve8(sourceRoot, runtimePath);
+  return resolve9(sourceRoot, runtimePath);
 }
 function isPathInside(candidatePath, rootPath) {
   const pathFromRoot = relative2(rootPath, candidatePath);
@@ -110923,7 +111054,7 @@ async function rewriteCachedPackageLocalFileDependencies(pluginRoot, sourceRoot)
     if (!isPlainRecord4(parsed))
       continue;
     const packageDir = dirname12(packageJsonPath);
-    const sourcePackageDir = join29(sourceRoot, relative3(pluginRoot, packageDir));
+    const sourcePackageDir = join30(sourceRoot, relative3(pluginRoot, packageDir));
     let changed = false;
     for (const field of ["dependencies", "optionalDependencies", "peerDependencies"]) {
       const dependencies = parsed[field];
@@ -110935,10 +111066,10 @@ async function rewriteCachedPackageLocalFileDependencies(pluginRoot, sourceRoot)
         const filePath = specifier.slice("file:".length);
         if (filePath.length === 0 || isAbsolute4(filePath))
           continue;
-        const targetPath = resolve9(packageDir, filePath);
+        const targetPath = resolve10(packageDir, filePath);
         if (isPathInside(targetPath, pluginRoot))
           continue;
-        const sourceTargetPath = resolve9(sourcePackageDir, filePath);
+        const sourceTargetPath = resolve10(sourcePackageDir, filePath);
         dependencies[name] = `file:${sourceTargetPath}`;
         rewritePackageLockFileDependency({
           dependencyName: name,
@@ -110964,7 +111095,7 @@ async function rewriteCachedPackageLocalFileDependencies(pluginRoot, sourceRoot)
   return rewroteAnyPackageJson;
 }
 async function readPackageLock(pluginRoot) {
-  const path = join29(pluginRoot, "package-lock.json");
+  const path = join30(pluginRoot, "package-lock.json");
   try {
     const parsed = JSON.parse(await readFile6(path, "utf8"));
     return { path, value: isPlainRecord4(parsed) ? parsed : null, changed: false };
@@ -111025,14 +111156,14 @@ function canonicalizeExistingPath(path) {
 async function collectPackageJsonPaths(directory, root, paths) {
   const entries = await readdir3(directory, { withFileTypes: true });
   if (entries.some((entry) => entry.isFile() && entry.name === "package.json")) {
-    paths.push(join29(directory, "package.json"));
+    paths.push(join30(directory, "package.json"));
   }
   for (const entry of entries) {
     if (!entry.isDirectory())
       continue;
     if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "dist")
       continue;
-    const childPath = join29(directory, entry.name);
+    const childPath = join30(directory, entry.name);
     if (!isPathInside(childPath, root))
       continue;
     await collectPackageJsonPaths(childPath, root, paths);
@@ -111041,10 +111172,10 @@ async function collectPackageJsonPaths(directory, root, paths) {
 
 // packages/omo-codex/src/install/codex-cache-mcp-manifest.ts
 import { readFile as readFile7, writeFile as writeFile4 } from "node:fs/promises";
-import { join as join30, sep as sep3 } from "node:path";
+import { join as join31, sep as sep3 } from "node:path";
 var CONTEXT7_API_KEY_ENV = "CONTEXT7_API_KEY";
 async function rewriteCachedMcpManifest(pluginRoot, sourceRoot = pluginRoot) {
-  const manifestPath = join30(pluginRoot, ".mcp.json");
+  const manifestPath = join31(pluginRoot, ".mcp.json");
   if (!await fileExistsStrict(manifestPath))
     return;
   const raw = await readFile7(manifestPath, "utf8");
@@ -111137,7 +111268,7 @@ function isPlaceholderContext7ApiKey(value) {
   return normalized.length === 0 || normalized === "your api key";
 }
 async function rewriteCachedManifestRoot(pluginRoot, fromRoot, toRoot) {
-  const manifestPath = join30(pluginRoot, ".mcp.json");
+  const manifestPath = join31(pluginRoot, ".mcp.json");
   if (!await fileExistsStrict(manifestPath))
     return;
   const raw = await readFile7(manifestPath, "utf8");
@@ -111173,7 +111304,7 @@ async function rewriteCachedManifestRoot(pluginRoot, fromRoot, toRoot) {
 
 // packages/omo-codex/src/install/codex-cache-payload.ts
 import { cp as cp2, lstat as lstat5, mkdtemp, readdir as readdir4, rename, rm as rm4, stat as stat4 } from "node:fs/promises";
-import { join as join31, relative as relative4, sep as sep4 } from "node:path";
+import { join as join32, relative as relative4, sep as sep4 } from "node:path";
 var NPM_BIN_PATH_SEGMENT = `${sep4}node_modules${sep4}.bin${sep4}`;
 var isNpmBinEntry = (pluginRoot, path) => `${sep4}${relative4(pluginRoot, path)}`.includes(NPM_BIN_PATH_SEGMENT);
 async function finalizeCachedPluginPayload(pluginRoot) {
@@ -111185,7 +111316,7 @@ async function finalizeCachedPluginPayload(pluginRoot) {
 var unsupportedEntryError = (paths) => new Error(`Codex plugin contains unsupported entry types: ${[...paths].sort().join(", ")}`);
 async function materializeDirectory(pluginRoot, directory) {
   for (const name of await readdir4(directory)) {
-    const path = join31(directory, name);
+    const path = join32(directory, name);
     let entry = await lstat5(path);
     if (isNpmBinEntry(pluginRoot, path) && !entry.isFile() && !entry.isDirectory()) {
       await rm4(path, { recursive: true, force: true });
@@ -111196,9 +111327,9 @@ async function materializeDirectory(pluginRoot, directory) {
         return;
       }) === undefined)
         throw unsupportedEntryError([relative4(pluginRoot, path)]);
-      const staging = await mkdtemp(join31(directory, ".omo-materialize-"));
+      const staging = await mkdtemp(join32(directory, ".omo-materialize-"));
       try {
-        const copyPath = join31(staging, "entry");
+        const copyPath = join32(staging, "entry");
         await cp2(path, copyPath, {
           recursive: true,
           dereference: true,
@@ -111223,7 +111354,7 @@ async function materializeDirectory(pluginRoot, directory) {
 async function unsupportedEntries(root, directory) {
   const unsupported = [];
   for (const name of await readdir4(directory)) {
-    const path = join31(directory, name);
+    const path = join32(directory, name);
     const entry = await lstat5(path);
     if (entry.isDirectory())
       unsupported.push(...await unsupportedEntries(root, path));
@@ -111235,7 +111366,7 @@ async function unsupportedEntries(root, directory) {
 
 // packages/omo-codex/src/install/codex-hook-targets.ts
 import { readFile as readFile8 } from "node:fs/promises";
-import { join as join32, sep as sep5 } from "node:path";
+import { join as join33, sep as sep5 } from "node:path";
 var PLUGIN_ROOT_TARGET_PATTERN = /\$\{PLUGIN_ROOT\}[\\/]+([^"']+)/g;
 async function findMissingHookCommandTargets(pluginRoot) {
   const commands = [];
@@ -111252,7 +111383,7 @@ async function findMissingHookCommandTargets(pluginRoot) {
       const targetSuffix = match[1];
       if (targetSuffix === undefined)
         continue;
-      const target = join32(pluginRoot, ...targetSuffix.split(/[\\/]+/));
+      const target = join33(pluginRoot, ...targetSuffix.split(/[\\/]+/));
       if (seen.has(target))
         continue;
       seen.add(target);
@@ -111263,17 +111394,17 @@ async function findMissingHookCommandTargets(pluginRoot) {
   return missing;
 }
 async function hookManifestPaths(pluginRoot) {
-  const pluginManifestPath = join32(pluginRoot, ".codex-plugin", "plugin.json");
+  const pluginManifestPath = join33(pluginRoot, ".codex-plugin", "plugin.json");
   if (!await fileExistsStrict(pluginManifestPath))
-    return [join32(pluginRoot, "hooks", "hooks.json")];
+    return [join33(pluginRoot, "hooks", "hooks.json")];
   const parsed = JSON.parse(await readFile8(pluginManifestPath, "utf8"));
   if (!isPlainRecord4(parsed))
     return [];
   if (typeof parsed.hooks === "string" && parsed.hooks.trim() !== "") {
-    return [join32(pluginRoot, stripDotSlash(parsed.hooks))];
+    return [join33(pluginRoot, stripDotSlash(parsed.hooks))];
   }
   if (Array.isArray(parsed.hooks)) {
-    return parsed.hooks.filter((hookPath) => typeof hookPath === "string" && hookPath.trim() !== "").map((hookPath) => join32(pluginRoot, stripDotSlash(hookPath)));
+    return parsed.hooks.filter((hookPath) => typeof hookPath === "string" && hookPath.trim() !== "").map((hookPath) => join33(pluginRoot, stripDotSlash(hookPath)));
   }
   return [];
 }
@@ -111311,7 +111442,7 @@ async function installCachedPlugin(input) {
     await maybeRunNpmInstall(input.sourcePath, input.runCommand, npmInstallEnv);
     await maybeRunNpmBuild(input.sourcePath, input.runCommand, env);
   }
-  const targetPath = join33(input.codexHome, "plugins", "cache", input.marketplaceName, input.name, input.version);
+  const targetPath = join34(input.codexHome, "plugins", "cache", input.marketplaceName, input.name, input.version);
   const tempPath = createTempSiblingPath(targetPath);
   await rm5(tempPath, { recursive: true, force: true });
   try {
@@ -111337,7 +111468,7 @@ async function installCachedPlugin(input) {
         continue;
       if (!/^[a-zA-Z0-9_+-][a-zA-Z0-9._+-]*$/.test(entry.name))
         continue;
-      await rm5(join33(dirname13(targetPath), entry.name), { recursive: true, force: true });
+      await rm5(join34(dirname13(targetPath), entry.name), { recursive: true, force: true });
     }
   } catch (error) {
     await rm5(tempPath, { recursive: true, force: true });
@@ -111346,14 +111477,14 @@ async function installCachedPlugin(input) {
   return { name: input.name, version: input.version, path: targetPath };
 }
 async function maybeRunNpmInstall(cwd, runCommand, env, args = ["install"]) {
-  if (!await fileExistsStrict(join33(cwd, "package.json")))
+  if (!await fileExistsStrict(join34(cwd, "package.json")))
     return;
   await runCommand("npm", args, { cwd, env });
 }
 async function maybeRunNpmBuild(cwd, runCommand, env) {
-  if (!await fileExistsStrict(join33(cwd, "package.json")))
+  if (!await fileExistsStrict(join34(cwd, "package.json")))
     return;
-  const packageJson = JSON.parse(await readFile9(join33(cwd, "package.json"), "utf8"));
+  const packageJson = JSON.parse(await readFile9(join34(cwd, "package.json"), "utf8"));
   if (!isPlainRecord4(packageJson))
     return;
   const scripts = packageJson.scripts;
@@ -111362,9 +111493,9 @@ async function maybeRunNpmBuild(cwd, runCommand, env) {
   await runCommand("npm", ["run", "build"], { cwd, env });
 }
 async function maybeRunNpmSyncSkills(cwd, runCommand, env) {
-  if (!await fileExistsStrict(join33(cwd, "package.json")))
+  if (!await fileExistsStrict(join34(cwd, "package.json")))
     return;
-  const packageJson = JSON.parse(await readFile9(join33(cwd, "package.json"), "utf8"));
+  const packageJson = JSON.parse(await readFile9(join34(cwd, "package.json"), "utf8"));
   if (!isPlainRecord4(packageJson))
     return;
   const scripts = packageJson.scripts;
@@ -111376,10 +111507,10 @@ function sanitizeNpmInstallEnv(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) => key.toLowerCase() !== "npm_config_allow_scripts"));
 }
 function createTempSiblingPath(targetPath) {
-  return join33(dirname13(targetPath), `.tmp-${basename5(targetPath)}-${process.pid}-${Date.now()}`);
+  return join34(dirname13(targetPath), `.tmp-${basename5(targetPath)}-${process.pid}-${Date.now()}`);
 }
 function createBackupSiblingPath(targetPath) {
-  return join33(dirname13(targetPath), `.backup-${basename5(targetPath)}-${process.pid}-${Date.now()}`);
+  return join34(dirname13(targetPath), `.backup-${basename5(targetPath)}-${process.pid}-${Date.now()}`);
 }
 async function copyDirectory(sourcePath, targetPath) {
   await mkdir3(dirname13(targetPath), { recursive: true });
@@ -111427,18 +111558,18 @@ var removedSparkshellPromptSurfaceFiles = new Set(["directive.md", "plugin.json"
 var removedSparkshellTextFilePattern = /\.(?:json|md|toml|ya?ml)$/i;
 async function assertNoRemovedSparkshellPromptReferences(pluginRoot) {
   for (const filePath of await listRemovedSparkshellPromptSurfaceFiles(pluginRoot, "")) {
-    const content = await readFile9(join33(pluginRoot, filePath), "utf8");
+    const content = await readFile9(join34(pluginRoot, filePath), "utf8");
     if (!removedSparkshellReferencePattern.test(content))
       continue;
     throw new Error(`removed sparkshell reference found in Codex plugin prompt surface: ${filePath}`);
   }
 }
 async function listRemovedSparkshellPromptSurfaceFiles(pluginRoot, relativeDirectory) {
-  const directory = relativeDirectory === "" ? pluginRoot : join33(pluginRoot, relativeDirectory);
+  const directory = relativeDirectory === "" ? pluginRoot : join34(pluginRoot, relativeDirectory);
   const entries = await readdir5(directory, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
-    const relativePath = relativeDirectory === "" ? entry.name : join33(relativeDirectory, entry.name);
+    const relativePath = relativeDirectory === "" ? entry.name : join34(relativeDirectory, entry.name);
     if (entry.isDirectory()) {
       if (shouldDescendIntoRemovedSparkshellPromptSurface(relativePath)) {
         files.push(...await listRemovedSparkshellPromptSurfaceFiles(pluginRoot, relativePath));
@@ -111478,23 +111609,23 @@ async function copyRootRuntimeDists(input) {
   if (repoRoot === null)
     return;
   for (const runtimePath of ["dist/cli", "dist/cli-node"]) {
-    const sourcePath = join33(repoRoot, runtimePath);
-    if (!await fileExistsStrict(join33(sourcePath, "index.js")))
+    const sourcePath = join34(repoRoot, runtimePath);
+    if (!await fileExistsStrict(join34(sourcePath, "index.js")))
       continue;
-    await mkdir3(dirname13(join33(input.pluginRoot, runtimePath)), { recursive: true });
-    await cp3(sourcePath, join33(input.pluginRoot, runtimePath), { recursive: true });
+    await mkdir3(dirname13(join34(input.pluginRoot, runtimePath)), { recursive: true });
+    await cp3(sourcePath, join34(input.pluginRoot, runtimePath), { recursive: true });
   }
 }
-var canonicalPromptRelativePaths = [join33("packages", "prompts-core", "prompts", "ultrawork", "codex.md")];
+var canonicalPromptRelativePaths = [join34("packages", "prompts-core", "prompts", "ultrawork", "codex.md")];
 async function copyCanonicalPromptSources(input) {
   const repoRoot = repoRootForCodexPluginSource(input.sourcePath);
   if (repoRoot === null)
     return;
   for (const relativePath of canonicalPromptRelativePaths) {
-    const sourceFile = join33(repoRoot, relativePath);
+    const sourceFile = join34(repoRoot, relativePath);
     if (!await fileExistsStrict(sourceFile))
       continue;
-    const targetFile = join33(input.pluginRoot, relativePath);
+    const targetFile = join34(input.pluginRoot, relativePath);
     await mkdir3(dirname13(targetFile), { recursive: true });
     await cp3(sourceFile, targetFile);
   }
@@ -111512,9 +111643,9 @@ function repoRootForCodexPluginSource(sourcePath) {
 }
 // packages/omo-codex/src/install/codex-cache-prune.ts
 import { lstat as lstat6, readdir as readdir6, rm as rm6, stat as stat5 } from "node:fs/promises";
-import { join as join34 } from "node:path";
+import { join as join35 } from "node:path";
 async function pruneMarketplaceCache(input) {
-  const cacheRoot = join34(input.codexHome, "plugins", "cache", input.marketplaceName);
+  const cacheRoot = join35(input.codexHome, "plugins", "cache", input.marketplaceName);
   if (!await fileExistsStrict(cacheRoot))
     return;
   const keep = new Set(input.keepPluginNames);
@@ -111522,15 +111653,15 @@ async function pruneMarketplaceCache(input) {
   for (const entry of entries) {
     if (!entry.isDirectory() || keep.has(entry.name))
       continue;
-    await rm6(join34(cacheRoot, entry.name), { recursive: true, force: true });
+    await rm6(join35(cacheRoot, entry.name), { recursive: true, force: true });
   }
 }
 async function pruneMarketplacePluginCaches(input) {
-  const cacheRoot = join34(input.codexHome, "plugins", "cache", input.marketplaceName);
+  const cacheRoot = join35(input.codexHome, "plugins", "cache", input.marketplaceName);
   if (!await fileExistsStrict(cacheRoot))
     return;
   for (const pluginName of input.pluginNames) {
-    await rm6(join34(cacheRoot, pluginName), { recursive: true, force: true });
+    await rm6(join35(cacheRoot, pluginName), { recursive: true, force: true });
   }
   const remainingEntries = await readCacheEntryNames(cacheRoot);
   if (remainingEntries.length === 0) {
@@ -111577,17 +111708,17 @@ async function isBrokenCacheSymlink(path) {
 }
 // packages/omo-codex/src/install/codex-cached-marketplace-manifest.ts
 import { mkdir as mkdir4, rename as rename3, rm as rm7, stat as stat6, writeFile as writeFile5 } from "node:fs/promises";
-import { join as join35 } from "node:path";
+import { join as join36 } from "node:path";
 async function writeCachedMarketplaceManifest(input) {
-  const marketplaceDir = join35(input.marketplaceRoot, ".agents", "plugins");
+  const marketplaceDir = join36(input.marketplaceRoot, ".agents", "plugins");
   await mkdir4(marketplaceDir, { recursive: true });
   for (const plugin of input.plugins) {
-    const pluginPath = join35(input.marketplaceRoot, plugin.name, plugin.version);
+    const pluginPath = join36(input.marketplaceRoot, plugin.name, plugin.version);
     if (!await isDirectory2(pluginPath))
       throw new Error(`Cannot write cached marketplace manifest: ${pluginPath} does not exist`);
   }
-  const manifestPath = join35(marketplaceDir, "marketplace.json");
-  const tempPath = join35(marketplaceDir, `.marketplace.json.tmp-${process.pid}-${Date.now()}`);
+  const manifestPath = join36(marketplaceDir, "marketplace.json");
+  const tempPath = join36(marketplaceDir, `.marketplace.json.tmp-${process.pid}-${Date.now()}`);
   try {
     await writeFile5(tempPath, `${JSON.stringify({
       name: input.marketplaceName,
@@ -111616,7 +111747,7 @@ async function isDirectory2(path) {
 // packages/omo-codex/src/install/codex-package-layout.ts
 import { existsSync as existsSync24 } from "node:fs";
 import { readFile as readFile10 } from "node:fs/promises";
-import { join as join36 } from "node:path";
+import { join as join37 } from "node:path";
 var PACKAGED_CODEX_INSTALLER_NAMES = new Set([
   "@code-yeongyu/lazycodex",
   "@code-yeongyu/lazycodex-ai",
@@ -111626,9 +111757,9 @@ var PACKAGED_CODEX_INSTALLER_NAMES = new Set([
   "oh-my-openagent"
 ]);
 async function shouldBuildSourcePackages(repoRoot) {
-  if (existsSync24(join36(repoRoot, "packages", "omo-opencode", "src", "index.ts")))
+  if (existsSync24(join37(repoRoot, "packages", "omo-opencode", "src", "index.ts")))
     return true;
-  const packageJsonPath = join36(repoRoot, "package.json");
+  const packageJsonPath = join37(repoRoot, "package.json");
   if (!existsSync24(packageJsonPath))
     return true;
   const packageJson = JSON.parse(await readFile10(packageJsonPath, "utf8"));
@@ -112236,12 +112367,12 @@ function tomlKeySegment(value) {
 
 // packages/omo-codex/src/install/codex-config-atomic-write.ts
 import { lstat as lstat7, readlink as readlink4, realpath, rename as rename4, unlink as unlink2, writeFile as writeFile6 } from "node:fs/promises";
-import { basename as basename6, dirname as dirname14, isAbsolute as isAbsolute5, join as join37, resolve as resolve10 } from "node:path";
+import { basename as basename6, dirname as dirname14, isAbsolute as isAbsolute5, join as join38, resolve as resolve11 } from "node:path";
 var RENAME_RETRY_DELAYS_MS = [10, 25, 50];
 var RETRIABLE_RENAME_CODES = new Set(["EPERM", "EBUSY"]);
 async function writeFileAtomic(targetPath, data) {
   const writeTarget = await resolveSymlinkTarget(targetPath);
-  const temporaryPath = join37(dirname14(writeTarget), `.tmp-${basename6(writeTarget)}-${process.pid}-${Date.now()}`);
+  const temporaryPath = join38(dirname14(writeTarget), `.tmp-${basename6(writeTarget)}-${process.pid}-${Date.now()}`);
   await writeFile6(temporaryPath, data);
   try {
     await renameWithRetry(temporaryPath, writeTarget);
@@ -112270,7 +112401,7 @@ async function resolveSymlinkTarget(targetPath) {
     if (!(error instanceof Error))
       throw error;
     const linkValue = await readlink4(targetPath);
-    return isAbsolute5(linkValue) ? linkValue : resolve10(dirname14(targetPath), linkValue);
+    return isAbsolute5(linkValue) ? linkValue : resolve11(dirname14(targetPath), linkValue);
   }
 }
 async function renameWithRetry(fromPath, toPath) {
@@ -112741,7 +112872,7 @@ function isRootSetting(line, key) {
 
 // packages/omo-codex/src/install/codex-model-catalog.ts
 import { readFile as readFile11 } from "node:fs/promises";
-import { join as join38 } from "node:path";
+import { join as join39 } from "node:path";
 var CODEX_ASTRA_MODEL = "gpt-6.2-astra";
 var FALLBACK_CODEX_MODEL_CATALOG = {
   current: {
@@ -112779,7 +112910,7 @@ var FALLBACK_CODEX_MODEL_CATALOG = {
   ]
 };
 async function readCodexModelCatalog(codexPackageRoot) {
-  const catalogPath = join38(codexPackageRoot, "plugin", "model-catalog.json");
+  const catalogPath = join39(codexPackageRoot, "plugin", "model-catalog.json");
   try {
     const parsed = JSON.parse(await readFile11(catalogPath, "utf8"));
     return parseCodexModelCatalog(parsed) ?? FALLBACK_CODEX_MODEL_CATALOG;
@@ -112863,7 +112994,7 @@ function isRootSetting2(line, key) {
 
 // packages/omo-codex/src/install/codex-multi-agent-v2-config.ts
 import { readFileSync as readFileSync11 } from "node:fs";
-import { dirname as dirname15, isAbsolute as isAbsolute6, join as join39 } from "node:path";
+import { dirname as dirname15, isAbsolute as isAbsolute6, join as join40 } from "node:path";
 var CODEX_AGENTS_HEADER = "agents";
 var CODEX_MULTI_AGENT_V2_HEADER = "features.multi_agent_v2";
 function ensureCodexMultiAgentV2Config(config, options = {}) {
@@ -112891,8 +113022,8 @@ function resolveCodexMultiAgentVersion(config, configPath) {
 }
 function resolveCatalogPath(configuredPath, configPath) {
   if (configuredPath === null)
-    return join39(dirname15(configPath), "models_cache.json");
-  return isAbsolute6(configuredPath) ? configuredPath : join39(dirname15(configPath), configuredPath);
+    return join40(dirname15(configPath), "models_cache.json");
+  return isAbsolute6(configuredPath) ? configuredPath : join40(dirname15(configPath), configuredPath);
 }
 function readCatalogMultiAgentVersion(model, cachePath) {
   let raw;
@@ -113055,7 +113186,7 @@ function isMissingFileError(error) {
 // packages/omo-codex/src/install/codex-hook-trust.ts
 import { createHash as createHash3 } from "node:crypto";
 import { readFile as readFile13 } from "node:fs/promises";
-import { join as join40 } from "node:path";
+import { join as join41 } from "node:path";
 var EVENT_LABELS = new Map([
   ["PreToolUse", "pre_tool_use"],
   ["PermissionRequest", "permission_request"],
@@ -113069,7 +113200,7 @@ var EVENT_LABELS = new Map([
   ["Stop", "stop"]
 ]);
 async function trustedHookStatesForPlugin(input) {
-  const manifestPath = join40(input.pluginRoot, ".codex-plugin", "plugin.json");
+  const manifestPath = join41(input.pluginRoot, ".codex-plugin", "plugin.json");
   if (!await exists(manifestPath))
     return [];
   const manifest = JSON.parse(await readFile13(manifestPath, "utf8"));
@@ -113077,7 +113208,7 @@ async function trustedHookStatesForPlugin(input) {
     return [];
   const states = [];
   for (const hookPath of hookManifestPaths2(manifest.hooks)) {
-    const hooksPath = join40(input.pluginRoot, hookPath);
+    const hooksPath = join41(input.pluginRoot, hookPath);
     if (!await exists(hooksPath))
       continue;
     const parsed = JSON.parse(await readFile13(hooksPath, "utf8"));
@@ -113264,7 +113395,7 @@ function recordAt2(value, key) {
 
 // packages/omo-codex/src/install/codex-marketplace-snapshot.ts
 import { cp as cp4, mkdir as mkdir6, rename as rename5, rm as rm8, writeFile as writeFile7 } from "node:fs/promises";
-import { join as join41, sep as sep7 } from "node:path";
+import { join as join42, sep as sep7 } from "node:path";
 var INSTALLED_MARKETPLACES_DIR = ".tmp/marketplaces";
 async function writeInstalledMarketplaceSnapshot(input) {
   const marketplaceRoot = installedMarketplaceRoot(input.codexHome, input.marketplace.name);
@@ -113277,21 +113408,21 @@ async function writeInstalledMarketplaceSnapshot(input) {
   return snapshotPlugins;
 }
 function installedMarketplaceRoot(codexHome, marketplaceName) {
-  return join41(codexHome, INSTALLED_MARKETPLACES_DIR, marketplaceName);
+  return join42(codexHome, INSTALLED_MARKETPLACES_DIR, marketplaceName);
 }
 async function writeMarketplaceManifest(marketplaceRoot, marketplace) {
-  const manifestDir = join41(marketplaceRoot, ".agents", "plugins");
+  const manifestDir = join42(marketplaceRoot, ".agents", "plugins");
   await mkdir6(manifestDir, { recursive: true });
-  const tempPath = join41(manifestDir, `.marketplace-${process.pid}-${Date.now()}.json.tmp`);
+  const tempPath = join42(manifestDir, `.marketplace-${process.pid}-${Date.now()}.json.tmp`);
   await writeFile7(tempPath, `${JSON.stringify(marketplace, null, "\t")}
 `);
-  await rename5(tempPath, join41(manifestDir, "marketplace.json"));
+  await rename5(tempPath, join42(manifestDir, "marketplace.json"));
 }
 async function writeSnapshotPlugin(marketplaceRoot, plugin) {
-  const pluginsDir = join41(marketplaceRoot, "plugins");
+  const pluginsDir = join42(marketplaceRoot, "plugins");
   await mkdir6(pluginsDir, { recursive: true });
-  const targetPath = join41(pluginsDir, plugin.name);
-  const tempPath = join41(pluginsDir, `.tmp-${plugin.name}-${process.pid}-${Date.now()}`);
+  const targetPath = join42(pluginsDir, plugin.name);
+  const tempPath = join42(pluginsDir, `.tmp-${plugin.name}-${process.pid}-${Date.now()}`);
   await rm8(tempPath, { recursive: true, force: true });
   await cp4(plugin.sourcePath, tempPath, {
     recursive: true,
@@ -113313,15 +113444,15 @@ function shouldCopyMarketplaceSourcePath(path, root) {
 
 // packages/omo-codex/src/install/link-cached-plugin-agents.ts
 import { copyFile, lstat as lstat11, mkdir as mkdir7, readdir as readdir8, readFile as readFile18, rm as rm12, writeFile as writeFile10 } from "node:fs/promises";
-import { basename as basename7, join as join46 } from "node:path";
+import { basename as basename7, join as join47 } from "node:path";
 
 // packages/omo-codex/src/install/agent-model-overrides.ts
 import { readFile as readFile15, rm as rm9, writeFile as writeFile9 } from "node:fs/promises";
-import { join as join43 } from "node:path";
+import { join as join44 } from "node:path";
 
 // packages/omo-codex/src/install/preserved-agent-settings.ts
 import { lstat as lstat8, readFile as readFile14, readdir as readdir7, writeFile as writeFile8 } from "node:fs/promises";
-import { join as join42 } from "node:path";
+import { join as join43 } from "node:path";
 
 // packages/omo-codex/src/install/managed-agent-reasoning-defaults.ts
 var PREVIOUS_CODEX_ASTRA_MODEL = "gpt-6-astra";
@@ -113563,7 +113694,7 @@ function resolveManagedAgentReasoning(input) {
 
 // packages/omo-codex/src/install/preserved-agent-settings.ts
 async function capturePreservedAgentReasoning(input) {
-  const agentsDir = join42(input.codexHome, "agents");
+  const agentsDir = join43(input.codexHome, "agents");
   if (!await exists2(agentsDir))
     return new Map;
   const preserved = new Map;
@@ -113571,7 +113702,7 @@ async function capturePreservedAgentReasoning(input) {
   for (const entry of agentEntries) {
     if (!entry.name.endsWith(".toml"))
       continue;
-    const content = await readTextIfExists(join42(agentsDir, entry.name));
+    const content = await readTextIfExists(join43(agentsDir, entry.name));
     if (content === null)
       continue;
     const effort = extractReasoningEffort(content);
@@ -113585,7 +113716,7 @@ async function capturePreservedAgentReasoning(input) {
   return preserved;
 }
 async function capturePreservedAgentServiceTier(input) {
-  const agentsDir = join42(input.codexHome, "agents");
+  const agentsDir = join43(input.codexHome, "agents");
   if (!await exists2(agentsDir))
     return new Map;
   const preserved = new Map;
@@ -113593,7 +113724,7 @@ async function capturePreservedAgentServiceTier(input) {
   for (const entry of agentEntries) {
     if (!entry.name.endsWith(".toml"))
       continue;
-    const content = await readTextIfExists(join42(agentsDir, entry.name));
+    const content = await readTextIfExists(join43(agentsDir, entry.name));
     if (content === null)
       continue;
     preserved.set(agentNameFromToml(entry.name), extractServiceTier(content));
@@ -113784,7 +113915,7 @@ async function applyAgentOverride(input) {
   await writeFile9(input.linkPath, content);
 }
 function receiptPath(codexHome) {
-  return join43(codexHome, "agents", RECEIPT_FILE);
+  return join44(codexHome, "agents", RECEIPT_FILE);
 }
 function parseJson(content) {
   try {
@@ -113817,7 +113948,7 @@ function handEditedAgentModel(installedModel, receipt) {
 
 // packages/omo-codex/src/install/retired-managed-agent-purge.ts
 import { lstat as lstat9, readFile as readFile16, rm as rm10 } from "node:fs/promises";
-import { join as join44 } from "node:path";
+import { join as join45 } from "node:path";
 var RETIRED_MANAGED_AGENT_FILES = [
   {
     fileName: "codex-ultrawork-reviewer.toml",
@@ -113829,11 +113960,11 @@ var RETIRED_MANAGED_AGENT_FILES = [
   }
 ];
 async function purgeRetiredManagedAgentFiles(input) {
-  const agentsDir = join44(input.codexHome, "agents");
+  const agentsDir = join45(input.codexHome, "agents");
   if (!await exists3(agentsDir))
     return;
   for (const retiredAgent of RETIRED_MANAGED_AGENT_FILES) {
-    const agentPath = join44(agentsDir, retiredAgent.fileName);
+    const agentPath = join45(agentsDir, retiredAgent.fileName);
     if (!await exists3(agentPath))
       continue;
     const agentStat = await lstat9(agentPath);
@@ -113876,12 +114007,12 @@ function nodeErrorCode2(error) {
 // packages/omo-codex/src/install/default-agent-role.ts
 import { createHash as createHash4 } from "node:crypto";
 import { lstat as lstat10, readFile as readFile17, rm as rm11 } from "node:fs/promises";
-import { join as join45 } from "node:path";
+import { join as join46 } from "node:path";
 var REGISTRATION = { name: "default", configFile: "./agents/default.toml" };
 async function installDefaultAgentRole(input) {
-  const target = join45(input.codexHome, "agents", "default.toml");
-  const receipt = join45(input.codexHome, "agents", ".lazycodex-default.sha256");
-  const configPath = join45(input.codexHome, "config.toml");
+  const target = join46(input.codexHome, "agents", "default.toml");
+  const receipt = join46(input.codexHome, "agents", ".lazycodex-default.sha256");
+  const configPath = join46(input.codexHome, "config.toml");
   const config = await readIfPresent(configPath);
   const entry = await lstat10(target).catch((error) => {
     if (error instanceof Error && "code" in error && error.code === "ENOENT")
@@ -113942,7 +114073,7 @@ async function linkCachedPluginAgents(input) {
     await writeManifest(input.pluginRoot, []);
     return [];
   }
-  const agentsDir = join46(input.codexHome, "agents");
+  const agentsDir = join47(input.codexHome, "agents");
   await mkdir7(agentsDir, { recursive: true });
   const previousReceipts = await readAgentModelReceipts(input.codexHome);
   const receipts = new Map;
@@ -113950,7 +114081,7 @@ async function linkCachedPluginAgents(input) {
   for (const agentPath of bundledAgents) {
     const agentFileName = basename7(agentPath);
     const agentName = agentNameFromToml2(agentFileName);
-    const linkPath = join46(agentsDir, agentFileName);
+    const linkPath = join47(agentsDir, agentFileName);
     receipts.set(agentName, await syncAgentFile({
       ...input,
       agentName,
@@ -114003,7 +114134,7 @@ async function syncAgentFile(input) {
   };
 }
 async function discoverBundledAgents(pluginRoot) {
-  const componentsRoot = join46(pluginRoot, "components");
+  const componentsRoot = join47(pluginRoot, "components");
   if (!await exists4(componentsRoot))
     return [];
   const componentEntries = await readdir8(componentsRoot, { withFileTypes: true });
@@ -114011,14 +114142,14 @@ async function discoverBundledAgents(pluginRoot) {
   for (const entry of componentEntries) {
     if (!entry.isDirectory())
       continue;
-    const agentsRoot = join46(componentsRoot, entry.name, "agents");
+    const agentsRoot = join47(componentsRoot, entry.name, "agents");
     if (!await exists4(agentsRoot))
       continue;
     const agentEntries = await readdir8(agentsRoot, { withFileTypes: true });
     for (const file of agentEntries) {
       if (!file.isFile() || !file.name.endsWith(".toml"))
         continue;
-      agents.push(join46(agentsRoot, file.name));
+      agents.push(join47(agentsRoot, file.name));
     }
   }
   agents.sort();
@@ -114038,7 +114169,7 @@ async function prepareReplacement(linkPath) {
   await rm12(linkPath, { force: true });
 }
 async function writeManifest(pluginRoot, agentPaths) {
-  const manifestPath = join46(pluginRoot, MANIFEST_FILE);
+  const manifestPath = join47(pluginRoot, MANIFEST_FILE);
   const payload = { agents: [...agentPaths].sort() };
   await writeFile10(manifestPath, `${JSON.stringify(payload, null, "\t")}
 `);
@@ -114110,10 +114241,10 @@ function agentNameFromToml3(fileName) {
 
 // packages/omo-codex/src/install/codex-marketplace.ts
 import { readFile as readFile19 } from "node:fs/promises";
-import { join as join47 } from "node:path";
+import { join as join48 } from "node:path";
 var DEFAULT_MARKETPLACE_PATH = "packages/omo-codex/marketplace.json";
 async function readMarketplace(repoRoot, options) {
-  const marketplacePath = options?.marketplacePath ?? join47(repoRoot, DEFAULT_MARKETPLACE_PATH);
+  const marketplacePath = options?.marketplacePath ?? join48(repoRoot, DEFAULT_MARKETPLACE_PATH);
   const raw = await readFile19(marketplacePath, "utf8");
   const parsed = JSON.parse(raw);
   if (!isPlainRecord4(parsed))
@@ -114132,10 +114263,10 @@ async function readMarketplace(repoRoot, options) {
 function resolvePluginSource(repoRoot, plugin, options) {
   const sourcePath = localSourcePath(options?.pathOverride ?? plugin.source);
   const relativePath = sourcePath.slice(2);
-  return join47(repoRoot, ...relativePath.split(/[\\/]/));
+  return join48(repoRoot, ...relativePath.split(/[\\/]/));
 }
 async function readPluginManifest(pluginRoot) {
-  const raw = await readFile19(join47(pluginRoot, ".codex-plugin", "plugin.json"), "utf8");
+  const raw = await readFile19(join48(pluginRoot, ".codex-plugin", "plugin.json"), "utf8");
   const parsed = JSON.parse(raw);
   if (!isPlainRecord4(parsed))
     throw new Error(`${pluginRoot} plugin.json must be an object`);
@@ -114217,14 +114348,16 @@ function validateLocalSourcePath(path) {
 
 // packages/omo-codex/src/install/lazycodex-version-stamp.ts
 import { readdir as readdir9, readFile as readFile20, writeFile as writeFile11 } from "node:fs/promises";
-import { join as join48 } from "node:path";
-async function readDistributionManifest(repoRoot) {
+import { join as join49 } from "node:path";
+async function readDistributionManifest(repoRoot, env = {}) {
   try {
-    const parsed = JSON.parse(await readFile20(join48(repoRoot, "package.json"), "utf8"));
+    const parsed = JSON.parse(await readFile20(join49(repoRoot, "package.json"), "utf8"));
     if (!isPlainRecord4(parsed) || typeof parsed.version !== "string" || parsed.version.trim().length === 0)
       return;
+    const launcherName = env.OMO_DISTRIBUTION_NAME?.trim();
+    const manifestName = typeof parsed.name === "string" && parsed.name.trim().length > 0 ? parsed.name.trim() : undefined;
     return {
-      name: typeof parsed.name === "string" && parsed.name.trim().length > 0 ? parsed.name.trim() : "lazycodex-ai",
+      name: launcherName || manifestName || "lazycodex-ai",
       version: parsed.version.trim()
     };
   } catch (error) {
@@ -114244,19 +114377,19 @@ function resolveLazyCodexPluginVersion(input) {
   return input.manifestVersion ?? "local";
 }
 async function stampLazyCodexPluginVersion(input) {
-  const manifestPath = join48(input.pluginRoot, ".codex-plugin", "plugin.json");
+  const manifestPath = join49(input.pluginRoot, ".codex-plugin", "plugin.json");
   const hookPaths = await readPluginHookPaths(manifestPath);
   await stampJsonVersion(manifestPath, input.version);
-  await stampJsonVersion(join48(input.pluginRoot, "package.json"), input.version);
+  await stampJsonVersion(join49(input.pluginRoot, "package.json"), input.version);
   for (const hookPath of hookPaths) {
-    await stampHookStatusMessages(join48(input.pluginRoot, hookPath), input.version);
+    await stampHookStatusMessages(join49(input.pluginRoot, hookPath), input.version);
   }
   await stampComponentVersions(input);
 }
 async function writeLazyCodexInstallSnapshot(input) {
   if (input.distributionManifest === undefined)
     return;
-  await writeFile11(join48(input.pluginRoot, "lazycodex-install.json"), `${JSON.stringify({
+  await writeFile11(join49(input.pluginRoot, "lazycodex-install.json"), `${JSON.stringify({
     packageName: input.distributionManifest.name,
     version: input.distributionManifest.version
   }, null, "\t")}
@@ -114313,16 +114446,16 @@ async function stampHookStatusMessages(path, version) {
 async function stampComponentVersions(input) {
   let entries;
   try {
-    entries = await readdir9(join48(input.pluginRoot, "components"));
+    entries = await readdir9(join49(input.pluginRoot, "components"));
   } catch (error) {
     if (error instanceof Error)
       return;
     throw error;
   }
   for (const entry of entries) {
-    const componentRoot = join48(input.pluginRoot, "components", entry);
-    await stampJsonVersion(join48(componentRoot, "package.json"), input.version);
-    await stampHookStatusMessages(join48(componentRoot, "hooks", "hooks.json"), input.version);
+    const componentRoot = join49(input.pluginRoot, "components", entry);
+    await stampJsonVersion(join49(componentRoot, "package.json"), input.version);
+    await stampHookStatusMessages(join49(componentRoot, "hooks", "hooks.json"), input.version);
   }
 }
 function stampHookGroups(hooks, version) {
@@ -114380,7 +114513,7 @@ var defaultRunCommand = async (command, args, options) => {
 
 // packages/omo-codex/src/install/codex-project-local-cleanup.ts
 import { copyFile as copyFile2, lstat as lstat12, readFile as readFile21, writeFile as writeFile12 } from "node:fs/promises";
-import { dirname as dirname17, join as join49, resolve as resolve11 } from "node:path";
+import { dirname as dirname17, join as join50, resolve as resolve12 } from "node:path";
 var LEGACY_AGENT_CONFLICT_KEYS = ["max_threads"];
 var PROJECT_LOCAL_ARTIFACT_PATHS = [".codex/hooks.json", ".codex/agents", ".codex/prompts", ".codex/skills"];
 async function repairNearestProjectLocalCodexArtifacts(input) {
@@ -114478,17 +114611,17 @@ async function findProjectLocalCodexConfigs(startDirectory, codexHome) {
   if (startDirectoryStat !== null && !startDirectoryStat.isDirectory()) {
     throw new ProjectLocalCleanupStartDirectoryError(startDirectory);
   }
-  const codexHomeConfigPath = codexHome === undefined ? null : join49(resolve11(codexHome), "config.toml");
-  let current = resolve11(startDirectory);
+  const codexHomeConfigPath = codexHome === undefined ? null : join50(resolve12(codexHome), "config.toml");
+  let current = resolve12(startDirectory);
   const configPathsFromCwd = [];
   while (true) {
-    const configPath = join49(current, ".codex", "config.toml");
+    const configPath = join50(current, ".codex", "config.toml");
     if (await isRegularProjectLocalConfig(current, configPath)) {
-      if (codexHomeConfigPath === null || resolve11(configPath) !== codexHomeConfigPath) {
+      if (codexHomeConfigPath === null || resolve12(configPath) !== codexHomeConfigPath) {
         configPathsFromCwd.push(configPath);
       }
     }
-    if (await exists5(join49(current, ".git"))) {
+    if (await exists5(join50(current, ".git"))) {
       return configPathsFromCwd.length === 0 ? null : {
         projectRoot: current,
         configPaths: [...configPathsFromCwd].reverse(),
@@ -114508,7 +114641,7 @@ async function findProjectLocalCodexConfigs(startDirectory, codexHome) {
   }
 }
 async function isRegularProjectLocalConfig(directory, configPath) {
-  const codexDirStat = await maybeLstat(join49(directory, ".codex"));
+  const codexDirStat = await maybeLstat(join50(directory, ".codex"));
   if (codexDirStat === null || !codexDirStat.isDirectory() || codexDirStat.isSymbolicLink())
     return false;
   const configStat = await maybeLstat(configPath);
@@ -114528,7 +114661,7 @@ async function collectProjectLocalArtifacts(projectRoots) {
   const seenPaths = new Set;
   for (const projectRoot of projectRoots) {
     for (const relativePath of PROJECT_LOCAL_ARTIFACT_PATHS) {
-      const artifactPath = join49(projectRoot, relativePath);
+      const artifactPath = join50(projectRoot, relativePath);
       if (seenPaths.has(artifactPath))
         continue;
       const entryStat = await maybeLstat(artifactPath);
@@ -114606,7 +114739,7 @@ function formatUnknownError(error) {
 import { createHash as createHash5 } from "node:crypto";
 import { lstat as lstat13, readFile as readFile23, readdir as readdir11, rm as rm13 } from "node:fs/promises";
 import { tmpdir as tmpdir4 } from "node:os";
-import { join as join50, posix as posix6 } from "node:path";
+import { join as join51, posix as posix6 } from "node:path";
 
 // packages/omo-codex/src/install/lsp-daemon-reaper-attestation.ts
 import { execFile } from "node:child_process";
@@ -114779,7 +114912,7 @@ async function readBinary(readFileImpl, path) {
 var LEGACY_EXIT_WAIT_TIMEOUT_MS = 5000;
 var LEGACY_VERSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$/;
 async function reapLspDaemons(codexHome, deps = {}) {
-  const daemonRoot = join50(codexHome, "codex-lsp", "daemon");
+  const daemonRoot = join51(codexHome, "codex-lsp", "daemon");
   const platform = deps.platform ?? process.platform;
   const tmpDir = deps.tmpDir ?? tmpdir4();
   const probe = deps.probeLegacyJsonRpc ?? probeLegacyJsonRpcEndpoint;
@@ -114789,7 +114922,7 @@ async function reapLspDaemons(codexHome, deps = {}) {
   const entries = await readdir11(daemonRoot, { withFileTypes: true }).catch(() => []);
   const results = [];
   for (const entry of [...entries].sort((left, right) => left.name.localeCompare(right.name))) {
-    const versionPath = join50(daemonRoot, entry.name);
+    const versionPath = join51(daemonRoot, entry.name);
     const parsedVersion = parseVersionEntry(entry.name);
     if (parsedVersion === null || !entry.isDirectory()) {
       await removeVersionDir(versionPath);
@@ -114837,7 +114970,7 @@ function parseVersionEntry(entryName) {
   return LEGACY_VERSION_PATTERN.test(version) ? version : null;
 }
 async function readLegacyMetadata(input) {
-  const pidText = await readRegularTrimmedFile(join50(input.versionPath, "daemon.pid"));
+  const pidText = await readRegularTrimmedFile(join51(input.versionPath, "daemon.pid"));
   if (pidText === "non_regular")
     return { kind: "remove", reason: "removed non-regular legacy daemon metadata" };
   if (pidText === null)
@@ -114845,7 +114978,7 @@ async function readLegacyMetadata(input) {
   const pid = Number.parseInt(pidText, 10);
   if (!Number.isInteger(pid) || pid <= 0)
     return { kind: "remove", reason: "removed malformed legacy daemon metadata" };
-  const endpointText = await readRegularTrimmedFile(join50(input.versionPath, "daemon.endpoint"));
+  const endpointText = await readRegularTrimmedFile(join51(input.versionPath, "daemon.endpoint"));
   if (endpointText === "non_regular")
     return { kind: "remove", reason: "removed non-regular legacy daemon metadata" };
   if (endpointText === null)
@@ -114923,26 +115056,26 @@ function processIsRunning(pid) {
 }
 
 // packages/omo-codex/src/install/codex-installer-bin-dir.ts
-import { homedir as homedir6 } from "node:os";
-import { join as join51, resolve as resolve12 } from "node:path";
+init_home_directory();
+import { join as join52, resolve as resolve13 } from "node:path";
 function resolveCodexInstallerBinDir(input) {
   const explicitBinDir = input.binDir ?? input.env?.CODEX_LOCAL_BIN_DIR;
   if (explicitBinDir !== undefined && explicitBinDir.trim().length > 0)
-    return resolve12(explicitBinDir.trim());
-  const homeDir = input.homeDir ?? homedir6();
-  const defaultCodexHome = resolve12(homeDir, ".codex");
-  const resolvedCodexHome = resolve12(input.codexHome);
+    return resolve13(explicitBinDir.trim());
+  const homeDir = input.homeDir ?? userHomeDir();
+  const defaultCodexHome = resolve13(homeDir, ".codex");
+  const resolvedCodexHome = resolve13(input.codexHome);
   if (resolvedCodexHome !== defaultCodexHome)
-    return join51(resolvedCodexHome, "bin");
-  return resolve12(homeDir, ".local", "bin");
+    return join52(resolvedCodexHome, "bin");
+  return resolve13(homeDir, ".local", "bin");
 }
 
 // packages/omo-codex/src/install/codex-installed-bin-dir.ts
 import { readFile as readFile24, readdir as readdir12, writeFile as writeFile13 } from "node:fs/promises";
-import { join as join52 } from "node:path";
+import { join as join53 } from "node:path";
 var INSTALLED_BIN_DIR_MANIFEST = ".installed-bin-dir.json";
 async function writeInstalledCodexBinDir(input) {
-  await writeFile13(join52(input.pluginRoot, INSTALLED_BIN_DIR_MANIFEST), `${JSON.stringify({ binDir: input.binDir }, null, 2)}
+  await writeFile13(join53(input.pluginRoot, INSTALLED_BIN_DIR_MANIFEST), `${JSON.stringify({ binDir: input.binDir }, null, 2)}
 `);
 }
 async function readInstalledCodexBinDir(codexHome) {
@@ -114955,14 +115088,14 @@ async function readInstalledCodexBinDir(codexHome) {
 }
 async function installedBinDirManifestPaths(codexHome) {
   const paths = [
-    join52(codexHome, ".tmp", "marketplaces", "sisyphuslabs", "plugins", "omo", INSTALLED_BIN_DIR_MANIFEST)
+    join53(codexHome, ".tmp", "marketplaces", "sisyphuslabs", "plugins", "omo", INSTALLED_BIN_DIR_MANIFEST)
   ];
-  const versionRoot = join52(codexHome, "plugins", "cache", "sisyphuslabs", "omo");
+  const versionRoot = join53(codexHome, "plugins", "cache", "sisyphuslabs", "omo");
   const entries = await readdir12(versionRoot, { withFileTypes: true }).catch(() => null);
   if (entries !== null) {
     for (const entry of entries) {
       if (entry.isDirectory())
-        paths.push(join52(versionRoot, entry.name, INSTALLED_BIN_DIR_MANIFEST));
+        paths.push(join53(versionRoot, entry.name, INSTALLED_BIN_DIR_MANIFEST));
     }
   }
   return paths;
@@ -114987,7 +115120,7 @@ async function readBinDirFromManifest(manifestPath) {
 
 // packages/omo-codex/src/install/codex-git-bash-hooks.ts
 import { readFile as readFile25, writeFile as writeFile14 } from "node:fs/promises";
-import { join as join53 } from "node:path";
+import { join as join54 } from "node:path";
 var WINDOWS_ONLY_GIT_BASH_HOOKS = new Set([
   "./hooks/pre-tool-use-recommending-git-bash-mcp.json",
   "./hooks/post-compact-resetting-git-bash-mcp-reminder.json"
@@ -114995,7 +115128,7 @@ var WINDOWS_ONLY_GIT_BASH_HOOKS = new Set([
 async function removeGitBashHooksOffWindows(input) {
   if (input.platform === "win32")
     return;
-  const manifestPath = join53(input.pluginRoot, ".codex-plugin", "plugin.json");
+  const manifestPath = join54(input.pluginRoot, ".codex-plugin", "plugin.json");
   const parsed = JSON.parse(await readFile25(manifestPath, "utf8"));
   if (!isPlainRecord4(parsed) || !Array.isArray(parsed.hooks))
     return;
@@ -115008,7 +115141,7 @@ async function removeGitBashHooksOffWindows(input) {
 
 // packages/omo-codex/src/install/install-ast-grep-sg.ts
 init_src();
-import { join as join54 } from "node:path";
+import { join as join55 } from "node:path";
 function describeResult(result) {
   if (result.kind === "succeeded")
     return null;
@@ -115022,7 +115155,7 @@ async function installAstGrepForCodex(options) {
     return;
   const platform = options.platform ?? process.platform;
   const targetDir = astGrepRuntimeDir(options.codexHome, platform, options.arch ?? process.arch);
-  const skillDir = join54(plugin.path, "skills", "ast-grep");
+  const skillDir = join55(plugin.path, "skills", "ast-grep");
   const installer = options.installer ?? runAstGrepSkillInstall;
   try {
     const result = await installer({ platform, skillDir, targetDir });
@@ -115054,9 +115187,9 @@ var SISYPHUS_LEGACY_CACHE_MARKETPLACES = ["lazycodex", "code-yeongyu-codex-plugi
 async function runCodexInstaller(options = {}) {
   const env = options.env ?? process.env;
   const platform = options.platform ?? process.platform;
-  const repoRoot = resolve13(options.repoRoot ?? findRepoRoot({ importerDir: import.meta.dir, env }));
-  const codexHome = resolve13(options.codexHome ?? env.CODEX_HOME ?? join59(homedir7(), ".codex"));
-  const projectDirectory = resolve13(options.projectDirectory ?? env.OMO_CODEX_PROJECT ?? process.cwd());
+  const repoRoot = resolve14(options.repoRoot ?? findRepoRoot({ importerDir: import.meta.dir, env }));
+  const codexHome = resolve14(options.codexHome ?? env.CODEX_HOME ?? join60(userHomeDir(), ".codex"));
+  const projectDirectory = resolve14(options.projectDirectory ?? env.OMO_CODEX_PROJECT ?? process.cwd());
   const binDir = resolveCodexInstallerBinDir({ binDir: options.binDir, codexHome, env });
   const runCommand = options.runCommand ?? defaultRunCommand;
   const log = options.log ?? (() => {
@@ -115072,11 +115205,11 @@ async function runCodexInstaller(options = {}) {
   if (!gitBashResolution.found) {
     throw new Error(gitBashResolution.installHint);
   }
-  const codexPackageRoot = join59(repoRoot, "packages", "omo-codex");
+  const codexPackageRoot = join60(repoRoot, "packages", "omo-codex");
   const marketplace = await readMarketplace(repoRoot, {
-    marketplacePath: join59(codexPackageRoot, "marketplace.json")
+    marketplacePath: join60(codexPackageRoot, "marketplace.json")
   });
-  const distributionManifest = await readDistributionManifest(repoRoot);
+  const distributionManifest = await readDistributionManifest(repoRoot, env);
   const installed = [];
   const pluginSources = [];
   for (const entry of marketplace.plugins) {
@@ -115119,7 +115252,7 @@ async function runCodexInstaller(options = {}) {
       if (runtimeLink !== null)
         log(`Linked ${runtimeLink.name} -> ${runtimeLink.target}`);
       else
-        log(`Warning: skipped the omo-agent-toolkit runtime wrapper because ${join59(repoRoot, "dist", "cli", "index.js")} is missing; omo-agent-toolkit ulw-loop commands will be unavailable until a package shipping dist/cli is installed`);
+        log(`Warning: skipped the omo-agent-toolkit runtime wrapper because ${join60(repoRoot, "dist", "cli", "index.js")} is missing; omo-agent-toolkit ulw-loop commands will be unavailable until a package shipping dist/cli is installed`);
     }
     pluginSources.push({ name: entry.name, sourcePath });
     installed.push(plugin);
@@ -115169,13 +115302,13 @@ async function runCodexInstaller(options = {}) {
       continue;
     log(`Warning: deferred legacy Codex LSP daemon cleanup for v${cleanup.version}: ${cleanup.reason}`);
   }
-  const marketplaceRoot = join59(codexHome, "plugins", "cache", marketplace.name);
+  const marketplaceRoot = join60(codexHome, "plugins", "cache", marketplace.name);
   await writeCachedMarketplaceManifest({
     marketplaceName: marketplace.name,
     marketplaceRoot,
     plugins: installed
   });
-  const configPath = join59(codexHome, "config.toml");
+  const configPath = join60(codexHome, "config.toml");
   await updateCodexConfig({
     configPath,
     repoRoot: codexPackageRoot,
@@ -115215,42 +115348,42 @@ async function runCodexInstaller(options = {}) {
 function legacyCacheMarketplaces(marketplaceName) {
   return marketplaceName === "sisyphuslabs" ? SISYPHUS_LEGACY_CACHE_MARKETPLACES : [];
 }
+var CODEX_PLUGIN_CARRIER_PACKAGES = ["oh-my-openagent", "oh-my-opencode"];
 function findRepoRootFromImporter(importerDir) {
   let current = importerDir;
   for (let depth = 0;depth <= 7; depth += 1) {
     if (isRepoRootWithCodexPlugin(current))
       return current;
-    for (const wrapperPackageRoot of [
-      join59(current, "node_modules", "oh-my-openagent"),
-      join59(current, "oh-my-openagent")
-    ]) {
-      if (isRepoRootWithCodexPlugin(wrapperPackageRoot))
-        return wrapperPackageRoot;
+    for (const packageName of CODEX_PLUGIN_CARRIER_PACKAGES) {
+      for (const packageRoot of [join60(current, "node_modules", packageName), join60(current, packageName)]) {
+        if (isRepoRootWithCodexPlugin(packageRoot))
+          return packageRoot;
+      }
     }
-    current = resolve13(current, "..");
+    current = resolve14(current, "..");
   }
-  throw new Error("Unable to locate vendored Codex plugin: expected packages/omo-codex/plugin/.codex-plugin/plugin.json in this package or sibling oh-my-openagent package within 7 parent levels");
+  throw new Error("Unable to locate vendored Codex plugin: expected packages/omo-codex/plugin/.codex-plugin/plugin.json in this package or a sibling oh-my-openagent or oh-my-opencode package within 7 parent levels");
 }
 function findRepoRoot(input) {
   const wrapperPackageRoot = input.env?.OMO_WRAPPER_PACKAGE_ROOT;
   if (wrapperPackageRoot !== undefined && wrapperPackageRoot.trim().length > 0) {
-    const resolvedWrapperPackageRoot = resolve13(wrapperPackageRoot);
+    const resolvedWrapperPackageRoot = resolve14(wrapperPackageRoot);
     if (isRepoRootWithCodexPlugin(resolvedWrapperPackageRoot))
       return resolvedWrapperPackageRoot;
   }
   return findRepoRootFromImporter(input.importerDir);
 }
 function isRepoRootWithCodexPlugin(repoRoot) {
-  return existsSync27(join59(repoRoot, "packages", "omo-codex", "plugin", ".codex-plugin", "plugin.json"));
+  return existsSync27(join60(repoRoot, "packages", "omo-codex", "plugin", ".codex-plugin", "plugin.json"));
 }
 function codexMarketplaceSource(marketplaceRoot) {
   return { sourceType: "local", source: marketplaceRoot };
 }
 // packages/omo-codex/src/install/codex-installation-detection.ts
+init_home_directory();
 init_bun_which_shim();
 import { execFile as execFile2 } from "node:child_process";
 import { existsSync as existsSync28 } from "node:fs";
-import { homedir as homedir8 } from "node:os";
 import { posix as posix8, win32 as win324 } from "node:path";
 var CODEX_PATH_CHECK_LABEL = "codex (PATH)";
 var WINDOWS_START_APPS_ARGS = [
@@ -115261,7 +115394,7 @@ var WINDOWS_START_APPS_ARGS = [
 async function detectCodexInstallation(input = {}) {
   const platform = input.platform ?? process.platform;
   const env = input.env ?? process.env;
-  const homeDir = input.homeDir ?? homedir8();
+  const homeDir = input.homeDir ?? userHomeDir();
   const exists = input.exists ?? existsSync28;
   const which = input.which ?? bunWhich;
   const checkedPaths = [CODEX_PATH_CHECK_LABEL];
@@ -115376,13 +115509,13 @@ function defaultRunCommand2(command, args) {
   });
 }
 // packages/omo-codex/src/install/codex-cleanup.ts
+init_home_directory();
 import { lstat as lstat16, readFile as readFile28, readdir as readdir14, rm as rm15, rmdir } from "node:fs/promises";
-import { homedir as homedir9 } from "node:os";
-import { isAbsolute as isAbsolute11, join as join62, relative as relative7, resolve as resolve16 } from "node:path";
+import { isAbsolute as isAbsolute11, join as join63, relative as relative7, resolve as resolve17 } from "node:path";
 
 // packages/omo-codex/src/install/codex-cleanup-bins.ts
 import { lstat as lstat14, readFile as readFile26, readdir as readdir13, readlink as readlink6, rm as rm14 } from "node:fs/promises";
-import { dirname as dirname20, isAbsolute as isAbsolute9, join as join60, resolve as resolve14 } from "node:path";
+import { dirname as dirname20, isAbsolute as isAbsolute9, join as join61, resolve as resolve15 } from "node:path";
 var ROOT_RUNTIME_BIN_NAME = "omo";
 var MANAGED_CODEX_BIN_NAMES = new Set([
   ROOT_RUNTIME_BIN_NAME,
@@ -115412,7 +115545,7 @@ async function removeManagedCodexBins(binDir, platform) {
     const binName = managedBinNameForEntry2(entry.name, platform);
     if (binName === null || !MANAGED_CODEX_BIN_NAMES.has(binName))
       continue;
-    const linkPath = join60(binDir, entry.name);
+    const linkPath = join61(binDir, entry.name);
     if (await isManagedCodexBin(linkPath, platform, binName)) {
       await rm14(linkPath, { force: true });
       removed.push(linkPath);
@@ -115438,7 +115571,7 @@ async function isManagedCodexBin(linkPath, platform, binName) {
     if (platform === "win32")
       return false;
     const linkTarget = await readlink6(linkPath);
-    const target = isAbsolute9(linkTarget) ? linkTarget : resolve14(dirname20(linkPath), linkTarget);
+    const target = isAbsolute9(linkTarget) ? linkTarget : resolve15(dirname20(linkPath), linkTarget);
     return isManagedComponentBinTarget(target) || isLegacyCodexBinTarget(binName, target);
   }
   if (!entryStat.isFile())
@@ -115565,28 +115698,28 @@ function nodeErrorCode5(error) {
 }
 
 // packages/omo-codex/src/install/codex-cleanup-safety.ts
-import { dirname as dirname22, isAbsolute as isAbsolute10, join as join61, relative as relative6, resolve as resolve15 } from "node:path";
+import { dirname as dirname22, isAbsolute as isAbsolute10, join as join62, relative as relative6, resolve as resolve16 } from "node:path";
 function codexHomeResolvesToFilesystemRoot(codexHome) {
-  const resolved = resolve15(codexHome);
+  const resolved = resolve16(codexHome);
   return dirname22(resolved) === resolved;
 }
 function validateManagedCleanupTarget(input) {
   if (!isAbsolute10(input.path))
     return skipped(input.path, "outside managed Codex cleanup scope");
-  const codexHome = resolve15(input.codexHome);
+  const codexHome = resolve16(input.codexHome);
   if (codexHomeResolvesToFilesystemRoot(codexHome))
     return skipped(input.path, "Codex home resolves to a filesystem root");
-  const target = resolve15(input.path);
+  const target = resolve16(input.path);
   if (!isWithinDirectory(codexHome, target))
     return skipped(input.path, "outside managed Codex cleanup scope");
   if (target === codexHome)
     return skipped(input.path, "outside managed Codex cleanup scope");
   const exactManagedRoots = new Set([
-    resolve15(join61(codexHome, "plugins", "cache", "sisyphuslabs")),
-    resolve15(join61(codexHome, ".tmp", "marketplaces", "sisyphuslabs")),
-    resolve15(join61(codexHome, "runtime", "ast-grep")),
-    resolve15(join61(codexHome, "runtime", "node")),
-    resolve15(join61(codexHome, "plugins", "data", "omo-sisyphuslabs", "bootstrap"))
+    resolve16(join62(codexHome, "plugins", "cache", "sisyphuslabs")),
+    resolve16(join62(codexHome, ".tmp", "marketplaces", "sisyphuslabs")),
+    resolve16(join62(codexHome, "runtime", "ast-grep")),
+    resolve16(join62(codexHome, "runtime", "node")),
+    resolve16(join62(codexHome, "plugins", "data", "omo-sisyphuslabs", "bootstrap"))
   ]);
   if (exactManagedRoots.has(target))
     return null;
@@ -115616,8 +115749,8 @@ function skipped(path, reason) {
 var INSTALLED_AGENTS_MANIFEST = ".installed-agents.json";
 async function cleanupCodexLight(input = {}) {
   const env = input.env ?? process.env;
-  const codexHome = resolve16(input.codexHome ?? env.CODEX_HOME ?? join62(homedir9(), ".codex"));
-  const configPath = join62(codexHome, "config.toml");
+  const codexHome = resolve17(input.codexHome ?? env.CODEX_HOME ?? join63(userHomeDir(), ".codex"));
+  const configPath = join63(codexHome, "config.toml");
   const installedBinDir = await readInstalledCodexBinDir(codexHome);
   const agentPaths = await collectInstalledAgentPaths(codexHome, configPath);
   const configCleanup = await cleanupCodexConfig(configPath, input.now);
@@ -115671,17 +115804,17 @@ function firstConfiguredPath(...values) {
 }
 function managedGlobalStatePaths(codexHome) {
   return [
-    join62(codexHome, "plugins", "cache", "sisyphuslabs"),
-    join62(codexHome, ".tmp", "marketplaces", "sisyphuslabs"),
-    join62(codexHome, "runtime", "ast-grep"),
-    join62(codexHome, "runtime", "node"),
-    join62(codexHome, "plugins", "data", "omo-sisyphuslabs", "bootstrap")
+    join63(codexHome, "plugins", "cache", "sisyphuslabs"),
+    join63(codexHome, ".tmp", "marketplaces", "sisyphuslabs"),
+    join63(codexHome, "runtime", "ast-grep"),
+    join63(codexHome, "runtime", "node"),
+    join63(codexHome, "plugins", "data", "omo-sisyphuslabs", "bootstrap")
   ];
 }
 var BOOTSTRAP_DATA_GLOB_MAX_DEPTH = 5;
 async function collectBootstrapDataDirsByGlob(codexHome) {
   const results = [];
-  await walkForManagedBootstrapDirs(join62(codexHome, "plugins"), 0, results);
+  await walkForManagedBootstrapDirs(join63(codexHome, "plugins"), 0, results);
   return results;
 }
 async function walkForManagedBootstrapDirs(directory, depth, results) {
@@ -115693,9 +115826,9 @@ async function walkForManagedBootstrapDirs(directory, depth, results) {
   for (const entry of entries) {
     if (!entry.isDirectory())
       continue;
-    const childPath = join62(directory, entry.name);
+    const childPath = join63(directory, entry.name);
     if (isManagedBootstrapOwnerName(entry.name)) {
-      const bootstrapDir = join62(childPath, "bootstrap");
+      const bootstrapDir = join63(childPath, "bootstrap");
       if (await exists6(bootstrapDir))
         results.push(bootstrapDir);
       continue;
@@ -115729,7 +115862,7 @@ async function attemptRemove(path) {
 }
 async function pruneEmptyRuntimeDirBestEffort(codexHome) {
   try {
-    await rmdir(join62(codexHome, "runtime"));
+    await rmdir(join63(codexHome, "runtime"));
   } catch (error) {
     if (isExpectedRuntimePruneFailure(error))
       return;
@@ -115741,14 +115874,14 @@ function isExpectedRuntimePruneFailure(error) {
 }
 async function collectInstalledAgentPaths(codexHome, configPath) {
   const manifestPaths = [
-    join62(codexHome, ".tmp", "marketplaces", "sisyphuslabs", "plugins", "omo", INSTALLED_AGENTS_MANIFEST)
+    join63(codexHome, ".tmp", "marketplaces", "sisyphuslabs", "plugins", "omo", INSTALLED_AGENTS_MANIFEST)
   ];
-  const versionRoot = join62(codexHome, "plugins", "cache", "sisyphuslabs", "omo");
+  const versionRoot = join63(codexHome, "plugins", "cache", "sisyphuslabs", "omo");
   if (await exists6(versionRoot)) {
     const entries = await readdir14(versionRoot, { withFileTypes: true });
     for (const entry of entries) {
       if (entry.isDirectory())
-        manifestPaths.push(join62(versionRoot, entry.name, INSTALLED_AGENTS_MANIFEST));
+        manifestPaths.push(join63(versionRoot, entry.name, INSTALLED_AGENTS_MANIFEST));
     }
   }
   const paths = new Set;
@@ -115766,7 +115899,7 @@ async function readManagedAgentPathsFromConfig(codexHome, configPath) {
   if (!await exists6(configPath))
     return [];
   const config = await readFile28(configPath, "utf8");
-  return MANAGED_CODEX_AGENT_NAMES2.filter((agentName) => config.includes(`config_file = ${JSON.stringify(`./agents/${agentName}.toml`)}`)).map((agentName) => join62(codexHome, "agents", `${agentName}.toml`));
+  return MANAGED_CODEX_AGENT_NAMES2.filter((agentName) => config.includes(`config_file = ${JSON.stringify(`./agents/${agentName}.toml`)}`)).map((agentName) => join63(codexHome, "agents", `${agentName}.toml`));
 }
 async function readInstalledAgentManifest(manifestPath) {
   if (!await exists6(manifestPath))
@@ -115777,7 +115910,7 @@ async function readInstalledAgentManifest(manifestPath) {
   return parsed.agents.filter((path) => typeof path === "string");
 }
 async function removeManifestListedAgentLinks(codexHome, paths) {
-  const agentsDir = join62(codexHome, "agents");
+  const agentsDir = join63(codexHome, "agents");
   const removed = [];
   const skipped = [];
   for (const path of paths) {
@@ -115826,11 +115959,11 @@ function nodeErrorCode6(error) {
   return typeof error.code === "string" ? error.code : null;
 }
 // packages/omo-senpi/src/install/install-senpi.ts
+init_home_directory();
 init_resolve_agent_home();
 import { execFile as execFile3 } from "node:child_process";
 import { existsSync as existsSync30 } from "node:fs";
-import { homedir as homedir12 } from "node:os";
-import { dirname as dirname26, join as join67, resolve as resolve20 } from "node:path";
+import { dirname as dirname26, join as join69, resolve as resolve21 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify as promisify2 } from "node:util";
 
@@ -115890,19 +116023,19 @@ function launcherCmdOwnership(path, io = { readPrefix }) {
 }
 
 // packages/omo-senpi/src/install/local-launcher.ts
+init_home_directory();
 import { chmodSync as chmodSync4, mkdirSync as mkdirSync13, rmSync as rmSync5, writeFileSync as writeFileSync9 } from "node:fs";
-import { homedir as homedir11 } from "node:os";
-import { dirname as dirname23, join as join64, resolve as resolve18 } from "node:path";
+import { dirname as dirname23, join as join65, resolve as resolve19 } from "node:path";
 
 // packages/omo-native/bin/lib/brand-logo.generated.js
 var OMO_BRAND_LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPgogIDxwYXRoIGZpbGw9IiNGNEY0RjQiIGQ9Ik01MTIuMDAgMTAwLjUwIEM1OTEuMTMgMTAwLjUwIDY5Ny42NiAxMDIuMzcgNzQ5LjM5IDEwNi4yNyBDODAxLjExIDExMC4xNyA4MDIuMzUgMTE1Ljg0IDgyMi4zNSAxMjMuOTAgQzg0Mi4zNCAxMzEuOTYgODU2LjQwIDE0MS42OCA4NjkuMzYgMTU0LjY0IEM4ODIuMzIgMTY3LjYwIDg5Mi4wNCAxODEuNjYgOTAwLjEwIDIwMS42NSBDOTA4LjE2IDIyMS42NSA5MTMuODMgMjIyLjg5IDkxNy43MyAyNzQuNjEgQzkyMS42MyAzMjYuMzQgOTIzLjUwIDQzMi44NyA5MjMuNTAgNTEyLjAwIEM5MjMuNTAgNTkxLjEzIDkyMS42MyA2OTcuNjYgOTE3LjczIDc0OS4zOSBDOTEzLjgzIDgwMS4xMSA5MDguMTYgODAyLjM1IDkwMC4xMCA4MjIuMzUgQzg5Mi4wNCA4NDIuMzQgODgyLjMyIDg1Ni40MCA4NjkuMzYgODY5LjM2IEM4NTYuNDAgODgyLjMyIDg0Mi4zNCA4OTIuMDQgODIyLjM1IDkwMC4xMCBDODAyLjM1IDkwOC4xNiA4MDEuMTEgOTEzLjgzIDc0OS4zOSA5MTcuNzMgQzY5Ny42NiA5MjEuNjMgNTkxLjEzIDkyMy41MCA1MTIuMDAgOTIzLjUwIEM0MzIuODcgOTIzLjUwIDMyNi4zNCA5MjEuNjMgMjc0LjYxIDkxNy43MyBDMjIyLjg5IDkxMy44MyAyMjEuNjUgOTA4LjE2IDIwMS42NSA5MDAuMTAgQzE4MS42NiA4OTIuMDQgMTY3LjYwIDg4Mi4zMiAxNTQuNjQgODY5LjM2IEMxNDEuNjggODU2LjQwIDEzMS45NiA4NDIuMzQgMTIzLjkwIDgyMi4zNSBDMTE1Ljg0IDgwMi4zNSAxMTAuMTcgODAxLjExIDEwNi4yNyA3NDkuMzkgQzEwMi4zNyA2OTcuNjYgMTAwLjUwIDU5MS4xMyAxMDAuNTAgNTEyLjAwIEMxMDAuNTAgNDMyLjg3IDEwMi4zNyAzMjYuMzQgMTA2LjI3IDI3NC42MSBDMTEwLjE3IDIyMi44OSAxMTUuODQgMjIxLjY1IDEyMy45MCAyMDEuNjUgQzEzMS45NiAxODEuNjYgMTQxLjY4IDE2Ny42MCAxNTQuNjQgMTU0LjY0IEMxNjcuNjAgMTQxLjY4IDE4MS42NiAxMzEuOTYgMjAxLjY1IDEyMy45MCBDMjIxLjY1IDExNS44NCAyMjIuODkgMTEwLjE3IDI3NC42MSAxMDYuMjcgQzMyNi4zNCAxMDIuMzcgNDMyLjg3IDEwMC41MCA1MTIuMDAgMTAwLjUwWiIvPgogIDxnIHRyYW5zZm9ybT0ic2NhbGUoMC41KSI+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjAwMDAwMCwyMDQ4LjAwMDAwMCkgc2NhbGUoMC4wNTAwMDAsLTAuMDUwMDAwKSI+CiAgICAgIDxwYXRoIGZpbGw9IiMwNDE2MTciIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTkyNzAgMzIxNjcgYy0zMDkgLTY0IC00NTYgLTE1MiAtNjIxIC0zNzMgLTU2MiAtNzQ4IC03NzYgLTI2ODkKLTU0NyAtNDk4NCAxMTggLTExODcgMzI1IC0yNjAwIDU3MCAtMzg5MCAxNDMgLTc1MyAxNTIgLTY1MyAtMTI4IC0xMzgwIC00MDMKLTEwNDUgLTY0MyAtMTg3MyAtODEyIC0yODAwIC04NTMgLTQ2ODkgMTk3OSAtNzk4NiA3ODU4IC05MTQ4IDExNDAgLTIyNSAyNTE0Ci0zOTcgMzIwMiAtNDAwIGwzNjEgLTIgNzkgNTUgYzI2NCAxODIgMjEwIDY0MiAtMTExIDk0MiAtMzg3IDM2MiAtOTUwIDUzMgotMjgwMSA4NDUgLTMwMDQgNTA3IC00MjQ5IDk2NSAtNTUyMCAyMDMwIC0xMzU4IDExMzggLTIwMTIgMjg3OCAtMTgwOSA0ODEwCjU0NSA1MTk1IDY2MTcgODcyNiAxMzUyOSA3ODY2IDU1MDYgLTY4NCA5NDgwIC00MjU1IDk0ODAgLTg1MTggMCAtMjYwNyAtMTQ2MgotNDUyMiAtNDE1NyAtNTQ0OCAtOTI3IC0zMTggLTE1MzQgLTQ1OSAtMzIwMyAtNzQwIC0xODUxIC0zMTMgLTI0MTQgLTQ4MwotMjgwMSAtODQ1IC0zMjEgLTMwMCAtMzc1IC03NjAgLTExMSAtOTQyIGw3OSAtNTUgMzYxIDIgYzY4OCAzIDIwNjIgMTc1IDMyMDIKNDAwIDU4NzkgMTE2MiA4NzExIDQ0NTkgNzg1OCA5MTQ4IC0xNjkgOTI3IC00MDkgMTc1NSAtODEyIDI4MDAgLTI4MCA3MjcKLTI3MSA2MjcgLTEyOCAxMzgwIDI0NSAxMjkwIDQ1MiAyNzAzIDU3MCAzODkwIDI3MSAyNzIwIC03NyA0ODYxIC04NTUgNTI1OQotNzU4IDM4OCAtMjMxMCAtMjM4IC01MDIxIC0yMDI0IC04NjggLTU3MSAtNzY0IC01NTcgLTE0ODkgLTIxMSAtMzI3MSAxNTU4Ci02NzU1IDE1NTggLTEwMDI2IDAgLTcyNSAtMzQ2IC02MjEgLTM2MCAtMTQ4OSAyMTEgLTIzNzEgMTU2MiAtMzk1OSAyMjc4Ci00NzA4IDIxMjJ6IG00MTMyIC0zMzQ1IGMxNzUgLTE3NSAxMjQgLTI2OCAtNDA5IC03MzkgLTEwMjggLTkxMCAtMTk5NSAtMjA1MwotMjcxMyAtMzIwOSAtOTcgLTE1NiAtMjAwIC0zMTggLTIyOCAtMzU5IC0yMjEgLTMyMSAtNjQ2IC03NiAtNDY5IDI3MCAxNTMKMzAxIDg4MyAxMzM0IDEzODggMTk2NSA1NzggNzIzIDE0NjYgMTYxNCAyMDI5IDIwMzUgMTkxIDE0MiAyODggMTUxIDQwMiAzN3oKbTE0NTA3IC0xIGM0OTYgLTM0MSAxNDgyIC0xMzIzIDIwODAgLTIwNzEgNTA1IC02MzEgMTIzNSAtMTY2NCAxMzg4IC0xOTY1CjE3NyAtMzQ2IC0yNDggLTU5MSAtNDY5IC0yNzAgLTI4IDQxIC0xMzEgMjAzIC0yMjggMzU5IC03MTggMTE1NiAtMTY4NSAyMjk5Ci0yNzEzIDMyMDkgLTUzNSA0NzMgLTU4NSA1NjQgLTQwNyA3NDIgMTAwIDEwMCAxOTkgOTkgMzQ5IC00eiBNMTk5MTAgMjUzMDggYy00MDM5IC0yMDUgLTcyMTIgLTE2NjYgLTkwODYgLTQxODQgLTE4NDAgLTI0NzMgLTE3NTMKLTU3OTQgMTk2IC03NTQwIDExNjEgLTEwNDAgMjQ0NyAtMTUxOCA1NDIwIC0yMDE1IDEzNzQgLTIyOSAxOTk4IC0zODAgMjQ1NgotNTkxIDc1NCAtMzQ4IDExNjMgLTEwMDAgMTAzMyAtMTY1MCAtMTAgLTQ5IC0xIC03MiA0NyAtMTI0IGw2MCAtNjQgNDQ0IDAKNDQ0IDAgNjAgNjQgYzQ4IDUyIDU3IDc1IDQ3IDEyNCAtMTMwIDY1MCAyNzkgMTMwMiAxMDMzIDE2NTAgNDU4IDIxMSAxMDgyCjM2MiAyNDU2IDU5MSAyOTczIDQ5NyA0MjU5IDk3NSA1NDIwIDIwMTUgMjA4NCAxODY2IDIwMjYgNTM3NCAtMTMxIDc5NTYKLTIwNjMgMjQ2OSAtNTk5NSAzOTY2IC05ODk5IDM3Njh6IG0tNDY0NCAtNDM3NCBjMTM1NiAtMzYwIDIyNzIgLTE5MDkgMTk5OAotMzM3OCAtNDI2IC0yMjc4IC0yODU2IC0zMTQ0IC00NDI0IC0xNTc2IC0xNDk3IDE0OTYgLTkyNCA0MjE4IDEwMzEgNDg5OSAzOTMKMTM3IDk5NiAxNjEgMTM5NSA1NXogbTExNDgwIDM1IGMxNDkxIC0yNjEgMjUwNCAtMTkyMSAyMTU0IC0zNTMyIC00ODcgLTIyNDcKLTMxMDggLTMwMjQgLTQ1MjUgLTEzNDEgLTE3MTkgMjA0MiAtMTI5IDUzMTAgMjM3MSA0ODczeiBtLTY5NDggLTI5ODAgYzE3MgotNDAgMzQxIC0xMzMgNDk1IC0yNzMgOTUgLTg2IDE0MyAtMTE2IDE4NyAtMTE2IDQ0IDAgOTIgMzAgMTg3IDExNiA3MTggNjUwCjE3MTYgMTg4IDE4NTQgLTg2MCAzNSAtMjY3IDE4IC05NjggLTI1IC0xMDQ4IC0xMTkgLTIxOSAtMzUwIC0yNTEgLTQ5MSAtNjgKLTY4IDg5IC03MyAxMjQgLTg1IDY3MCAtMTMgNjIzIC0yNSA2NzUgLTIwMCA4MzggLTIxMiAxOTggLTUxNiAxOTkgLTczNSAyCi0xODAgLTE2MSAtMTkyIC0yMTIgLTIwNSAtODQwIC0xMiAtNTQ2IC0xNyAtNTgxIC04NSAtNjcwIC0xMjIgLTE1OSAtMzA4Ci0xNTkgLTQzMCAwIC02OCA4OSAtNzMgMTI0IC04NSA2NzAgLTEzIDYyOCAtMjUgNjc5IC0yMDUgODQwIC0yMTkgMTk3IC01MjMKMTk2IC03MzUgLTIgLTE3NSAtMTYzIC0xODcgLTIxNSAtMjAwIC04MzggLTEyIC01NDYgLTE3IC01ODEgLTg1IC02NzAgLTE0MQotMTgzIC0zNzIgLTE1MSAtNDkxIDY4IC03NCAxMzYgLTU0IDEwMzkgMzAgMTMzMiAxNzAgNTk0IDc1OCA5NzggMTMwNCA4NDl6IE0xNDM0MCAyMDI5MCBjLTE4NTggLTM3MiAtMjIzMCAtMzIyOCAtNTQ2IC00MTkxIDEyODAgLTczMiAyNzg2IDMzOAoyNzg2IDE5ODEgMCAxMzkxIC0xMDY4IDI0NDUgLTIyNDAgMjIxMHogTTI1OTkwIDIwMjkxIGMtMTczMyAtMzQzIC0yMjA4IC0yOTgxIC03MzIgLTQwNjkgMTI4NyAtOTQ5IDI5ODEgMTA4CjI5ODIgMTg2MCAwIDEzOTIgLTEwNzAgMjQ0MyAtMjI1MCAyMjA5eiIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+Cg==";
 
 // packages/omo-senpi/src/install/local-launcher.ts
-function localLauncherPath(homeDir = homedir11()) {
-  return join64(homeDir, ".local", "bin", "omo");
+function localLauncherPath(homeDir = userHomeDir()) {
+  return join65(homeDir, ".local", "bin", "omo");
 }
-function localLauncherCmdPath(homeDir = homedir11()) {
-  return join64(homeDir, ".local", "bin", "omo.cmd");
+function localLauncherCmdPath(homeDir = userHomeDir()) {
+  return join65(homeDir, ".local", "bin", "omo.cmd");
 }
 function releaseChannel(version) {
   return version !== undefined && version.includes("-") ? "beta" : "latest";
@@ -115921,7 +116054,7 @@ function renderLocalLauncher(options) {
     userAgent: "omo",
     originator: "omo",
     changelog: {
-      path: join64(options.pluginPath, "CHANGELOG.md").replaceAll("\\", "/")
+      path: join65(options.pluginPath, "CHANGELOG.md").replaceAll("\\", "/")
     },
     update: {
       packageName: "omo-ai",
@@ -115993,7 +116126,7 @@ function installLocalLauncher(options) {
 import { createHash as createHash7 } from "node:crypto";
 import { constants as constants9 } from "node:fs";
 import { access as access3, readFile as readFile30, stat as stat7 } from "node:fs/promises";
-import { dirname as dirname25, join as join66 } from "node:path";
+import { dirname as dirname25, join as join68 } from "node:path";
 
 // packages/memory-core/src/personas/manifest.ts
 var PERSONA_ASSET_FILENAMES = {
@@ -116009,13 +116142,50 @@ var PERSONA_ASSET_FILES = [
   PERSONA_ASSET_FILENAMES.kibitzer
 ];
 
+// packages/omo-senpi/plugin/scripts/runtime-files.mjs
+import { join as join66 } from "node:path";
+var SDK_RUNTIME_FILES = [
+  {
+    name: "root",
+    entry: "src/extension/omo-sdk.ts",
+    output: "runtime/omo-sdk/sdk.js",
+    specifier: "#omo-sdk",
+    lazy: false,
+    ceiling: 639532,
+    staticSet: "omo-sdk-static-modules.json",
+    packages: ["jsonc-parser", "typebox", "zod"]
+  },
+  {
+    name: "threads",
+    entry: "src/components/thread/sdk-core/runtime-entry.ts",
+    output: "runtime/omo-sdk/threads.js",
+    specifier: "#omo-sdk-threads-runtime",
+    lazy: true,
+    ceiling: 288705,
+    staticSet: "omo-sdk-threads-static-modules.json",
+    packages: ["typebox"]
+  },
+  {
+    name: "enroll",
+    entry: "src/components/omo-sdk/enroll/runtime-entry.ts",
+    output: "runtime/omo-sdk/enroll.js",
+    specifier: "#omo-sdk-enroll-runtime",
+    lazy: true,
+    ceiling: 276565,
+    staticSet: "omo-sdk-enroll-static-modules.json",
+    packages: ["zod"]
+  }
+];
+var runtimeArtifactPaths = (table = SDK_RUNTIME_FILES) => table.map((row) => join66(...row.output.split("/")));
+var RUNTIME_IMPORT_MAP = "package.json";
+
 // packages/omo-senpi/src/install/senpi-settings.ts
 import { constants as constants8 } from "node:fs";
 import { access as access2, copyFile as copyFile3, mkdir as mkdir9, readFile as readFile29, rename as rename6, writeFile as writeFile16 } from "node:fs/promises";
-import { basename as basename10, dirname as dirname24, join as join65, resolve as resolve19 } from "node:path";
+import { basename as basename10, dirname as dirname24, join as join67, resolve as resolve20 } from "node:path";
 var OMO_SENPI_PACKAGE_NAME = "@code-yeongyu/omo-senpi";
 var GENERATED_PLUGIN_BASENAME = /^omo-senpi-cli-plugin-[A-Za-z0-9]{6}$/;
-var LEGACY_BUILTIN_SHADOW_PACKAGES = [join65("packages", "pi-goal"), join65("packages", "pi-webfetch")];
+var LEGACY_BUILTIN_SHADOW_PACKAGES = [join67("packages", "pi-goal"), join67("packages", "pi-webfetch")];
 async function readSettings(settingsPath) {
   let raw;
   try {
@@ -116043,13 +116213,13 @@ function dedupePackages(packages) {
   return [...new Set(packages)];
 }
 function removeLegacyBuiltinShadows(packages, repoRoot, agentDir) {
-  const shadowPaths = new Set(LEGACY_BUILTIN_SHADOW_PACKAGES.map((path) => resolve19(repoRoot, path)));
-  return packages.filter((entry) => !shadowPaths.has(resolve19(agentDir, entry)));
+  const shadowPaths = new Set(LEGACY_BUILTIN_SHADOW_PACKAGES.map((path) => resolve20(repoRoot, path)));
+  return packages.filter((entry) => !shadowPaths.has(resolve20(agentDir, entry)));
 }
 async function removeSupersededOmoPackages(packages, currentPluginPath, agentDir) {
-  const currentPath = resolve19(currentPluginPath);
+  const currentPath = resolve20(currentPluginPath);
   const entries = await Promise.all(packages.map(async (entry) => {
-    const packagePath = resolve19(agentDir, entry);
+    const packagePath = resolve20(agentDir, entry);
     if (packagePath === currentPath)
       return currentPath;
     if (await readPackageName(packagePath) === OMO_SENPI_PACKAGE_NAME)
@@ -116093,7 +116263,7 @@ function isRecord15(value) {
 async function readPackageName(packagePath) {
   let raw;
   try {
-    raw = await readFile29(join65(packagePath, "package.json"), "utf8");
+    raw = await readFile29(join67(packagePath, "package.json"), "utf8");
   } catch (error) {
     if (isErrno(error, "ENOENT") || isErrno(error, "ENOTDIR"))
       return;
@@ -116125,93 +116295,94 @@ function isErrno(error, code) {
 
 // packages/omo-senpi/src/install/plugin-artifacts.ts
 var REQUIRED_PLUGIN_ARTIFACTS = [
-  join66("extensions", "omo.js"),
-  join66("extensions", "omo-task.js"),
-  join66("extensions", "omo-computer-use.js"),
-  join66("extensions", "omo-memory-doctor.js"),
-  join66("extensions", "omo-memory-memfs.js"),
-  join66("extensions", "omo-memory-palace.js"),
-  join66("extensions", "omo-device-account.js"),
-  join66("extensions", "omo-memory-commands.js"),
-  join66("extensions", "omo-session-history.js"),
-  join66("extensions", "omo-recall-store.js"),
-  join66("extensions", "omo-device-service.js"),
-  join66("extensions", "omo-telemetry-posthog.js"),
-  join66("extensions", "omo-telemetry-otlp.js"),
-  join66("extensions", "omo-memory-sync.js"),
-  join66("extensions", "omo-memory-sync-rpc.js"),
-  join66("extensions", "loro_wasm_bg.wasm"),
-  join66("extensions", "CaseFolding.txt"),
-  join66("extensions", "omo-thread-client.js"),
-  join66("extensions", "omo-wake.js"),
-  join66("extensions", "omo-telemetry-recovery.js"),
-  join66("extensions", "omo-feedback.js"),
-  join66("extensions", "omo-desktop-toolkit.js"),
-  join66("extensions", "omo-claim-receipt.js"),
-  join66("extensions", "assets.generated.json"),
-  join66("extensions", "omo-member.js"),
-  join66("extensions", "memory-run-supervisor.mjs"),
-  join66("extensions", "gateway-store-worker.mjs"),
-  join66("extensions", "omo-computer-run-worker.mjs"),
-  join66("extensions", "quickjs.wasm"),
-  ...PERSONA_ASSET_FILES.map((filename) => join66("extensions", filename)),
-  join66("skills", "ast-grep", "SKILL.md"),
-  join66("skills", "browser", "SKILL.md"),
-  join66("skills", "browser", "runtime", "omowright", "index.js"),
-  join66("skills", "browser", "runtime", "omowright", "page-bundle.js"),
-  join66("skills", "coding-agent-sessions", "SKILL.md"),
-  join66("skills", "debugging", "SKILL.md"),
-  join66("skills", "frontend", "SKILL.md"),
-  join66("skills", "git", "SKILL.md"),
-  join66("skills", "github", "SKILL.md"),
-  join66("skills", "init-deep", "SKILL.md"),
-  join66("skills", "lsp-setup", "SKILL.md"),
-  join66("skills", "programming", "SKILL.md"),
-  join66("skills", "refactor", "SKILL.md"),
-  join66("skills", "remove-ai-slops", "SKILL.md"),
-  join66("skills", "review-work", "SKILL.md"),
-  join66("skills", "ultimate-browsing", "SKILL.md"),
-  join66("skills", "ultrawork", "SKILL.md"),
-  join66("skills", "ulw-execute", "SKILL.md"),
-  join66("skills", "ulw-loop", "SKILL.md"),
-  join66("skills", "ulw-plan", "SKILL.md"),
-  join66("skills", "ulw-research", "SKILL.md"),
-  join66("skills", "visual-qa", "SKILL.md"),
-  join66("skills-conditional", "x-search", "SKILL.md"),
-  join66("runtime", "agent-toolkit-sdk", "sdk.js"),
-  join66("runtime", "bunshin-ts", "sdk.js"),
-  join66("runtime", "omo-sdk", "sdk.js"),
-  join66("runtime", "thread-sdk", "sdk.js"),
-  join66("runtime", "ast-grep-mcp", "cli.js"),
-  join66("runtime", "lsp-daemon", "dist", "cli.js"),
-  join66("runtime", "lsp-daemon", "dist", "index.js"),
-  join66("runtime", "lsp-daemon", "dist", "index.d.ts"),
-  join66("runtime", "lsp-daemon", "dist", "daemon-client.js"),
-  join66("runtime", "lsp-daemon", "dist", "daemon-client.d.ts"),
-  join66("runtime", "lsp-daemon", "dist", "package.json"),
-  join66("runtime", "lsp-daemon", "dist", ".omo-runtime-manifest.json"),
-  join66("scripts", "install.mjs"),
+  join68("extensions", "omo.js"),
+  join68("extensions", "omo-task.js"),
+  join68("extensions", "omo-computer-use.js"),
+  join68("extensions", "omo-memory-doctor.js"),
+  join68("extensions", "omo-memory-memfs.js"),
+  join68("extensions", "omo-memory-palace.js"),
+  join68("extensions", "omo-device-account.js"),
+  join68("extensions", "omo-memory-commands.js"),
+  join68("extensions", "omo-session-history.js"),
+  join68("extensions", "omo-recall-store.js"),
+  join68("extensions", "omo-device-service.js"),
+  join68("extensions", "omo-telemetry-posthog.js"),
+  join68("extensions", "omo-telemetry-otlp.js"),
+  join68("extensions", "omo-memory-sync.js"),
+  join68("extensions", "omo-memory-sync-rpc.js"),
+  join68("extensions", "loro_wasm_bg.wasm"),
+  join68("extensions", "CaseFolding.txt"),
+  join68("extensions", "omo-thread-client.js"),
+  join68("extensions", "omo-wake.js"),
+  join68("extensions", "omo-telemetry-recovery.js"),
+  join68("extensions", "omo-feedback.js"),
+  join68("extensions", "omo-desktop-toolkit.js"),
+  join68("extensions", "omo-claim-receipt.js"),
+  join68("extensions", "assets.generated.json"),
+  join68("extensions", "omo-member.js"),
+  join68("extensions", "memory-run-supervisor.mjs"),
+  join68("extensions", "gateway-store-worker.mjs"),
+  join68("extensions", "omo-computer-run-worker.mjs"),
+  join68("extensions", "quickjs.wasm"),
+  ...PERSONA_ASSET_FILES.map((filename) => join68("extensions", filename)),
+  join68("skills", "ast-grep", "SKILL.md"),
+  join68("skills", "browser", "SKILL.md"),
+  join68("skills", "browser", "runtime", "omowright", "index.js"),
+  join68("skills", "browser", "runtime", "omowright", "page-bundle.js"),
+  join68("skills", "coding-agent-sessions", "SKILL.md"),
+  join68("skills", "debugging", "SKILL.md"),
+  join68("skills", "frontend", "SKILL.md"),
+  join68("skills", "git", "SKILL.md"),
+  join68("skills", "github", "SKILL.md"),
+  join68("skills", "init-deep", "SKILL.md"),
+  join68("skills", "lsp-setup", "SKILL.md"),
+  join68("skills", "programming", "SKILL.md"),
+  join68("skills", "refactor", "SKILL.md"),
+  join68("skills", "remove-ai-slops", "SKILL.md"),
+  join68("skills", "review-work", "SKILL.md"),
+  join68("skills", "ultimate-browsing", "SKILL.md"),
+  join68("skills", "ultrawork", "SKILL.md"),
+  join68("skills", "ulw-execute", "SKILL.md"),
+  join68("skills", "ulw-loop", "SKILL.md"),
+  join68("skills", "ulw-plan", "SKILL.md"),
+  join68("skills", "ulw-research", "SKILL.md"),
+  join68("skills", "visual-qa", "SKILL.md"),
+  join68("skills-conditional", "x-search", "SKILL.md"),
+  join68("runtime", "agent-toolkit-sdk", "sdk.js"),
+  join68("runtime", "bunshin-ts", "sdk.js"),
+  ...runtimeArtifactPaths(),
+  RUNTIME_IMPORT_MAP,
+  join68("runtime", "thread-sdk", "sdk.js"),
+  join68("runtime", "ast-grep-mcp", "cli.js"),
+  join68("runtime", "lsp-daemon", "dist", "cli.js"),
+  join68("runtime", "lsp-daemon", "dist", "index.js"),
+  join68("runtime", "lsp-daemon", "dist", "index.d.ts"),
+  join68("runtime", "lsp-daemon", "dist", "daemon-client.js"),
+  join68("runtime", "lsp-daemon", "dist", "daemon-client.d.ts"),
+  join68("runtime", "lsp-daemon", "dist", "package.json"),
+  join68("runtime", "lsp-daemon", "dist", ".omo-runtime-manifest.json"),
+  join68("scripts", "install.mjs"),
   "daemon-launch-spec.json"
 ];
 async function ensurePluginArtifacts(context) {
   if (context.allowBuild) {
-    await context.runCommand("node", [join66(context.pluginPath, "scripts", "build-extension.mjs")], {
+    await context.runCommand("node", [join68(context.pluginPath, "scripts", "build-extension.mjs")], {
       cwd: context.repoRoot
     });
-    await context.runCommand("node", [join66("packages", "omo-codex", "plugin", "scripts", "materialize-shared-upstreams.mjs")], { cwd: context.repoRoot });
-    await context.runCommand("node", [join66(context.pluginPath, "scripts", "sync-skills.mjs")], {
+    await context.runCommand("node", [join68("packages", "omo-codex", "plugin", "scripts", "materialize-shared-upstreams.mjs")], { cwd: context.repoRoot });
+    await context.runCommand("node", [join68(context.pluginPath, "scripts", "sync-skills.mjs")], {
       cwd: context.repoRoot
     });
-    await context.runCommand("node", [join66(context.pluginPath, "scripts", "build-install.mjs")], {
+    await context.runCommand("node", [join68(context.pluginPath, "scripts", "build-install.mjs")], {
       cwd: context.repoRoot
     });
-    await context.runCommand("node", [join66(context.pluginPath, "scripts", "stage-lsp-daemon-runtime.mjs")], {
+    await context.runCommand("node", [join68(context.pluginPath, "scripts", "stage-lsp-daemon-runtime.mjs")], {
       cwd: context.repoRoot
     });
-    await context.runCommand("node", [join66(context.pluginPath, "scripts", "stage-ast-grep-mcp-runtime.mjs")], {
+    await context.runCommand("node", [join68(context.pluginPath, "scripts", "stage-ast-grep-mcp-runtime.mjs")], {
       cwd: context.repoRoot
     });
-    await context.runCommand("node", [join66(context.pluginPath, "scripts", "stage-x-search-skill.mjs")], {
+    await context.runCommand("node", [join68(context.pluginPath, "scripts", "stage-x-search-skill.mjs")], {
       cwd: context.repoRoot
     });
   }
@@ -116222,14 +116393,14 @@ async function ensurePluginArtifacts(context) {
 }
 async function hasMissingPluginArtifact(pluginPath) {
   for (const artifact of REQUIRED_PLUGIN_ARTIFACTS) {
-    if (!await fileExists2(join66(pluginPath, artifact)))
+    if (!await fileExists2(join68(pluginPath, artifact)))
       return true;
   }
   return false;
 }
 async function verifyAstGrepRuntimeIntegrity(pluginPath, platform) {
-  const runtimeEntry = join66(pluginPath, "runtime", "ast-grep-mcp", "cli.js");
-  const manifestPath = join66(dirname25(runtimeEntry), "manifest.json");
+  const runtimeEntry = join68(pluginPath, "runtime", "ast-grep-mcp", "cli.js");
+  const manifestPath = join68(dirname25(runtimeEntry), "manifest.json");
   let runtimeStat;
   try {
     runtimeStat = await stat7(runtimeEntry);
@@ -116304,7 +116475,7 @@ async function runSenpiInstaller(options = {}) {
   const backupPath = await writeSettingsAtomically(context.settingsPath, settings);
   const launcherPath = installLocalLauncher({
     pluginPath: context.pluginPath,
-    senpiCliPath: join67(context.repoRoot, "packages", "coding-agent", "dist", "cli.js"),
+    senpiCliPath: join69(context.repoRoot, "packages", "coding-agent", "dist", "cli.js"),
     homeDir: context.homeDir,
     platform: context.platform
   });
@@ -116323,16 +116494,16 @@ async function runSenpiInstaller(options = {}) {
 function resolveInstallContext(options) {
   const env = options.env ?? process.env;
   const allowBuild = options.pluginPath === undefined;
-  const repoRoot = resolve20(options.repoRoot ?? (allowBuild ? findRepoRoot2(dirname26(fileURLToPath(import.meta.url))) : dirname26(resolve20(options.pluginPath))));
-  const homeDir = options.homeDir ?? env.HOME ?? homedir12();
-  const agentDir = resolve20(options.agentDir ?? resolveAgentHome({ env, homeDir }));
-  const pluginPath = resolve20(options.pluginPath ?? join67(repoRoot, "packages", "omo-senpi", "plugin"));
+  const repoRoot = resolve21(options.repoRoot ?? (allowBuild ? findRepoRoot2(dirname26(fileURLToPath(import.meta.url))) : dirname26(resolve21(options.pluginPath))));
+  const homeDir = options.homeDir ?? env.HOME ?? userHomeDir();
+  const agentDir = resolve21(options.agentDir ?? resolveAgentHome({ env, homeDir }));
+  const pluginPath = resolve21(options.pluginPath ?? join69(repoRoot, "packages", "omo-senpi", "plugin"));
   return {
     env,
     repoRoot,
     agentDir,
     homeDir,
-    settingsPath: join67(agentDir, "settings.json"),
+    settingsPath: join69(agentDir, "settings.json"),
     pluginPath,
     platform: options.platform ?? process.platform,
     allowBuild,
@@ -116349,9 +116520,9 @@ async function defaultRunCommand3(command, args, options) {
 function findRepoRoot2(importerDir) {
   let current = importerDir;
   for (let depth = 0;depth <= 7; depth += 1) {
-    if (fileExistsSync(join67(current, "packages", "omo-senpi", "plugin", "package.json")))
+    if (fileExistsSync(join69(current, "packages", "omo-senpi", "plugin", "package.json")))
       return current;
-    current = resolve20(current, "..");
+    current = resolve21(current, "..");
   }
   throw new Error("Unable to locate packages/omo-senpi/plugin/package.json from installer module");
 }
@@ -116388,7 +116559,7 @@ async function runNativeDevInstaller(options) {
 }
 // packages/omo-opencode/src/cli/install-native/legacy-omo-bin.ts
 import { lstatSync as lstatSync5, readFileSync as readFileSync15, realpathSync as realpathSync8, statSync as statSync4 } from "node:fs";
-import { dirname as dirname27, isAbsolute as isAbsolute12, join as join68, posix as posix9, win32 as win325 } from "node:path";
+import { dirname as dirname27, isAbsolute as isAbsolute12, join as join70, posix as posix9, win32 as win325 } from "node:path";
 var NATIVE_OMO_PACKAGE = "omo-ai";
 var LEGACY_OMO_BIN_PACKAGES = ["oh-my-openagent", "oh-my-opencode", "lazycodex"];
 var CODEX_LIGHT_WRAPPER_MARKER = "OMO_GENERATED_RUNTIME_WRAPPER";
@@ -116453,7 +116624,7 @@ function classify2(owner) {
 }
 function omoShimPathsIn(directory, isWindows) {
   const suffixes = isWindows ? WINDOWS_BIN_SUFFIXES : [""];
-  return suffixes.map((suffix) => join68(directory, `${OMO_BIN_NAME}${suffix}`)).filter(pathExists);
+  return suffixes.map((suffix) => join70(directory, `${OMO_BIN_NAME}${suffix}`)).filter(pathExists);
 }
 function pathExists(path) {
   try {
@@ -116488,7 +116659,7 @@ function shimEntryPaths(shim, shimDirectory) {
     const quoted = match[0];
     const relativeToShim = quoted.match(/^(?:%~?dp0%?|\$\{?basedir\}?)[\\/]?(.*)$/)?.[1];
     if (relativeToShim !== undefined)
-      paths.push(join68(shimDirectory, relativeToShim.replace(/\\/g, "/")));
+      paths.push(join70(shimDirectory, relativeToShim.replace(/\\/g, "/")));
     else if (isAbsolute12(quoted))
       paths.push(quoted);
   }
@@ -116509,7 +116680,7 @@ function bunxEntryPaths(binPath) {
   const end = contents.indexOf('"\x00');
   if (end <= 0)
     return [];
-  return [join68(dirname27(dirname27(binPath)), contents.slice(0, end).replace(/\\/g, "/"))];
+  return [join70(dirname27(dirname27(binPath)), contents.slice(0, end).replace(/\\/g, "/"))];
 }
 function codexLightWrapperOwner(shim) {
   if (!shim.includes(CODEX_LIGHT_WRAPPER_MARKER))
@@ -116523,7 +116694,7 @@ function isInsideNodeModules(path) {
 function ownerOfFile(file) {
   let directory = dirname27(file);
   for (let depth = 0;depth < OWNER_WALK_UP_LIMIT; depth += 1) {
-    const manifest = readWholeFile(join68(directory, "package.json"));
+    const manifest = readWholeFile(join70(directory, "package.json"));
     if (manifest !== null) {
       const parsed = parseManifest(manifest);
       if (parsed !== null)
@@ -116566,6 +116737,11 @@ function readWholeFile(path) {
     return null;
   }
 }
+// packages/omo-opencode/src/cli/install-native/run-native-install.ts
+init_home_directory();
+init_bun_which_shim();
+init_spawn_with_windows_hide();
+
 // packages/omo-opencode/src/cli/install-native/repair-legacy-omo-bin.ts
 import { rmSync as rmSync6 } from "node:fs";
 function describePackage(entry) {
@@ -116599,6 +116775,7 @@ function repairLegacyOmoBins(entries, options) {
   }
   return { removed, failures, notes, warnings };
 }
+
 // packages/omo-opencode/src/cli/install-native/verify-omo-command.ts
 function pathOrderFix(directory, isWindows) {
   return isWindows ? `set PATH=${directory};%PATH%` : `export PATH="${directory}:$PATH"`;
@@ -116643,10 +116820,8 @@ async function verifyOmoCommand(options) {
 function shadowWarning(resolved, native, isWindows) {
   return `omo on PATH still resolves to ${resolved.binPath} (${describePackage(resolved)}), not to the omo-ai command at ${native.binPath}. Put omo-ai first: ${pathOrderFix(native.directory, isWindows)}`;
 }
+
 // packages/omo-opencode/src/cli/install-native/run-native-install.ts
-init_bun_which_shim();
-init_spawn_with_windows_hide();
-import { homedir as homedir13 } from "node:os";
 function describeExit(plan, result) {
   const stderr = result.stderr?.trim();
   const head = `${plan.packageManager} exited with code ${result.exitCode}`;
@@ -116710,7 +116885,7 @@ function nativeInstallFailureLines(failure) {
 function defaultNativeInstallDependencies() {
   return {
     isBunAvailable: () => bunWhich("bun") !== null,
-    environment: resolveOmoBinEnvironment({ env: process.env, platform: process.platform, homeDir: homedir13() }),
+    environment: resolveOmoBinEnvironment({ env: process.env, platform: process.platform, homeDir: userHomeDir() }),
     spawn: async (command, args) => {
       const proc = spawnWithWindowsHide([command, ...args], {
         env: process.env,
@@ -116820,12 +116995,12 @@ init_provider_availability();
 
 // packages/omo-opencode/src/cli/config-manager/add-tui-plugin-to-tui-config.ts
 import { existsSync as existsSync32, mkdirSync as mkdirSync14, readFileSync as readFileSync17 } from "node:fs";
-import { join as join70 } from "node:path";
+import { join as join72 } from "node:path";
 
 // packages/omo-opencode/src/cli/doctor/checks/tui-plugin-config.ts
 init_shared();
 import { existsSync as existsSync31, readFileSync as readFileSync16 } from "node:fs";
-import { join as join69 } from "node:path";
+import { join as join71 } from "node:path";
 var TUI_SUBPATH = "tui";
 var TUI_EXPORT_SUBPATH = `./${TUI_SUBPATH}`;
 function tuiPluginSpecName(entry) {
@@ -116845,7 +117020,7 @@ function fileEntryPackageJsonPath(entry) {
   let path = entry.slice("file:".length);
   if (path.startsWith("//"))
     path = path.slice(2);
-  return join69(path, "package.json");
+  return join71(path, "package.json");
 }
 function packageJsonExportsTui(pkgJsonPath) {
   if (!existsSync31(pkgJsonPath))
@@ -116884,7 +117059,7 @@ function packageExportsTuiForServerEntry(entry) {
   const packageName = packageNameFromServerEntry(entry);
   if (packageName === null)
     return null;
-  return packageJsonExportsTui(join69(getOpenCodeConfigDir({ binary: "opencode" }), "node_modules", packageName, "package.json"));
+  return packageJsonExportsTui(join71(getOpenCodeConfigDir({ binary: "opencode" }), "node_modules", packageName, "package.json"));
 }
 function isOurFilePluginEntry(entry) {
   if (typeof entry !== "string" || !entry.startsWith("file:"))
@@ -116971,7 +117146,7 @@ function detectServerPluginRegistration() {
   }
 }
 function detectTuiPluginRegistration() {
-  const tuiJsonPath = join69(getOpenCodeConfigDir({ binary: "opencode" }), "tui.json");
+  const tuiJsonPath = join71(getOpenCodeConfigDir({ binary: "opencode" }), "tui.json");
   if (!existsSync31(tuiJsonPath)) {
     return {
       registered: false,
@@ -117147,10 +117322,10 @@ function readConfig(path) {
   return null;
 }
 function readServerConfig(configDir) {
-  const jsoncPath = join70(configDir, "opencode.jsonc");
+  const jsoncPath = join72(configDir, "opencode.jsonc");
   if (existsSync32(jsoncPath))
     return readConfig(jsoncPath);
-  const jsonPath = join70(configDir, "opencode.json");
+  const jsonPath = join72(configDir, "opencode.json");
   if (existsSync32(jsonPath))
     return readConfig(jsonPath);
   return null;
@@ -117207,7 +117382,7 @@ function ensureTuiPluginEntry(opts = {}) {
   if (!desiredEntry) {
     return { changed: false, reason: "no-server-entry" };
   }
-  const tuiJsonPath = join70(configDir, "tui.json");
+  const tuiJsonPath = join72(configDir, "tui.json");
   const { config, malformed } = readTuiConfig(tuiJsonPath);
   if (malformed || pluginFieldInvalid(config)) {
     return { changed: false, reason: "malformed" };
@@ -117228,10 +117403,10 @@ function ensureTuiPluginEntry(opts = {}) {
 init_shared();
 init_config_context();
 import { existsSync as existsSync33, readFileSync as readFileSync18 } from "node:fs";
-import { join as join71 } from "node:path";
+import { join as join73 } from "node:path";
 function readPluginEntries(configDir) {
   for (const name of ["opencode.jsonc", "opencode.json"]) {
-    const configPath = join71(configDir, name);
+    const configPath = join73(configDir, name);
     if (!existsSync33(configPath))
       continue;
     try {
@@ -117278,13 +117453,19 @@ function refreshOpenCodePluginSandboxes(options = {}) {
 }
 
 // packages/omo-opencode/src/cli/install-ast-grep-sg.ts
-import { homedir as homedir14 } from "node:os";
-import { join as join72 } from "node:path";
+init_home_directory();
+import { join as join74 } from "node:path";
 
 // packages/shared-skills/index.mjs
 import { existsSync as existsSync34 } from "node:fs";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
-var SKILLS_PROBE_SPECIFIERS = ["./skills/", "../skills/", "../../skills/"];
+var SKILLS_PROBE_SPECIFIERS = [
+  "./skills/",
+  "../skills/",
+  "../../skills/",
+  "../packages/shared-skills/skills/",
+  "../../packages/shared-skills/skills/"
+];
 function sharedSkillsRootPath() {
   const candidates = SKILLS_PROBE_SPECIFIERS.map((specifier) => fileURLToPath2(new URL(specifier, import.meta.url)));
   return candidates.find((candidate) => existsSync34(candidate)) ?? candidates[0];
@@ -117301,9 +117482,9 @@ function describeResult2(result) {
 }
 async function installAstGrepForOpenCode(options = {}) {
   const platform = options.platform ?? process.platform;
-  const baseDir = join72(options.homeDir ?? homedir14(), ".omo");
+  const baseDir = join74(options.homeDir ?? userHomeDir(), ".omo");
   const targetDir = astGrepRuntimeDir(baseDir, platform, options.arch ?? process.arch);
-  const skillDir = join72(options.sharedSkillsRoot ?? sharedSkillsRootPath(), "ast-grep");
+  const skillDir = join74(options.sharedSkillsRoot ?? sharedSkillsRootPath(), "ast-grep");
   const installer = options.installer ?? runAstGrepSkillInstall;
   try {
     const result = await installer({ platform, skillDir, targetDir });
@@ -119074,9 +119255,6 @@ var VERSION = package_default.version;
 async function install2(args) {
   return args.tui ? runTuiInstaller(args, VERSION) : runCliInstaller(args, VERSION);
 }
-
-// packages/omo-opencode/src/cli/cleanup-command.ts
-init_commander();
 // packages/omo-opencode/src/cli/cleanup.ts
 function resolveCleanupPlatform(options, invocationName = process.env.OMO_INVOCATION_NAME) {
   if (options.platform !== undefined)
@@ -119876,7 +120054,7 @@ async function processEvents(ctx, stream, state) {
   }
 }
 // packages/omo-opencode/src/config/validate.ts
-import { dirname as dirname30, isAbsolute as isAbsolute13, join as join77, relative as relative8 } from "node:path";
+import { dirname as dirname30, isAbsolute as isAbsolute13, join as join79, relative as relative8 } from "node:path";
 
 // packages/skills-loader-core/src/shared/skill-path-resolver.ts
 init_skill_path_resolver();
@@ -119885,23 +120063,23 @@ init_skill_path_resolver();
 init_js_yaml();
 
 // packages/skills-loader-core/src/features/opencode-skill-loader/skill-provenance.ts
-import { basename as basename11, dirname as dirname29, join as join76, resolve as resolve23, sep as sep10 } from "node:path";
-import { homedir as homedir16 } from "node:os";
+init_home_directory();
+import { basename as basename11, dirname as dirname29, join as join78, resolve as resolve24, sep as sep10 } from "node:path";
 
 // packages/skills-loader-core/src/shared/claude-config-dir.ts
 init_src();
-import { join as join73 } from "node:path";
+import { join as join75 } from "node:path";
 function getClaudeConfigDir() {
   const envConfigDir = process.env.CLAUDE_CONFIG_DIR;
   if (envConfigDir) {
     return envConfigDir;
   }
-  return join73(getHomeDirectory(), ".claude");
+  return join75(getHomeDirectory(), ".claude");
 }
 // packages/skills-loader-core/src/shared/opencode-config-dir.ts
+init_home_directory();
 import { existsSync as existsSync35, realpathSync as realpathSync9 } from "node:fs";
-import { homedir as homedir15 } from "node:os";
-import { join as join74, posix as posix10, resolve as resolve21, win32 as win326 } from "node:path";
+import { join as join76, posix as posix10, resolve as resolve22, win32 as win326 } from "node:path";
 
 // packages/skills-loader-core/src/shared/plugin-identity.ts
 init_src();
@@ -119934,15 +120112,15 @@ function getTauriConfigDir2(identifier) {
   const platform = process.platform;
   switch (platform) {
     case "darwin":
-      return join74(homedir15(), "Library", "Application Support", identifier);
+      return join76(userHomeDir(), "Library", "Application Support", identifier);
     case "win32": {
-      const appData = process.env.APPDATA || join74(homedir15(), "AppData", "Roaming");
+      const appData = process.env.APPDATA || join76(userHomeDir(), "AppData", "Roaming");
       return win326.join(appData, identifier);
     }
     case "linux":
     default: {
-      const xdgConfig = process.env.XDG_CONFIG_HOME || join74(homedir15(), ".config");
-      return join74(xdgConfig, identifier);
+      const xdgConfig = process.env.XDG_CONFIG_HOME || join76(userHomeDir(), ".config");
+      return join76(xdgConfig, identifier);
     }
   }
 }
@@ -119950,7 +120128,7 @@ function resolveConfigPath2(pathValue) {
   if (isWslEnvironment2() && pathValue.startsWith("/")) {
     return posix10.normalize(pathValue);
   }
-  const resolvedPath = resolve21(pathValue);
+  const resolvedPath = resolve22(pathValue);
   if (!existsSync35(resolvedPath))
     return resolvedPath;
   try {
@@ -119985,8 +120163,8 @@ function getWslLinuxHomeDir2(windowsConfigRoot) {
 function getCliDefaultConfigDir2() {
   const envXdgConfig = process.env.XDG_CONFIG_HOME?.trim();
   const shouldIgnoreWindowsXdg = envXdgConfig !== undefined && envXdgConfig.length > 0 && isWslEnvironment2() && isWindowsUserConfigRoot2(envXdgConfig);
-  const xdgConfig = shouldIgnoreWindowsXdg ? posix10.join(getWslLinuxHomeDir2(envXdgConfig) ?? "/home", ".config") : envXdgConfig || join74(homedir15(), ".config");
-  const configDir = isWslEnvironment2() ? posix10.join(xdgConfig, "opencode") : join74(xdgConfig, "opencode");
+  const xdgConfig = shouldIgnoreWindowsXdg ? posix10.join(getWslLinuxHomeDir2(envXdgConfig) ?? "/home", ".config") : envXdgConfig || join76(userHomeDir(), ".config");
+  const configDir = isWslEnvironment2() ? posix10.join(xdgConfig, "opencode") : join76(xdgConfig, "opencode");
   return resolveConfigPath2(configDir);
 }
 function getCliCustomConfigDir2() {
@@ -120016,8 +120194,8 @@ function getOpenCodeConfigDir2(options) {
   const tauriDir = process.platform === "win32" ? win326.isAbsolute(tauriDirBase) ? win326.normalize(tauriDirBase) : win326.resolve(tauriDirBase) : resolveConfigPath2(tauriDirBase);
   if (checkExisting) {
     const legacyDir = getCliConfigDir2();
-    const legacyConfig = join74(legacyDir, "opencode.json");
-    const legacyConfigC = join74(legacyDir, "opencode.jsonc");
+    const legacyConfig = join76(legacyDir, "opencode.json");
+    const legacyConfigC = join76(legacyDir, "opencode.jsonc");
     if (existsSync35(legacyConfig) || existsSync35(legacyConfigC)) {
       return legacyDir;
     }
@@ -120027,10 +120205,10 @@ function getOpenCodeConfigDir2(options) {
 // packages/skills-loader-core/src/shared/project-discovery-dirs.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
 import { existsSync as existsSync36, realpathSync as realpathSync10 } from "node:fs";
-import { dirname as dirname28, join as join75, resolve as resolve22, win32 as win327 } from "node:path";
+import { dirname as dirname28, join as join77, resolve as resolve23, win32 as win327 } from "node:path";
 var worktreePathCache2 = new Map;
 function normalizePath(path) {
-  const resolvedPath = process.platform !== "win32" && win327.isAbsolute(path) ? path : resolve22(path);
+  const resolvedPath = process.platform !== "win32" && win327.isAbsolute(path) ? path : resolve23(path);
   if (!existsSync36(resolvedPath)) {
     return resolvedPath;
   }
@@ -120055,14 +120233,14 @@ function pathKey2(path) {
   return process.platform === "win32" ? normalized.toLowerCase() : normalized;
 }
 function detectWorktreePath(directory) {
-  const resolvedDirectory = resolve22(directory);
+  const resolvedDirectory = resolve23(directory);
   const cacheKey = pathKey2(normalizePath(resolvedDirectory));
   if (worktreePathCache2.has(cacheKey)) {
     return worktreePathCache2.get(cacheKey);
   }
   let ancestor = normalizePath(resolvedDirectory);
   while (true) {
-    if (existsSync36(join75(ancestor, ".git"))) {
+    if (existsSync36(join77(ancestor, ".git"))) {
       worktreePathCache2.set(cacheKey, ancestor);
       return ancestor;
     }
@@ -120094,14 +120272,14 @@ init_internal_initiator_marker();
 // packages/skills-loader-core/src/features/opencode-skill-loader/skill-provenance.ts
 var observers = new Set;
 function knownUserSkillRoots() {
-  const home = homedir16();
+  const home = userHomeDir();
   return [
-    join76(getClaudeConfigDir(), "skills"),
-    join76(home, ".agents", "skills"),
-    join76(home, ".omo", "agent", "skills"),
-    join76(home, ".senpi", "agent", "skills"),
+    join78(getClaudeConfigDir(), "skills"),
+    join78(home, ".agents", "skills"),
+    join78(home, ".omo", "agent", "skills"),
+    join78(home, ".senpi", "agent", "skills"),
     sharedSkillsRootPath(),
-    ...getOpenCodeConfigDirs2({ binary: "opencode" }).flatMap((dir) => [join76(dir, "skills"), join76(dir, "skill")])
+    ...getOpenCodeConfigDirs2({ binary: "opencode" }).flatMap((dir) => [join78(dir, "skills"), join78(dir, "skill")])
   ];
 }
 
@@ -121274,7 +121452,7 @@ function validatePluginConfig(directory, environment = process.env) {
         const path = typeof source === "string" ? source : source.path;
         if (/^https?:\/\//.test(path))
           continue;
-        userRoots.push(path.startsWith("~/") ? join77(homeDir ?? "", path.slice(2)) : isAbsolute13(path) ? path : join77(dirname30(view.path), path));
+        userRoots.push(path.startsWith("~/") ? join79(homeDir ?? "", path.slice(2)) : isAbsolute13(path) ? path : join79(dirname30(view.path), path));
       }
     }
     setSkillSourceProvenance(config.skills, {
@@ -121638,7 +121816,6 @@ function createJsonOutputManager(options = {}) {
 
 // packages/omo-opencode/src/cli/run/on-complete-hook.ts
 init_spawn_with_windows_hide();
-init_shell_env();
 init_logger2();
 var defaultDeps3 = {
   spawnWithWindowsHide,
@@ -122040,12 +122217,12 @@ function readCurrentTopLevelTask(planPath) {
 }
 // packages/boulder-state/src/storage/path.ts
 import { existsSync as existsSync38 } from "node:fs";
-import { isAbsolute as isAbsolute14, join as join78, relative as relative9, resolve as resolve24 } from "node:path";
+import { isAbsolute as isAbsolute14, join as join80, relative as relative9, resolve as resolve25 } from "node:path";
 function getBoulderFilePath(directory) {
-  return join78(directory, BOULDER_DIR, BOULDER_FILE);
+  return join80(directory, BOULDER_DIR, BOULDER_FILE);
 }
 function resolveTrackedPath(baseDirectory, trackedPath) {
-  return isAbsolute14(trackedPath) ? resolve24(trackedPath) : resolve24(baseDirectory, trackedPath);
+  return isAbsolute14(trackedPath) ? resolve25(trackedPath) : resolve25(baseDirectory, trackedPath);
 }
 function resolveBoulderPlanPath(directory, state) {
   const absolutePlanPath = resolveTrackedPath(directory, state.active_plan);
@@ -122053,13 +122230,13 @@ function resolveBoulderPlanPath(directory, state) {
   if (!worktreePath) {
     return absolutePlanPath;
   }
-  const absoluteDirectory = resolve24(directory);
+  const absoluteDirectory = resolve25(directory);
   const relativePlanPath = relative9(absoluteDirectory, absolutePlanPath);
   if (relativePlanPath.length === 0 || relativePlanPath.startsWith("..") || isAbsolute14(relativePlanPath)) {
     return absolutePlanPath;
   }
   const absoluteWorktreePath = resolveTrackedPath(directory, worktreePath);
-  const worktreePlanPath = resolve24(absoluteWorktreePath, relativePlanPath);
+  const worktreePlanPath = resolve25(absoluteWorktreePath, relativePlanPath);
   return existsSync38(worktreePlanPath) ? worktreePlanPath : absolutePlanPath;
 }
 function resolveBoulderPlanPathForWork(directory, work) {
@@ -122227,9 +122404,9 @@ init_state();
 var CONTINUATION_MARKER_DIR = ".omo/run-continuation";
 // packages/omo-opencode/src/features/run-continuation-state/storage.ts
 import { existsSync as existsSync41, mkdirSync as mkdirSync15, readFileSync as readFileSync22, rmSync as rmSync7, writeFileSync as writeFileSync10 } from "node:fs";
-import { join as join79 } from "node:path";
+import { join as join81 } from "node:path";
 function getMarkerPath(directory, sessionID) {
-  return join79(directory, CONTINUATION_MARKER_DIR, `${sessionID}.json`);
+  return join81(directory, CONTINUATION_MARKER_DIR, `${sessionID}.json`);
 }
 function readContinuationMarker(directory, sessionID) {
   const markerPath = getMarkerPath(directory, sessionID);
@@ -122302,7 +122479,7 @@ async function isSessionInBoulderLineage(input) {
 init_shared();
 init_compaction_marker();
 import { readFileSync as readFileSync23, readdirSync as readdirSync10 } from "node:fs";
-import { join as join80 } from "node:path";
+import { join as join82 } from "node:path";
 var defaultSessionLastAgentDeps = {
   getMessageDir,
   isSqliteBackend,
@@ -122362,7 +122539,7 @@ async function getLastAgentFromSession(sessionID, client, deps = {}) {
   try {
     const messages = readdirSync10(messageDir).filter((fileName) => fileName.endsWith(".json")).map((fileName) => {
       try {
-        const content = readFileSync23(join80(messageDir, fileName), "utf-8");
+        const content = readFileSync23(join82(messageDir, fileName), "utf-8");
         const parsed = JSON.parse(content);
         return {
           fileName,
@@ -122406,7 +122583,7 @@ init_agent_display_names();
 // packages/omo-opencode/src/hooks/ralph-loop/storage.ts
 init_frontmatter2();
 import { existsSync as existsSync42, readFileSync as readFileSync24, writeFileSync as writeFileSync11, unlinkSync as unlinkSync6, mkdirSync as mkdirSync16 } from "node:fs";
-import { dirname as dirname32, join as join81 } from "node:path";
+import { dirname as dirname32, join as join83 } from "node:path";
 
 // packages/omo-opencode/src/hooks/ralph-loop/constants.ts
 var DEFAULT_STATE_FILE = ".omo/ralph-loop.local.md";
@@ -122415,7 +122592,7 @@ var DEFAULT_COMPLETION_PROMISE = "DONE";
 
 // packages/omo-opencode/src/hooks/ralph-loop/storage.ts
 function getStateFilePath(directory, customPath) {
-  return customPath ? join81(directory, customPath) : join81(directory, DEFAULT_STATE_FILE);
+  return customPath ? join83(directory, customPath) : join83(directory, DEFAULT_STATE_FILE);
 }
 function readState(directory, customPath) {
   const filePath = getStateFilePath(directory, customPath);
@@ -123552,11 +123729,11 @@ async function getLocalVersion(options = {}) {
 import { existsSync as existsSync53, readFileSync as readFileSync34 } from "node:fs";
 
 // packages/omo-opencode/src/cli/doctor/checks/system-binary.ts
+init_home_directory();
 init_extract_semver();
 init_bun_which_shim();
 import { existsSync as existsSync50, accessSync as accessSync4, constants as constants12 } from "node:fs";
-import { homedir as homedir19 } from "node:os";
-import { join as join88 } from "node:path";
+import { join as join90 } from "node:path";
 
 // packages/omo-opencode/src/cli/doctor/framework/spawn-with-timeout.ts
 init_spawn_with_windows_hide();
@@ -123643,22 +123820,22 @@ function isExecutable2(path) {
   }
 }
 function getDesktopAppPaths(platform) {
-  const home = homedir19();
+  const home = userHomeDir();
   switch (platform) {
     case "darwin":
       return [
         "/Applications/OpenCode.app/Contents/MacOS/OpenCode",
-        join88(home, "Applications", "OpenCode.app", "Contents", "MacOS", "OpenCode")
+        join90(home, "Applications", "OpenCode.app", "Contents", "MacOS", "OpenCode")
       ];
     case "win32": {
       const programFiles = process.env.ProgramFiles;
       const localAppData = process.env.LOCALAPPDATA;
       const paths = [];
       if (programFiles) {
-        paths.push(join88(programFiles, "OpenCode", "OpenCode.exe"));
+        paths.push(join90(programFiles, "OpenCode", "OpenCode.exe"));
       }
       if (localAppData) {
-        paths.push(join88(localAppData, "OpenCode", "OpenCode.exe"));
+        paths.push(join90(localAppData, "OpenCode", "OpenCode.exe"));
       }
       return paths;
     }
@@ -123666,8 +123843,8 @@ function getDesktopAppPaths(platform) {
       return [
         "/usr/bin/opencode",
         "/usr/lib/opencode/opencode",
-        join88(home, "Applications", "opencode-desktop-linux-x86_64.AppImage"),
-        join88(home, "Applications", "opencode-desktop-linux-aarch64.AppImage")
+        join90(home, "Applications", "opencode-desktop-linux-x86_64.AppImage"),
+        join90(home, "Applications", "opencode-desktop-linux-aarch64.AppImage")
       ];
     default:
       return [];
@@ -123699,7 +123876,7 @@ async function findOpenCodeBinary(platform = process.platform, checkExists = exi
   const candidates = getCommandCandidates2(platform);
   for (const entry of pathEnv.split(delimiter).filter(Boolean)) {
     for (const command of candidates) {
-      const fullPath = join88(entry, command);
+      const fullPath = join90(entry, command);
       if (checkExists(fullPath) && isExecutable2(fullPath)) {
         return { binary: command, path: fullPath };
       }
@@ -123836,29 +124013,29 @@ function getPluginInfo() {
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/system-loaded-version.ts
+init_home_directory();
 init_file_utils2();
 init_checker();
 init_auto_update_checker();
 init_package_json_locator();
 import { existsSync as existsSync52, readFileSync as readFileSync33, readdirSync as readdirSync12 } from "node:fs";
 import { createRequire as createRequire2 } from "node:module";
-import { homedir as homedir20 } from "node:os";
-import { join as join89 } from "node:path";
+import { join as join91 } from "node:path";
 import { fileURLToPath as fileURLToPath6 } from "node:url";
 init_shared();
 function getPlatformDefaultCacheDir(platform = process.platform) {
   if (platform === "darwin")
-    return join89(homedir20(), "Library", "Caches");
+    return join91(userHomeDir(), "Library", "Caches");
   if (platform === "win32")
-    return process.env.LOCALAPPDATA ?? join89(homedir20(), "AppData", "Local");
-  return join89(homedir20(), ".cache");
+    return process.env.LOCALAPPDATA ?? join91(userHomeDir(), "AppData", "Local");
+  return join91(userHomeDir(), ".cache");
 }
 function resolveOpenCodeCacheDir() {
   const xdgCacheHome = process.env.XDG_CACHE_HOME;
   if (xdgCacheHome)
-    return join89(xdgCacheHome, "opencode");
+    return join91(xdgCacheHome, "opencode");
   const fromShared = getOpenCodeCacheDir();
-  const platformDefault = join89(getPlatformDefaultCacheDir(), "opencode");
+  const platformDefault = join91(getPlatformDefaultCacheDir(), "opencode");
   if (existsSync52(fromShared) || !existsSync52(platformDefault))
     return fromShared;
   return platformDefault;
@@ -123890,11 +124067,11 @@ function normalizeVersion(value) {
 function createPackageCandidates(rootDir) {
   return ACCEPTED_PACKAGE_NAMES.map((packageName) => ({
     packageName,
-    installedPackagePath: join89(rootDir, "node_modules", packageName, "package.json")
+    installedPackagePath: join91(rootDir, "node_modules", packageName, "package.json")
   }));
 }
 function createTaggedInstallCandidates(rootDir) {
-  const packagesDir = join89(rootDir, "packages");
+  const packagesDir = join91(rootDir, "packages");
   if (!existsSync52(packagesDir))
     return [];
   const candidates = [];
@@ -123902,14 +124079,14 @@ function createTaggedInstallCandidates(rootDir) {
     const packageName = ACCEPTED_PACKAGE_NAMES.find((name) => entryName.startsWith(`${name}@`));
     if (packageName === undefined)
       continue;
-    const installDir = join89(packagesDir, entryName);
+    const installDir = join91(packagesDir, entryName);
     candidates.push({
       cacheDir: installDir,
-      cachePackagePath: join89(installDir, "package.json"),
+      cachePackagePath: join91(installDir, "package.json"),
       packageCandidates: [
         {
           packageName,
-          installedPackagePath: join89(installDir, "node_modules", packageName, "package.json")
+          installedPackagePath: join91(installDir, "node_modules", packageName, "package.json")
         }
       ]
     });
@@ -123954,13 +124131,13 @@ function getLoadedPluginVersion() {
   const candidates = [
     {
       cacheDir: configDir,
-      cachePackagePath: join89(configDir, "package.json"),
+      cachePackagePath: join91(configDir, "package.json"),
       packageCandidates: createPackageCandidates(configDir)
     },
     ...createTaggedInstallCandidates(configDir),
     {
       cacheDir,
-      cachePackagePath: join89(cacheDir, "package.json"),
+      cachePackagePath: join91(cacheDir, "package.json"),
       packageCandidates: createPackageCandidates(cacheDir)
     },
     ...createTaggedInstallCandidates(cacheDir)
@@ -124144,19 +124321,19 @@ async function checkSystem(deps = defaultDeps5) {
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-cache.ts
+init_home_directory();
 init_shared();
 import { existsSync as existsSync54, readFileSync as readFileSync35 } from "node:fs";
-import { homedir as homedir21 } from "node:os";
-import { join as join90 } from "node:path";
+import { join as join92 } from "node:path";
 function getUserConfigDir2() {
   const xdgConfig = process.env.XDG_CONFIG_HOME;
   if (xdgConfig)
-    return join90(xdgConfig, "opencode");
-  return join90(homedir21(), ".config", "opencode");
+    return join92(xdgConfig, "opencode");
+  return join92(userHomeDir(), ".config", "opencode");
 }
 function loadCustomProviderNames() {
   const configDir = getUserConfigDir2();
-  const candidatePaths = [join90(configDir, "opencode.json"), join90(configDir, "opencode.jsonc")];
+  const candidatePaths = [join92(configDir, "opencode.json"), join92(configDir, "opencode.jsonc")];
   for (const configPath of candidatePaths) {
     if (!existsSync54(configPath))
       continue;
@@ -124176,7 +124353,7 @@ function loadCustomProviderNames() {
   return [];
 }
 function loadAvailableModelsFromCache() {
-  const cacheFile = join90(getOpenCodeCacheDir(), "models.json");
+  const cacheFile = join92(getOpenCodeCacheDir(), "models.json");
   const customProviders = loadCustomProviderNames();
   if (!existsSync54(cacheFile)) {
     if (customProviders.length > 0) {
@@ -124238,7 +124415,7 @@ function loadOmoConfig2() {
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-details.ts
 init_shared();
-import { join as join91 } from "node:path";
+import { join as join93 } from "node:path";
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-variant.ts
 function formatModelWithVariant(model, variant) {
@@ -124280,7 +124457,7 @@ function formatCapabilityResolutionLabel(mode) {
 }
 function buildModelResolutionDetails(options) {
   const details = [];
-  const cacheFile = join91(getOpenCodeCacheDir(), "models.json");
+  const cacheFile = join93(getOpenCodeCacheDir(), "models.json");
   details.push("═══ Available Models (from cache) ═══");
   details.push("");
   if (options.available.cacheExists) {
@@ -124628,7 +124805,7 @@ init_src4();
 init_main();
 init_config_migration();
 import { existsSync as existsSync55, readFileSync as readFileSync36 } from "node:fs";
-import { join as join92 } from "node:path";
+import { join as join94 } from "node:path";
 var CANONICAL_REPLACEMENT = new Map([
   ["variant", "reasoning"],
   ["reasoningEffort", "reasoning"],
@@ -124689,7 +124866,7 @@ function userConfigPaths() {
   const home = process.env.HOME ?? process.env.USERPROFILE;
   if (home === undefined || home.length === 0)
     return [];
-  return [join92(home, ".omo", "omo.jsonc"), join92(home, ".omo", "omo.json")];
+  return [join94(home, ".omo", "omo.jsonc"), join94(home, ".omo", "omo.json")];
 }
 async function checkDeprecatedReasoningKeys() {
   const issues = [];
@@ -124711,12 +124888,12 @@ async function checkDeprecatedReasoningKeys() {
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/dependencies.ts
+init_home_directory();
 import { existsSync as existsSync56 } from "node:fs";
 import { createRequire as createRequire4 } from "node:module";
-import { homedir as homedir23 } from "node:os";
-import { join as join97 } from "node:path";
+import { join as join99 } from "node:path";
 // packages/comment-checker-core/src/release.ts
-import { join as join93 } from "node:path";
+import { join as join95 } from "node:path";
 var COMMENT_CHECKER_RELEASE_VERSION = "0.8.0";
 function commentCheckerBinaryName(platform) {
   return platform === "win32" ? "comment-checker.exe" : "comment-checker";
@@ -124724,26 +124901,26 @@ function commentCheckerBinaryName(platform) {
 function commentCheckerCacheDir(input) {
   if (input.platform === "win32") {
     const localAppData = input.env.LOCALAPPDATA || input.env.APPDATA;
-    const base = localAppData || join93(input.homedir, "AppData", "Local");
-    return join93(base, input.cacheDirName, "bin");
+    const base = localAppData || join95(input.homedir, "AppData", "Local");
+    return join95(base, input.cacheDirName, "bin");
   }
-  const base = input.env.XDG_CACHE_HOME || join93(input.homedir, ".cache");
-  return join93(base, input.cacheDirName, "bin");
+  const base = input.env.XDG_CACHE_HOME || join95(input.homedir, ".cache");
+  return join95(base, input.cacheDirName, "bin");
 }
 // packages/comment-checker-core/src/cached-release.ts
 import { readFileSync as readFileSync37, writeFileSync as writeFileSync14 } from "node:fs";
-import { join as join94 } from "node:path";
+import { join as join96 } from "node:path";
 var COMMENT_CHECKER_VERSION_MARKER = "comment-checker.version";
 function isCachedCommentCheckerCurrent(cacheDir, readFile = (path) => readFileSync37(path, "utf-8")) {
   try {
-    return readFile(join94(cacheDir, COMMENT_CHECKER_VERSION_MARKER)).trim() === COMMENT_CHECKER_RELEASE_VERSION;
+    return readFile(join96(cacheDir, COMMENT_CHECKER_VERSION_MARKER)).trim() === COMMENT_CHECKER_RELEASE_VERSION;
   } catch {
     return false;
   }
 }
 // packages/comment-checker-core/src/package-binary.ts
 import { createRequire as createRequire3 } from "node:module";
-import { dirname as dirname37, join as join95 } from "node:path";
+import { dirname as dirname37, join as join97 } from "node:path";
 var COMMENT_CHECKER_PACKAGE_NAME = "@code-yeongyu/comment-checker";
 function isModuleResolutionMiss(error) {
   return error instanceof Error || typeof error === "object" && error !== null && "name" in error && error.name === "ResolveMessage";
@@ -124754,15 +124931,15 @@ function findCommentCheckerPackageBinary(input) {
   const packageDir = dirname37(input.packageJsonPath);
   const candidates = [
     resolvePlatformPackageBinary(input.packageJsonPath, `${packageName}-${platformKey}`, input.binaryName),
-    join95(packageDir, "vendor", platformKey, input.binaryName),
-    join95(packageDir, "bin", input.binaryName)
+    join97(packageDir, "vendor", platformKey, input.binaryName),
+    join97(packageDir, "bin", input.binaryName)
   ];
   return candidates.find((candidate) => candidate !== null && input.existsSync(candidate)) ?? null;
 }
 function resolvePlatformPackageBinary(packageJsonPath, platformPackageName, binaryName) {
   try {
     const manifestPath = createRequire3(packageJsonPath).resolve(`${platformPackageName}/package.json`);
-    return join95(dirname37(manifestPath), "bin", binaryName);
+    return join97(dirname37(manifestPath), "bin", binaryName);
   } catch (error) {
     if (isModuleResolutionMiss(error))
       return null;
@@ -124773,18 +124950,19 @@ function resolvePlatformPackageBinary(packageJsonPath, platformPackageName, bina
 init_src();
 
 // packages/omo-opencode/src/hooks/comment-checker/downloader.ts
-import { join as join96 } from "path";
-import { homedir as homedir22, tmpdir as tmpdir5 } from "os";
+init_home_directory();
+import { join as join98 } from "path";
+import { tmpdir as tmpdir5 } from "os";
 init_binary_downloader();
 init_logger2();
 init_plugin_identity();
 var DEBUG = process.env.COMMENT_CHECKER_DEBUG === "1";
-var DEBUG_FILE = join96(tmpdir5(), "comment-checker-debug.log");
+var DEBUG_FILE = join98(tmpdir5(), "comment-checker-debug.log");
 function getCacheDir2() {
   return commentCheckerCacheDir({
     platform: process.platform,
     env: process.env,
-    homedir: homedir22(),
+    homedir: userHomeDir(),
     cacheDirName: CACHE_DIR_NAME
   });
 }
@@ -124842,7 +125020,7 @@ async function getBinaryVersion(binary) {
   }
 }
 async function checkAstGrepCli() {
-  const runtimeDir = astGrepRuntimeDir(join97(homedir23(), ".omo"));
+  const runtimeDir = astGrepRuntimeDir(join99(userHomeDir(), ".omo"));
   const sgPath = findSgBinarySync({ runtimeDir });
   if (sgPath === null) {
     return {
@@ -124870,7 +125048,7 @@ function resolveCommentCheckerPackageJson() {
 function findCommentCheckerPackageBinary2(baseDirOverride, resolvePackageJsonPath = resolveCommentCheckerPackageJson) {
   const binaryName = process.platform === "win32" ? "comment-checker.exe" : "comment-checker";
   try {
-    const packageJsonPath = baseDirOverride === undefined ? resolvePackageJsonPath() : join97(baseDirOverride, "package.json");
+    const packageJsonPath = baseDirOverride === undefined ? resolvePackageJsonPath() : join99(baseDirOverride, "package.json");
     return findCommentCheckerPackageBinary({ packageJsonPath, binaryName, existsSync: existsSync56 });
   } catch (error) {
     if (!(error instanceof Error) && !isModuleResolutionFailure(error))
@@ -125021,7 +125199,7 @@ async function getGhCliInfo(dependencies = {}) {
 init_zod();
 init_opencode_config_dir();
 import { existsSync as existsSync57, readFileSync as readFileSync38 } from "node:fs";
-import { delimiter as delimiter3, dirname as dirname39, resolve as resolve26 } from "node:path";
+import { delimiter as delimiter3, dirname as dirname39, resolve as resolve27 } from "node:path";
 import { fileURLToPath as fileURLToPath7 } from "node:url";
 
 // packages/omo-opencode/src/mcp/cli-suffix.ts
@@ -125034,7 +125212,7 @@ function hasCliSuffix(candidatePath, suffix) {
 
 // packages/omo-opencode/src/mcp/runtime-executable.ts
 init_bun_which_shim();
-import { basename as basename12 } from "node:path";
+import { basename as basename13 } from "node:path";
 var NODE_EXECUTABLE_NAMES = new Set(["node", "node.exe"]);
 function isUnsafeCommandName2(commandName) {
   if (commandName.length === 0)
@@ -125050,7 +125228,7 @@ function isUnsafeCommandName2(commandName) {
   return false;
 }
 function isNodeExecPath(execPath) {
-  return NODE_EXECUTABLE_NAMES.has(basename12(execPath).toLowerCase());
+  return NODE_EXECUTABLE_NAMES.has(basename13(execPath).toLowerCase());
 }
 function resolveRuntimeExecutable(commandName, options = {}) {
   if (isUnsafeCommandName2(commandName)) {
@@ -125068,7 +125246,7 @@ function resolveRuntimeExecutable(commandName, options = {}) {
 }
 
 // packages/omo-opencode/src/mcp/shared/ancestor-cli-resolver.ts
-import { resolve as resolve25 } from "node:path";
+import { resolve as resolve26 } from "node:path";
 function resolveJavaScriptRuntime(resolveExecutable) {
   const node = resolveExecutable("node");
   return node.available ? node : resolveExecutable("bun");
@@ -125076,9 +125254,9 @@ function resolveJavaScriptRuntime(resolveExecutable) {
 function createAncestorCliCandidates(options) {
   const candidates = [];
   const seenPaths = new Set;
-  let currentDirectory = resolve25(options.startDirectory);
+  let currentDirectory = resolve26(options.startDirectory);
   while (true) {
-    const distCliPath = resolve25(currentDirectory, options.packageRel, options.distCliRel);
+    const distCliPath = resolve26(currentDirectory, options.packageRel, options.distCliRel);
     if (!seenPaths.has(distCliPath)) {
       const runtime = resolveJavaScriptRuntime(options.resolveExecutable);
       seenPaths.add(distCliPath);
@@ -125090,7 +125268,7 @@ function createAncestorCliCandidates(options) {
         runtimeAvailable: runtime.available
       });
     }
-    const sourceCliPath = resolve25(currentDirectory, options.packageRel, options.sourceCliRel);
+    const sourceCliPath = resolve26(currentDirectory, options.packageRel, options.sourceCliRel);
     if (!seenPaths.has(sourceCliPath)) {
       const runtime = options.resolveExecutable("bun");
       const sourceCandidateAvailable = options.isSourceCandidateAvailable?.({
@@ -125107,7 +125285,7 @@ function createAncestorCliCandidates(options) {
         runtimeAvailable: runtime.available
       });
     }
-    const parentDirectory = resolve25(currentDirectory, "..");
+    const parentDirectory = resolve26(currentDirectory, "..");
     if (parentDirectory === currentDirectory)
       return candidates;
     currentDirectory = parentDirectory;
@@ -125160,11 +125338,11 @@ function getModuleDirectory(moduleUrl) {
   }
 }
 function findBootstrapRoot(candidates, pathExists) {
-  return candidates.find((candidate) => pathExists(resolve26(candidate.root, "package.json")))?.root ?? process.cwd();
+  return candidates.find((candidate) => pathExists(resolve27(candidate.root, "package.json")))?.root ?? process.cwd();
 }
 function readDaemonPackageVersion(root) {
   try {
-    const packageJson = JSON.parse(readFileSync38(resolve26(root, PACKAGE_REL, "package.json"), "utf-8"));
+    const packageJson = JSON.parse(readFileSync38(resolve27(root, PACKAGE_REL, "package.json"), "utf-8"));
     return DaemonPackageSchema.parse(packageJson).version;
   } catch (error) {
     if (!(error instanceof Error))
@@ -125176,11 +125354,11 @@ function createBootstrapCandidate(root, pathExists, resolveExecutable) {
   const runtime = resolveJavaScriptRuntime(resolveExecutable);
   const bun = resolveExecutable("bun");
   const npm = resolveExecutable("npm");
-  const packageManifestPath = resolve26(root, PACKAGE_REL, "package.json");
+  const packageManifestPath = resolve27(root, PACKAGE_REL, "package.json");
   return {
     command: [runtime.command, "-e", LSP_BOOTSTRAP_SCRIPT, root, npm.command, bun.command],
     root,
-    path: resolve26(root, PACKAGE_REL, DIST_CLI_REL),
+    path: resolve27(root, PACKAGE_REL, DIST_CLI_REL),
     exists: runtime.available && npm.available && pathExists(packageManifestPath),
     runtimeAvailable: runtime.available
   };
@@ -125196,7 +125374,7 @@ function resolveLspCommand(options = {}) {
     sourceCliRel: SOURCE_CLI_REL,
     pathExists,
     resolveExecutable,
-    isSourceCandidateAvailable: ({ root }) => pathExists(resolve26(root, LSP_TOOLS_PACKAGE_REL, DIST_CLI_REL)) && readDaemonPackageVersion(root) !== null
+    isSourceCandidateAvailable: ({ root }) => pathExists(resolve27(root, LSP_TOOLS_PACKAGE_REL, DIST_CLI_REL)) && readDaemonPackageVersion(root) !== null
   }) : [];
   const distCandidate = candidates.find((candidate) => hasCliSuffix(candidate.path, DIST_CLI_REL) && candidate.exists);
   if (distCandidate) {
@@ -125210,7 +125388,7 @@ function resolveLspCommand(options = {}) {
 }
 function createLspMcpConfig(options = {}) {
   const resolvedCommand = resolveLspCommand(options);
-  const cwd = resolve26(options.cwd ?? process.cwd());
+  const cwd = resolve27(options.cwd ?? process.cwd());
   const configDir = getOpenCodeConfigDir({ binary: "opencode" });
   const sourceVersion = hasCliSuffix(resolvedCommand.path, SOURCE_CLI_REL) ? readDaemonPackageVersion(resolvedCommand.root) : null;
   return {
@@ -125220,9 +125398,9 @@ function createLspMcpConfig(options = {}) {
     cwd,
     environment: {
       LSP_TOOLS_MCP_CWD: cwd,
-      LSP_TOOLS_MCP_PROJECT_CONFIG: PROJECT_LSP_CONFIGS.map((configPath) => resolve26(cwd, configPath)).join(delimiter3),
-      LSP_TOOLS_MCP_USER_CONFIG: resolve26(configDir, "lsp.json"),
-      LSP_TOOLS_MCP_INSTALL_DECISIONS: resolve26(configDir, "lsp-install-decisions.json"),
+      LSP_TOOLS_MCP_PROJECT_CONFIG: PROJECT_LSP_CONFIGS.map((configPath) => resolve27(cwd, configPath)).join(delimiter3),
+      LSP_TOOLS_MCP_USER_CONFIG: resolve27(configDir, "lsp.json"),
+      LSP_TOOLS_MCP_INSTALL_DECISIONS: resolve27(configDir, "lsp-install-decisions.json"),
       ...sourceVersion ? {
         [OMO_LSP_DAEMON_CLI]: resolvedCommand.path,
         [OMO_LSP_DAEMON_VERSION]: sourceVersion
@@ -125246,16 +125424,16 @@ function getInstalledLspServers(options = {}) {
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/tools-mcp.ts
+init_home_directory();
 init_shared();
 import { existsSync as existsSync58, readFileSync as readFileSync39 } from "node:fs";
-import { homedir as homedir24 } from "node:os";
-import { join as join98 } from "node:path";
+import { join as join100 } from "node:path";
 var BUILTIN_MCP_SERVERS = ["websearch", "context7", "grep_app", "lsp"];
 function getMcpConfigPaths() {
   return [
-    join98(homedir24(), ".claude", ".mcp.json"),
-    join98(process.cwd(), ".mcp.json"),
-    join98(process.cwd(), ".claude", ".mcp.json")
+    join100(userHomeDir(), ".claude", ".mcp.json"),
+    join100(process.cwd(), ".mcp.json"),
+    join100(process.cwd(), ".claude", ".mcp.json")
   ];
 }
 function loadUserMcpConfig() {
@@ -125467,17 +125645,17 @@ async function probeBinary(cmd, args, spawnImpl) {
 }
 
 // packages/team-core/src/team-registry/paths.ts
-import { homedir as homedir25 } from "node:os";
+init_home_directory();
 import path13 from "node:path";
 function resolveBaseDir(config) {
-  return expandHomeDirectory(config.base_dir ?? path13.join(homedir25(), ".omo"));
+  return expandHomeDirectory(config.base_dir ?? path13.join(userHomeDir(), ".omo"));
 }
 function expandHomeDirectory(directoryPath) {
   if (directoryPath === "~") {
-    return homedir25();
+    return userHomeDir();
   }
   if (directoryPath.startsWith("~/") || directoryPath.startsWith("~\\")) {
-    return path13.join(homedir25(), directoryPath.slice(2));
+    return path13.join(userHomeDir(), directoryPath.slice(2));
   }
   return directoryPath;
 }
@@ -125534,10 +125712,10 @@ async function pathExists2(dir) {
 
 // packages/omo-opencode/src/cli/doctor/checks/codex.ts
 init_src();
+init_home_directory();
 import { existsSync as existsSync60 } from "node:fs";
 import { lstat as lstat17, readdir as readdir15, readFile as readFile31 } from "node:fs/promises";
-import { homedir as homedir26 } from "node:os";
-import { basename as basename13, join as join99, resolve as resolve27 } from "node:path";
+import { basename as basename14, join as join101, resolve as resolve28 } from "node:path";
 // packages/omo-opencode/package.json
 var package_default3 = {
   name: "@oh-my-opencode/omo-opencode",
@@ -125568,8 +125746,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.11.23",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.11.23",
+    "@code-yeongyu/senpi": "2026.11.29-4",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.11.29-4",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/agents-md-core": "workspace:*",
     "@oh-my-opencode/boulder-state": "workspace:*",
@@ -125618,13 +125796,13 @@ var CODEX_BIN_NAMES = [
   "omo-git-bash-hook"
 ];
 async function gatherCodexSummary(deps = {}) {
-  const codexHome = resolve27(deps.codexHome ?? process.env.CODEX_HOME ?? join99(homedir26(), ".codex"));
+  const codexHome = resolve28(deps.codexHome ?? process.env.CODEX_HOME ?? join101(userHomeDir(), ".codex"));
   const binDir = resolveCodexInstallerBinDir({ binDir: deps.binDir, codexHome, env: process.env });
   const detection = await (deps.detectCodexInstallation ?? detectCodexInstallation)();
   const pluginRoot = await resolveInstalledPluginRoot(codexHome);
-  const manifest = pluginRoot === null ? null : await readJson(join99(pluginRoot, ".codex-plugin", "plugin.json"));
-  const installSnapshot = pluginRoot === null ? null : await readJson(join99(pluginRoot, "lazycodex-install.json"));
-  const configPath = join99(codexHome, "config.toml");
+  const manifest = pluginRoot === null ? null : await readJson(join101(pluginRoot, ".codex-plugin", "plugin.json"));
+  const installSnapshot = pluginRoot === null ? null : await readJson(join101(pluginRoot, "lazycodex-install.json"));
+  const configPath = join101(codexHome, "config.toml");
   const pluginVersion = stringField(manifest, "version");
   return {
     codexPath: detection.found && "path" in detection ? detection.path : null,
@@ -125681,7 +125859,7 @@ function buildCodexIssues(summary) {
   if (summary.pluginRoot === null) {
     issues.push({
       title: "OMO Codex plugin is not installed",
-      description: `Expected cached plugin at ${join99("plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3, DEFAULT_PLUGIN_VERSION)} under CODEX_HOME.`,
+      description: `Expected cached plugin at ${join101("plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3, DEFAULT_PLUGIN_VERSION)} under CODEX_HOME.`,
       fix: "Run: npx lazycodex-ai install",
       severity: "error",
       affects: ["plugin loading"]
@@ -125746,12 +125924,12 @@ function buildCodexIssues(summary) {
   return issues;
 }
 async function resolveInstalledPluginRoot(codexHome) {
-  const pluginRoot = join99(codexHome, "plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3);
+  const pluginRoot = join101(codexHome, "plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3);
   if (!existsSync60(pluginRoot))
     return null;
   const versions = await readdir15(pluginRoot, { withFileTypes: true });
   const candidates = versions.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compareVersionsDescending);
-  return candidates.length === 0 ? null : join99(pluginRoot, candidates[0] ?? DEFAULT_PLUGIN_VERSION);
+  return candidates.length === 0 ? null : join101(pluginRoot, candidates[0] ?? DEFAULT_PLUGIN_VERSION);
 }
 async function readCodexConfigSummary(configPath) {
   if (!existsSync60(configPath)) {
@@ -125779,17 +125957,17 @@ async function readCodexConfigSummary(configPath) {
 async function readLinkedBins(binDir) {
   const linked = [];
   for (const name of CODEX_BIN_NAMES) {
-    if (await pathExists3(join99(binDir, process.platform === "win32" ? `${name}.cmd` : name)))
+    if (await pathExists3(join101(binDir, process.platform === "win32" ? `${name}.cmd` : name)))
       linked.push(name);
   }
   return linked;
 }
 async function readLinkedAgents(codexHome) {
-  const agentsDir = join99(codexHome, "agents");
+  const agentsDir = join101(codexHome, "agents");
   if (!existsSync60(agentsDir))
     return [];
   const entries = await readdir15(agentsDir, { withFileTypes: true });
-  return entries.filter((entry) => entry.isFile() || entry.isSymbolicLink()).map((entry) => basename13(entry.name, ".toml")).sort();
+  return entries.filter((entry) => entry.isFile() || entry.isSymbolicLink()).map((entry) => basename14(entry.name, ".toml")).sort();
 }
 async function readJson(path) {
   try {
@@ -125916,10 +126094,10 @@ function resolveLatestVersion(input) {
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/codex-components.ts
+init_home_directory();
 init_src();
 import { readdir as readdir16, readFile as readFile32, stat as stat8 } from "node:fs/promises";
-import { homedir as homedir27 } from "node:os";
-import { dirname as dirname40, isAbsolute as isAbsolute15, join as join100, relative as relative10, resolve as resolve28, sep as sep11 } from "node:path";
+import { dirname as dirname40, isAbsolute as isAbsolute15, join as join102, relative as relative10, resolve as resolve29, sep as sep11 } from "node:path";
 var CODEX_COMPONENTS_CHECK_ID = "codex-components";
 var CODEX_COMPONENTS_CHECK_NAME = "codex-components";
 var PLUGIN_DATA_DIR_NAME = "omo-sisyphuslabs";
@@ -125929,7 +126107,7 @@ async function checkCodexComponents(deps = {}) {
   const env = deps.env ?? process.env;
   const platform = deps.platform ?? process.platform;
   const arch = deps.arch ?? process.arch;
-  const codexHome = resolve28(deps.codexHome ?? env["CODEX_HOME"] ?? join100(homedir27(), ".codex"));
+  const codexHome = resolve29(deps.codexHome ?? env["CODEX_HOME"] ?? join102(userHomeDir(), ".codex"));
   const summary = await gatherCodexSummary({ ...deps, codexHome });
   if (summary.pluginRoot === null) {
     return {
@@ -125954,7 +126132,7 @@ async function checkCodexComponents(deps = {}) {
     });
   }
   const runtimeSgDir = runtimeSgDirectory(codexHome, platform, arch);
-  const runtimeSgPath = join100(runtimeSgDir, sgBinaryName(platform));
+  const runtimeSgPath = join102(runtimeSgDir, sgBinaryName(platform));
   const sg = findSgBinarySync({
     arch,
     env,
@@ -125994,7 +126172,7 @@ async function auditBundleTargets(pluginRoot) {
     if (manifest === null || !isRecord18(manifest["mcpServers"]))
       continue;
     const manifestRoot = dirname40(manifestPath);
-    const isRootManifest = resolve28(manifestRoot) === resolve28(pluginRoot);
+    const isRootManifest = resolve29(manifestRoot) === resolve29(pluginRoot);
     for (const server of Object.values(manifest["mcpServers"])) {
       if (!isRecord18(server) || !Array.isArray(server["args"]))
         continue;
@@ -126036,8 +126214,8 @@ function recordBrokenTarget(broken, classified, origin) {
   broken.push(entry);
 }
 async function classifyBundleTarget(bundleRoot, baseRoot, relativePath, allowEscape) {
-  const targetPath = resolve28(baseRoot, relativePath);
-  const bundleRootPath = resolve28(bundleRoot);
+  const targetPath = resolve29(baseRoot, relativePath);
+  const bundleRootPath = resolve29(bundleRoot);
   const bundleRootPrefix = bundleRootPath.endsWith(sep11) ? bundleRootPath : `${bundleRootPath}${sep11}`;
   if (targetPath !== bundleRootPath && !targetPath.startsWith(bundleRootPrefix)) {
     if (allowEscape)
@@ -126066,7 +126244,7 @@ async function findManifestPaths(root, manifestName) {
   for (const entry of entries) {
     if (entry.name === "node_modules" || entry.name === ".git")
       continue;
-    const entryPath = join100(root, entry.name);
+    const entryPath = join102(root, entry.name);
     if (entry.isDirectory()) {
       paths.push(...await findManifestPaths(entryPath, manifestName));
       continue;
@@ -126110,18 +126288,18 @@ function isPluginRuntimePathArg(arg) {
   return normalized.endsWith(".js") && normalized.includes("/dist/") && (normalized.startsWith("./") || normalized.startsWith("../") || normalized.startsWith("components/") || normalized.startsWith("/") || isAbsolute15(arg));
 }
 function runtimeSgDirectory(codexHome, platform, arch) {
-  return join100(codexHome, "runtime", "ast-grep", runtimeSlug(platform, arch));
+  return join102(codexHome, "runtime", "ast-grep", runtimeSlug(platform, arch));
 }
 function describeSgSource(sgPath, env, runtimeSgDir, platform) {
   const override = env[SG_PATH_ENV_KEY]?.trim();
   if (override !== undefined && override.length > 0 && sgPath === override)
     return `env override ${SG_PATH_ENV_KEY}`;
-  if (sgPath === join100(runtimeSgDir, sgBinaryName(platform)))
+  if (sgPath === join102(runtimeSgDir, sgBinaryName(platform)))
     return "runtime dir";
   return "PATH";
 }
 async function readBootstrapStateSummary(codexHome) {
-  const statePath = join100(codexHome, "plugins", "data", PLUGIN_DATA_DIR_NAME, "bootstrap", "state.json");
+  const statePath = join102(codexHome, "plugins", "data", PLUGIN_DATA_DIR_NAME, "bootstrap", "state.json");
   const raw = await readJson2(statePath);
   if (raw === null)
     return null;
@@ -126199,19 +126377,19 @@ function isRecord18(value) {
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/codex-runtime-wrapper.ts
+init_home_directory();
 import { existsSync as existsSync61 } from "node:fs";
 import { readFile as readFile33 } from "node:fs/promises";
-import { homedir as homedir28 } from "node:os";
-import { join as join101, resolve as resolve29 } from "node:path";
+import { join as join103, resolve as resolve30 } from "node:path";
 var RUNTIME_WRAPPER_MARKER2 = "OMO_GENERATED_RUNTIME_WRAPPER";
 var CHECK_NAME = "codex-runtime-wrapper";
 var REINSTALL_COMMAND = "npx --yes lazycodex-ai@latest install --no-tui";
 async function checkCodexRuntimeWrapper(deps = {}) {
-  const codexHome = resolve29(deps.codexHome ?? process.env.CODEX_HOME ?? join101(homedir28(), ".codex"));
+  const codexHome = resolve30(deps.codexHome ?? process.env.CODEX_HOME ?? join103(userHomeDir(), ".codex"));
   const binDir = resolveCodexInstallerBinDir({ binDir: deps.binDir, codexHome, env: process.env });
   const platform = deps.platform ?? process.platform;
-  const wrapperPath = join101(binDir, platform === "win32" ? "omo-agent-toolkit.cmd" : "omo-agent-toolkit");
-  const legacyWrapperPath = join101(binDir, platform === "win32" ? "omo.cmd" : "omo");
+  const wrapperPath = join103(binDir, platform === "win32" ? "omo-agent-toolkit.cmd" : "omo-agent-toolkit");
+  const legacyWrapperPath = join103(binDir, platform === "win32" ? "omo.cmd" : "omo");
   const [wrapper, legacyWrapper] = await Promise.all([
     readRuntimeWrapper(wrapperPath),
     readRuntimeWrapper(legacyWrapperPath)
@@ -126774,9 +126952,6 @@ Doctor failed unexpectedly: ${message}`];
   return lines;
 }
 
-// packages/omo-opencode/src/cli/mcp-oauth/index.ts
-init_commander();
-
 // packages/mcp-client-core/src/mcp-oauth/storage.ts
 import { createHash as createHash8 } from "node:crypto";
 import {
@@ -126789,14 +126964,14 @@ import {
   unlinkSync as unlinkSync9,
   writeFileSync as writeFileSync16
 } from "node:fs";
-import { basename as basename14, dirname as dirname41, join as join104 } from "node:path";
+import { basename as basename15, dirname as dirname41, join as join106 } from "node:path";
 
 // packages/mcp-client-core/src/config-dir.ts
+init_home_directory();
 import { existsSync as existsSync62, realpathSync as realpathSync12 } from "node:fs";
-import { homedir as homedir29 } from "node:os";
-import { join as join102, resolve as resolve30 } from "node:path";
+import { join as join104, resolve as resolve31 } from "node:path";
 function resolveConfigPath3(pathValue) {
-  const resolvedPath = resolve30(pathValue);
+  const resolvedPath = resolve31(pathValue);
   if (!existsSync62(resolvedPath))
     return resolvedPath;
   try {
@@ -126812,13 +126987,13 @@ function getOpenCodeCliConfigDir(env = process.env) {
   if (customConfigDir) {
     return resolveConfigPath3(customConfigDir);
   }
-  const xdgConfigDir = env["XDG_CONFIG_HOME"]?.trim() || join102(homedir29(), ".config");
-  return resolveConfigPath3(join102(xdgConfigDir, "opencode"));
+  const xdgConfigDir = env["XDG_CONFIG_HOME"]?.trim() || join104(userHomeDir(), ".config");
+  return resolveConfigPath3(join104(xdgConfigDir, "opencode"));
 }
 
 // packages/mcp-client-core/src/mcp-oauth/storage-index.ts
 import { chmodSync as chmodSync5, existsSync as existsSync63, readFileSync as readFileSync41, renameSync as renameSync7, writeFileSync as writeFileSync15 } from "node:fs";
-import { join as join103 } from "node:path";
+import { join as join105 } from "node:path";
 var INDEX_FILE_NAME = "index.json";
 function isTokenIndex(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value))
@@ -126826,7 +127001,7 @@ function isTokenIndex(value) {
   return Object.values(value).every((entry) => typeof entry === "string");
 }
 function getIndexPath(storageDir) {
-  return join103(storageDir, INDEX_FILE_NAME);
+  return join105(storageDir, INDEX_FILE_NAME);
 }
 function readTokenIndex(storageDir) {
   const indexPath = getIndexPath(storageDir);
@@ -126870,16 +127045,16 @@ function deleteTokenIndexEntry(storageDir, hash) {
 var STORAGE_DIR_NAME = "mcp-oauth";
 var LEGACY_STORAGE_FILE_NAME = "mcp-oauth.json";
 function getMcpOauthStorageDir() {
-  return join104(getOpenCodeCliConfigDir(), STORAGE_DIR_NAME);
+  return join106(getOpenCodeCliConfigDir(), STORAGE_DIR_NAME);
 }
 function getMcpOauthServerHash(serverHost, resource) {
   return createHash8("sha256").update(buildKey(serverHost, resource)).digest("hex").slice(0, 32);
 }
 function getMcpOauthStoragePath(serverHost, resource) {
-  return join104(getMcpOauthStorageDir(), `${getMcpOauthServerHash(serverHost, resource)}.json`);
+  return join106(getMcpOauthStorageDir(), `${getMcpOauthServerHash(serverHost, resource)}.json`);
 }
 function getLegacyStoragePath() {
-  return join104(getOpenCodeCliConfigDir(), LEGACY_STORAGE_FILE_NAME);
+  return join106(getOpenCodeCliConfigDir(), LEGACY_STORAGE_FILE_NAME);
 }
 function normalizeHost2(serverHost) {
   let host = serverHost.trim();
@@ -127064,7 +127239,7 @@ function listTokensByHost(serverHost) {
   for (const [hash, indexedKey] of Object.entries(index)) {
     if (!indexedKey.startsWith(prefix))
       continue;
-    const indexedToken = readTokenFile(join104(getMcpOauthStorageDir(), `${hash}.json`));
+    const indexedToken = readTokenFile(join106(getMcpOauthStorageDir(), `${hash}.json`));
     if (indexedToken)
       result[indexedKey] = indexedToken;
   }
@@ -127079,8 +127254,8 @@ function listAllTokens() {
   for (const entry of readdirSync13(dir, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".json") || entry.name === "index.json")
       continue;
-    const token = readTokenFile(join104(dir, entry.name));
-    const hash = basename14(entry.name, ".json");
+    const token = readTokenFile(join106(dir, entry.name));
+    const hash = basename15(entry.name, ".json");
     if (token)
       result[index[hash] ?? hash] = token;
   }
@@ -128242,9 +128417,9 @@ async function loadDeviceKeyring(store) {
 }
 
 // packages/omo-opencode/src/cli/account-keys/keystore.ts
+init_home_directory();
 import { execFile as execFile5 } from "node:child_process";
-import { homedir as homedir30 } from "node:os";
-import { join as join105 } from "node:path";
+import { join as join107 } from "node:path";
 
 // packages/omo-opencode/src/shared/bun-ffi-shim.ts
 async function loadBunFfi() {
@@ -128431,8 +128606,8 @@ function createLibsecretKeyStore(name, run) {
 }
 function createDpapiKeyStore(name, run) {
   const safeName = name.replace(/[^A-Za-z0-9._-]/g, "-");
-  const directory = join105(process.env.LOCALAPPDATA ?? join105(homedir30(), "AppData", "Local"), "omo");
-  const file = join105(directory, `device-keys-${safeName}.bin`);
+  const directory = join107(process.env.LOCALAPPDATA ?? join107(userHomeDir(), "AppData", "Local"), "omo");
+  const file = join107(directory, `device-keys-${safeName}.bin`);
   const ps = (literal) => `'${literal.replace(/'/g, "''")}'`;
   const prelude = "Add-Type -AssemblyName System.Security; ";
   const fail = () => new Error("omo account keys: Windows DPAPI is unavailable. Sign in with your Windows account (DPAPI needs the account credential) and try again. " + "Private keys are only ever stored through DPAPI (a per-user encrypted blob).");
@@ -128486,9 +128661,6 @@ function configureAccountKeysCommands(program, dependencies = defaultDependencie
   }));
 }
 
-// packages/omo-opencode/src/cli/service-auth/commands.ts
-init_commander();
-
 // packages/omo-opencode/src/cli/service-auth/accounts-gate.ts
 var SERVICE_ACCOUNTS_OPEN = false;
 var testOpenKey = Symbol.for("omo.test.serviceAccountsOpen");
@@ -128510,7 +128682,6 @@ function signInHint(when, route = signInRoute()) {
 }
 
 // packages/omo-opencode/src/cli/service-auth/closed-device-login.ts
-init_commander();
 function withClosedDeviceLoginOptions(command) {
   return command.helpOption(false).allowUnknownOption().allowExcessArguments().option("--device").option("--no-browser").option("--replace").option("--api <url>").option("--help");
 }
@@ -128920,12 +129091,10 @@ function rename8(from, to, admit) {
 var sync = resilientNamespace(fsSync, "sync");
 var {
   access: access4,
-  chmod: chmod2,
   copyFile: copyFile4,
   cp: cp5,
   link,
   lstat: lstat18,
-  mkdir: mkdir10,
   mkdtemp: mkdtemp2,
   readFile: readFile34,
   readdir: readdir17,
@@ -128939,19 +129108,18 @@ var {
 } = promises;
 var {
   accessSync: accessSync5,
-  chmodSync: chmodSync7,
   fsyncSync: fsyncSync3,
   linkSync,
   lstatSync: lstatSync6,
-  mkdirSync: mkdirSync19,
   readFileSync: readFileSync43,
   readdirSync: readdirSync14,
   realpathSync: realpathSync13,
   statSync: statSync8,
   unlinkSync: unlinkSync10,
-  writeFileSync: writeFileSync17,
   writeSync
 } = sync;
+var { chmod: chmod2 } = promises;
+var { chmodSync: chmodSync7 } = sync;
 
 // packages/memory-core/src/sync/item/machine-id.ts
 async function darwinPlatformUuid() {
@@ -129011,18 +129179,18 @@ function advertisesMachineIdentity(health) {
 
 // packages/omo-opencode/src/cli/service-auth/keystore.ts
 import { createHash as createHash14, randomUUID as randomUUID8 } from "node:crypto";
-import { basename as basename17 } from "node:path";
+import { basename as basename18 } from "node:path";
 
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/darwin-backend.ts
-import { homedir as homedir32 } from "node:os";
-import { join as join111 } from "node:path";
+init_home_directory();
+import { join as join113 } from "node:path";
 
 // packages/omo-opencode/src/cli/service-auth/account-home.ts
+init_home_directory();
 import { execFileSync as execFileSync5 } from "node:child_process";
-import { accessSync as accessSync6, constants as constants13, mkdirSync as mkdirSync20, readFileSync as readFileSync44, statSync as statSync9 } from "node:fs";
-import { homedir as homedir31 } from "node:os";
-import { join as join106, posix as posix13, win32 as win3210 } from "node:path";
-var lockDirectoryIn = (home) => join106(home, ".omo", "session-locks");
+import { accessSync as accessSync6, constants as constants13, mkdirSync as mkdirSync19, readFileSync as readFileSync44, statSync as statSync9 } from "node:fs";
+import { join as join108, posix as posix13, win32 as win3210 } from "node:path";
+var lockDirectoryIn = (home) => join108(home, ".omo", "session-locks");
 function userRecordHome(facts) {
   try {
     if (facts.platform === "linux")
@@ -129100,9 +129268,9 @@ var systemPlatformFacts = {
 };
 var systemAccountFacts = {
   recordHome: () => userRecordHome(systemPlatformFacts),
-  homedir: homedir31,
+  homedir: userHomeDir,
   prepareLockDirectory: (directory) => {
-    mkdirSync20(directory, { recursive: true, mode: 448 });
+    mkdirSync19(directory, { recursive: true, mode: 448 });
     accessSync6(directory, constants13.W_OK);
   },
   warn: (message) => process.stderr.write(`${message}
@@ -129253,11 +129421,11 @@ async function callHelper(path, call, options = {}) {
 }
 
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/location.ts
-import { dirname as dirname42, join as join107, posix as posix14 } from "node:path";
+import { dirname as dirname42, join as join109, posix as posix14 } from "node:path";
 import { fileURLToPath as fileURLToPath8 } from "node:url";
 function bundleCandidates(moduleUrl) {
   const root = dirname42(dirname42(dirname42(fileURLToPath8(moduleUrl))));
-  return [join107(root, "bin", "darwin", "omo-keychain"), join107(root, "omo-keychain")];
+  return [join109(root, "bin", "darwin", "omo-keychain"), join109(root, "omo-keychain")];
 }
 function machineCandidates(home, arch = process.arch) {
   const runtimeArch = arch === "arm64" ? "arm64" : "x64";
@@ -129282,9 +129450,9 @@ async function locateHelper(candidates, verify) {
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/pin.ts
 import { createHash as createHash11 } from "node:crypto";
 import { readdirSync as readdirSync15, rmSync as rmSync9 } from "node:fs";
-import { chmod as chmod3, copyFile as copyFile5, constants as constants14, mkdir as mkdir11, readFile as readFile35, rename as rename9, rm as rm17, stat as stat10 } from "node:fs/promises";
+import { chmod as chmod3, copyFile as copyFile5, constants as constants14, mkdir as mkdir10, readFile as readFile35, rename as rename9, rm as rm17, stat as stat10 } from "node:fs/promises";
 import { tmpdir as tmpdir6 } from "node:os";
-import { basename as basename15, join as join108 } from "node:path";
+import { basename as basename16, join as join110 } from "node:path";
 var DIR_PREFIX = "omo-keychain-";
 var OWNED_DIR = new RegExp(`^${DIR_PREFIX}(\\d+)-`);
 var isAlive = (pid) => {
@@ -129308,7 +129476,7 @@ function sweepDeadPinDirs(root = tmpdir6()) {
     if (owner === undefined || Number(owner) === process.pid || isAlive(Number(owner)))
       continue;
     try {
-      rmSync9(join108(root, entry), { recursive: true, force: true });
+      rmSync9(join110(root, entry), { recursive: true, force: true });
     } catch {
       continue;
     }
@@ -129323,8 +129491,8 @@ async function sourceDigest(source) {
 }
 async function defaultPinDir() {
   sweepDeadPinDirs();
-  const dir = join108(tmpdir6(), STABLE_DIR);
-  await mkdir11(dir, { recursive: true, mode: 448 });
+  const dir = join110(tmpdir6(), STABLE_DIR);
+  await mkdir10(dir, { recursive: true, mode: 448 });
   return dir;
 }
 async function fileVerdict(path, verify) {
@@ -129344,7 +129512,7 @@ async function sourceIdentity(source) {
 async function copyAndVerify(source, verify, dir) {
   let target;
   try {
-    target = join108(dir, `${await sourceDigest(source)}-${basename15(source)}`);
+    target = join110(dir, `${await sourceDigest(source)}-${basename16(source)}`);
   } catch (error) {
     return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
   }
@@ -129636,10 +129804,10 @@ var processApprovalCache = () => {
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/dedicated-store.ts
 import { lstatSync as lstatSync7 } from "node:fs";
 import { userInfo as userInfo2 } from "node:os";
-import { join as join109 } from "node:path";
-var DEDICATED_STORE_DIRECTORY = join109("Library", "Application Support", "OmO", "credential-keychain");
+import { join as join111 } from "node:path";
+var DEDICATED_STORE_DIRECTORY = join111("Library", "Application Support", "OmO", "credential-keychain");
 var accountHomeDirectory = () => userInfo2().homedir;
-var dedicatedStoreRoot = (home = accountHomeDirectory()) => join109(home, DEDICATED_STORE_DIRECTORY);
+var dedicatedStoreRoot = (home = accountHomeDirectory()) => join111(home, DEDICATED_STORE_DIRECTORY);
 var exists7 = (path) => {
   try {
     lstatSync7(path);
@@ -129652,7 +129820,7 @@ function dedicatedStoreState(home = accountHomeDirectory()) {
   const root = dedicatedStoreRoot(home);
   if (!exists7(root))
     return "absent";
-  return exists7(join109(root, "active")) ? "active" : "inactive";
+  return exists7(join111(root, "active")) ? "active" : "inactive";
 }
 var REFUSAL_MESSAGES = {
   "store-required": "OmO's own keychain was turned on while this command was running. Run the command again; if this keeps happening, update omo and the OmO desktop app.",
@@ -129942,7 +130110,7 @@ var probeOwnerMarker = async (service, account, keychain) => {
 };
 
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/prompt-lock.ts
-import { mkdir as mkdir12 } from "node:fs/promises";
+import { mkdir as mkdir11 } from "node:fs/promises";
 import { dirname as dirname45 } from "node:path";
 
 // packages/team-core/src/team-state-store/lock-publish.ts
@@ -130164,16 +130332,13 @@ function lstartWallClockMs(rendering) {
     return null;
   return Date.UTC(Number(year), monthIndex, Number(day), Number(hours), Number(minutes), Number(seconds));
 }
-var MIN_ZONE_OFFSET_MS = -12 * 3600000;
-var MAX_ZONE_OFFSET_MS = 14 * 3600000;
-var ZONE_OFFSET_STEP_MS = 15 * 60000;
+var MAX_POSIX_ZONE_OFFSET_MS = (25 * 3600 - 1) * 1000;
 function legacyPsLstartConflict(recorded, actual) {
   const recordedWall = lstartWallClockMs(recorded.slice("ps-lstart:".length));
   const actualUtc = lstartWallClockMs(actual.slice("ps-lstart-utc:".length));
   if (recordedWall === null || actualUtc === null)
     return false;
-  const offset = recordedWall - actualUtc;
-  return offset < MIN_ZONE_OFFSET_MS || offset > MAX_ZONE_OFFSET_MS || offset % ZONE_OFFSET_STEP_MS !== 0;
+  return Math.abs(recordedWall - actualUtc) > MAX_POSIX_ZONE_OFFSET_MS;
 }
 function startIdentitiesConflict(recorded, actual) {
   const recordedScheme = identityScheme(recorded);
@@ -130480,7 +130645,7 @@ async function publishLockRecord(lockPath, record) {
 // packages/team-core/src/team-state-store/lock-lease.ts
 import { randomUUID as randomUUID7 } from "node:crypto";
 import { open as open4, readdir as readdir18, readFile as readFile37, rename as rename10, rm as rm18 } from "node:fs/promises";
-import { basename as basename16, dirname as dirname44, join as join110 } from "node:path";
+import { basename as basename17, dirname as dirname44, join as join112 } from "node:path";
 
 // packages/team-core/src/team-state-store/lock-reclaim.ts
 import { createHash as createHash12 } from "node:crypto";
@@ -130553,13 +130718,13 @@ class LockLeaseLostError extends Error {
     this.name = "LockLeaseLostError";
   }
 }
-var leaseTempPrefix = (lockPath) => `.${basename16(lockPath)}.`;
+var leaseTempPrefix = (lockPath) => `.${basename17(lockPath)}.`;
 var LEASE_TEMP_SUFFIX = ".lease";
 var UUID3 = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 var escapeRegExp2 = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-var leaseTempPattern = (lockPath) => new RegExp(`^\\.${escapeRegExp2(basename16(lockPath))}\\.${UUID3}\\.lease$`);
+var leaseTempPattern = (lockPath) => new RegExp(`^\\.${escapeRegExp2(basename17(lockPath))}\\.${UUID3}\\.lease$`);
 async function replaceRecord(lockPath, content) {
-  const temporary = join110(dirname44(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID7()}${LEASE_TEMP_SUFFIX}`);
+  const temporary = join112(dirname44(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID7()}${LEASE_TEMP_SUFFIX}`);
   try {
     const handle = await open4(temporary, "wx", 384);
     try {
@@ -130585,7 +130750,7 @@ async function removeLeftoverTemps(lockPath) {
   }
   for (const entry of entries) {
     if (pattern.test(entry))
-      await rm18(join110(dirname44(lockPath), entry), { force: true });
+      await rm18(join112(dirname44(lockPath), entry), { force: true });
   }
 }
 async function currentRecord(lockPath) {
@@ -130703,7 +130868,7 @@ function promptLockAt(path, hooks = {}) {
     held.add(path);
     let granted = false;
     try {
-      await mkdir12(dirname45(path), { recursive: true, mode: 448 });
+      await mkdir11(dirname45(path), { recursive: true, mode: 448 });
       await hooks.beforePublish?.();
       for (let attempt = 0;attempt < 2; attempt++) {
         const record = await buildLockRecord("keychain-prompt");
@@ -130736,7 +130901,7 @@ var helperAccess = () => sharedHelperAccess(() => {
   return resolveHelperAccess([
     ...entryCandidates,
     ...bundleCandidates(import.meta.url),
-    ...machineCandidates(homedir32())
+    ...machineCandidates(userHomeDir())
   ]);
 });
 function sharedHelperAccess(resolve) {
@@ -130780,7 +130945,7 @@ function createDarwinBackend(options) {
     access: options.access,
     cache: options.cache ?? processApprovalCache(),
     background: options.background,
-    takePromptLock: promptLockAt(join111(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
+    takePromptLock: promptLockAt(join113(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
     ownSilentGet: () => silently(() => options.secrets.get(key)),
     ownOverwrite: (value) => silently(() => options.secrets.set({ ...key, value })),
     ownDelete: (name) => name === options.account ? gatedSecrets(() => options.secrets.delete({ ...key, name })) : silently(() => options.secrets.delete({ ...key, name })),
@@ -130831,7 +130996,7 @@ async function guardHelperlessRead(service, account, choice = ROW_9B_DEFAULT, pr
 }
 
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/store-binding.ts
-import { homedir as homedir33 } from "node:os";
+init_home_directory();
 
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/creator-handoff.ts
 init_bun_file_shim();
@@ -130841,12 +131006,12 @@ import { dirname as dirname47, posix as posix15 } from "node:path";
 // packages/omo-opencode/src/cli/service-auth/keychain-helper/runtime-capabilities.ts
 init_zod();
 import { readFile as readFile38 } from "node:fs/promises";
-import { dirname as dirname46, join as join112 } from "node:path";
+import { dirname as dirname46, join as join114 } from "node:path";
 var RUNTIME_CAPABILITIES_FILE = "omo-runtime-capabilities.json";
 var RUNTIME_CAPABILITIES = { keychainHandoff: 1 };
 var capabilitiesSchema = object({ keychainHandoff: number2().int() }).passthrough();
 async function runtimeDeclaresKeychainHandoff(runtime) {
-  const text = await readFile38(join112(dirname46(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
+  const text = await readFile38(join114(dirname46(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
   if (text === null)
     return false;
   try {
@@ -130931,7 +131096,7 @@ var backends = new Map;
 function processHandOff(origin) {
   return () => {
     const state = keychainProcessState();
-    state.handOff ??= createCreatorHandOff({ candidates: desktopRuntimeCandidates(homedir33()), origin })();
+    state.handOff ??= createCreatorHandOff({ candidates: desktopRuntimeCandidates(userHomeDir()), origin })();
     return state.handOff;
   };
 }
@@ -131126,8 +131291,8 @@ var probeSecretServiceLock = async () => {
 // packages/omo-opencode/src/cli/service-auth/credential-lock.ts
 import { AsyncLocalStorage as AsyncLocalStorage3 } from "node:async_hooks";
 import { createHash as createHash13 } from "node:crypto";
-import { mkdir as mkdir13 } from "node:fs/promises";
-import { join as join114 } from "node:path";
+import { mkdir as mkdir12 } from "node:fs/promises";
+import { join as join116 } from "node:path";
 var held = new AsyncLocalStorage3;
 var CREDENTIAL_LOCK_STALE_AFTER_MS = 60000;
 function credentialLockPaths(api, home = accountHome()) {
@@ -131135,8 +131300,8 @@ function credentialLockPaths(api, home = accountHome()) {
   const directory = lockDirectoryIn(home);
   return {
     directory,
-    lock: join114(directory, `${id}.lock`),
-    desktopRecord: join114(directory, `${id}.desktop-generation.json`)
+    lock: join116(directory, `${id}.lock`),
+    desktopRecord: join116(directory, `${id}.desktop-generation.json`)
   };
 }
 function heldCredentialLease(api, home = accountHome()) {
@@ -131148,7 +131313,7 @@ async function withCredentialLock(api, action, home = accountHome(), ownerTag = 
   const outer = owned?.get(lock);
   if (outer !== undefined)
     return action(outer);
-  await mkdir13(directory, { recursive: true, mode: 448 });
+  await mkdir12(directory, { recursive: true, mode: 448 });
   try {
     return await withLock(lock, (lease) => held.run(new Map([...owned ?? [], [lock, lease]]), () => action(lease)), {
       ownerTag,
@@ -131265,8 +131430,8 @@ function routeLinuxStore(input) {
 // packages/omo-opencode/src/cli/service-auth/state-file-store.ts
 import { randomBytes as randomBytes5 } from "node:crypto";
 import { constants as constants15 } from "node:fs";
-import { lstat as lstat19, mkdir as mkdir14, open as open5, readdir as readdir19, rename as rename11, rm as rm19 } from "node:fs/promises";
-import { join as join115 } from "node:path";
+import { lstat as lstat19, mkdir as mkdir13, open as open5, readdir as readdir19, rename as rename11, rm as rm19 } from "node:fs/promises";
+import { join as join117 } from "node:path";
 var ACCOUNT_STATE_DIR = "account-state";
 var { O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY } = constants15;
 var GROUP_OR_WORLD = 63;
@@ -131278,7 +131443,7 @@ class StateFileRefused extends Error {
     this.refusal = refusal;
   }
 }
-var stateFileDirectory = (home) => join115(home, ".omo", ACCOUNT_STATE_DIR);
+var stateFileDirectory = (home) => join117(home, ".omo", ACCOUNT_STATE_DIR);
 var errnoCode = (error) => typeof error === "object" && error !== null && ("code" in error) && typeof error.code === "string" ? error.code : undefined;
 var dirRefusal = (stat, uid) => !stat.isDirectory() ? "dir-not-a-directory" : stat.uid !== uid ? "dir-other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "dir-open" : undefined;
 var fileRefusal = (stat, uid) => !stat.isFile() ? "not-a-file" : stat.uid !== uid ? "other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "open" : undefined;
@@ -131298,7 +131463,7 @@ async function checkDir(dir, uid) {
 async function readStateFile(dir, name, uid) {
   if (!await checkDir(dir, uid))
     return null;
-  const handle = await open5(join115(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
+  const handle = await open5(join117(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
     const code = errnoCode(error);
     if (code === "ENOENT")
       return null;
@@ -131325,13 +131490,13 @@ async function removeTempLeftovers(dir, name) {
   });
   for (const entry of entries)
     if (entry.startsWith(`.${name}.`) && entry.endsWith(".tmp"))
-      await rm19(join115(dir, entry), { force: true });
+      await rm19(join117(dir, entry), { force: true });
 }
 async function writeStateFile(dir, name, contents, uid) {
-  await mkdir14(dir, { recursive: true, mode: 448 });
+  await mkdir13(dir, { recursive: true, mode: 448 });
   await checkDir(dir, uid);
   await removeTempLeftovers(dir, name);
-  const temp = join115(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
+  const temp = join117(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
   try {
     const handle = await open5(temp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 384);
     try {
@@ -131340,7 +131505,7 @@ async function writeStateFile(dir, name, contents, uid) {
     } finally {
       await handle.close();
     }
-    await rename11(temp, join115(dir, name));
+    await rename11(temp, join117(dir, name));
   } catch (error) {
     await rm19(temp, { force: true });
     throw error;
@@ -131356,7 +131521,7 @@ async function writeStateFile(dir, name, contents, uid) {
 }
 async function removeStateFile(dir, name) {
   await removeTempLeftovers(dir, name);
-  await rm19(join115(dir, name), { force: true });
+  await rm19(join117(dir, name), { force: true });
 }
 function createStateFileStore(input) {
   const { api, name, codec, failure } = input;
@@ -131385,7 +131550,7 @@ function createStateFileStore(input) {
     readAuthoritative: read,
     text,
     directory,
-    present: async () => await lstat19(join115(directory(), name)).catch(() => null) !== null,
+    present: async () => await lstat19(join117(directory(), name)).catch(() => null) !== null,
     write: (value) => locked(async () => {
       const next = codec.amend === undefined ? value : codec.amend(await text(), value);
       try {
@@ -131582,7 +131747,7 @@ ${key.name}`;
     reads.set(slot, read);
     return read;
   };
-  const waiting = platform === "darwin" ? `macOS Keychain is waiting for your approval: answer the "${basename17(process.execPath)} wants to access key ${namespace}" dialog ("Always Allow" stops it asking again)` : `${platformName} has not answered; it may be waiting for your approval or an unlock in a system dialog`;
+  const waiting = platform === "darwin" ? `macOS Keychain is waiting for your approval: answer the "${basename18(process.execPath)} wants to access key ${namespace}" dialog ("Always Allow" stops it asking again)` : `${platformName} has not answered; it may be waiting for your approval or an unlock in a system dialog`;
   const helperWaiting = `macOS Keychain is waiting for your approval: answer the "OmO's keychain helper wants to access key ${namespace}" dialog`;
   const answered = async (api, fresh = false) => {
     const waitingFor = helper.isHelperReader(api) ? helperWaiting : waiting;
@@ -131724,8 +131889,8 @@ ${key.name}`;
 }
 
 // packages/omo-opencode/src/cli/service-auth/session.ts
+init_home_directory();
 init_local_only();
-import { homedir as homedir34 } from "node:os";
 
 // packages/memory-core/src/sync/contract-version.ts
 var SYNC_CONTRACT_VERSION = "1.44.0";
@@ -131816,8 +131981,8 @@ async function requestApi(api, path, init, signal) {
 
 // packages/omo-opencode/src/cli/service-auth/machine-reconcile.ts
 import { createHash as createHash15, createPrivateKey as createPrivateKey3, sign } from "node:crypto";
-import { mkdir as mkdir15, readFile as readFile39, rename as rename12, rm as rm20, writeFile as writeFile18 } from "node:fs/promises";
-import { dirname as dirname48, join as join116 } from "node:path";
+import { mkdir as mkdir14, readFile as readFile39, rename as rename12, rm as rm20, writeFile as writeFile18 } from "node:fs/promises";
+import { dirname as dirname48, join as join118 } from "node:path";
 init_zod();
 var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1";
 var DEVICE_FIXUP_BUDGET_MS = 5000;
@@ -131832,7 +131997,7 @@ var ownDeviceSchema = object({
 });
 var refusalNoteSchema = object({ key: string2(), at: number2() });
 var thisMachine = { digest: () => readMachineDigest(), name: () => deviceName() };
-var machineRefusalPath = (home, credential) => join116(home, ".omo", "account-state", `${credential}.machine-exists.json`);
+var machineRefusalPath = (home, credential) => join118(home, ".omo", "account-state", `${credential}.machine-exists.json`);
 var describe4 = (error) => error instanceof Error ? error.message : String(error);
 var refusalKey = (deviceId, digest) => createHash15("sha256").update(`${deviceId}
 ${digest}`, "utf8").digest("hex");
@@ -131859,7 +132024,7 @@ async function refusedRecently(path, key, nowMs, signal) {
   return note.success && note.data.key === key && nowMs - note.data.at < MACHINE_EXISTS_RETRY_MS;
 }
 async function rememberRefusal(path, key, nowMs, signal) {
-  await mkdir15(dirname48(path), { recursive: true, mode: 448 });
+  await mkdir14(dirname48(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile18(staging, JSON.stringify({ key, at: nowMs }), { mode: 384, signal });
   if (signal.aborted)
@@ -131960,10 +132125,10 @@ async function bindOnce(options, auth, log) {
 
 // packages/omo-opencode/src/cli/service-auth/signed-out-marker.ts
 init_zod();
-import { mkdir as mkdir16, readFile as readFile40, rename as rename13, rm as rm21, writeFile as writeFile19 } from "node:fs/promises";
-import { dirname as dirname49, join as join117 } from "node:path";
+import { mkdir as mkdir15, readFile as readFile40, rename as rename13, rm as rm21, writeFile as writeFile19 } from "node:fs/promises";
+import { dirname as dirname49, join as join119 } from "node:path";
 var markerSchema = object({ device: string2().nullable(), at: string2() });
-var signedOutMarkerPath = (home, credential) => join117(home, ".omo", "account-state", `${credential}.signed-out.json`);
+var signedOutMarkerPath = (home, credential) => join119(home, ".omo", "account-state", `${credential}.signed-out.json`);
 async function readSignedOutMarker(path) {
   const text = await readFile40(path, "utf8").catch(() => null);
   if (text === null)
@@ -131978,7 +132143,7 @@ async function readSignedOutMarker(path) {
   return parsed.success ? parsed.data : null;
 }
 async function writeSignedOutMarker(path, device) {
-  await mkdir16(dirname49(path), { recursive: true, mode: 448 });
+  await mkdir15(dirname49(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile19(staging, JSON.stringify({ device, at: new Date().toISOString() }), {
     mode: 384
@@ -132010,7 +132175,7 @@ function createSession(options) {
   const deviceService = options.deviceService;
   const now = options.now ?? Date.now;
   const { store, signal, beforeKeysDiscarded } = options;
-  const markerPath = signedOutMarkerPath(options.home ?? homedir34(), credentialId(api));
+  const markerPath = signedOutMarkerPath(options.home ?? userHomeDir(), credentialId(api));
   async function locked(action) {
     signal?.throwIfAborted();
     if (heldCredentialLease(api, options.home) === undefined)
@@ -132099,7 +132264,7 @@ function createSession(options) {
       request: (path, init) => requestApi(api, path, init, stop),
       accountOf: (access) => accountOf(access, stop),
       signal: stop,
-      refusalPath: machineRefusalPath(options.home ?? homedir34(), credentialId(api)),
+      refusalPath: machineRefusalPath(options.home ?? userHomeDir(), credentialId(api)),
       log: options.log ?? (() => {
         return;
       }),
@@ -132608,30 +132773,30 @@ function decideReplace(options) {
 
 // packages/memory-core/src/sync/device-retire.ts
 import { createHash as createHash17, randomBytes as randomBytes7 } from "node:crypto";
-import { join as join120 } from "node:path";
+import { join as join122 } from "node:path";
 
 // packages/memory-core/src/identity/layout.ts
-import { homedir as homedir35 } from "node:os";
-import { join as join118, resolve as resolve31 } from "node:path";
+init_home_directory();
+import { join as join120, resolve as resolve32 } from "node:path";
 var MEMORY_ROOT_ENV_VAR = "OMO_MEMORY_HOME";
 function defaultMemoryRoot() {
-  return join118(homedir35(), ".omo", "memory");
+  return join120(userHomeDir(), ".omo", "memory");
 }
 function resolveMemoryRoot(env, cwd) {
   const override = env[MEMORY_ROOT_ENV_VAR];
   if (override === undefined || override.trim() === "") {
     return defaultMemoryRoot();
   }
-  return resolve31(cwd, override);
+  return resolve32(cwd, override);
 }
 // packages/memory-core/src/sync/pin-dir.ts
-import { join as join119 } from "node:path";
-var syncPinDir = (memoryRoot) => join119(memoryRoot, "sync-device");
+import { join as join121 } from "node:path";
+var syncPinDir = (memoryRoot) => join121(memoryRoot, "sync-device");
 
 // packages/memory-core/src/sync/device-retire.ts
-var trustAnchorRoot = (pinDir) => join120(pinDir, "trust-anchor");
+var trustAnchorRoot = (pinDir) => join122(pinDir, "trust-anchor");
 var trustAnchorKey = (account) => createHash17("sha256").update(account, "utf8").digest("base64url");
-var trustAnchorDir = (pinDir, account) => join120(trustAnchorRoot(pinDir), trustAnchorKey(account));
+var trustAnchorDir = (pinDir, account) => join122(trustAnchorRoot(pinDir), trustAnchorKey(account));
 var hasLiveTrustAnchor = async (pinDir) => {
   try {
     return (await readdir17(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
@@ -132880,7 +133045,7 @@ import { existsSync as existsSync67 } from "node:fs";
 // packages/omo-native/package.json
 var package_default4 = {
   name: "omo-ai",
-  version: "5.1.86",
+  version: "5.1.88",
   type: "module",
   description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
   bin: {
@@ -132904,7 +133069,7 @@ var package_default4 = {
     postinstall: "node bin/senpi-patch.mjs"
   },
   dependencies: {
-    "@code-yeongyu/senpi": "2026.11.23"
+    "@code-yeongyu/senpi": "2026.11.29-4"
   },
   repository: {
     type: "git",
@@ -133223,9 +133388,6 @@ function resolveInstallArgs(options, invocationName = process.env.OMO_INVOCATION
   };
 }
 
-// packages/omo-opencode/src/cli/runtime-commands.ts
-init_commander();
-
 // packages/omo-opencode/src/cli/boulder/boulder.ts
 import { existsSync as existsSync68 } from "node:fs";
 
@@ -133384,13 +133546,13 @@ async function boulder(options) {
   return 0;
 }
 // packages/omo-opencode/src/cli/codex-ulw-loop.ts
+init_home_directory();
 import { spawn as spawn7 } from "node:child_process";
 import { existsSync as existsSync69, readFileSync as readFileSync48, realpathSync as realpathSync14 } from "node:fs";
-import { homedir as homedir37 } from "node:os";
 var ULW_LOOP_DELEGATION_SENTINEL = "OMO_ULW_LOOP_DELEGATED";
 function resolveCodexUlwLoopCommand(input = {}) {
   const env = input.env ?? process.env;
-  const homeDir = input.homeDir ?? homedir37();
+  const homeDir = input.homeDir ?? userHomeDir();
   const localComponentBin = resolveLocalUlwLoopBin(env, homeDir);
   if (localComponentBin !== null)
     return { executable: localComponentBin, argsPrefix: [] };
@@ -133488,6 +133650,38 @@ async function refreshModelCapabilities(options, deps = {}) {
   }
 }
 
+// packages/omo-opencode/src/cli/worktree-sweep/format.ts
+function formatClassification(classification) {
+  const head = classification.decision === "KEEP" && classification.reason !== undefined ? `KEEP(${classification.reason})` : classification.decision;
+  return classification.ref.length > 0 ? `${head} ${classification.path} ${classification.ref}` : `${head} ${classification.path}`;
+}
+function formatSummary(result) {
+  const mode = result.apply ? "apply" : "dry-run";
+  const removed = result.repos.reduce((total, repo) => total + repo.removed.length, 0);
+  const failed = result.repos.reduce((total, repo) => total + repo.failed.length, 0);
+  return `SUMMARY mode=${mode} repos=${result.repos.length} sweep=${result.sweepCount} keep=${result.keepCount} prune=${result.pruneCount} removed=${removed} failed=${failed}`;
+}
+function formatResult(result) {
+  const lines = [];
+  for (const repo of result.repos) {
+    lines.push(`REPO ${repo.repo} default=${repo.defaultBranch}`);
+    for (const classification of repo.classifications) {
+      lines.push(formatClassification(classification));
+    }
+    for (const failure of repo.failed) {
+      lines.push(`FAILED ${failure.path} ${failure.error}`);
+    }
+  }
+  lines.push(formatSummary(result));
+  return lines;
+}
+
+// packages/omo-opencode/src/cli/worktree-sweep/sweep.ts
+init_home_directory();
+import { existsSync as existsSync70 } from "node:fs";
+import { stat as stat13 } from "node:fs/promises";
+import { normalize as normalize2 } from "node:path";
+
 // packages/omo-opencode/src/cli/worktree-sweep/classify.ts
 import path15 from "node:path";
 var DEFAULT_EXCLUDE_PREFIXES = ["~/.codex/worktrees", "~/.codex-gui-cli-remote/worktrees"];
@@ -133526,39 +133720,69 @@ function classifyWorktree(input) {
     return { path: record.path, ref, decision: "KEEP", reason: "dirty" };
   return { path: record.path, ref, decision: "SWEEP" };
 }
-// packages/omo-opencode/src/cli/worktree-sweep/format.ts
-function formatClassification(classification) {
-  const head = classification.decision === "KEEP" && classification.reason !== undefined ? `KEEP(${classification.reason})` : classification.decision;
-  return classification.ref.length > 0 ? `${head} ${classification.path} ${classification.ref}` : `${head} ${classification.path}`;
+
+// packages/omo-opencode/src/cli/worktree-sweep/git.ts
+init_runtime();
+async function runGit(cwd, args) {
+  const child = spawn({ cmd: ["git", "-C", cwd, ...args], stdout: "pipe", stderr: "pipe" });
+  const [code, stdout, stderr] = await Promise.all([
+    child.exited,
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text()
+  ]);
+  return { code, stdout, stderr };
 }
-function formatSummary(result) {
-  const mode = result.apply ? "apply" : "dry-run";
-  const removed = result.repos.reduce((total, repo) => total + repo.removed.length, 0);
-  const failed = result.repos.reduce((total, repo) => total + repo.failed.length, 0);
-  return `SUMMARY mode=${mode} repos=${result.repos.length} sweep=${result.sweepCount} keep=${result.keepCount} prune=${result.pruneCount} removed=${removed} failed=${failed}`;
+async function listWorktreesPorcelain(repo) {
+  const result = await runGit(repo, ["worktree", "list", "--porcelain"]);
+  if (result.code !== 0) {
+    throw new Error(result.stderr.trim() || `git worktree list failed in ${repo}`);
+  }
+  return result.stdout;
 }
-function formatResult(result) {
-  const lines = [];
-  for (const repo of result.repos) {
-    lines.push(`REPO ${repo.repo} default=${repo.defaultBranch}`);
-    for (const classification of repo.classifications) {
-      lines.push(formatClassification(classification));
-    }
-    for (const failure of repo.failed) {
-      lines.push(`FAILED ${failure.path} ${failure.error}`);
+async function detectDefaultBranch(repo) {
+  const symbolic = await runGit(repo, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
+  if (symbolic.code === 0) {
+    const value = symbolic.stdout.trim();
+    if (value.length > 0)
+      return value.replace(/^[^/]*\//, "");
+  }
+  const local = await runGit(repo, ["branch", "--list", "main", "master", "--format=%(refname:short)"]);
+  if (local.code === 0) {
+    for (const candidate of ["main", "master"]) {
+      if (local.stdout.split(`
+`).map((line) => line.trim()).includes(candidate)) {
+        return candidate;
+      }
     }
   }
-  lines.push(formatSummary(result));
-  return lines;
+  return;
 }
-// packages/omo-opencode/src/cli/worktree-sweep/options.ts
-function parseOlderThanDays(value) {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed < 0 || !Number.isInteger(parsed)) {
-    throw new Error(`--older-than must be a non-negative integer number of days, got: ${value}`);
-  }
-  return parsed;
+async function isMerged(repo, ref, defaultBranch) {
+  if (ref.length === 0)
+    return false;
+  const result = await runGit(repo, ["merge-base", "--is-ancestor", ref, defaultBranch]);
+  return result.code === 0;
 }
+async function isDirty(worktreePath) {
+  const result = await runGit(worktreePath, ["status", "--porcelain"]);
+  if (result.code !== 0)
+    return true;
+  return result.stdout.trim().length > 0;
+}
+async function removeWorktree(repo, worktreePath) {
+  return runGit(repo, ["worktree", "remove", worktreePath]);
+}
+async function pruneWorktrees(repo) {
+  return runGit(repo, ["worktree", "prune"]);
+}
+async function resolveRepoRoot(cwd) {
+  const result = await runGit(cwd, ["rev-parse", "--show-toplevel"]);
+  if (result.code !== 0)
+    return;
+  const value = result.stdout.trim();
+  return value.length > 0 ? value : undefined;
+}
+
 // packages/omo-opencode/src/cli/worktree-sweep/parse-worktree-list.ts
 import { normalize } from "node:path";
 function emptyRecord() {
@@ -133627,73 +133851,6 @@ function parseWorktreeList(porcelain) {
 }
 function linkedWorktrees(records) {
   return records.slice(1);
-}
-// packages/omo-opencode/src/cli/worktree-sweep/sweep.ts
-import { existsSync as existsSync70 } from "node:fs";
-import { stat as stat13 } from "node:fs/promises";
-import os7 from "node:os";
-import { normalize as normalize2 } from "node:path";
-
-// packages/omo-opencode/src/cli/worktree-sweep/git.ts
-init_runtime();
-async function runGit(cwd, args) {
-  const child = spawn({ cmd: ["git", "-C", cwd, ...args], stdout: "pipe", stderr: "pipe" });
-  const [code, stdout, stderr] = await Promise.all([
-    child.exited,
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text()
-  ]);
-  return { code, stdout, stderr };
-}
-async function listWorktreesPorcelain(repo) {
-  const result = await runGit(repo, ["worktree", "list", "--porcelain"]);
-  if (result.code !== 0) {
-    throw new Error(result.stderr.trim() || `git worktree list failed in ${repo}`);
-  }
-  return result.stdout;
-}
-async function detectDefaultBranch(repo) {
-  const symbolic = await runGit(repo, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]);
-  if (symbolic.code === 0) {
-    const value = symbolic.stdout.trim();
-    if (value.length > 0)
-      return value.replace(/^[^/]*\//, "");
-  }
-  const local = await runGit(repo, ["branch", "--list", "main", "master", "--format=%(refname:short)"]);
-  if (local.code === 0) {
-    for (const candidate of ["main", "master"]) {
-      if (local.stdout.split(`
-`).map((line) => line.trim()).includes(candidate)) {
-        return candidate;
-      }
-    }
-  }
-  return;
-}
-async function isMerged(repo, ref, defaultBranch) {
-  if (ref.length === 0)
-    return false;
-  const result = await runGit(repo, ["merge-base", "--is-ancestor", ref, defaultBranch]);
-  return result.code === 0;
-}
-async function isDirty(worktreePath) {
-  const result = await runGit(worktreePath, ["status", "--porcelain"]);
-  if (result.code !== 0)
-    return true;
-  return result.stdout.trim().length > 0;
-}
-async function removeWorktree(repo, worktreePath) {
-  return runGit(repo, ["worktree", "remove", worktreePath]);
-}
-async function pruneWorktrees(repo) {
-  return runGit(repo, ["worktree", "prune"]);
-}
-async function resolveRepoRoot(cwd) {
-  const result = await runGit(cwd, ["rev-parse", "--show-toplevel"]);
-  if (result.code !== 0)
-    return;
-  const value = result.stdout.trim();
-  return value.length > 0 ? value : undefined;
 }
 
 // packages/omo-opencode/src/cli/worktree-sweep/sweep.ts
@@ -133768,7 +133925,7 @@ async function sweepWorktrees(options = {}) {
   const apply = options.apply === true;
   const olderThanDays = options.olderThanDays ?? 0;
   const excludePrefixes = options.excludePrefixes ?? DEFAULT_EXCLUDE_PREFIXES;
-  const home = os7.homedir();
+  const home = userHomeDir();
   const now = Date.now();
   const repos = options.repos && options.repos.length > 0 ? options.repos : [options.cwd ?? process.cwd()];
   const reports = [];
@@ -133785,6 +133942,7 @@ async function sweepWorktrees(options = {}) {
     pruneCount: all.filter((item) => item.decision === "PRUNE").length
   };
 }
+
 // packages/omo-opencode/src/cli/worktree-sweep/worktree-sweep.ts
 async function worktreeSweep(options = {}) {
   let result;
@@ -133810,6 +133968,15 @@ async function worktreeSweep(options = {}) {
     return 1;
   return 0;
 }
+// packages/omo-opencode/src/cli/worktree-sweep/options.ts
+function parseOlderThanDays(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0 || !Number.isInteger(parsed)) {
+    throw new Error(`--older-than must be a non-negative integer number of days, got: ${value}`);
+  }
+  return parsed;
+}
+
 // packages/omo-opencode/src/cli/runtime-commands.ts
 init_shared();
 init_package();

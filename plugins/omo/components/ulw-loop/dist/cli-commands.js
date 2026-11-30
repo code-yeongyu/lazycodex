@@ -6,7 +6,7 @@ import { resolveUlwLoopSessionIdFromEnv } from "./paths.js";
 import { listUlwLoopSessionIds } from "./plan-io.js";
 import { sessionIdRequiredMessage, sessionScopeRequiredMessage } from "./plan-missing-recovery.js";
 import { UlwLoopError } from "./types.js";
-export const ULW_LOOP_SUBCOMMANDS = [
+const ULW_LOOP_SUBCOMMANDS = [
     "help",
     "create-goals",
     "status",

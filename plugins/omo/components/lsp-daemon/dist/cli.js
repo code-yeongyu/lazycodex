@@ -4846,11 +4846,17 @@ function findServerForExtension(ext, targetPath) {
       };
     }
   }
-  const availableServers = [...new Set(servers.map((s) => s.id))];
+  return notConfiguredLookup(ext, servers);
+}
+function unclaimedExtensionLookup(ext) {
+  const servers = getMergedServers();
+  return servers.some((server) => server.extensions.includes(ext)) ? undefined : notConfiguredLookup(ext, servers);
+}
+function notConfiguredLookup(ext, servers) {
   return {
     status: "not_configured",
     extension: ext,
-    availableServers
+    availableServers: [...new Set(servers.map((s) => s.id))]
   };
 }
 function getAllServers() {
@@ -6067,18 +6073,27 @@ async function executeLspDiagnostics(params, signal, bunOptions = {}) {
     };
     return text(output, details);
   } catch (error) {
-    const missingDependency = missingDependencyResult(error, {
-      filePath,
-      severity,
-      mode: "file",
-      diagnostics: [],
-      totalDiagnostics: 0,
-      truncated: false
-    });
+    const missingDependency = missingDependencyResult(error, fileFailureDetails(filePath, severity));
     if (missingDependency)
       return missingDependency;
     throw error;
   }
+}
+function unclaimedFileDiagnostics(params) {
+  const filePath = params["filePath"];
+  if (typeof filePath !== "string" || filePath.length === 0)
+    return;
+  const absPath = resolveReadablePathInsideContext(filePath);
+  if (isDirectoryPath(absPath))
+    return;
+  const lookup = unclaimedExtensionLookup(effectiveExtension(absPath));
+  if (lookup === undefined)
+    return;
+  const error = new LspServerLookupError(formatServerLookupError(lookup), lookup);
+  return missingDependencyResult(error, fileFailureDetails(filePath, severityFilter(params))) ?? undefined;
+}
+function fileFailureDetails(filePath, severity) {
+  return { filePath, severity, mode: "file", diagnostics: [], totalDiagnostics: 0, truncated: false };
 }
 // ../lsp-core/src/lsp/format-document.ts
 import { readFileSync as readFileSync9, renameSync as renameSync3, unlinkSync as unlinkSync4, writeFileSync as writeFileSync4 } from "node:fs";
@@ -6609,7 +6624,7 @@ function requestedProtocolVersion(params) {
 }
 
 // src/daemon-client.ts
-import { connect } from "node:net";
+import { connect as connect2 } from "node:net";
 import { homedir as homedir4 } from "node:os";
 import { join as join10 } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -6685,6 +6700,104 @@ function daemonUnreachableResult(paths, error) {
 }
 function errorText(error) {
   return error instanceof Error ? error.message : String(error);
+}
+
+// src/daemon-lease.ts
+import { connect } from "node:net";
+
+// src/socket-jsonrpc.ts
+function encodeJsonLine(message) {
+  return `${JSON.stringify(message)}
+`;
+}
+function createLineDecoder(onMessage, onParseError) {
+  let buffer = "";
+  return {
+    push(chunk) {
+      buffer += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+      let index = buffer.indexOf(`
+`);
+      while (index !== -1) {
+        const raw = buffer.slice(0, index).trim();
+        buffer = buffer.slice(index + 1);
+        if (raw.length > 0) {
+          try {
+            onMessage(JSON.parse(raw));
+          } catch (error) {
+            if (error instanceof Error) {
+              onParseError?.(raw, error);
+            } else {
+              throw error;
+            }
+          }
+        }
+        index = buffer.indexOf(`
+`);
+      }
+    }
+  };
+}
+
+// src/daemon-lease.ts
+var LEASE_ATTACH_TIMEOUT_MS = 2000;
+var LEASE_METHOD = "omo/attach";
+var leases = new Map;
+function holdDaemonLease(paths, token) {
+  const held = leases.get(paths.socket);
+  if (held)
+    return held;
+  const release = () => {
+    if (leases.get(paths.socket) === attaching)
+      leases.delete(paths.socket);
+  };
+  const attaching = attachLease(paths, token, release);
+  leases.set(paths.socket, attaching);
+  attaching.catch(release);
+  return attaching;
+}
+function attachLease(paths, token, onClosed) {
+  return new Promise((resolve, reject) => {
+    const socket = connect(paths.socket);
+    let attached = false;
+    const fail = (error) => {
+      clearTimeout(timer);
+      socket.destroy();
+      reject(error);
+    };
+    const timer = setTimeout(() => fail(new DaemonRequestError("daemon lease attach timed out", false)), LEASE_ATTACH_TIMEOUT_MS);
+    timer.unref();
+    const decoder = createLineDecoder((message) => {
+      if (attached)
+        return;
+      if (isAuthErrorResponse(message)) {
+        fail(new DaemonAuthenticationRejectedError);
+        return;
+      }
+      const result = isPlainRecord(message) ? message["result"] : undefined;
+      if (!isPlainRecord(result) || result["attached"] !== true) {
+        fail(new DaemonRequestError("daemon refused the lease", false));
+        return;
+      }
+      attached = true;
+      clearTimeout(timer);
+      socket.unref();
+      resolve();
+    });
+    socket.once("connect", () => {
+      socket.write(encodeJsonLine({ jsonrpc: "2.0", id: 1, method: LEASE_METHOD, params: { _omo: authEnvelope(token) } }));
+    });
+    socket.on("data", (chunk) => decoder.push(chunk));
+    socket.on("error", (error) => {
+      if (!attached)
+        fail(new DaemonRequestError(error.message, false));
+    });
+    socket.once("close", () => {
+      if (attached)
+        onClosed();
+      else
+        fail(new DaemonRequestError("daemon closed the lease before attaching", false));
+    });
+  });
 }
 
 // src/ensure-daemon.ts
@@ -6848,39 +6961,6 @@ function resolveSocketPath(dir, version, platform) {
 }
 function shortDigest(value) {
   return createHash2("sha256").update(value).digest("hex").slice(0, 16);
-}
-
-// src/socket-jsonrpc.ts
-function encodeJsonLine(message) {
-  return `${JSON.stringify(message)}
-`;
-}
-function createLineDecoder(onMessage, onParseError) {
-  let buffer = "";
-  return {
-    push(chunk) {
-      buffer += typeof chunk === "string" ? chunk : chunk.toString("utf8");
-      let index = buffer.indexOf(`
-`);
-      while (index !== -1) {
-        const raw = buffer.slice(0, index).trim();
-        buffer = buffer.slice(index + 1);
-        if (raw.length > 0) {
-          try {
-            onMessage(JSON.parse(raw));
-          } catch (error) {
-            if (error instanceof Error) {
-              onParseError?.(raw, error);
-            } else {
-              throw error;
-            }
-          }
-        }
-        index = buffer.indexOf(`
-`);
-      }
-    }
-  };
 }
 
 // src/ensure-daemon.ts
@@ -7128,6 +7208,15 @@ function handleDaemonMessage(raw, state) {
       result: { protocolVersion: OMO_DAEMON_PROTOCOL_VERSION, ...state.owner }
     });
   }
+  if (authenticated.method === LEASE_METHOD) {
+    if (state.attachLease?.() === true)
+      return Promise.resolve({ jsonrpc: "2.0", id: authenticated.id, result: { attached: true } });
+    return Promise.resolve({
+      jsonrpc: "2.0",
+      id: authenticated.id,
+      error: { code: -32603, message: "daemon is shutting down", data: { code: "daemon_shutting_down" } }
+    });
+  }
   if (authenticated.method === "$/cancelRequest") {
     const targetId = cancellationTargetId(authenticated.input);
     if (targetId !== undefined)
@@ -7183,8 +7272,13 @@ var STARTUP_BACKOFF_MS = [0, 100, 300];
 var nextProxyRequestId = 1;
 async function callToolViaDaemon(name, args, options) {
   const context = requireContext(options.context);
+  if (name === "diagnostics") {
+    const unclaimed = runWithRequestContext(context, () => unclaimedFileDiagnostics(args));
+    if (unclaimed !== undefined)
+      return unclaimed;
+  }
   const paths = options.paths ?? daemonPaths();
-  const ensure = options.ensure ?? ((ensurePaths, signal) => ensureDaemonRunning(ensurePaths, undefined, signal === undefined ? {} : { signal }));
+  const ensure = options.ensure ?? ensureLeasedDaemon;
   const timeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
   const requestArgs = withContext(args, context);
   const probe = options.probe ?? ((probePaths, signal) => probeDaemon(probePaths, undefined, signal));
@@ -7250,6 +7344,21 @@ function requireContext(context) {
 function withContext(args, context) {
   return { ...args, [CONTEXT_KEY]: context };
 }
+async function ensureLeasedDaemon(paths, signal) {
+  for (let attempt = 0;; attempt += 1) {
+    await ensureDaemonRunning(paths, undefined, signal === undefined ? {} : { signal });
+    const token = readAuthToken(paths);
+    if (!token)
+      throw new DaemonRequestError("daemon auth token missing", false);
+    try {
+      await holdDaemonLease(paths, token);
+      return;
+    } catch (error) {
+      if (attempt > 0 || signal?.aborted || error instanceof DaemonAuthenticationRejectedError)
+        throw error;
+    }
+  }
+}
 function ensureDaemonAvailable(paths, ensure, signal) {
   if (!signal)
     return ensure(paths);
@@ -7273,7 +7382,7 @@ function ensureDaemonAvailable(paths, ensure, signal) {
 }
 function sendToolCall(paths, token, name, args, options) {
   return new Promise((resolve, reject) => {
-    const socket = connect(paths.socket);
+    const socket = connect2(paths.socket);
     const requestId = allocateProxyRequestId();
     let settled = false;
     let requestWritten = false;
@@ -7697,6 +7806,9 @@ async function startDaemonServer(paths, options = {}) {
   const idleCheckIntervalMs = options.idleCheckIntervalMs ?? DEFAULT_IDLE_CHECK_INTERVAL_MS;
   const lease = await acquireStartupLease(paths, (token) => pingDaemon(paths, token));
   const connections = new Set;
+  const leases = new Set;
+  let everLeased = false;
+  let closed = false;
   let lastActiveAt = Date.now();
   const touch = () => {
     lastActiveAt = Date.now();
@@ -7708,7 +7820,13 @@ async function startDaemonServer(paths, options = {}) {
     touch();
     const decoder = createLineDecoder((message) => {
       touch();
-      respond(socket, message, lease.token, routeOwner, activeRequests);
+      respond(socket, message, lease.token, routeOwner, activeRequests, () => {
+        if (closed)
+          return false;
+        leases.add(socket);
+        everLeased = true;
+        return true;
+      });
     });
     socket.on("data", (chunk) => decoder.push(chunk));
     socket.on("error", () => socket.destroy());
@@ -7718,6 +7836,8 @@ async function startDaemonServer(paths, options = {}) {
       activeRequests.clear();
       connections.delete(socket);
       touch();
+      if (leases.delete(socket) && leases.size === 0)
+        endWithLastLease();
     });
   });
   server.on("error", (error) => logServerError(error));
@@ -7736,7 +7856,6 @@ async function startDaemonServer(paths, options = {}) {
   }
   lease.lock.release();
   reapStaleDaemonVersions(paths).catch((error) => logServerError(error));
-  let closed = false;
   const close = async () => {
     if (closed)
       return;
@@ -7765,12 +7884,21 @@ async function startDaemonServer(paths, options = {}) {
     close().then(() => process.exit(0));
   }, idleCheckIntervalMs);
   idleTimer.unref();
+  function endWithLastLease() {
+    if (closed || !everLeased)
+      return;
+    if (options.onLastLeaseReleased) {
+      options.onLastLeaseReleased();
+      return;
+    }
+    close().then(() => process.exit(0));
+  }
   installSignalHandlers(close);
   return { server, close };
 }
-async function respond(socket, message, token, owner, activeRequests) {
+async function respond(socket, message, token, owner, activeRequests, attachLease) {
   try {
-    const response = await handleDaemonMessage(message, { token, owner, activeRequests });
+    const response = await handleDaemonMessage(message, { token, owner, activeRequests, attachLease });
     if (response && socket.writable)
       socket.write(encodeJsonLine(response));
   } catch (error) {

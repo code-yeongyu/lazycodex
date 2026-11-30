@@ -10,5 +10,6 @@ export type DaemonRouteState = {
     readonly token: string;
     readonly owner: DaemonOwner;
     readonly activeRequests?: Map<string, AbortController>;
+    readonly attachLease?: () => boolean;
 };
 export declare function handleDaemonMessage(raw: unknown, state: DaemonRouteState): Promise<unknown>;

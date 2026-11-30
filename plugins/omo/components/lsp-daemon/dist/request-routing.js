@@ -1,6 +1,7 @@
 import { handleLspMcpRequest } from "@oh-my-opencode/lsp-core/mcp";
-import { parseLspRequestContext, runWithRequestContext } from "@oh-my-opencode/lsp-core/request-context";
+import { parseLspRequestContext, runWithRequestContext, } from "@oh-my-opencode/lsp-core/request-context";
 import { isPlainRecord } from "@oh-my-opencode/mcp-stdio-core/record";
+import { LEASE_METHOD } from "./daemon-lease.js";
 import { authenticateMessage, OMO_DAEMON_PROTOCOL_VERSION } from "./ipc-protocol.js";
 export const CONTEXT_KEY = "_context";
 class InvalidDaemonRequestError extends Error {
@@ -36,6 +37,15 @@ export function handleDaemonMessage(raw, state) {
             jsonrpc: "2.0",
             id: authenticated.id,
             result: { protocolVersion: OMO_DAEMON_PROTOCOL_VERSION, ...state.owner },
+        });
+    }
+    if (authenticated.method === LEASE_METHOD) {
+        if (state.attachLease?.() === true)
+            return Promise.resolve({ jsonrpc: "2.0", id: authenticated.id, result: { attached: true } });
+        return Promise.resolve({
+            jsonrpc: "2.0",
+            id: authenticated.id,
+            error: { code: -32603, message: "daemon is shutting down", data: { code: "daemon_shutting_down" } },
         });
     }
     if (authenticated.method === "$/cancelRequest") {

@@ -1741,58 +1741,6 @@ var require_picomatch2 = __commonJS(function(exports, module) {
 // components/rules/src/cli.ts
 import { stdin as processStdin, stdout as processStdout } from "node:process";
 
-// ../../rules-engine/src/engine/cache.ts
-var DYNAMIC_SESSION_KEY = "__pi-rules-session__";
-function createSessionState(cwd) {
-  return {
-    cwd,
-    staticDedup: new Set,
-    dynamicDedup: new Map,
-    dynamicTargetFingerprints: new Map,
-    loadedRules: [],
-    diagnostics: []
-  };
-}
-function staticDedupKey(cwd, rulePath, contentHash) {
-  return `${cwd}::${rulePath}::${contentHash}`;
-}
-function dynamicDedupKey(rulePath, contentHash) {
-  return `${rulePath}::${contentHash}`;
-}
-function markStaticInjected(state, rule) {
-  const key = staticDedupKey(state.cwd ?? "", rule.realPath, rule.contentHash);
-  if (state.staticDedup.has(key)) {
-    return false;
-  }
-  state.staticDedup.add(key);
-  return true;
-}
-function markDynamicInjected(state, rule) {
-  let keys = state.dynamicDedup.get(DYNAMIC_SESSION_KEY);
-  if (keys === undefined) {
-    keys = new Set;
-    state.dynamicDedup.set(DYNAMIC_SESSION_KEY, keys);
-  }
-  const key = dynamicDedupKey(rule.realPath, rule.contentHash);
-  if (keys.has(key)) {
-    return false;
-  }
-  keys.add(key);
-  return true;
-}
-function isStaticInjected(state, rule) {
-  return state.staticDedup.has(staticDedupKey(state.cwd ?? "", rule.realPath, rule.contentHash));
-}
-function isDynamicInjected(state, rule) {
-  return state.dynamicDedup.get(DYNAMIC_SESSION_KEY)?.has(dynamicDedupKey(rule.realPath, rule.contentHash)) === true;
-}
-function clearSession(state) {
-  state.staticDedup.clear();
-  state.dynamicDedup.clear();
-  state.dynamicTargetFingerprints.clear();
-  state.loadedRules.length = 0;
-  state.diagnostics.length = 0;
-}
 // ../../rules-engine/src/engine/constants.ts
 var PROJECT_MARKERS = [
   ".git",
@@ -1848,6 +1796,59 @@ var SCANNER_EXCLUDED_DIRS = [
   ".next",
   "coverage"
 ];
+// ../../rules-engine/src/engine/cache.ts
+var DYNAMIC_SESSION_KEY = "__pi-rules-session__";
+function createSessionState(cwd) {
+  return {
+    cwd,
+    staticDedup: new Set,
+    dynamicDedup: new Map,
+    dynamicTargetFingerprints: new Map,
+    loadedRules: [],
+    diagnostics: []
+  };
+}
+function staticDedupKey(cwd, rulePath, contentHash) {
+  return `${cwd}::${rulePath}::${contentHash}`;
+}
+function dynamicDedupKey(rulePath, contentHash) {
+  return `${rulePath}::${contentHash}`;
+}
+function markStaticInjected(state, rule) {
+  const key = staticDedupKey(state.cwd ?? "", rule.realPath, rule.contentHash);
+  if (state.staticDedup.has(key)) {
+    return false;
+  }
+  state.staticDedup.add(key);
+  return true;
+}
+function markDynamicInjected(state, rule) {
+  let keys = state.dynamicDedup.get(DYNAMIC_SESSION_KEY);
+  if (keys === undefined) {
+    keys = new Set;
+    state.dynamicDedup.set(DYNAMIC_SESSION_KEY, keys);
+  }
+  const key = dynamicDedupKey(rule.realPath, rule.contentHash);
+  if (keys.has(key)) {
+    return false;
+  }
+  keys.add(key);
+  return true;
+}
+function isStaticInjected(state, rule) {
+  return state.staticDedup.has(staticDedupKey(state.cwd ?? "", rule.realPath, rule.contentHash));
+}
+function isDynamicInjected(state, rule) {
+  return state.dynamicDedup.get(DYNAMIC_SESSION_KEY)?.has(dynamicDedupKey(rule.realPath, rule.contentHash)) === true;
+}
+function clearSession(state) {
+  state.staticDedup.clear();
+  state.dynamicDedup.clear();
+  state.dynamicTargetFingerprints.clear();
+  state.loadedRules.length = 0;
+  state.diagnostics.length = 0;
+}
+
 // ../../rules-engine/src/engine/engine-dynamic-cache.ts
 import { dirname as dirname2, resolve as resolve2 } from "node:path";
 
@@ -2474,8 +2475,14 @@ function loadedRuleFromContent(candidate, content, diagnostics) {
   };
 }
 
-// ../../rules-engine/src/engine/finder.ts
+// ../../utils/src/home-directory.ts
 import { homedir } from "node:os";
+function userHomeDir(env = process.env, platform = process.platform) {
+  const fromEnv = platform === "win32" ? env["USERPROFILE"] : env["HOME"];
+  return fromEnv ? fromEnv : homedir();
+}
+
+// ../../rules-engine/src/engine/finder.ts
 import { join as join4, resolve as resolve6 } from "node:path";
 
 // ../../rules-engine/src/engine/finder-cache.ts
@@ -2748,7 +2755,7 @@ function findRuleCandidates(options) {
   const skipUserHome = options.skipUserHome ?? false;
   const disabledSources = options.disabledSources ?? new Set;
   const candidates = [];
-  const homeDirectory = resolve6(options.homeDir ?? homedir());
+  const homeDirectory = resolve6(options.homeDir ?? userHomeDir());
   if (options.projectRoot !== null) {
     candidates.push(...findProjectCandidates(options.projectRoot, options.targetFile, disabledSources, options.cache));
   }
@@ -2957,6 +2964,7 @@ function uniqueStrings(values) {
   }
   return uniqueValues;
 }
+
 // ../../rules-engine/src/engine/engine-static-loader.ts
 function loadStaticCandidates(candidates, deps, projectRoot) {
   const rules = [];
@@ -2984,6 +2992,7 @@ function loadStaticCandidates(candidates, deps, projectRoot) {
 function isDedupedRootSingleFile(candidate, rootSingleFileSelected) {
   return rootSingleFileSelected && isRootSingleFile(candidate);
 }
+
 // ../../rules-engine/src/engine/truncator.ts
 var NEVER_TRUNCATED_RULE_PATHS = new Set([
   "bundled-rules/hephaestus.md",

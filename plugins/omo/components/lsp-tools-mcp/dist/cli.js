@@ -4415,11 +4415,17 @@ function findServerForExtension(ext, targetPath) {
       };
     }
   }
-  const availableServers = [...new Set(servers.map((s) => s.id))];
+  return notConfiguredLookup(ext, servers);
+}
+function unclaimedExtensionLookup(ext) {
+  const servers = getMergedServers();
+  return servers.some((server) => server.extensions.includes(ext)) ? undefined : notConfiguredLookup(ext, servers);
+}
+function notConfiguredLookup(ext, servers) {
   return {
     status: "not_configured",
     extension: ext,
-    availableServers
+    availableServers: [...new Set(servers.map((s) => s.id))]
   };
 }
 function getAllServers() {
@@ -5636,18 +5642,27 @@ async function executeLspDiagnostics(params, signal, bunOptions = {}) {
     };
     return text(output, details);
   } catch (error) {
-    const missingDependency = missingDependencyResult(error, {
-      filePath,
-      severity,
-      mode: "file",
-      diagnostics: [],
-      totalDiagnostics: 0,
-      truncated: false
-    });
+    const missingDependency = missingDependencyResult(error, fileFailureDetails(filePath, severity));
     if (missingDependency)
       return missingDependency;
     throw error;
   }
+}
+function unclaimedFileDiagnostics(params) {
+  const filePath = params["filePath"];
+  if (typeof filePath !== "string" || filePath.length === 0)
+    return;
+  const absPath = resolveReadablePathInsideContext(filePath);
+  if (isDirectoryPath(absPath))
+    return;
+  const lookup = unclaimedExtensionLookup(effectiveExtension(absPath));
+  if (lookup === undefined)
+    return;
+  const error = new LspServerLookupError(formatServerLookupError(lookup), lookup);
+  return missingDependencyResult(error, fileFailureDetails(filePath, severityFilter(params))) ?? undefined;
+}
+function fileFailureDetails(filePath, severity) {
+  return { filePath, severity, mode: "file", diagnostics: [], totalDiagnostics: 0, truncated: false };
 }
 // ../lsp-core/src/lsp/format-document.ts
 import { readFileSync as readFileSync6, renameSync as renameSync3, unlinkSync, writeFileSync as writeFileSync4 } from "node:fs";

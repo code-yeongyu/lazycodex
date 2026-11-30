@@ -5,6 +5,7 @@ export interface DaemonServerOptions {
     idleShutdownMs?: number;
     idleCheckIntervalMs?: number;
     onIdleShutdown?: () => void;
+    onLastLeaseReleased?: () => void;
 }
 export interface DaemonServerHandle {
     readonly server: Server;

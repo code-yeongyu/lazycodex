@@ -15,6 +15,11 @@ export async function startDaemonServer(paths, options = {}) {
     const idleCheckIntervalMs = options.idleCheckIntervalMs ?? DEFAULT_IDLE_CHECK_INTERVAL_MS;
     const lease = await acquireStartupLease(paths, (token) => pingDaemon(paths, token));
     const connections = new Set();
+    // #15470: the processes holding a lease (daemon-lease.ts). The daemon ends when the last one's connection closes,
+    // whatever language servers still run; one that never saw a lease falls back to the idle exit below.
+    const leases = new Set();
+    let everLeased = false;
+    let closed = false;
     let lastActiveAt = Date.now();
     const touch = () => {
         lastActiveAt = Date.now();
@@ -26,7 +31,13 @@ export async function startDaemonServer(paths, options = {}) {
         touch();
         const decoder = createLineDecoder((message) => {
             touch();
-            void respond(socket, message, lease.token, routeOwner, activeRequests);
+            void respond(socket, message, lease.token, routeOwner, activeRequests, () => {
+                if (closed)
+                    return false;
+                leases.add(socket);
+                everLeased = true;
+                return true;
+            });
         });
         socket.on("data", (chunk) => decoder.push(chunk));
         socket.on("error", () => socket.destroy());
@@ -36,6 +47,8 @@ export async function startDaemonServer(paths, options = {}) {
             activeRequests.clear();
             connections.delete(socket);
             touch();
+            if (leases.delete(socket) && leases.size === 0)
+                endWithLastLease();
         });
     });
     server.on("error", (error) => logServerError(error));
@@ -57,7 +70,6 @@ export async function startDaemonServer(paths, options = {}) {
     // Best-effort cross-version reap: the daemon now owns its version, so older
     // sibling versions may be reaped. Never block or crash startup on failure.
     void reapStaleDaemonVersions(paths).catch((error) => logServerError(error));
-    let closed = false;
     const close = async () => {
         if (closed)
             return;
@@ -86,12 +98,21 @@ export async function startDaemonServer(paths, options = {}) {
         void close().then(() => process.exit(0));
     }, idleCheckIntervalMs);
     idleTimer.unref();
+    function endWithLastLease() {
+        if (closed || !everLeased)
+            return;
+        if (options.onLastLeaseReleased) {
+            options.onLastLeaseReleased();
+            return;
+        }
+        void close().then(() => process.exit(0));
+    }
     installSignalHandlers(close);
     return { server, close };
 }
-async function respond(socket, message, token, owner, activeRequests) {
+async function respond(socket, message, token, owner, activeRequests, attachLease) {
     try {
-        const response = await handleDaemonMessage(message, { token, owner, activeRequests });
+        const response = await handleDaemonMessage(message, { token, owner, activeRequests, attachLease });
         if (response && socket.writable)
             socket.write(encodeJsonLine(response));
     }

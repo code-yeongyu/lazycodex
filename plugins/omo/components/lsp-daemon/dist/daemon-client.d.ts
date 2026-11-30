@@ -1,5 +1,5 @@
 import { type LspRequestContext } from "@oh-my-opencode/lsp-core/request-context";
-import type { ToolExecutionResult } from "@oh-my-opencode/lsp-core/tools";
+import { type ToolExecutionResult } from "@oh-my-opencode/lsp-core/tools";
 import { type DaemonPaths } from "./paths.js";
 export type DaemonToolContext = LspRequestContext;
 export interface CallToolOptions {

@@ -147,8 +147,17 @@ function writeFileAtomically(filePath, content, options = {}) {
 import { accessSync, constants, mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
+// ../../utils/src/home-directory.ts
+import { homedir } from "node:os";
+function userHomeDir(env = process.env, platform = process.platform) {
+  const fromEnv = platform === "win32" ? env["USERPROFILE"] : env["HOME"];
+  return fromEnv ? fromEnv : homedir();
+}
+
+// ../../utils/src/xdg-data-dir.ts
 function resolveXdgDataDir(appName, options = {}) {
-  const osProvider = options.osProvider ?? os;
+  const osProvider = options.osProvider ?? { homedir: () => userHomeDir(), tmpdir: os.tmpdir };
   const env = options.env ?? process.env;
   const preferredDir = env.XDG_DATA_HOME ?? path.join(osProvider.homedir(), ".local", "share");
   return resolveWritableDirectory(preferredDir, `${appName}-data`, osProvider);
@@ -16388,7 +16397,7 @@ var OmoTaskSettingsSchema = object({
   process_runner: _enum(["host", "child-process"]).default("host"),
   host_engine_policy: _enum(["upgrade", "fallback"]).default("upgrade"),
   host_idle_exit_ms: number2().int().positive().optional(),
-  host_shard_prewarm: _enum(["off", "first-turn", "session-start"]).default("first-turn"),
+  host_shard_prewarm: _enum(["off", "intent", "first-turn", "session-start"]).default("intent"),
   default_concurrency: number2().int().nonnegative().default(5),
   global_concurrency: number2().int().nonnegative().default(8),
   provider_concurrency: record(string2(), number2().int().nonnegative()).optional(),
@@ -16438,7 +16447,7 @@ var OmoTaskSettingsLayerSchema = object({
   process_runner: _enum(["host", "child-process"]).optional(),
   host_engine_policy: _enum(["upgrade", "fallback"]).optional(),
   host_idle_exit_ms: number2().int().positive().optional(),
-  host_shard_prewarm: _enum(["off", "first-turn", "session-start"]).optional(),
+  host_shard_prewarm: _enum(["off", "intent", "first-turn", "session-start"]).optional(),
   default_concurrency: number2().int().nonnegative().optional(),
   global_concurrency: number2().int().nonnegative().optional(),
   provider_concurrency: record(string2(), number2().int().nonnegative()).optional(),
@@ -16576,6 +16585,7 @@ var OmoOperatorAlertsSettingsSchema = object({
 // ../../omo-config-core/src/schema/config.ts
 var OmoOpenCodeHarnessConfigSchema = record(string2(), unknown());
 var OmoDisabledSkillsSchema = array(string2());
+var OmoEnabledSkillsSchema = array(string2());
 var OmoExcludedModelsSchema = array(string2());
 var OmoTypedHarnessConfigSchema = object({
   provenance: OmoProvenanceSettingsSchema.optional(),
@@ -16597,6 +16607,7 @@ var OmoTypedHarnessConfigSchema = object({
   side_panel: OmoSidePanelSettingsLayerSchema.optional(),
   computer: OmoComputerSettingsLayerSchema.optional(),
   disabled_skills: OmoDisabledSkillsSchema.optional(),
+  enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional()
 }).strict();
@@ -16620,6 +16631,7 @@ var OmoConfigProfileSchema = object({
   side_panel: OmoSidePanelSettingsLayerSchema.optional(),
   computer: OmoComputerSettingsLayerSchema.optional(),
   disabled_skills: OmoDisabledSkillsSchema.optional(),
+  enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional(),
   "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
@@ -16648,6 +16660,7 @@ var OmoConfigSchema = object({
   side_panel: OmoSidePanelSettingsSchema.optional(),
   computer: OmoComputerSettingsSchema.optional(),
   disabled_skills: OmoDisabledSkillsSchema.optional(),
+  enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional(),
   "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
@@ -16679,6 +16692,7 @@ var OmoConfigLayerSchema = object({
   side_panel: OmoSidePanelSettingsLayerSchema.optional(),
   computer: OmoComputerSettingsLayerSchema.optional(),
   disabled_skills: OmoDisabledSkillsSchema.optional(),
+  enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional(),
   "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
@@ -16794,59 +16808,8 @@ function canonicalizeLegacyHarnessBlocks(document) {
   return { document: canonicalized, renames };
 }
 
-// ../../omo-config-core/src/loader/types.ts
-import { existsSync as existsSync3, lstatSync, readFileSync as readFileSync4, realpathSync } from "node:fs";
-var MERGED_OMO_CONFIG_PATH = "(merged omo config)";
-var DEFAULT_READ_FILE_SYSTEM = {
-  existsSync: existsSync3,
-  lstatSync,
-  readFileSync: readFileSync4,
-  realpathSync
-};
-
-// ../../omo-config-core/src/loader/disabled-skills.ts
-function toRecord(value) {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
-    return;
-  return value;
-}
-function namesAt(record, key) {
-  const value = record?.[key];
-  if (!Array.isArray(value))
-    return [];
-  return value.filter((entry) => typeof entry === "string" && entry.trim() !== "");
-}
-function harnessBlockKeys(harness) {
-  const canonical = canonicalHarnessName(harness);
-  const legacy = Object.entries(OMO_CONFIG_LEGACY_HARNESS_ALIASES).filter(([, target]) => target === canonical).map(([name]) => harnessBlockKey(name));
-  return [harnessBlockKey(canonical), ...legacy];
-}
-function scopesOf(config, harness) {
-  if (harness === undefined)
-    return [config];
-  return [config, ...harnessBlockKeys(harness).map((key) => toRecord(config[key]))];
-}
-function collectExcludedModels(options) {
-  return collectUnionedList("exclude_models", options);
-}
-function collectUnionedList(key, options) {
-  const names = new Set;
-  for (const layer of options.layers) {
-    const config = toRecord(layer.config);
-    if (config === undefined)
-      continue;
-    const profile = options.profile === undefined ? undefined : toRecord(toRecord(config["profiles"])?.[options.profile]);
-    const scopes = [
-      ...scopesOf(config, options.harness),
-      ...profile === undefined ? [] : scopesOf(profile, options.harness)
-    ];
-    for (const scope of scopes) {
-      for (const name of namesAt(scope, key))
-        names.add(name.trim());
-    }
-  }
-  return [...names];
-}
+// ../../omo-config-core/src/loader/agent-dir-only.ts
+import { join as join5, resolve } from "node:path";
 
 // ../../../node_modules/.bun/jsonc-parser@3.3.1/node_modules/jsonc-parser/lib/esm/impl/scanner.js
 function createScanner(text, ignoreTrivia = false) {
@@ -17689,6 +17652,138 @@ function printParseErrorCode(code) {
   return "<unknown ParseErrorCode>";
 }
 
+// ../../omo-config-core/src/internal/jsonc-parse.ts
+function stripBom(content) {
+  return content.charCodeAt(0) === 65279 ? content.slice(1) : content;
+}
+function parseJsoncSafe(content) {
+  const errors = [];
+  const data = parse4(stripBom(content), errors, {
+    allowTrailingComma: true,
+    disallowComments: false
+  });
+  return {
+    data: errors.length > 0 ? null : data,
+    errors: errors.map((e) => ({
+      message: printParseErrorCode(e.error),
+      offset: e.offset,
+      length: e.length
+    }))
+  };
+}
+
+// ../../omo-config-core/src/loader/types.ts
+import { existsSync as existsSync3, lstatSync, readFileSync as readFileSync4, realpathSync } from "node:fs";
+var MERGED_OMO_CONFIG_PATH = "(merged omo config)";
+var DEFAULT_READ_FILE_SYSTEM = {
+  existsSync: existsSync3,
+  lstatSync,
+  readFileSync: readFileSync4,
+  realpathSync
+};
+
+// ../../omo-config-core/src/loader/agent-dir-only.ts
+var AGENT_DIR_ENV_NAMES = ["OMO_CODING_AGENT_DIR", "SENPI_CODING_AGENT_DIR", "PI_CODING_AGENT_DIR"];
+var AGENT_DIR_ONLY_ENV_NAMES = [
+  "OMO_CONTEXT_FILES_AGENT_DIR_ONLY",
+  "SENPI_CONTEXT_FILES_AGENT_DIR_ONLY",
+  "PI_CONTEXT_FILES_AGENT_DIR_ONLY"
+];
+function envFlag(value) {
+  switch (value?.trim().toLowerCase()) {
+    case "1":
+    case "true":
+    case "yes":
+    case "on":
+      return true;
+    case "0":
+    case "false":
+    case "no":
+    case "off":
+      return false;
+    default:
+      return;
+  }
+}
+function explicitAgentDir(env = process.env) {
+  for (const name of AGENT_DIR_ENV_NAMES) {
+    const configured = env[name]?.trim();
+    if (configured)
+      return resolve(configured);
+  }
+  return;
+}
+function resolveAgentDirOnly(options) {
+  const env = options.env ?? process.env;
+  for (const name of AGENT_DIR_ONLY_ENV_NAMES) {
+    const flag = envFlag(env[name]);
+    if (flag !== undefined)
+      return flag;
+  }
+  const agentDir = options.agentDir ?? explicitAgentDir(env);
+  if (agentDir === undefined)
+    return false;
+  const fileSystem = options.fileSystem ?? DEFAULT_READ_FILE_SYSTEM;
+  const file = [join5(agentDir, "settings.jsonc"), join5(agentDir, "settings.json")].find((path) => fileSystem.existsSync(path));
+  if (file === undefined)
+    return false;
+  let raw;
+  try {
+    raw = fileSystem.readFileSync(file, "utf-8");
+  } catch {
+    return false;
+  }
+  const parsed = parseJsoncSafe(raw).data;
+  if (typeof parsed !== "object" || parsed === null)
+    return false;
+  const contextFiles = Reflect.get(parsed, "contextFiles");
+  return typeof contextFiles === "object" && contextFiles !== null && Reflect.get(contextFiles, "agentDirOnly") === true;
+}
+
+// ../../omo-config-core/src/loader/disabled-skills.ts
+function toRecord(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value))
+    return;
+  return value;
+}
+function namesAt(record, key) {
+  const value = record?.[key];
+  if (!Array.isArray(value))
+    return [];
+  return value.filter((entry) => typeof entry === "string" && entry.trim() !== "");
+}
+function harnessBlockKeys(harness) {
+  const canonical = canonicalHarnessName(harness);
+  const legacy = Object.entries(OMO_CONFIG_LEGACY_HARNESS_ALIASES).filter(([, target]) => target === canonical).map(([name]) => harnessBlockKey(name));
+  return [harnessBlockKey(canonical), ...legacy];
+}
+function scopesOf(config, harness) {
+  if (harness === undefined)
+    return [config];
+  return [config, ...harnessBlockKeys(harness).map((key) => toRecord(config[key]))];
+}
+function collectExcludedModels(options) {
+  return collectUnionedList("exclude_models", options);
+}
+function collectUnionedList(key, options) {
+  const names = new Set;
+  for (const layer of options.layers) {
+    const config = toRecord(layer.config);
+    if (config === undefined)
+      continue;
+    const profile = options.profile === undefined ? undefined : toRecord(toRecord(config["profiles"])?.[options.profile]);
+    const scopes = [
+      ...scopesOf(config, options.harness),
+      ...profile === undefined ? [] : scopesOf(profile, options.harness)
+    ];
+    for (const scope of scopes) {
+      for (const name of namesAt(scope, key))
+        names.add(name.trim());
+    }
+  }
+  return [...names];
+}
+
 // ../../omo-config-core/src/loader/layer-validation.ts
 import { createHash as createHash2 } from "node:crypto";
 
@@ -18003,7 +18098,7 @@ function validateConfigLayer(path, data) {
 
 // ../../omo-config-core/src/loader/paths.ts
 import { userInfo } from "node:os";
-import { dirname as dirname4, join as join5, posix as posix2, resolve } from "node:path";
+import { dirname as dirname4, join as join6, posix as posix2, resolve as resolve2 } from "node:path";
 
 // ../../omo-config-core/src/internal/posix-path.ts
 function toPosixPath(path) {
@@ -18015,17 +18110,20 @@ var MAX_PROJECT_CONFIG_DIRECTORY_DEPTH = 256;
 var ACCOUNT_HOME_DIR = userInfo().homedir;
 function resolveHomeDir(env = process.env) {
   const homeDir = env.HOME ?? env.USERPROFILE ?? process.cwd();
-  return homeDir.startsWith("/") ? posix2.resolve(homeDir) : toPosixPath(resolve(homeDir));
+  return homeDir.startsWith("/") ? posix2.resolve(homeDir) : toPosixPath(resolve2(homeDir));
 }
 function resolveUserOmoConfigDirectory(env = process.env) {
-  return join5(resolveHomeDir(env), ".omo");
+  const agentDir = explicitAgentDir(env);
+  if (agentDir !== undefined && resolveAgentDirOnly({ env, agentDir }))
+    return agentDir;
+  return join6(resolveHomeDir(env), ".omo");
 }
 function detectUserOmoJsonPath(env, fileSystem) {
   const configDir = resolveUserOmoConfigDirectory(env);
-  const jsoncPath = join5(configDir, "omo.jsonc");
+  const jsoncPath = join6(configDir, "omo.jsonc");
   if (fileSystem.existsSync(jsoncPath))
     return jsoncPath;
-  const jsonPath = join5(configDir, "omo.json");
+  const jsonPath = join6(configDir, "omo.json");
   return fileSystem.existsSync(jsonPath) ? jsonPath : jsoncPath;
 }
 function isSymlinkedProjectPath(path, fileSystem) {
@@ -18043,13 +18141,13 @@ function isLoadableProjectConfigFile(path, fileSystem) {
   return fileSystem.existsSync(path) && !isSymlinkedProjectPath(path, fileSystem);
 }
 function detectOmoJsonPath(dir, fileSystem) {
-  const omoDir = join5(dir, ".omo");
+  const omoDir = join6(dir, ".omo");
   if (isSymlinkedProjectPath(omoDir, fileSystem))
     return null;
-  const jsoncPath = join5(omoDir, "omo.jsonc");
+  const jsoncPath = join6(omoDir, "omo.jsonc");
   if (isLoadableProjectConfigFile(jsoncPath, fileSystem))
     return jsoncPath;
-  const jsonPath = join5(omoDir, "omo.json");
+  const jsonPath = join6(omoDir, "omo.json");
   return isLoadableProjectConfigFile(jsonPath, fileSystem) ? jsonPath : null;
 }
 function realpathOrSelf(path, fileSystem) {
@@ -18062,8 +18160,8 @@ function realpathOrSelf(path, fileSystem) {
   }
 }
 function findProjectConfigPathsFarthestFirst(cwd, homeDir, fileSystem, accountHomeDir = homeDir) {
-  const startDir = resolve(cwd);
-  const boundaryDirs = [...new Set([resolve(homeDir), resolve(accountHomeDir)])];
+  const startDir = resolve2(cwd);
+  const boundaryDirs = [...new Set([resolve2(homeDir), resolve2(accountHomeDir)])];
   const realBoundaryDirs = new Set(boundaryDirs.map((path) => realpathOrSelf(path, fileSystem)));
   const nearestFirst = [];
   let currentDir = startDir;
@@ -18158,7 +18256,7 @@ function resolveOmoConfigView(options) {
 }
 
 // ../../omo-config-core/src/loader/loader.ts
-function parseJsoncSafe(content) {
+function parseJsoncSafe2(content) {
   const errors = [];
   const data = parse4(content.charCodeAt(0) === 65279 ? content.slice(1) : content, errors, {
     allowTrailingComma: true,
@@ -18203,7 +18301,7 @@ function readConfigSource(path, scope, fileSystem) {
       source: { exists: true, loaded: false, path, scope }
     };
   }
-  const parsed = parseJsoncSafe(content);
+  const parsed = parseJsoncSafe2(content);
   if (parsed.errors.length > 0) {
     return {
       diagnostics: [

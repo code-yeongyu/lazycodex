@@ -23,6 +23,9 @@ var init_telemetry_delivery_error = __esm(() => {
       this.status = status;
       this.permanent = status !== undefined && PERMANENT_STATUSES.has(status);
     }
+    static isPermanent(error) {
+      return error instanceof Error && error.name === "TelemetryDeliveryError" && Reflect.get(error, "permanent") === true;
+    }
   };
 });
 
@@ -15962,6 +15965,11 @@ var OmoKeywordDetectorSettingsSchema = object({
   disabled_keywords: array(KeywordTypeSchema).optional()
 });
 
+// ../../../../omo-config-core/src/schema/github-cli-reminder.ts
+var OmoGithubCliReminderSettingsSchema = object({
+  enabled: boolean2().optional()
+}).strict();
+
 // ../../../../omo-config-core/src/schema/harness.ts
 var HARNESS_IDS = ["codex", "opencode", "omo"];
 var OMO_CONFIG_HARNESS_IDS = ["opencode", "native", "codex"];
@@ -16605,6 +16613,7 @@ var OmoTypedHarnessConfigSchema = object({
   disabled_skills: OmoDisabledSkillsSchema.optional(),
   enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
+  github_cli_reminder: OmoGithubCliReminderSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional()
 }).strict();
 var OmoConfigProfileSchema = object({
@@ -16629,6 +16638,7 @@ var OmoConfigProfileSchema = object({
   disabled_skills: OmoDisabledSkillsSchema.optional(),
   enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
+  github_cli_reminder: OmoGithubCliReminderSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional(),
   "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
   "[native]": OmoTypedHarnessConfigSchema.optional(),
@@ -16658,6 +16668,7 @@ var OmoConfigSchema = object({
   disabled_skills: OmoDisabledSkillsSchema.optional(),
   enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
+  github_cli_reminder: OmoGithubCliReminderSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional(),
   "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
   "[native]": OmoTypedHarnessConfigSchema.optional(),
@@ -16690,6 +16701,7 @@ var OmoConfigLayerSchema = object({
   disabled_skills: OmoDisabledSkillsSchema.optional(),
   enabled_skills: OmoEnabledSkillsSchema.optional(),
   keyword_detector: OmoKeywordDetectorSettingsSchema.optional(),
+  github_cli_reminder: OmoGithubCliReminderSettingsSchema.optional(),
   exclude_models: OmoExcludedModelsSchema.optional(),
   "[opencode]": OmoOpenCodeHarnessConfigSchema.optional(),
   "[native]": OmoTypedHarnessConfigSchema.optional(),

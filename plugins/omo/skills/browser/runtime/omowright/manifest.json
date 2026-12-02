@@ -1,10 +1,9 @@
 {
-  "version": "0.3.13",
-  "sourceDigest": "7b31fa7f365a5e103dd8afa8075923c10e6a5ce355e1c01cbbce3f44a508ef2c",
+  "version": "0.3.14",
+  "sourceDigest": "8107864620161586abf55e99a479e9374a326ac1cf05bace26da1b13add8a554",
   "files": {
-    "index.js": "0cd5166e0ef12aca0b98ec8928d43ecadc7400d3a54af658f42cd2ea385564db",
+    "index.js": "4222c8e959ac2c08c82cb0d1448ec29e51f7e004ffbf627c51cfd5fe7122f37e",
     "page-bundle.js": "89e5e3e372d312822bbca8df3d6adabcbc0636cbdddda548821845b0e6976151",
     "LICENSE": "b083425948376611de9b92b0aeb7377e604505756ea427e541a34d9b030d4dc1"
-  },
-  "stagedAtUtc": "2026-11-30T14:14:54.907Z"
+  }
 }

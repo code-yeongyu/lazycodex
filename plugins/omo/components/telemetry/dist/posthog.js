@@ -18428,8 +18428,32 @@ function loadOmoConfig(options = {}) {
   };
 }
 
+// ../../../../omo-config-core/src/loader/telemetry-switch.ts
+import { userInfo as userInfo2 } from "node:os";
+import { join as join7 } from "node:path";
+function isTelemetrySwitchedOffInUserConfig(env = process.env, fileSystem = DEFAULT_READ_FILE_SYSTEM) {
+  try {
+    const directory = join7(env.HOME ?? env.USERPROFILE ?? userInfo2().homedir, ".omo");
+    const jsoncPath = join7(directory, "omo.jsonc");
+    const path = fileSystem.existsSync(jsoncPath) ? jsoncPath : join7(directory, "omo.json");
+    if (!fileSystem.existsSync(path))
+      return false;
+    const { data } = parseJsoncSafe(fileSystem.readFileSync(path, "utf-8"));
+    if (data === null || typeof data !== "object" || Array.isArray(data))
+      return false;
+    const telemetry = data["telemetry"];
+    if (telemetry === null || typeof telemetry !== "object" || Array.isArray(telemetry))
+      return false;
+    return telemetry["enabled"] === false;
+  } catch {
+    return false;
+  }
+}
+
 // ../../shared/src/config-loader.ts
 function isCodexTelemetryConfigEnabled(env = process.env) {
+  if (isTelemetrySwitchedOffInUserConfig(env))
+    return false;
   try {
     return isOmoTelemetryEnabled(loadOmoConfig({ env, harness: "codex" }).config);
   } catch {

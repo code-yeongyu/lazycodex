@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.99",
+    version: "5.1.100",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -340,7 +340,7 @@ var init_package = __esm(() => {
       knip: "6.43.0",
       "libsodium-wrappers": "^0.8.4",
       "node-pty": "^1.1.0",
-      omowright: "^0.3.15",
+      omowright: "^0.3.20",
       "oxc-parser": "0.148.0",
       oxlint: "1.89.0",
       picocolors: "^1.1.1",
@@ -350,18 +350,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.99",
-      "oh-my-opencode-darwin-x64": "5.1.99",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.99",
-      "oh-my-opencode-linux-arm64": "5.1.99",
-      "oh-my-opencode-linux-arm64-musl": "5.1.99",
-      "oh-my-opencode-linux-x64": "5.1.99",
-      "oh-my-opencode-linux-x64-baseline": "5.1.99",
-      "oh-my-opencode-linux-x64-musl": "5.1.99",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.99",
-      "oh-my-opencode-windows-arm64": "5.1.99",
-      "oh-my-opencode-windows-x64": "5.1.99",
-      "oh-my-opencode-windows-x64-baseline": "5.1.99"
+      "oh-my-opencode-darwin-arm64": "5.1.100",
+      "oh-my-opencode-darwin-x64": "5.1.100",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.100",
+      "oh-my-opencode-linux-arm64": "5.1.100",
+      "oh-my-opencode-linux-arm64-musl": "5.1.100",
+      "oh-my-opencode-linux-x64": "5.1.100",
+      "oh-my-opencode-linux-x64-baseline": "5.1.100",
+      "oh-my-opencode-linux-x64-musl": "5.1.100",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.100",
+      "oh-my-opencode-windows-arm64": "5.1.100",
+      "oh-my-opencode-windows-x64": "5.1.100",
+      "oh-my-opencode-windows-x64-baseline": "5.1.100"
     },
     overrides: {
       hono: "^4.13.8",
@@ -8927,6 +8927,40 @@ var init_bundled_snapshot = __esm(() => {
   init_supplemental_entries();
 });
 
+// packages/model-core/src/model-capabilities/registry-model-source.ts
+function applyRegistryModelFacts(capabilities, facts) {
+  if (facts === undefined)
+    return capabilities;
+  const { diagnostics } = capabilities;
+  const next = { ...capabilities, diagnostics: { ...diagnostics } };
+  let applied = false;
+  if (facts.contextWindow !== undefined) {
+    next.contextWindow = facts.contextWindow;
+    next.diagnostics.contextWindow = { source: "registry" };
+    applied = true;
+  }
+  if (facts.maxOutputTokens !== undefined) {
+    next.maxOutputTokens = facts.maxOutputTokens;
+    next.diagnostics.maxOutputTokens = { source: "registry" };
+    applied = true;
+  }
+  if (facts.reasoning !== undefined) {
+    next.reasoning = facts.reasoning;
+    next.supportsThinking = facts.reasoning;
+    next.diagnostics.reasoning = { source: "registry" };
+    next.diagnostics.supportsThinking = { source: "registry" };
+    applied = true;
+  }
+  if (facts.thinkingLevels !== undefined) {
+    next.variants = facts.thinkingLevels.length > 0 ? [...facts.thinkingLevels] : undefined;
+    next.diagnostics.variants = { source: "registry" };
+    applied = true;
+  }
+  if (applied)
+    next.diagnostics.resolutionMode = "registry-backed";
+  return next;
+}
+
 // packages/model-core/src/model-capabilities/runtime-model-readers.ts
 function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -9167,11 +9201,12 @@ function getModelCapabilities(input) {
   const supportsThinkingSource = override?.supportsThinking !== undefined ? "override" : runtimeThinking !== undefined ? "runtime" : snapshotEntry?.reasoning !== undefined ? snapshotSource : heuristicFamily?.supportsThinking !== undefined ? "heuristic" : "none";
   const supportsTemperatureSource = runtimeTemperature !== undefined ? "runtime" : override?.supportsTemperature !== undefined ? "override" : snapshotEntry?.temperature !== undefined ? snapshotSource : "none";
   const supportsTopPSource = runtimeTopP !== undefined ? "runtime" : override?.supportsTopP !== undefined ? "override" : "none";
+  const contextWindowSource = snapshotEntry?.limit?.context !== undefined ? snapshotSource : "none";
   const maxOutputTokensSource = runtimeMaxOutputTokens !== undefined ? "runtime" : snapshotEntry?.limit?.output !== undefined ? snapshotSource : "none";
   const toolCallSource = runtimeToolCall !== undefined ? "runtime" : snapshotEntry?.toolCall !== undefined ? snapshotSource : "none";
   const modalitiesSource = runtimeModalities !== undefined ? "runtime" : snapshotEntry?.modalities !== undefined ? snapshotSource : "none";
   const resolutionMode = canonicalization.source === "canonical" ? snapshotSource !== "none" ? "snapshot-backed" : familySource === "heuristic" || variantsSource === "heuristic" || reasoningEffortsSource === "heuristic" ? "heuristic-backed" : "unknown" : "alias-backed";
-  return {
+  return applyRegistryModelFacts({
     requestedModelID: canonicalization.requestedModelID,
     canonicalModelID: canonicalization.canonicalModelID,
     family: snapshotEntry?.family ?? heuristicFamily?.family,
@@ -9181,6 +9216,7 @@ function getModelCapabilities(input) {
     supportsThinking: override?.supportsThinking ?? runtimeThinking ?? snapshotEntry?.reasoning ?? heuristicFamily?.supportsThinking,
     supportsTemperature: runtimeTemperature ?? override?.supportsTemperature ?? snapshotEntry?.temperature,
     supportsTopP: runtimeTopP ?? override?.supportsTopP,
+    contextWindow: snapshotEntry?.limit?.context,
     maxOutputTokens: runtimeMaxOutputTokens ?? snapshotEntry?.limit?.output,
     toolCall: runtimeToolCall ?? snapshotEntry?.toolCall,
     modalities: runtimeModalities ?? snapshotEntry?.modalities,
@@ -9198,11 +9234,12 @@ function getModelCapabilities(input) {
       supportsThinking: { source: supportsThinkingSource },
       supportsTemperature: { source: supportsTemperatureSource },
       supportsTopP: { source: supportsTopPSource },
+      contextWindow: { source: contextWindowSource },
       maxOutputTokens: { source: maxOutputTokensSource },
       toolCall: { source: toolCallSource },
       modalities: { source: modalitiesSource }
     }
-  };
+  }, input.registryModel);
 }
 var MODEL_ID_OVERRIDES, GITHUB_COPILOT_GPT_MODEL, GITHUB_COPILOT_GPT_OVERRIDE;
 var init_get_model_capabilities = __esm(() => {
@@ -66088,9 +66125,6 @@ var init_stale_session_sweep2 = () => {};
 // packages/omo-opencode/src/shared/tmux/tmux-utils/stale-attach-pane-sweep.ts
 var init_stale_attach_pane_sweep = () => {};
 
-// packages/omo-opencode/src/shared/tmux/tmux-utils/pane-command.ts
-var init_pane_command2 = () => {};
-
 // packages/omo-opencode/src/shared/tmux/tmux-utils/layout.ts
 var init_layout2 = () => {};
 
@@ -66108,7 +66142,6 @@ var init_tmux_utils2 = __esm(() => {
   init_session_kill2();
   init_stale_session_sweep2();
   init_stale_attach_pane_sweep();
-  init_pane_command2();
   init_layout2();
 });
 
@@ -91131,7 +91164,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.99",
+    version: "5.1.100",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -91364,6 +91397,23 @@ var init_agent_home = __esm(() => {
 // packages/omo-senpi/src/components/agent-home/resolve-agent-home.ts
 var init_resolve_agent_home = __esm(() => {
   init_agent_home();
+});
+
+// packages/memory-core/src/personas/manifest.ts
+var PERSONA_ASSET_FILENAMES, PERSONA_ASSET_FILES;
+var init_manifest = __esm(() => {
+  PERSONA_ASSET_FILENAMES = {
+    reflection: "reflection-persona.md",
+    dream: "dream-persona.md",
+    facts: "facts-persona.md",
+    kibitzer: "kibitzer-persona.md"
+  };
+  PERSONA_ASSET_FILES = [
+    PERSONA_ASSET_FILENAMES.reflection,
+    PERSONA_ASSET_FILENAMES.dream,
+    PERSONA_ASSET_FILENAMES.facts,
+    PERSONA_ASSET_FILENAMES.kibitzer
+  ];
 });
 
 // node_modules/.bun/sisteransi@1.0.5/node_modules/sisteransi/src/index.js
@@ -93893,6 +93943,3890 @@ var require_proper_lockfile = __commonJS(function(exports, module) {
   module.exports.checkSync = checkSync;
 });
 
+// packages/memory-core/src/sync/canonical-json-types.ts
+var CanonicalJsonError;
+var init_canonical_json_types = __esm(() => {
+  CanonicalJsonError = class CanonicalJsonError extends Error {
+    violation;
+    name = "CanonicalJsonError";
+    constructor(violation, message) {
+      super(message);
+      this.violation = violation;
+    }
+  };
+});
+
+// packages/memory-core/src/sync/canonical-json-serialize.ts
+import { Buffer as Buffer2 } from "node:buffer";
+function escapeCanonicalString(value) {
+  let out = '"';
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (char === '"')
+      out += "\\\"";
+    else if (char === "\\")
+      out += "\\\\";
+    else if (char === "\b")
+      out += "\\b";
+    else if (char === "\t")
+      out += "\\t";
+    else if (char === `
+`)
+      out += "\\n";
+    else if (char === "\f")
+      out += "\\f";
+    else if (char === "\r")
+      out += "\\r";
+    else if (code < 32)
+      out += "\\u" + code.toString(16).padStart(4, "0");
+    else if (code >= 55296 && code <= 57343)
+      throw new CanonicalJsonError("encoding", "lone surrogate in string");
+    else
+      out += char;
+  }
+  return out + '"';
+}
+function compareUtf16(left, right) {
+  const a = Buffer2.from(left, "utf16le").swap16();
+  const b = Buffer2.from(right, "utf16le").swap16();
+  return Buffer2.compare(a, b);
+}
+function serializeValue(value, out, depth = 0) {
+  if (typeof value === "object" && value !== null && depth >= MAX_SERIALIZE_DEPTH) {
+    throw new CanonicalJsonError("json", `nesting deeper than ${MAX_SERIALIZE_DEPTH}`);
+  }
+  if (value === null)
+    out.push("null");
+  else if (typeof value === "boolean")
+    out.push(value ? "true" : "false");
+  else if (typeof value === "number")
+    out.push(JSON.stringify(value));
+  else if (typeof value === "string")
+    out.push(escapeCanonicalString(value));
+  else if (Array.isArray(value)) {
+    out.push("[");
+    value.forEach((element, index) => {
+      if (index > 0)
+        out.push(",");
+      serializeValue(element, out, depth + 1);
+    });
+    out.push("]");
+  } else {
+    out.push("{");
+    Object.keys(value).sort(compareUtf16).forEach((key, index) => {
+      if (index > 0)
+        out.push(",");
+      out.push(escapeCanonicalString(key), ":");
+      serializeValue(value[key], out, depth + 1);
+    });
+    out.push("}");
+  }
+}
+function canonicalizeJson(value) {
+  const out = [];
+  serializeValue(value, out);
+  return new TextEncoder().encode(out.join(""));
+}
+var MAX_SERIALIZE_DEPTH = 64;
+var init_canonical_json_serialize = __esm(() => {
+  init_canonical_json_types();
+});
+
+// packages/memory-core/src/sync/canonical-json.ts
+import { Buffer as Buffer3 } from "node:buffer";
+
+class Parser {
+  text;
+  position = 0;
+  depth = 0;
+  constructor(text) {
+    this.text = text;
+  }
+  parseDocument() {
+    const value = this.parseValue();
+    this.skipInsignificant();
+    if (this.position !== this.text.length)
+      throw this.fail("json", "trailing data after the JSON document");
+    return value;
+  }
+  parseValue() {
+    this.skipInsignificant();
+    const char = this.text[this.position];
+    if (char === "{" || char === "[") {
+      if (this.depth >= MAX_CANONICAL_DEPTH)
+        throw this.fail("json", `nesting deeper than ${MAX_CANONICAL_DEPTH}`);
+      this.depth++;
+      const value = char === "{" ? this.parseObject() : this.parseArray();
+      this.depth--;
+      return value;
+    }
+    if (char === '"')
+      return this.parseString().value;
+    if (char === "-" || char >= "0" && char <= "9")
+      return this.parseNumber();
+    for (const [word, literal] of [
+      ["null", null],
+      ["true", true],
+      ["false", false]
+    ]) {
+      if (this.text.startsWith(word, this.position)) {
+        this.position += word.length;
+        return literal;
+      }
+    }
+    throw this.fail("json", "unexpected token");
+  }
+  parseObject() {
+    this.position++;
+    const object = {};
+    const keys = [];
+    const seen = new Set;
+    this.skipInsignificant();
+    if (this.text[this.position] === "}") {
+      this.position++;
+      return object;
+    }
+    for (;; ) {
+      this.skipInsignificant();
+      if (this.text[this.position] !== '"')
+        throw this.fail("json", "object keys must be strings");
+      const key = this.parseString();
+      if (seen.has(key.value))
+        throw this.fail("duplicate-key", `duplicate property name ${JSON.stringify(key.value)}`);
+      seen.add(key.value);
+      keys.push(key.value);
+      this.skipInsignificant();
+      if (this.text[this.position] !== ":")
+        throw this.fail("json", "expected ':' after object key");
+      this.position++;
+      Object.defineProperty(object, key.value, {
+        value: this.parseValue(),
+        enumerable: true,
+        writable: true,
+        configurable: true
+      });
+      this.skipInsignificant();
+      const next = this.text[this.position];
+      if (next === ",") {
+        this.position++;
+        continue;
+      }
+      if (next === "}") {
+        this.position++;
+        break;
+      }
+      throw this.fail("json", "expected ',' or '}' in object");
+    }
+    for (let i = 1;i < keys.length; i++) {
+      if (compareUtf16(keys[i - 1], keys[i]) >= 0) {
+        throw this.fail("order", `object properties out of order: ${JSON.stringify(keys[i - 1])} precedes ${JSON.stringify(keys[i])}`);
+      }
+    }
+    return object;
+  }
+  parseArray() {
+    this.position++;
+    const array = [];
+    this.skipInsignificant();
+    if (this.text[this.position] === "]") {
+      this.position++;
+      return array;
+    }
+    for (;; ) {
+      array.push(this.parseValue());
+      this.skipInsignificant();
+      const next = this.text[this.position];
+      if (next === ",") {
+        this.position++;
+        continue;
+      }
+      if (next === "]") {
+        this.position++;
+        break;
+      }
+      throw this.fail("json", "expected ',' or ']' in array");
+    }
+    return array;
+  }
+  parseString() {
+    const start = this.position;
+    this.position++;
+    let value = "";
+    for (;; ) {
+      if (this.position >= this.text.length)
+        throw this.fail("json", "unterminated string");
+      const char = this.text[this.position];
+      if (char === '"') {
+        this.position++;
+        const raw = this.text.slice(start, this.position);
+        if (escapeCanonicalString(value) !== raw) {
+          throw this.fail("escape", `string is not minimally escaped: ${raw}`);
+        }
+        return { value, raw };
+      }
+      if (char === "\\") {
+        const escape = this.text[this.position + 1];
+        const simple = {
+          '"': '"',
+          "\\": "\\",
+          "/": "/",
+          b: "\b",
+          f: "\f",
+          n: `
+`,
+          r: "\r",
+          t: "\t"
+        };
+        if (escape in simple) {
+          value += simple[escape];
+          this.position += 2;
+          continue;
+        }
+        if (escape === "u") {
+          const hex = this.text.slice(this.position + 2, this.position + 6);
+          if (!/^[0-9a-fA-F]{4}$/.test(hex))
+            throw this.fail("json", "invalid \\u escape");
+          value += String.fromCharCode(parseInt(hex, 16));
+          this.position += 6;
+          continue;
+        }
+        throw this.fail("json", "invalid escape sequence");
+      }
+      const code = char.codePointAt(0) ?? 0;
+      if (code < 32)
+        throw this.fail("json", "unescaped control character in string");
+      value += char;
+      this.position++;
+    }
+  }
+  parseNumber() {
+    const match = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(this.text.slice(this.position));
+    if (!match)
+      throw this.fail("json", "invalid number");
+    const raw = match[0];
+    this.position += raw.length;
+    const value = Number(raw);
+    if (!Number.isFinite(value))
+      throw this.fail("number", `number is not finite: ${raw}`);
+    if (JSON.stringify(value) !== raw)
+      throw this.fail("number", `number is not in canonical form: ${raw}`);
+    return value;
+  }
+  skipInsignificant() {
+    while (this.position < this.text.length && /[\t\n\r ]/.test(this.text[this.position])) {
+      throw this.fail("whitespace", "insignificant whitespace between JSON tokens");
+    }
+  }
+  fail(violation, message) {
+    return new CanonicalJsonError(violation, `${message} (offset ${this.position})`);
+  }
+}
+function requireCanonicalJson(bytes) {
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new CanonicalJsonError("encoding", "canonical JSON must be valid UTF-8");
+  }
+  const parsed = new Parser(text).parseDocument();
+  const canonical = canonicalizeJson(parsed);
+  if (canonical.length !== bytes.length || !Buffer3.from(canonical).equals(Buffer3.from(bytes))) {
+    throw new CanonicalJsonError("json", "input is not byte-identical to its canonical form");
+  }
+  return parsed;
+}
+var MAX_CANONICAL_DEPTH = 64;
+var init_canonical_json = __esm(() => {
+  init_canonical_json_types();
+  init_canonical_json_serialize();
+  init_canonical_json_types();
+  init_canonical_json_serialize();
+});
+
+// packages/memory-core/src/sync/hpke-sealed-box.ts
+import { Buffer as Buffer4 } from "node:buffer";
+import { createDecipheriv, createHmac, createPrivateKey, createPublicKey, diffieHellman } from "node:crypto";
+function labeledExtract(suiteId, label, ikm, salt) {
+  const key = salt.length === 0 ? Buffer4.alloc(HKDF_HASH_LENGTH) : Buffer4.from(salt);
+  return createHmac("sha256", key).update(Buffer4.concat([Buffer4.from("HPKE-v1"), suiteId, Buffer4.from(label), Buffer4.from(ikm)])).digest();
+}
+function labeledExpand(suiteId, label, prk, info, length) {
+  if (length > HKDF_HASH_LENGTH)
+    throw new Error("hpke expand length exceeds one SHA-256 block");
+  const lengthBytes = Buffer4.alloc(2);
+  lengthBytes.writeUInt16BE(length);
+  const t0 = Buffer4.concat([
+    lengthBytes,
+    Buffer4.from("HPKE-v1"),
+    suiteId,
+    Buffer4.from(label),
+    Buffer4.from(info),
+    Buffer4.from([1])
+  ]);
+  return createHmac("sha256", prk).update(t0).digest().subarray(0, length);
+}
+function x25519PublicKeyFromRaw(raw) {
+  return createPublicKey({
+    key: { kty: "OKP", crv: "X25519", x: Buffer4.from(raw).toString("base64url") },
+    format: "jwk"
+  });
+}
+function openHpkeSealedBox(sealingPrivateRaw, sealingPublicRaw, wrap, info = Buffer4.alloc(0), aad = Buffer4.alloc(0)) {
+  if (wrap.length < SEALED_BOX_OVERHEAD)
+    throw new Error("sealed box is too short");
+  const enc = wrap.subarray(0, 32);
+  const ciphertext = wrap.subarray(32);
+  const privateKey = createPrivateKey({
+    key: {
+      kty: "OKP",
+      crv: "X25519",
+      d: Buffer4.from(sealingPrivateRaw).toString("base64url"),
+      x: Buffer4.from(sealingPublicRaw).toString("base64url")
+    },
+    format: "jwk"
+  });
+  let dh;
+  try {
+    dh = diffieHellman({ privateKey, publicKey: x25519PublicKeyFromRaw(enc) });
+  } catch {
+    throw new Error("sealed box does not open: wrong recipient or corrupted wrap");
+  }
+  if (dh.every((byte) => byte === 0))
+    throw new Error("sealed box does not open: wrong recipient or corrupted wrap");
+  const kem = Buffer4.concat([Buffer4.from("KEM"), KEM_ID]);
+  const suite = Buffer4.concat([Buffer4.from("HPKE"), KEM_ID, KDF_ID, AEAD_ID]);
+  const sharedSecret = labeledExpand(kem, "shared_secret", labeledExtract(kem, "eae_prk", dh, Buffer4.alloc(0)), Buffer4.concat([Buffer4.from(enc), Buffer4.from(sealingPublicRaw)]), 32);
+  const keyScheduleContext = Buffer4.concat([
+    Buffer4.from([0]),
+    labeledExtract(suite, "psk_id_hash", Buffer4.alloc(0), Buffer4.alloc(0)),
+    labeledExtract(suite, "info_hash", Buffer4.from(info), Buffer4.alloc(0))
+  ]);
+  const secret = labeledExtract(suite, "secret", Buffer4.alloc(0), sharedSecret);
+  const key = labeledExpand(suite, "key", secret, keyScheduleContext, 32);
+  const nonce = labeledExpand(suite, "base_nonce", secret, keyScheduleContext, 12);
+  const decipher = createDecipheriv("aes-256-gcm", key, nonce);
+  if (aad.length > 0)
+    decipher.setAAD(Buffer4.from(aad));
+  decipher.setAuthTag(ciphertext.subarray(ciphertext.length - 16));
+  try {
+    return Buffer4.concat([decipher.update(ciphertext.subarray(0, ciphertext.length - 16)), decipher.final()]);
+  } catch {
+    throw new Error("sealed box does not open: wrong recipient or corrupted wrap");
+  }
+}
+var SEALED_BOX_OVERHEAD = 48, HKDF_HASH_LENGTH = 32, KEM_ID, KDF_ID, AEAD_ID;
+var init_hpke_sealed_box = __esm(() => {
+  KEM_ID = Buffer4.from([0, 32]);
+  KDF_ID = Buffer4.from([0, 1]);
+  AEAD_ID = Buffer4.from([0, 2]);
+});
+
+// packages/memory-core/src/sync/keyring-port.ts
+import { Buffer as Buffer5 } from "node:buffer";
+import { createPrivateKey as createPrivateKey2, createPublicKey as createPublicKey2, generateKeyPairSync, sign as ed25519Sign } from "node:crypto";
+function domainSeparatedMessage(purpose, payload) {
+  return Buffer5.concat([Buffer5.from(SIGNING_DOMAIN_TAGS[purpose], "ascii"), Buffer5.from([0]), Buffer5.from(payload)]);
+}
+function parseCanonical(bytes, what) {
+  try {
+    return requireCanonicalJson(bytes);
+  } catch (error) {
+    if (!(error instanceof CanonicalJsonError))
+      throw error;
+    throw new DeviceKeyringSignError(CANONICAL_REASONS[error.violation], `sign: ${what} preimage is not RFC 8785 canonical JSON: ${error.message}`);
+  }
+}
+function validateSignRequest(request) {
+  if (typeof request !== "object" || request === null) {
+    throw new DeviceKeyringSignError("unknown-purpose", "sign: request must be a typed sign request");
+  }
+  if (request.purpose === "object-digest") {
+    if (!(request.digest instanceof Uint8Array) || request.digest.length !== 32) {
+      throw new DeviceKeyringSignError("digest-length", "sign: object-digest needs exactly 32 bytes (SHA-256 of the batch object)");
+    }
+    return request.digest;
+  }
+  if (request.purpose === "record") {
+    if (!(request.canonicalJson instanceof Uint8Array)) {
+      throw new DeviceKeyringSignError("record-json", "sign: record needs RFC 8785 canonical JSON bytes");
+    }
+    const parsed = parseCanonical(request.canonicalJson, "record");
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) || typeof parsed.t !== "string") {
+      throw new DeviceKeyringSignError("record-json", 'sign: record preimage needs a top-level "t" string');
+    }
+    const t = parsed.t;
+    if (!t.startsWith("omo-sync/v1/")) {
+      throw new DeviceKeyringSignError("record-prefix", 'sign: record "t" must start with "omo-sync/v1/"');
+    }
+    if (t === SIGNING_DOMAIN_TAGS["object-digest"] || t === SIGNING_DOMAIN_TAGS.snapshot) {
+      throw new DeviceKeyringSignError("record-prefix", `sign: record "t" must name a keyring record type, not another purpose's tag`);
+    }
+    return request.canonicalJson;
+  }
+  if (request.purpose === "snapshot") {
+    if (!(request.canonicalJson instanceof Uint8Array)) {
+      throw new DeviceKeyringSignError("record-json", "sign: snapshot needs RFC 8785 canonical JSON bytes");
+    }
+    const parsed = parseCanonical(request.canonicalJson, "snapshot");
+    const t = typeof parsed === "object" && parsed !== null ? parsed.t : undefined;
+    if (t !== SIGNING_DOMAIN_TAGS.snapshot) {
+      throw new DeviceKeyringSignError("snapshot-prefix", 'sign: snapshot preimage "t" must be exactly "omo-sync/v1/snapshot"');
+    }
+    return request.canonicalJson;
+  }
+  throw new DeviceKeyringSignError("unknown-purpose", `sign: unsupported purpose ${JSON.stringify(request.purpose ?? null)}`);
+}
+function generateDeviceKeyMaterial() {
+  const signing = generateKeyPairSync("ed25519");
+  const sealing = generateKeyPairSync("x25519");
+  const signingPublic = signing.publicKey.export({ format: "jwk" }).x;
+  const sealingPublic = sealing.publicKey.export({ format: "jwk" }).x;
+  if (!signingPublic || !sealingPublic)
+    throw new Error("device key generation produced invalid key material");
+  return {
+    signingPrivatePkcs8: signing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64url"),
+    sealingPrivatePkcs8: sealing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64url"),
+    publicKeys: { signing: signingPublic, sealing: sealingPublic }
+  };
+}
+function createDeviceKeyring(id, material) {
+  const signingPrivateKey = createPrivateKey2({
+    key: Buffer5.from(material.signingPrivatePkcs8, "base64url"),
+    format: "der",
+    type: "pkcs8"
+  });
+  const sealingPrivateKey = createPrivateKey2({
+    key: Buffer5.from(material.sealingPrivatePkcs8, "base64url"),
+    format: "der",
+    type: "pkcs8"
+  });
+  const signingPublic = createPublicKey2(signingPrivateKey).export({ format: "jwk" }).x;
+  const sealingPublic = createPublicKey2(sealingPrivateKey).export({ format: "jwk" }).x;
+  if (!signingPublic || !sealingPublic)
+    throw new Error("invalid device key material");
+  const sealingPrivateJwk = sealingPrivateKey.export({ format: "jwk" });
+  const sealingPrivateRaw = Buffer5.from(sealingPrivateJwk.d ?? "", "base64url");
+  const sealingPublicRaw = Buffer5.from(sealingPublic, "base64url");
+  if (sealingPrivateRaw.length !== 32 || sealingPublicRaw.length !== 32)
+    throw new Error("invalid device key material");
+  const publicKeys = { signing: signingPublic, sealing: sealingPublic };
+  return {
+    principal: () => ({ kind: "device", id }),
+    publicKeys: () => ({ ...publicKeys }),
+    sign: async (request) => {
+      const payload = validateSignRequest(request);
+      return ed25519Sign(null, domainSeparatedMessage(request.purpose, payload), signingPrivateKey);
+    },
+    unseal: async (wrap, binding) => openHpkeSealedBox(sealingPrivateRaw, sealingPublicRaw, wrap, WRAP_INFO, wrapAad(binding))
+  };
+}
+var DeviceKeyringSignError, SIGNING_DOMAIN_TAGS, CANONICAL_REASONS, WRAP_INFO, wrapAad = (binding) => {
+  if (!Number.isSafeInteger(binding.epoch) || binding.epoch < 0)
+    throw new Error("unseal: the wrap epoch must be a non-negative integer");
+  return canonicalizeJson({ account: binding.account, epoch: binding.epoch, id: binding.id });
+};
+var init_keyring_port = __esm(() => {
+  init_canonical_json();
+  init_hpke_sealed_box();
+  init_hpke_sealed_box();
+  DeviceKeyringSignError = class DeviceKeyringSignError extends Error {
+    reason;
+    name = "DeviceKeyringSignError";
+    constructor(reason, message) {
+      super(message);
+      this.reason = reason;
+    }
+  };
+  SIGNING_DOMAIN_TAGS = {
+    "object-digest": "omo-sync/v1/object-digest",
+    record: "omo-sync/v1/record",
+    snapshot: "omo-sync/v1/snapshot"
+  };
+  CANONICAL_REASONS = {
+    json: "record-json",
+    "duplicate-key": "record-canonical-duplicate-key",
+    number: "record-canonical-number",
+    order: "record-canonical-order",
+    escape: "record-canonical-escape",
+    whitespace: "record-canonical-whitespace",
+    encoding: "record-canonical-encoding"
+  };
+  WRAP_INFO = Buffer5.concat([Buffer5.from("omo-sync/v1/wrap", "ascii"), Buffer5.from([0])]);
+});
+
+// packages/utils/src/bun-ffi.ts
+async function loadBunFfi() {
+  return import("bun:ffi");
+}
+
+// packages/account-core/src/keychain-helper/process-state.ts
+function keychainProcessState() {
+  const holder = globalThis;
+  holder[KEY] ??= {
+    secretsQueue: Promise.resolve(),
+    interactionSwitch: undefined,
+    approvalCache: undefined,
+    entryCandidates: [],
+    helperAccess: undefined,
+    heldPromptLocks: new Set,
+    handOff: undefined
+  };
+  return holder[KEY];
+}
+var KEY;
+var init_process_state = __esm(() => {
+  KEY = Symbol.for("omo.keychain-helper.process.v1");
+});
+
+// packages/account-core/src/keychain-helper/secrets-gate.ts
+async function loadInteractionSwitch() {
+  const state = keychainProcessState();
+  if (state.interactionSwitch !== undefined)
+    return state.interactionSwitch;
+  if (process.platform !== "darwin")
+    return state.interactionSwitch = null;
+  try {
+    const { dlopen, FFIType } = await loadBunFfi();
+    const security = dlopen("/System/Library/Frameworks/Security.framework/Security", {
+      SecKeychainSetUserInteractionAllowed: { args: [FFIType.u8], returns: FFIType.i32 }
+    });
+    state.interactionSwitch = (allowed) => {
+      security.symbols.SecKeychainSetUserInteractionAllowed(allowed ? 1 : 0);
+    };
+  } catch {
+    state.interactionSwitch = null;
+  }
+  return state.interactionSwitch;
+}
+function gatedSecrets(run) {
+  const state = keychainProcessState();
+  const next = state.secretsQueue.then(run, run);
+  state.secretsQueue = next.then(() => {
+    return;
+  }, () => {
+    return;
+  });
+  return next;
+}
+function silentSecrets(run) {
+  return gatedSecrets(async () => {
+    const setInteraction = await loadInteractionSwitch();
+    if (setInteraction === null)
+      throw new Error("Keychain interaction cannot be switched off on this host.");
+    setInteraction(false);
+    try {
+      return await run();
+    } finally {
+      setInteraction(true);
+    }
+  });
+}
+var init_secrets_gate = __esm(() => {
+  init_process_state();
+});
+
+// packages/account-core/src/browser.ts
+import { execFile as execFile6 } from "node:child_process";
+async function openSignInBrowser(url, executeBrowser = execute, platform = process.platform, environment = process.env) {
+  const env = {};
+  for (const key of [
+    "PATH",
+    "Path",
+    "HOME",
+    "USERPROFILE",
+    "SystemRoot",
+    "WINDIR",
+    "DISPLAY",
+    "WAYLAND_DISPLAY",
+    "XDG_RUNTIME_DIR",
+    "DBUS_SESSION_BUS_ADDRESS"
+  ]) {
+    const value = environment[key];
+    if (value !== undefined)
+      env[key] = value;
+  }
+  if (platform === "darwin")
+    return executeBrowser("/usr/bin/open", [url], env);
+  if (platform === "win32")
+    return executeBrowser("rundll32.exe", ["url.dll,FileProtocolHandler", url], env);
+  if (platform === "linux" && (env.DISPLAY || env.WAYLAND_DISPLAY))
+    return executeBrowser("xdg-open", [url], env);
+  return false;
+}
+var execute = (file, args, env) => new Promise((resolve) => {
+  execFile6(file, [...args], { env, timeout: 1e4, windowsHide: true }, (error) => resolve(error === null));
+});
+var init_browser = () => {};
+
+// packages/account-core/src/accounts-gate.ts
+function serviceAccountsOpen() {
+  return SERVICE_ACCOUNTS_OPEN || globalThis[testOpenKey] === true;
+}
+function signInRoute(open = serviceAccountsOpen()) {
+  return open ? "cli" : "desktop";
+}
+function signInHint(when, route = signInRoute()) {
+  return SIGN_IN_HINTS[route][when];
+}
+var SERVICE_ACCOUNTS_OPEN = false, testOpenKey, SIGN_IN_HINTS;
+var init_accounts_gate = __esm(() => {
+  testOpenKey = Symbol.for("omo.test.serviceAccountsOpen");
+  SIGN_IN_HINTS = {
+    cli: { first: "Run omo login first.", again: "Sign in again with omo login." },
+    desktop: {
+      first: "Sign in from the OmO desktop app on this computer, or run omo login in a terminal on a computer without it.",
+      again: "Sign in again from the OmO desktop app on this computer, or run omo login in a terminal."
+    }
+  };
+});
+
+// packages/account-core/src/credential-owner.ts
+var identity, credentialOwnerSchema;
+var init_credential_owner = __esm(() => {
+  init_zod();
+  identity = string2().regex(/^[A-Za-z0-9_-]{1,128}$/);
+  credentialOwnerSchema = object({
+    accountId: identity,
+    deviceId: identity,
+    familyId: identity,
+    generation: number2().int().positive().safe(),
+    ownerHandle: string2().regex(/^[\x21-\x7e]{1,4096}$/)
+  });
+});
+
+// packages/account-core/src/terminal-text.ts
+import { stripVTControlCharacters as stripVTControlCharacters4 } from "node:util";
+function terminalText(value) {
+  return stripVTControlCharacters4(value).replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "");
+}
+var init_terminal_text = () => {};
+
+// packages/account-core/src/protocol.ts
+function refusalGuidance(code, status) {
+  switch (code) {
+    case "unauthorized":
+    case "reauth_required":
+    case "invalid_grant":
+    case "device_revoked":
+    case "expired_token":
+      return "sign_in_again";
+    case "rate_limited":
+    case "slow_down":
+      return "wait";
+    case "internal":
+    case "unavailable":
+      return "service_trouble";
+    case "invalid_request":
+    case "not_found":
+      return "update_omo";
+    case "account_deleted":
+      return "account_deleted";
+    case "machine_exists":
+      return "machine_exists";
+    case "entitlement_required":
+    case "forbidden":
+    case "access_denied":
+    case "authorization_pending":
+      return "account_refused";
+    case "client_upgrade_required":
+    case "writer_floor_mismatch":
+    case "service_upgrade_required":
+    case "refresh_recovery_expired":
+    case "unknown":
+      if (status === 401)
+        return "sign_in_again";
+      if (status === 429)
+        return "wait";
+      if (status >= 500)
+        return "service_trouble";
+      return "account_refused";
+  }
+}
+function refusalMessage(guidance) {
+  switch (guidance) {
+    case "sign_in_again":
+      return `Your OmO sign-in ended. ${signInHint("again")}`;
+    case "wait":
+      return "OmO accounts got too many requests from this computer. Wait a minute, then try again.";
+    case "service_trouble":
+      return "OmO accounts are having trouble right now. Try again in a few minutes.";
+    case "update_omo":
+      return "This version of omo can't complete that request. Update omo with omo update, then try again.";
+    case "account_deleted":
+      return "This OmO account was deleted. Sign in with another account to keep using OmO.";
+    case "account_refused":
+      return "OmO accounts refused this request for your account. Check your account and its devices, then try again.";
+    case "machine_exists":
+      return "This computer already has an OmO device. Use its existing sign-in, or remove or replace that device on the Devices page of your OmO account, then try again.";
+  }
+}
+function parseReply(schema, value) {
+  const result = schema.safeParse(value);
+  if (!result.success)
+    throw new SignInError("The service returned an invalid response.");
+  return result.data;
+}
+function serviceOrigin(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new SignInError("Invalid service URL.");
+  }
+  const loopback = url.protocol === "http:" && url.hostname === "127.0.0.1" && url.port !== "";
+  if (url.protocol !== "https:" && !loopback || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
+    throw new SignInError("Service URLs must be HTTPS origins, or http://127.0.0.1:<port> for local testing.");
+  }
+  return url.origin;
+}
+var SignInError, RequestFailure, platformSchema, nonempty, timestamp, tokenSchema, grantSchema, deviceTokenGrantSchema, credentialSchema, deviceCodeSchema, limitSchema, machineDeviceSchema, replaceMismatchSchema, deviceListSchema, currentDeviceListSchema, REFUSAL_CODES, isKnownRefusal = (code) => REFUSAL_CODES.includes(code), ApiRefusal, jsonRequest = (body) => ({
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(body)
+});
+var init_protocol = __esm(() => {
+  init_zod();
+  init_accounts_gate();
+  init_credential_owner();
+  init_terminal_text();
+  SignInError = class SignInError extends Error {
+    retryable;
+    name = "SignInError";
+    constructor(message, retryable = false) {
+      super(message);
+      this.retryable = retryable;
+    }
+  };
+  RequestFailure = class RequestFailure extends SignInError {
+    notSent;
+    responseStatus;
+    constructor(notSent, responseStatus) {
+      super("Unable to complete the service request. Check the connection and retry.", true);
+      this.notSent = notSent;
+      this.responseStatus = responseStatus;
+    }
+  };
+  platformSchema = _enum(["macos", "linux", "windows"]);
+  nonempty = string2().min(1);
+  timestamp = string2().datetime({ offset: true });
+  tokenSchema = object({
+    accessToken: nonempty,
+    accessTokenExpiresAt: timestamp,
+    refreshToken: nonempty
+  });
+  grantSchema = tokenSchema.extend({
+    device: object({ id: nonempty, name: nonempty }),
+    offlineGrant: nonempty.optional(),
+    owner: credentialOwnerSchema.optional(),
+    writerFloor: union([literal(1), literal(2)]).optional(),
+    freshAuthorizationProof: nonempty.optional()
+  });
+  deviceTokenGrantSchema = grantSchema.extend({ replacedDeviceId: nonempty.optional() });
+  credentialSchema = grantSchema.extend({
+    signingPrivateKey: nonempty,
+    sealingPrivateKey: nonempty,
+    refreshState: literal("uncertain").optional(),
+    credentialGeneration: nonempty.optional(),
+    accountId: nonempty.optional(),
+    refreshAttempt: unknown().optional()
+  });
+  deviceCodeSchema = object({
+    deviceCode: string2().regex(/^dc\.[A-Za-z0-9_-]{43}$/),
+    userCode: string2().regex(/^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/),
+    matchingCode: string2().regex(/^\d{3} \d{3}$/),
+    verificationUri: string2().transform(terminalText).pipe(string2().url()),
+    expiresAt: timestamp,
+    intervalSeconds: number2().int().min(1).max(60)
+  });
+  limitSchema = object({
+    reason: literal("device_limit"),
+    managementToken: nonempty,
+    used: number2().int().nonnegative(),
+    limit: number2().int().nonnegative()
+  });
+  machineDeviceSchema = object({ deviceId: nonempty.optional(), deviceName: nonempty.optional() });
+  replaceMismatchSchema = object({ reason: literal("replace_mismatch") });
+  deviceListSchema = object({
+    devices: array(object({ id: nonempty, name: nonempty, revokedAt: timestamp.nullable() }))
+  });
+  currentDeviceListSchema = object({
+    devices: array(object({ id: nonempty, current: boolean2(), revokedAt: timestamp.nullable() }))
+  });
+  REFUSAL_CODES = [
+    "unauthorized",
+    "account_deleted",
+    "reauth_required",
+    "invalid_grant",
+    "device_revoked",
+    "entitlement_required",
+    "authorization_pending",
+    "slow_down",
+    "access_denied",
+    "expired_token",
+    "rate_limited",
+    "internal",
+    "unavailable",
+    "forbidden",
+    "invalid_request",
+    "not_found",
+    "client_upgrade_required",
+    "writer_floor_mismatch",
+    "service_upgrade_required",
+    "refresh_recovery_expired",
+    "machine_exists"
+  ];
+  ApiRefusal = class ApiRefusal extends SignInError {
+    status;
+    code;
+    #detail;
+    #retryAfter;
+    #context;
+    constructor(code, status, detail, retryAfter = null, context = {}) {
+      const known = isKnownRefusal(code) ? code : "unknown";
+      super(refusalMessage(refusalGuidance(known, status)), status === 429 || status >= 500);
+      this.status = status;
+      this.code = known;
+      this.#detail = detail;
+      this.#retryAfter = retryAfter;
+      this.#context = context;
+    }
+    get detail() {
+      return this.#detail;
+    }
+    get machineDevice() {
+      return this.#context.machineDevice ?? {};
+    }
+    get replaceMismatch() {
+      return this.#context.replaceMismatch === true;
+    }
+    get wire() {
+      return this.#context.wire;
+    }
+    get retryAfter() {
+      return this.#retryAfter;
+    }
+    get resource() {
+      return this.#context.resource;
+    }
+    retryDelay(now, fallback) {
+      const raw = this.#retryAfter;
+      const delay = raw === null ? Number.NaN : /^\d+$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw) - now;
+      return Math.min(60000, Math.max(fallback, Number.isFinite(delay) ? delay : fallback));
+    }
+  };
+});
+
+// packages/account-core/src/device-name.ts
+import { execFileSync as execFileSync4 } from "node:child_process";
+import { hostname } from "node:os";
+function machineHost() {
+  if (process.platform !== "darwin")
+    return hostname();
+  try {
+    const local = execFileSync4("/usr/sbin/scutil", ["--get", "LocalHostName"], {
+      encoding: "utf8",
+      timeout: 2000,
+      killSignal: "SIGKILL",
+      stdio: ["ignore", "pipe", "ignore"],
+      windowsHide: true
+    }).trim();
+    return local === "" ? hostname() : local;
+  } catch {
+    return hostname();
+  }
+}
+function deviceName(host = machineHost()) {
+  const clean = host.replace(/[\p{Cc}\p{Zl}\p{Zp}\p{Cf}\u3164\u115F\u1160\uFFA0]/gu, "").trim().replace(/\.local$/i, "");
+  const bounded = [...clean].slice(0, 64).join("").trim();
+  return bounded === "" ? UNNAMED : bounded;
+}
+function isGeneratedDeviceName(name) {
+  return LEGACY_PREFIXES.some((prefix) => name.startsWith(prefix)) || name === UNNAMED || name === deviceName(hostname());
+}
+function devicePlatform() {
+  switch (process.platform) {
+    case "darwin":
+      return "macos";
+    case "linux":
+      return "linux";
+    case "win32":
+      return "windows";
+    default:
+      throw new SignInError("This platform is not supported for OmO sign-in.");
+  }
+}
+var UNNAMED = "unnamed-machine", LEGACY_PREFIXES;
+var init_device_name = __esm(() => {
+  init_protocol();
+  LEGACY_PREFIXES = ["omo CLI on ", "OmO Desktop on "];
+});
+
+// packages/account-core/src/account-home.ts
+import { execFileSync as execFileSync5 } from "node:child_process";
+import { accessSync as accessSync5, constants as constants13, mkdirSync as mkdirSync20, readFileSync as readFileSync43, statSync as statSync7 } from "node:fs";
+import { join as join110, posix as posix13, win32 as win3210 } from "node:path";
+function userRecordHome(facts) {
+  try {
+    if (facts.platform === "linux")
+      return passwdHome(facts);
+    if (facts.platform === "darwin")
+      return darwinHome(facts);
+    if (facts.platform === "win32")
+      return windowsProfile(facts);
+    return;
+  } catch {
+    return;
+  }
+}
+function passwdHome(facts) {
+  if (facts.uid === undefined)
+    return;
+  const uid = String(facts.uid);
+  const home = facts.readFile("/etc/passwd").split(`
+`).map((line) => line.split(":")).find((fields) => fields[2] === uid)?.[5];
+  return home !== undefined && posix13.isAbsolute(home) ? home : undefined;
+}
+function darwinHome(facts) {
+  const fields = facts.run("/usr/bin/id", ["-P"]).trim().split(":");
+  const home = fields[8];
+  if (facts.uid !== undefined && fields[2] !== String(facts.uid))
+    return;
+  return home !== undefined && posix13.isAbsolute(home) ? home : undefined;
+}
+function windowsProfile(facts) {
+  const whoami = system32Tool(facts, "whoami.exe");
+  const reg = system32Tool(facts, "reg.exe");
+  if (whoami === undefined || reg === undefined)
+    return;
+  const sid = /S-1-[0-9-]+/.exec(facts.run(whoami, ["/user", "/fo", "csv", "/nh"]))?.[0];
+  if (sid === undefined)
+    return;
+  const key = `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList\\${sid}`;
+  const value = /ProfileImagePath\s+REG_(?:EXPAND_)?SZ\s+(.+)/.exec(facts.run(reg, ["query", key, "/v", "ProfileImagePath"]))?.[1]?.trim();
+  const home = value?.replace(/%([^%]+)%/g, (whole, name) => facts.env[name] ?? whole);
+  return home !== undefined && !home.includes("%") && win3210.isAbsolute(home) ? home : undefined;
+}
+function system32Tool(facts, name) {
+  const root = facts.env.SystemRoot;
+  if (root === undefined || !/^[A-Za-z]:[\\/]/.test(root) || root.split(/[\\/]/).includes(".."))
+    return;
+  const tool = win3210.join(root, "System32", name);
+  return facts.isFile(tool) ? tool : undefined;
+}
+function chooseLockHome(facts) {
+  const home = facts.homedir();
+  const record = facts.recordHome();
+  if (record === undefined || record === home)
+    return home;
+  try {
+    facts.prepareLockDirectory(lockDirectoryIn(record));
+    return record;
+  } catch (error) {
+    const reason = error instanceof Error && "code" in error ? String(error.code) : String(error);
+    facts.warn(`omo: the account home ${record} cannot hold the credential lock (${reason}); using ${home}. A process started with another HOME may refresh the same sign-in at the same time (#12978).`);
+    return home;
+  }
+}
+function testLockHome(env, secrets) {
+  const home = env[TEST_LOCK_HOME_ENV];
+  if (home === undefined || !(posix13.isAbsolute(home) || win3210.isAbsolute(home)))
+    return;
+  const marked = typeof secrets === "object" && secrets !== null && secrets[INJECTED_SECRETS] === true;
+  return marked ? home : undefined;
+}
+function accountHome() {
+  chosen ??= testLockHome(process.env, typeof Bun === "undefined" ? undefined : Bun.secrets) ?? chooseLockHome(facts);
+  return chosen;
+}
+var lockDirectoryIn = (home) => join110(home, ".omo", "session-locks"), systemPlatformFacts, systemAccountFacts, TEST_LOCK_HOME_ENV = "OMO_TEST_CREDENTIAL_LOCK_HOME", INJECTED_SECRETS, facts, chosen;
+var init_account_home = __esm(() => {
+  init_home_directory();
+  systemPlatformFacts = {
+    platform: process.platform,
+    uid: process.getuid?.(),
+    env: process.env,
+    readFile: (path) => readFileSync43(path, "utf8"),
+    isFile: (path) => statSync7(path, { throwIfNoEntry: false })?.isFile() ?? false,
+    run: (command, args) => execFileSync5(command, args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 5000,
+      windowsHide: true
+    })
+  };
+  systemAccountFacts = {
+    recordHome: () => userRecordHome(systemPlatformFacts),
+    homedir: userHomeDir,
+    prepareLockDirectory: (directory) => {
+      mkdirSync20(directory, { recursive: true, mode: 448 });
+      accessSync5(directory, constants13.W_OK);
+    },
+    warn: (message) => process.stderr.write(`${message}
+`)
+  };
+  INJECTED_SECRETS = Symbol.for("omo.test.injectedSecrets");
+  facts = systemAccountFacts;
+});
+
+// packages/account-core/src/keychain-helper/client.ts
+async function firstLine(stream) {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder;
+  let text = "";
+  for (;; ) {
+    const newline = text.indexOf(`
+`);
+    if (newline !== -1)
+      return text.slice(0, newline);
+    const chunk = await reader.read();
+    if (chunk.done)
+      return null;
+    text += decoder.decode(chunk.value, { stream: true });
+  }
+}
+function isFlushable(stream) {
+  return typeof stream.flush === "function";
+}
+async function callHelper(path, call, options = {}) {
+  const mutates = MUTATING.has(call.verb);
+  if (mutates && options.lease === undefined)
+    throw new HelperProtocolError(`The ${call.verb} helper call needs the session lock.`);
+  const helper = (options.spawn ?? spawnDetachedHelper)(path);
+  let handedOver = false;
+  try {
+    if (mutates && options.lease !== undefined) {
+      await options.lease.handOver(helper.pid);
+      handedOver = true;
+    }
+    helper.send(`${JSON.stringify({
+      v: 1,
+      verb: call.verb,
+      account: call.account,
+      ...call.value === undefined ? {} : { value: call.value },
+      ...call.store === undefined ? {} : { store: call.store }
+    })}
+`);
+    const line = await helper.reply;
+    if (handedOver && options.lease !== undefined) {
+      handedOver = false;
+      await options.lease.restore();
+    }
+    if (line === null)
+      throw new HelperProtocolError(`The keychain helper exited without answering ${call.verb}.`);
+    let json;
+    try {
+      json = JSON.parse(line);
+    } catch {
+      throw new HelperProtocolError(`The keychain helper sent a ${call.verb} reply that is not JSON.`);
+    }
+    const parsed = helperReplySchema.safeParse(json);
+    if (!parsed.success)
+      throw new HelperProtocolError(`The keychain helper sent an unexpected ${call.verb} reply.`);
+    return parsed.data;
+  } catch (error) {
+    if (handedOver && options.lease !== undefined) {
+      try {
+        await options.lease.restore();
+      } catch (restoreError) {
+        throw new AggregateError([error, restoreError], `The ${call.verb} helper call failed and the session lock could not be restored.`);
+      }
+    }
+    throw error;
+  } finally {
+    helper.close();
+  }
+}
+var MUTATING, helperReplySchema, HelperProtocolError, spawnDetachedHelper = (path) => {
+  const child = spawn([path], {
+    stdin: "pipe",
+    stdout: "pipe",
+    stderr: "ignore",
+    detached: true,
+    env: process.env.HOME === undefined ? {} : { HOME: process.env.HOME }
+  });
+  const pid = child.pid;
+  if (pid === undefined)
+    throw new HelperProtocolError("The keychain helper did not start.");
+  const stdin = child.stdin;
+  return {
+    pid,
+    send: (line) => {
+      stdin.write(line);
+      if (isFlushable(stdin))
+        stdin.flush();
+    },
+    reply: firstLine(child.stdout),
+    close: () => {
+      stdin.end();
+    }
+  };
+};
+var init_client4 = __esm(() => {
+  init_zod();
+  init_runtime();
+  MUTATING = new Set([
+    "write",
+    "stage",
+    "retire",
+    "promote",
+    "remove",
+    "store-create",
+    "store-activate",
+    "store-deactivate",
+    "store-erase"
+  ]);
+  helperReplySchema = object({
+    owned: boolean2(),
+    value: string2(),
+    marker: boolean2(),
+    cdat: number2(),
+    mdat: number2(),
+    partition: _enum(["ours", "other", "none", "unknown"]),
+    present: object({ staging: boolean2(), old: boolean2(), oldSlots: array(number2().int().min(0).max(7)).optional() }).strict(),
+    missing: boolean2(),
+    recover: boolean2(),
+    ok: boolean2(),
+    created: boolean2(),
+    skipped: boolean2(),
+    slot: number2().int().min(0).max(7),
+    error: _enum(["locked", "store", "not-owned", "exists", "missing", "denied", "refused", "acl", "store-refused"]),
+    reason: string2(),
+    status: number2()
+  }).partial().strict();
+  HelperProtocolError = class HelperProtocolError extends Error {
+  };
+});
+
+// packages/account-core/src/keychain-helper/location.ts
+import { dirname as dirname43, join as join111, posix as posix14 } from "node:path";
+import { fileURLToPath as fileURLToPath8 } from "node:url";
+function bundleCandidates(moduleUrl) {
+  const root = dirname43(dirname43(dirname43(fileURLToPath8(moduleUrl))));
+  return [join111(root, "bin", "darwin", "omo-keychain"), join111(root, "omo-keychain")];
+}
+function machineCandidates(home, arch = process.arch) {
+  const runtimeArch = arch === "arm64" ? "arm64" : "x64";
+  return [
+    `/Applications/OmO.app/Contents/Resources/omo-runtime/darwin-${runtimeArch}/omo-keychain`,
+    posix14.join(home, "Applications", "OmO.app", "Contents", "Resources", "omo-runtime", `darwin-${runtimeArch}`, "omo-keychain"),
+    posix14.join(home, ".bun", "install", "global", "node_modules", "omo-ai", "bin", "darwin", "omo-keychain")
+  ];
+}
+async function locateHelper(candidates, verify) {
+  const rejected = [];
+  for (const path of candidates) {
+    const verdict = await verify(path);
+    if (verdict === "valid")
+      return { kind: "found", path };
+    if (verdict === "invalid")
+      rejected.push(path);
+  }
+  return rejected.length === 0 ? { kind: "missing" } : { kind: "invalid", rejected };
+}
+var init_location = () => {};
+
+// packages/account-core/src/keychain-helper/pin.ts
+import { createHash as createHash10 } from "node:crypto";
+import { readdirSync as readdirSync14, rmSync as rmSync9 } from "node:fs";
+import { chmod as chmod2, copyFile as copyFile4, constants as constants14, mkdir as mkdir10, readFile as readFile33, rename as rename7, rm as rm16, stat as stat9 } from "node:fs/promises";
+import { tmpdir as tmpdir6 } from "node:os";
+import { basename as basename16, join as join112 } from "node:path";
+function sweepDeadPinDirs(root = tmpdir6()) {
+  const removed = [];
+  let entries;
+  try {
+    entries = readdirSync14(root);
+  } catch {
+    return removed;
+  }
+  for (const entry of entries) {
+    const owner = OWNED_DIR.exec(entry)?.[1];
+    if (owner === undefined || Number(owner) === process.pid || isAlive(Number(owner)))
+      continue;
+    try {
+      rmSync9(join112(root, entry), { recursive: true, force: true });
+    } catch {
+      continue;
+    }
+    removed.push(entry);
+  }
+  return removed;
+}
+async function sourceDigest(source) {
+  return createHash10("sha256").update(await readFile33(source)).digest("hex").slice(0, DIGEST_CHARS);
+}
+async function defaultPinDir() {
+  sweepDeadPinDirs();
+  const dir = join112(tmpdir6(), STABLE_DIR);
+  await mkdir10(dir, { recursive: true, mode: 448 });
+  return dir;
+}
+async function fileVerdict(path, verify) {
+  try {
+    if (!(await stat9(path)).isFile())
+      return "absent";
+  } catch {
+    return "absent";
+  }
+  return verify(path);
+}
+async function sourceIdentity(source) {
+  const info = await stat9(source);
+  return `${source}\x00${info.dev}\x00${info.ino}\x00${info.size}\x00${info.mtimeMs}\x00${info.ctimeMs}`;
+}
+async function copyAndVerify(source, verify, dir) {
+  let target;
+  try {
+    target = join112(dir, `${await sourceDigest(source)}-${basename16(source)}`);
+  } catch (error) {
+    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+  }
+  try {
+    if (await fileVerdict(target, verify) === "valid")
+      return { kind: "pinned", path: target };
+  } catch (error) {
+    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+  }
+  const temporary = `${target}.${process.pid}.partial`;
+  const unavailable = (error) => ({
+    kind: "unavailable",
+    reason: error instanceof Error ? error.message : String(error)
+  });
+  try {
+    await copyFile4(source, temporary, constants14.COPYFILE_EXCL);
+    await chmod2(temporary, 320);
+  } catch (error) {
+    await rm16(temporary, { force: true });
+    if (await fileVerdict(target, verify).catch(() => "absent") === "valid")
+      return { kind: "pinned", path: target };
+    return unavailable(error);
+  }
+  let verdict;
+  try {
+    verdict = await verify(temporary);
+  } catch (error) {
+    await rm16(temporary, { force: true });
+    return unavailable(error);
+  }
+  if (verdict !== "valid") {
+    await rm16(temporary, { force: true });
+    return { kind: "invalid" };
+  }
+  try {
+    await rm16(target, { force: true });
+    await rename7(temporary, target);
+  } catch (error) {
+    await rm16(temporary, { force: true });
+    if (await fileVerdict(target, verify).catch(() => "absent") === "valid")
+      return { kind: "pinned", path: target };
+    return unavailable(error);
+  }
+  return { kind: "pinned", path: target };
+}
+async function pinVerifiedCopy(source, verify, dir) {
+  let identity;
+  let resolved;
+  try {
+    resolved = dir ?? await defaultPinDir();
+    identity = `${resolved}\x00${await sourceIdentity(source)}`;
+  } catch (error) {
+    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+  }
+  const known = pinned.get(identity);
+  if (known !== undefined) {
+    const result = await known;
+    if (result.kind !== "pinned")
+      return result;
+    let verdict;
+    try {
+      verdict = await verify(result.path);
+    } catch (error) {
+      pinned.delete(identity);
+      await rm16(result.path, { force: true });
+      return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+    }
+    if (verdict === "valid")
+      return result;
+  }
+  const created = Promise.resolve(resolved).then((target) => copyAndVerify(source, verify, target), (error) => ({
+    kind: "unavailable",
+    reason: error instanceof Error ? error.message : String(error)
+  }));
+  pinned.set(identity, created);
+  const result = await created;
+  if (result.kind !== "pinned")
+    pinned.delete(identity);
+  return result;
+}
+var DIR_PREFIX = "omo-keychain-", OWNED_DIR, isAlive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return !(error instanceof Error && ("code" in error) && error.code === "ESRCH");
+  }
+}, STABLE_DIR = "omo-keychain-stable", DIGEST_CHARS = 32, pinned;
+var init_pin = __esm(() => {
+  OWNED_DIR = new RegExp(`^${DIR_PREFIX}(\\d+)-`);
+  pinned = new Map;
+});
+
+// packages/account-core/src/keychain-helper/signature.ts
+import { stat as stat10 } from "node:fs/promises";
+async function loadSecurity() {
+  if (security !== undefined)
+    return security;
+  try {
+    const { dlopen, FFIType, ptr } = await loadBunFfi();
+    const cf = dlopen("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation", {
+      CFStringCreateWithCString: { args: [FFIType.u64, FFIType.ptr, FFIType.u32], returns: FFIType.u64 },
+      CFURLCreateFromFileSystemRepresentation: {
+        args: [FFIType.u64, FFIType.ptr, FFIType.i64, FFIType.bool],
+        returns: FFIType.u64
+      },
+      CFRelease: { args: [FFIType.u64], returns: FFIType.void }
+    });
+    const sec = dlopen("/System/Library/Frameworks/Security.framework/Security", {
+      SecStaticCodeCreateWithPath: { args: [FFIType.u64, FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
+      SecRequirementCreateWithString: { args: [FFIType.u64, FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
+      SecStaticCodeCheckValidityWithErrors: {
+        args: [FFIType.u64, FFIType.u32, FFIType.u64, FFIType.u64],
+        returns: FFIType.i32
+      }
+    });
+    const cString = (text) => Buffer.from(`${text}\x00`, "utf8");
+    security = {
+      check(path, requirement) {
+        const pathBytes = Buffer.from(path, "utf8");
+        const url = BigInt(cf.symbols.CFURLCreateFromFileSystemRepresentation(0n, ptr(pathBytes), pathBytes.length, false));
+        const text = BigInt(cf.symbols.CFStringCreateWithCString(0n, ptr(cString(requirement)), UTF8));
+        const codeOut = new BigUint64Array(1);
+        const requirementOut = new BigUint64Array(1);
+        try {
+          if (url === 0n || text === 0n)
+            return false;
+          if (sec.symbols.SecStaticCodeCreateWithPath(url, 0, ptr(codeOut)) !== 0)
+            return false;
+          if (sec.symbols.SecRequirementCreateWithString(text, 0, ptr(requirementOut)) !== 0)
+            return false;
+          const code = codeOut[0] ?? 0n;
+          const designated = requirementOut[0] ?? 0n;
+          return sec.symbols.SecStaticCodeCheckValidityWithErrors(code, STRICT_ALL_ARCHITECTURES, designated, 0n) === 0;
+        } finally {
+          for (const ref of [url, text, codeOut[0] ?? 0n, requirementOut[0] ?? 0n])
+            if (ref !== 0n)
+              cf.symbols.CFRelease(ref);
+        }
+      }
+    };
+  } catch {
+    security = null;
+  }
+  return security;
+}
+async function verifyWithCodesign(path, requirement) {
+  const child = spawn(["/usr/bin/codesign", "--verify", "--strict", `-R=${requirement}`, path], {
+    stdout: "ignore",
+    stderr: "ignore",
+    env: {}
+  });
+  return await child.exited === 0;
+}
+async function fileIdentity(path) {
+  try {
+    const info = await stat10(path);
+    if (!info.isFile())
+      return null;
+    return `${path}\x00${info.dev}\x00${info.ino}\x00${info.size}\x00${info.mtimeMs}\x00${info.ctimeMs}`;
+  } catch {
+    return null;
+  }
+}
+function createSignatureChecker(check = verifyWithSecurityFramework, requirement = KEYCHAIN_HELPER_REQUIREMENT) {
+  const verdicts = new Map;
+  const checker = async (path) => {
+    const before = await fileIdentity(path);
+    if (before === null)
+      return "missing";
+    const known = verdicts.get(before);
+    if (known !== undefined)
+      return known;
+    const passed = await check(path, requirement);
+    if (await fileIdentity(path) !== before)
+      return "invalid";
+    const verdict = passed ? "valid" : "invalid";
+    verdicts.set(before, verdict);
+    return verdict;
+  };
+  return checker;
+}
+var KEYCHAIN_HELPER_REQUIREMENT, STRICT_ALL_ARCHITECTURES, UTF8 = 134217984, security, verifyWithSecurityFramework = async (path, requirement) => {
+  const loaded = await loadSecurity();
+  return loaded === null ? verifyWithCodesign(path, requirement) : loaded.check(path, requirement);
+}, processChecker, processSignatureChecker = () => processChecker ??= createSignatureChecker();
+var init_signature = __esm(() => {
+  init_runtime();
+  KEYCHAIN_HELPER_REQUIREMENT = 'identifier "com.mengmota.omo-keychain-helper" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] ' + 'and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "523JNR86LZ"';
+  STRICT_ALL_ARCHITECTURES = 1 << 4 | 1 << 0;
+});
+
+// packages/account-core/src/keychain-helper/test-preload.ts
+var INJECTED_SECRETS2, isInjectedSecrets = (api) => typeof api === "object" && api !== null && api[INJECTED_SECRETS2] === true, TEST_FILE, TEST_RUN_MARK = "OMO_TEST_RUN", underTestRun = (main = typeof Bun === "undefined" ? "" : Bun.main, secrets = typeof Bun === "undefined" ? undefined : Bun.secrets, env = process.env) => isInjectedSecrets(secrets) || TEST_FILE.test(main) || env[TEST_RUN_MARK] === "1", KeychainHelperUnderTestPreload;
+var init_test_preload = __esm(() => {
+  INJECTED_SECRETS2 = Symbol.for("omo.test.injectedSecrets");
+  TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
+  KeychainHelperUnderTestPreload = class KeychainHelperUnderTestPreload extends Error {
+    port;
+    constructor(port) {
+      super(`${port} reached for the signed keychain helper under the test preload; a test injects a fake spawner (resolveHelperAccess's spawn option) instead`);
+      this.port = port;
+    }
+  };
+});
+
+// packages/account-core/src/keychain-helper/access.ts
+async function resolveHelperAccess(candidates, options) {
+  if (underTestRun() && (options.spawn === undefined || options.spawn === spawnDetachedHelper))
+    throw new KeychainHelperUnderTestPreload(options.port);
+  const verify = options.verify ?? processSignatureChecker();
+  let source;
+  let pin;
+  try {
+    const location = await locateHelper(candidates, verify);
+    if (location.kind !== "found")
+      return location;
+    source = location.path;
+    pin = await (options.pin ?? pinVerifiedCopy)(source, verify);
+  } catch (error) {
+    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
+  }
+  if (pin.kind === "invalid")
+    return { kind: "invalid", rejected: [source] };
+  if (pin.kind === "unavailable")
+    return { kind: "unavailable", reason: pin.reason };
+  const pinned = pin.path;
+  const spawn = options.spawn ?? spawnDetachedHelper;
+  return {
+    kind: "ready",
+    path: pinned,
+    call: async (call, lease) => {
+      const verdict = await verify(pinned).catch((error) => {
+        throw new HelperProtocolError(`OmO's keychain helper could not be checked before it ran: ${error instanceof Error ? error.message : String(error)}`);
+      });
+      if (verdict !== "valid")
+        throw new HelperProtocolError("OmO's keychain helper changed on disk and failed its signature check; it was not run.");
+      return callHelper(pinned, call, { spawn, ...lease === undefined ? {} : { lease } });
+    }
+  };
+}
+var init_access = __esm(() => {
+  init_client4();
+  init_location();
+  init_pin();
+  init_signature();
+  init_test_preload();
+});
+
+// packages/account-core/src/keychain-helper/approval-cache.ts
+function isEntryValid(entry, current, nowSeconds) {
+  if (nowSeconds < entry.readStartedAt)
+    return false;
+  return current.cdat === entry.cdat && current.mdat === entry.mdat && Math.floor(current.mdat) < Math.floor(entry.readStartedAt);
+}
+function createApprovalCache(clock = systemClock) {
+  let entry = null;
+  let deniedForBackground = false;
+  let pending = null;
+  return {
+    consume(current) {
+      if (entry === null)
+        return null;
+      if (!isEntryValid(entry, current, clock.nowSeconds())) {
+        entry = null;
+        return null;
+      }
+      return entry.value;
+    },
+    deniedForBackground: () => deniedForBackground,
+    inFlight: () => pending,
+    approve(run) {
+      if (pending !== null)
+        return pending;
+      const readStartedAt = clock.nowSeconds();
+      const started = run().then((answer) => {
+        if (answer.kind === "approved") {
+          entry = { value: answer.value, ...answer.attributes, readStartedAt };
+          deniedForBackground = false;
+        } else if (answer.kind === "denied")
+          deniedForBackground = true;
+        return answer;
+      });
+      const settled = () => {
+        if (pending === started)
+          pending = null;
+      };
+      started.then(settled, settled);
+      pending = started;
+      return started;
+    },
+    async afterOwnWrite(value, readAttributes) {
+      if (entry === null)
+        return;
+      const written = await readAttributes();
+      if (written === null) {
+        entry = null;
+        return;
+      }
+      while (Math.floor(clock.nowSeconds()) <= Math.floor(written.mdat)) {
+        await clock.sleepMs(Math.max(1, Math.ceil((Math.floor(written.mdat) + 1 - clock.nowSeconds()) * 1000)));
+      }
+      const readStartedAt = clock.nowSeconds();
+      const fresh = await readAttributes();
+      entry = fresh === null ? null : { value, ...fresh, readStartedAt };
+    },
+    drop() {
+      entry = null;
+    }
+  };
+}
+var systemClock, processApprovalCache = () => {
+  const state = keychainProcessState();
+  state.approvalCache ??= createApprovalCache();
+  return state.approvalCache;
+};
+var init_approval_cache = __esm(() => {
+  init_process_state();
+  systemClock = {
+    nowSeconds: () => Date.now() / 1000,
+    sleepMs: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  };
+});
+
+// packages/account-core/src/keychain-helper/dedicated-store.ts
+import { lstatSync as lstatSync6 } from "node:fs";
+import { userInfo as userInfo3 } from "node:os";
+import { join as join113 } from "node:path";
+function dedicatedStoreState(home = accountHomeDirectory()) {
+  const root = dedicatedStoreRoot(home);
+  if (!exists7(root))
+    return "absent";
+  return exists7(join113(root, "active")) ? "active" : "inactive";
+}
+function dedicatedStoreRefusal(reply) {
+  if (reply.error === "refused" && reply.reason === "unknown-key")
+    return "OmO's keychain helper on this Mac is older than this omo and cannot use OmO's own keychain. Update omo, then try again.";
+  if (reply.error !== "store-refused")
+    return null;
+  const known = reply.reason === undefined ? undefined : REFUSAL_MESSAGES[reply.reason];
+  return known ?? `OmO's own keychain at ${dedicatedStoreRoot()} was refused (${reply.reason ?? "unknown"}). Check that the folder and its files belong to you and are private (0700 folder, 0600 files); omo never repairs them or falls back to the login keychain.`;
+}
+var DEDICATED_STORE_DIRECTORY, accountHomeDirectory = () => userInfo3().homedir, dedicatedStoreRoot = (home = accountHomeDirectory()) => join113(home, DEDICATED_STORE_DIRECTORY), exists7 = (path) => {
+  try {
+    lstatSync6(path);
+    return true;
+  } catch {
+    return false;
+  }
+}, REFUSAL_MESSAGES;
+var init_dedicated_store = __esm(() => {
+  DEDICATED_STORE_DIRECTORY = join113("Library", "Application Support", "OmO", "credential-keychain");
+  REFUSAL_MESSAGES = {
+    "store-required": "OmO's own keychain was turned on while this command was running. Run the command again; if this keeps happening, update omo and the OmO desktop app.",
+    "store-inactive": "OmO's own keychain was turned off while omo was using it. Run the command again.",
+    home: "OmO's own keychain is used only when HOME is the home directory the user database lists for your account. Run omo without changing HOME, or check that your account has a home directory.",
+    active: "OmO's own keychain is still active. Run omo account store disable first.",
+    "not-empty": "OmO's own keychain still holds a sign-in. Run omo account store disable to move it back, or omo logout first."
+  };
+});
+
+// packages/account-core/src/keychain-helper/darwin-read.ts
+function failure2(reply) {
+  const dedicated = dedicatedStoreRefusal(reply);
+  if (dedicated !== null)
+    return new HelperReadError("dedicated", dedicated);
+  if (reply.error === "locked")
+    return new HelperReadError("locked", "The keychain is locked.");
+  if (reply.error === "acl")
+    return new HelperReadError("acl", ACL_DENIAL_MESSAGE);
+  return new HelperReadError("store", `The keychain helper answered ${reply.error ?? "unexpectedly"}.`);
+}
+async function approveOnce(deps) {
+  const running = deps.cache.inFlight();
+  if (running !== null)
+    return running;
+  const release = await deps.takePromptLock();
+  if (release === null)
+    throw new HelperReadError("pending", "Another omo process is waiting for your keychain approval.");
+  try {
+    return await deps.cache.approve(async () => {
+      const reply = await deps.access.call({ verb: "approve", account: deps.account });
+      if (reply.missing === true)
+        return { kind: "missing" };
+      if (reply.error === "denied")
+        return { kind: "denied" };
+      if (reply.error !== undefined || reply.value === undefined || reply.cdat === undefined || reply.mdat === undefined)
+        throw failure2(reply);
+      return { kind: "approved", value: reply.value, attributes: { cdat: reply.cdat, mdat: reply.mdat } };
+    });
+  } finally {
+    await release();
+  }
+}
+async function readThroughHelper(deps, allowPrompt) {
+  const reply = await deps.access.call({ verb: "read", account: deps.account });
+  if (reply.error !== undefined)
+    throw failure2(reply);
+  if (reply.missing === true)
+    return { kind: "missing", reply };
+  if (reply.owned === true && reply.value !== undefined)
+    return {
+      kind: "value",
+      value: reply.value,
+      source: reply.marker === true || reply.recover === true ? "owned" : "owned-unmarked",
+      reply
+    };
+  const own = await deps.ownSilentGet().catch(() => {
+    return;
+  });
+  if (typeof own === "string")
+    return { kind: "value", value: own, source: "own-identity", reply };
+  if (reply.cdat === undefined || reply.mdat === undefined)
+    throw failure2(reply);
+  const cached = deps.cache.consume({ cdat: reply.cdat, mdat: reply.mdat });
+  if (cached !== null)
+    return { kind: "value", value: cached, source: "approved", reply };
+  const reloginInstead = reply.partition !== "ours" && reply.partition !== "none" && (deps.row8b ?? ROW_8B_DEFAULT) === "re-login";
+  if (!allowPrompt) {
+    if (reloginInstead)
+      return { kind: "missing", reply };
+    throw new HelperReadError("pending", "The keychain needs your approval; run an omo command in a terminal.");
+  }
+  if (deps.background && deps.cache.deniedForBackground())
+    throw new HelperReadError("pending", "Keychain access was denied; run an omo command in a terminal to approve it.");
+  if (reloginInstead)
+    return { kind: "missing", reply };
+  if (deps.noDialog === true)
+    throw new HelperReadError("pending", "The keychain hand-off cannot show a dialog.");
+  if (deps.handOff !== undefined && await deps.handOff()) {
+    const after = await deps.access.call({ verb: "read", account: deps.account });
+    if (after.owned === true && after.value !== undefined)
+      return { kind: "value", value: after.value, source: "owned", reply: after };
+  }
+  const answer = await approveOnce(deps);
+  if (answer.kind === "approved")
+    return { kind: "value", value: answer.value, source: "approved", reply };
+  if (answer.kind === "missing")
+    return { kind: "missing", reply };
+  throw new HelperReadError("denied", "Keychain access was denied.");
+}
+var ROW_8B_DEFAULT = "re-login", ACL_DENIAL_MESSAGE = "macOS Keychain refused access because this program is not on the sign-in's access list. The keychain is unlocked. Remove the omo-cli item in Keychain Access, then sign in again.", HelperReadError;
+var init_darwin_read = __esm(() => {
+  init_dedicated_store();
+  HelperReadError = class HelperReadError extends Error {
+    failure;
+    constructor(failure, message) {
+      super(message);
+      this.failure = failure;
+    }
+  };
+});
+
+// packages/account-core/src/keychain-helper/recovery.ts
+function recoveryPlan(names) {
+  if (!names.original && names.staging)
+    return names.old ? ["promote", "delete-old"] : ["promote"];
+  if (!names.original && names.old)
+    return ["delete-old"];
+  if (names.original && names.staging)
+    return names.old ? ["remove-staging", "delete-old"] : ["remove-staging"];
+  if (names.original && names.old)
+    return ["delete-old"];
+  return [];
+}
+function oldSlotsOf(reply) {
+  return reply.present?.oldSlots ?? (reply.present?.old === true ? [0] : []);
+}
+function namesFromRead(reply) {
+  const original = reply.owned === false || reply.owned === true && reply.recover !== true;
+  return {
+    original,
+    staging: reply.present?.staging === true,
+    old: reply.present?.old === true,
+    oldSlots: oldSlotsOf(reply)
+  };
+}
+async function deleteOld(name, helper, deleteOwn) {
+  const removed = await helper({ verb: "remove", account: name }).catch(() => null);
+  if (removed?.ok === true)
+    return true;
+  return deleteOwn(name).catch(() => false);
+}
+async function deleteOldSlots(account, slots, helper, deleteOwn) {
+  let cleared = true;
+  for (const slot of slots)
+    if (!await deleteOld(oldSlotName(account, slot), helper, deleteOwn))
+      cleared = false;
+  return cleared;
+}
+async function runRecovery(account, names, helper, deleteOwnOld) {
+  const applied = [];
+  for (const step of recoveryPlan(names)) {
+    const ok = step === "promote" ? (await helper({ verb: "promote", account })).ok === true : step === "remove-staging" ? (await helper({ verb: "remove", account: `${account}.staging` })).ok === true : await deleteOldSlots(account, names.oldSlots, helper, deleteOwnOld);
+    if (!ok && step !== "delete-old")
+      return { applied, failed: step };
+    if (ok)
+      applied.push(step);
+  }
+  return { applied, failed: null };
+}
+var OLD_SLOT_COUNT = 8, oldSlotName = (account, slot) => slot === 0 ? `${account}.old` : `${account}.old.${slot}`;
+
+// packages/account-core/src/keychain-helper/migration.ts
+async function migrate(account, value, source, helper, deleteOwnOld) {
+  if (!MIGRATABLE.has(source))
+    return { kind: "skipped", reason: "not-migratable" };
+  if ((await helper({ verb: "stage", account, value })).ok !== true)
+    return { kind: "failed", step: "stage" };
+  const retired = await helper({ verb: "retire", account });
+  if (retired.error === "exists" && retired.reason === "old-slots-full" || retired.ok === true && retired.skipped === true) {
+    await helper({ verb: "remove", account: `${account}.staging` });
+    return { kind: "skipped", reason: "old-slots-full" };
+  }
+  if (retired.ok !== true)
+    return { kind: "failed", step: "retire" };
+  const slot = retired.slot ?? 0;
+  if ((await helper({ verb: "promote", account })).ok !== true)
+    return { kind: "failed", step: "promote" };
+  return { kind: "migrated", oldDeleted: await deleteOld(oldSlotName(account, slot), helper, deleteOwnOld) };
+}
+var MIGRATABLE;
+var init_migration4 = __esm(() => {
+  MIGRATABLE = new Set(["own-identity", "owned-unmarked", "approved"]);
+});
+
+// packages/account-core/src/keychain-helper/darwin-store.ts
+function lockedDarwinStore(deps, lease) {
+  const helper = (call) => deps.access.call(call, lease);
+  const deleteOwnOld = (name) => deps.ownDelete(name);
+  let lastRead = null;
+  const read = async () => {
+    const result = await readThroughHelper(deps, false);
+    lastRead = result.kind === "value" ? result : null;
+    return result.kind === "value" ? result.value : null;
+  };
+  return {
+    async recover() {
+      const reply = await deps.access.call({ verb: "read", account: deps.account });
+      if (reply.error === undefined)
+        await runRecovery(deps.account, namesFromRead(reply), helper, deleteOwnOld);
+    },
+    read,
+    async settle() {
+      if (lastRead === null)
+        return;
+      const outcome = await migrate(deps.account, lastRead.value, lastRead.source, helper, deleteOwnOld);
+      if (outcome.kind === "skipped" && outcome.reason === "old-slots-full")
+        deps.notice(`omo: ${OLD_SLOTS_FULL_MESSAGE}`);
+      if (outcome.kind === "failed")
+        deps.notice(`omo: the macOS keychain item could not be moved to OmO's keychain helper (${outcome.step}); it keeps working as before.`);
+    },
+    async write(value, intent, beforeRetire) {
+      const state = await deps.access.call({ verb: "read", account: deps.account });
+      if (state.error !== undefined)
+        throw failed(state, "check");
+      if (state.owned === false) {
+        const approved = state.cdat !== undefined && state.mdat !== undefined && deps.cache.consume({ cdat: state.cdat, mdat: state.mdat }) !== null;
+        const readable = lastRead !== null || approved || await deps.ownSilentGet().catch(() => {
+          return;
+        }) !== undefined;
+        if (readable || intent !== "fresh-sign-in") {
+          await deps.ownOverwrite(value);
+          if (lastRead?.source === "approved")
+            await deps.cache.afterOwnWrite(value, async () => {
+              const after = await deps.access.call({ verb: "read", account: deps.account });
+              return after.cdat === undefined || after.mdat === undefined ? null : { cdat: after.cdat, mdat: after.mdat };
+            });
+          return;
+        }
+        await beforeRetire?.();
+        const retired = await helper({ verb: "retire", account: deps.account });
+        if (retired.reason === "old-slots-full" || retired.ok === true && retired.skipped === true)
+          throw new HelperOldSlotsFull(OLD_SLOTS_FULL_MESSAGE);
+        if (retired.ok !== true)
+          throw failed(retired, "replace");
+      }
+      const written = await helper({ verb: "write", account: deps.account, value });
+      if (written.ok !== true)
+        throw failed(written, "save");
+      lastRead = { kind: "value", value, source: "owned", reply: written };
+    },
+    async clear() {
+      const removed = await helper({ verb: "remove", account: deps.account });
+      if (removed.error === "not-owned")
+        await deps.ownDelete(deps.account).catch((error) => {
+          if (error instanceof HelperReadError && error.failure === "dedicated")
+            throw new HelperReadError("dedicated", DEDICATED_NOT_OWNED_MESSAGE);
+          throw new HelperItemNotOwned(NOT_OWNED_MESSAGE, { cause: error });
+        });
+      else if (removed.ok !== true)
+        throw failed(removed, "remove");
+      await helper({ verb: "remove", account: `${deps.account}.staging` });
+      const present = await helper({ verb: "read", account: deps.account });
+      const slots = present.error === undefined ? oldSlotsOf(present) : ALL_OLD_SLOTS;
+      await deleteOldSlots(deps.account, slots, helper, deleteOwnOld);
+      lastRead = null;
+    }
+  };
+}
+var HelperOldSlotsFull, HelperItemNotOwned, ALL_OLD_SLOTS, OLD_SLOTS_FULL_MESSAGE = 'The macOS keychain holds 8 earlier OmO sign-ins that cannot be removed automatically. Open Keychain Access, delete the items whose account name ends in ".old" or ".old.1" to ".old.7" for OmO, then sign in again.', NOT_OWNED_MESSAGE = 'The OmO sign-in in the macOS keychain (item "omo-cli") is owned by a different program, and macOS does not let this one remove it. Open Keychain Access, delete the "omo-cli" item for OmO, then try again.', DEDICATED_NOT_OWNED_MESSAGE = `The OmO sign-in in OmO's own keychain (item "omo-cli") is owned by a different program, so omo cannot remove it. Run "omo account store disable --discard", then sign in again.`, failed = (reply, verb) => {
+  const dedicated = dedicatedStoreRefusal(reply);
+  if (dedicated !== null)
+    return new HelperReadError("dedicated", dedicated);
+  return new HelperReadError(reply.error === "locked" ? "locked" : reply.error === "acl" ? "acl" : "store", reply.error === "acl" ? ACL_DENIAL_MESSAGE : `The keychain helper could not ${verb} the sign-in (${reply.error ?? "no answer"}).`);
+};
+var init_darwin_store = __esm(() => {
+  init_darwin_read();
+  init_dedicated_store();
+  init_migration4();
+  HelperOldSlotsFull = class HelperOldSlotsFull extends Error {
+  };
+  HelperItemNotOwned = class HelperItemNotOwned extends Error {
+  };
+  ALL_OLD_SLOTS = Array.from({ length: OLD_SLOT_COUNT }, (_, slot) => slot);
+});
+
+// packages/account-core/src/keychain-helper/owner-marker.ts
+var MARKER_LINE, ITEM_NOT_FOUND = 44, probeOwnerMarker = async (service, account, keychain) => {
+  const args = ["find-generic-password", "-s", service, "-a", account, ...keychain === undefined ? [] : [keychain]];
+  const child = spawn(["/usr/bin/security", ...args], {
+    stdout: "pipe",
+    stderr: "ignore",
+    env: process.env.HOME === undefined ? {} : { HOME: process.env.HOME }
+  });
+  const [stdout, code] = await Promise.all([new Response(child.stdout).text(), child.exited]);
+  if (code === ITEM_NOT_FOUND)
+    return "absent";
+  if (code !== 0)
+    return "unknown";
+  return MARKER_LINE.test(stdout) ? "helper-owned" : "other";
+};
+var init_owner_marker = __esm(() => {
+  init_runtime();
+  MARKER_LINE = /^\s*"gena"<blob>="omo-owner\/1"\s*$/m;
+});
+
+// packages/memory-core/src/fs/retry.ts
+function fsErrorCode(error) {
+  if (!(error instanceof Error) || !("code" in error))
+    return;
+  return typeof error.code === "string" ? error.code : undefined;
+}
+async function retryOnEintr(operation) {
+  for (let attempt = 0;; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (fsErrorCode(error) !== "EINTR" || attempt >= EINTR_RETRY_CAP)
+        throw error;
+    }
+  }
+}
+function retryOnEintrSync(operation) {
+  for (let attempt = 0;; attempt += 1) {
+    try {
+      return operation();
+    } catch (error) {
+      if (fsErrorCode(error) !== "EINTR" || attempt >= EINTR_RETRY_CAP)
+        throw error;
+    }
+  }
+}
+var EINTR_RETRY_CAP = 128;
+
+// packages/memory-core/src/fs/rename-contention.ts
+async function renameWithContentionRetry(from, to, deps) {
+  const delays = deps.platform === "win32" ? deps.delaysMs ?? CONTENTION_DELAYS_MS : [];
+  const sleep = deps.sleep ?? sleepFor;
+  for (let attempt = 0;; attempt += 1) {
+    try {
+      await retryOnEintr(() => deps.admit === undefined ? deps.rename(from, to) : deps.admit(() => deps.rename(from, to)));
+      return;
+    } catch (error) {
+      const delay = delays[attempt];
+      const code = fsErrorCode(error);
+      if (delay === undefined || code === undefined || !CONTENTION_CODES.has(code))
+        throw error;
+      await sleep(delay);
+    }
+  }
+}
+var CONTENTION_CODES, CONTENTION_DELAYS_MS, sleepFor = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+var init_rename_contention = __esm(() => {
+  CONTENTION_CODES = new Set(["EPERM", "EBUSY", "EACCES"]);
+  CONTENTION_DELAYS_MS = [10, 25, 50, 100, 200, 400];
+});
+
+// packages/memory-core/src/fs/write-all.ts
+var init_write_all = () => {};
+
+// packages/memory-core/src/fs/resilient.ts
+import * as fsSync from "node:fs";
+import * as fsp from "node:fs/promises";
+function isFunction2(value) {
+  return typeof value === "function";
+}
+function withAsyncRetry(operation) {
+  return (...args) => retryOnEintr(async () => operation(...args));
+}
+function withSyncRetry(operation) {
+  return (...args) => retryOnEintrSync(() => operation(...args));
+}
+function resilientNamespace(namespace, kind) {
+  const wrapFunction = kind === "async" ? withAsyncRetry : withSyncRetry;
+  const cache = new Map;
+  return new Proxy(namespace, {
+    get(target, property) {
+      if (cache.has(property))
+        return cache.get(property);
+      const value = Reflect.get(target, property);
+      if (!isFunction2(value))
+        return value;
+      const wrapped = wrapFunction(value);
+      const native = Reflect.get(value, "native");
+      if (isFunction2(native))
+        Object.assign(wrapped, { native: wrapFunction(native) });
+      cache.set(property, wrapped);
+      return wrapped;
+    }
+  });
+}
+function rename9(from, to, admit) {
+  return renameWithContentionRetry(from, to, {
+    rename: (source, target) => fsp.rename(source, target),
+    platform: process.platform,
+    ...admit === undefined ? {} : { admit }
+  });
+}
+var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile5, cp5, link, lstat18, mkdtemp2, readFile34, readdir17, readlink7, realpath2, rm17, rmdir2, stat11, statfs, unlink3, accessSync6, fsyncSync3, linkSync, lstatSync7, readFileSync44, readdirSync15, realpathSync13, renameSync10, rmSync10, statSync9, unlinkSync10, writeSync, chmod3, chmodSync7;
+var init_resilient = __esm(() => {
+  init_rename_contention();
+  init_write_all();
+  init_write_all();
+  IDEMPOTENT_HANDLE_METHODS = new Set(["stat", "sync", "datasync", "chmod", "chown", "utimes", "truncate"]);
+  promises = resilientNamespace(fsp, "async");
+  sync = resilientNamespace(fsSync, "sync");
+  ({
+    access: access4,
+    copyFile: copyFile5,
+    cp: cp5,
+    link,
+    lstat: lstat18,
+    mkdtemp: mkdtemp2,
+    readFile: readFile34,
+    readdir: readdir17,
+    readlink: readlink7,
+    realpath: realpath2,
+    rm: rm17,
+    rmdir: rmdir2,
+    stat: stat11,
+    statfs,
+    unlink: unlink3
+  } = promises);
+  ({
+    accessSync: accessSync6,
+    fsyncSync: fsyncSync3,
+    linkSync,
+    lstatSync: lstatSync7,
+    readFileSync: readFileSync44,
+    readdirSync: readdirSync15,
+    realpathSync: realpathSync13,
+    renameSync: renameSync10,
+    rmSync: rmSync10,
+    statSync: statSync9,
+    unlinkSync: unlinkSync10,
+    writeSync
+  } = sync);
+  ({ chmod: chmod3 } = promises);
+  ({ chmodSync: chmodSync7 } = sync);
+});
+
+// packages/memory-core/src/locks/process-start-time.ts
+async function openProcPidInfo() {
+  if (process.platform !== "darwin")
+    return null;
+  try {
+    const { dlopen, FFIType } = await import("bun:ffi");
+    const library = dlopen("/usr/lib/libSystem.B.dylib", {
+      proc_pidinfo: {
+        args: [FFIType.i32, FFIType.i32, FFIType.u64, FFIType.ptr, FFIType.i32],
+        returns: FFIType.i32
+      }
+    });
+    return (pid, flavor, arg, buffer, size) => Number(library.symbols.proc_pidinfo(pid, flavor, arg, buffer, size));
+  } catch {
+    return null;
+  }
+}
+function loadProcPidInfo() {
+  procPidInfoLookup ??= openProcPidInfo();
+  return procPidInfoLookup;
+}
+async function readDarwinProcessStartSeconds(pid) {
+  if (process.platform !== "darwin")
+    return null;
+  if (!Number.isSafeInteger(pid) || pid <= 0)
+    return null;
+  const procPidInfo = await loadProcPidInfo();
+  if (procPidInfo === null)
+    return null;
+  const buffer = new Uint8Array(PROC_BSDINFO_SIZE);
+  let written = 0;
+  try {
+    written = procPidInfo(pid, PROC_PIDTBSDINFO, 0n, buffer, PROC_BSDINFO_SIZE);
+  } catch {
+    return null;
+  }
+  if (written !== PROC_BSDINFO_SIZE)
+    return null;
+  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  const startSeconds = Number(view.getBigUint64(START_TVSEC_OFFSET, true));
+  return startSeconds > 0 ? startSeconds : null;
+}
+async function openKernel32() {
+  if (process.platform !== "win32")
+    return null;
+  try {
+    const { dlopen, FFIType } = await import("bun:ffi");
+    const library = dlopen("kernel32.dll", {
+      OpenProcess: { args: [FFIType.u32, FFIType.i32, FFIType.u32], returns: FFIType.ptr },
+      GetProcessTimes: {
+        args: [FFIType.ptr, FFIType.ptr, FFIType.ptr, FFIType.ptr, FFIType.ptr],
+        returns: FFIType.i32
+      },
+      CloseHandle: { args: [FFIType.ptr], returns: FFIType.i32 }
+    });
+    return library.symbols;
+  } catch {
+    return null;
+  }
+}
+async function readWin32ProcessCreationFiletime(pid) {
+  if (process.platform !== "win32")
+    return null;
+  if (!Number.isSafeInteger(pid) || pid <= 0)
+    return null;
+  kernel32Lookup ??= openKernel32();
+  const kernel32 = await kernel32Lookup;
+  if (kernel32 === null)
+    return null;
+  const handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+  if (handle === null || handle === 0 || handle === 0n)
+    return null;
+  try {
+    const creation = new BigUint64Array(1);
+    const ok = kernel32.GetProcessTimes(handle, creation, new BigUint64Array(1), new BigUint64Array(1), new BigUint64Array(1));
+    const filetime = creation[0] ?? 0n;
+    return ok === 0 || filetime === 0n ? null : filetime;
+  } finally {
+    kernel32.CloseHandle(handle);
+  }
+}
+var PROC_PIDTBSDINFO = 3, PROC_BSDINFO_SIZE = 136, START_TVSEC_OFFSET = 120, procPidInfoLookup = null, PROCESS_QUERY_LIMITED_INFORMATION = 4096, kernel32Lookup = null;
+
+// packages/memory-core/src/git/win32-executable.ts
+import { win32 as win3211 } from "node:path";
+function isFullyQualifiedWin32(path) {
+  return DRIVE_ABSOLUTE.test(path) || UNC.test(path);
+}
+function systemCommand(name, environment = process.env, platform = process.platform) {
+  if (platform !== "win32")
+    return name;
+  const parts = SYSTEM_TOOLS[name];
+  const systemRoot = Object.entries(environment).find(([key]) => key.toLowerCase() === "systemroot")?.[1]?.trim();
+  if (parts === undefined || systemRoot === undefined || !isFullyQualifiedWin32(systemRoot))
+    return null;
+  return win3211.join(systemRoot, ...parts);
+}
+var DRIVE_ABSOLUTE, UNC, SYSTEM_TOOLS;
+var init_win32_executable = __esm(() => {
+  init_resilient();
+  DRIVE_ABSOLUTE = /^[A-Za-z]:[\\/]/;
+  UNC = /^[\\/]{2}[^\\/]+[\\/][^\\/]+/;
+  SYSTEM_TOOLS = {
+    reg: ["System32", "reg.exe"],
+    taskkill: ["System32", "taskkill.exe"],
+    "powershell.exe": ["System32", "WindowsPowerShell", "v1.0", "powershell.exe"],
+    powershell: ["System32", "WindowsPowerShell", "v1.0", "powershell.exe"]
+  };
+});
+
+// packages/memory-core/src/locks/process-identity.ts
+import { execFile as execFile7 } from "node:child_process";
+function errorCode(error) {
+  if (!(error instanceof Error) || !("code" in error))
+    return;
+  return typeof error.code === "string" ? error.code : undefined;
+}
+async function execFileText(command, args, env) {
+  return await new Promise((resolve) => {
+    execFile7(command, args, { encoding: "utf8", timeout: 2000, windowsHide: true, env }, (error, stdout) => {
+      if (error !== null) {
+        resolve(null);
+        return;
+      }
+      const value = stdout.trim();
+      resolve(value.length > 0 ? value : null);
+    });
+  });
+}
+async function readLinuxStartIdentity(pid) {
+  try {
+    const stat = await readFile34(`/proc/${pid}/stat`, "utf8");
+    const commandEnd = stat.lastIndexOf(")");
+    if (commandEnd < 0)
+      return null;
+    const fieldsAfterCommand = stat.slice(commandEnd + 2).trim().split(/\s+/);
+    const startTicks = fieldsAfterCommand[19];
+    return startTicks === undefined ? null : `linux-proc-start-ticks:${startTicks}`;
+  } catch {
+    return null;
+  }
+}
+async function readWin32StartIdentity(pid) {
+  if (getPidLiveness(pid) === "dead")
+    return null;
+  const creationFiletime = await readWin32ProcessCreationFiletime(pid);
+  if (creationFiletime !== null)
+    return `win32-creation-filetime:${creationFiletime}`;
+  const powershell = systemCommand("powershell.exe");
+  if (powershell === null)
+    return null;
+  const value = await execFileText(powershell, [
+    "-NoProfile",
+    "-Command",
+    `(Get-Process -Id ${pid} -ErrorAction SilentlyContinue).StartTime.ToUniversalTime().ToString('o')`
+  ]);
+  return value === null ? null : `win32-creation-date:${value}`;
+}
+function tasklistImageName(output, pid) {
+  const match = output === null ? null : /^"([^"]+)","(\d+)"/.exec(output);
+  return match === null || Number(match[2]) !== pid ? null : match[1];
+}
+async function readWin32ImageName(pid) {
+  return tasklistImageName(await execFileText("tasklist.exe", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"]), pid);
+}
+function createProcessStartIdentityReader(read, ownPid) {
+  let ownIdentity;
+  return (pid) => {
+    if (pid !== ownPid)
+      return read(pid);
+    ownIdentity ??= read(pid).then((identity) => {
+      if (identity === null)
+        ownIdentity = undefined;
+      return identity;
+    }, (error) => {
+      ownIdentity = undefined;
+      throw error;
+    });
+    return ownIdentity;
+  };
+}
+async function readProcessStartIdentity(pid) {
+  if (process.platform === "linux")
+    return await readLinuxStartIdentity(pid);
+  if (process.platform === "darwin" || process.platform === "freebsd") {
+    if (getPidLiveness(pid) === "dead")
+      return null;
+    const startSeconds = await readDarwinProcessStartSeconds(pid);
+    if (startSeconds !== null)
+      return `proc-start-epoch:${startSeconds}`;
+    return await readPsLstartIdentity(pid);
+  }
+  if (process.platform === "win32")
+    return await readWin32StartIdentity(pid);
+  return null;
+}
+async function readPsLstartIdentity(pid, exec = execFileText) {
+  const env = { ...process.env, TZ: "UTC", LC_ALL: "C", LANG: "C" };
+  const value = await exec("/bin/ps", ["-o", "lstart=", "-p", String(pid)], env);
+  return value === null ? null : `ps-lstart-utc:${value.replace(/\s+/g, " ")}`;
+}
+async function getProcessCommandName(pid) {
+  let argv0;
+  if (process.platform === "linux") {
+    try {
+      argv0 = (await readFile34(`/proc/${pid}/cmdline`, "utf8")).split("\x00", 1)[0];
+    } catch {
+      return null;
+    }
+  } else if (process.platform === "darwin" || process.platform === "freebsd") {
+    argv0 = (await execFileText("/bin/ps", ["-o", "args=", "-p", String(pid)]))?.split(/\s+/, 1)[0];
+  } else if (process.platform === "win32") {
+    return readWin32ImageName(pid);
+  }
+  const name = argv0?.slice(argv0.lastIndexOf("/") + 1);
+  return name === undefined || name === "" ? null : name;
+}
+function identityScheme(identity) {
+  const separator = identity.indexOf(":");
+  return separator <= 0 ? null : identity.slice(0, separator);
+}
+function lstartWallClockMs(rendering) {
+  const match = LSTART_C_RENDERING.exec(rendering);
+  if (match === null)
+    return null;
+  const [, month, day, hours, minutes, seconds, year] = match;
+  const monthIndex = LSTART_MONTHS.indexOf(month ?? "");
+  if (monthIndex < 0)
+    return null;
+  return Date.UTC(Number(year), monthIndex, Number(day), Number(hours), Number(minutes), Number(seconds));
+}
+function legacyPsLstartConflict(recorded, actual) {
+  const recordedWall = lstartWallClockMs(recorded.slice("ps-lstart:".length));
+  const actualUtc = lstartWallClockMs(actual.slice("ps-lstart-utc:".length));
+  if (recordedWall === null || actualUtc === null)
+    return false;
+  return Math.abs(recordedWall - actualUtc) > MAX_POSIX_ZONE_OFFSET_MS;
+}
+function startIdentitiesConflict(recorded, actual) {
+  const recordedScheme = identityScheme(recorded);
+  const actualScheme = identityScheme(actual);
+  if (recordedScheme === "ps-lstart" && actualScheme === "ps-lstart-utc")
+    return legacyPsLstartConflict(recorded, actual);
+  if (recordedScheme === null || recordedScheme !== actualScheme)
+    return false;
+  return recorded !== actual;
+}
+function getPidLiveness(pid) {
+  try {
+    process.kill(pid, 0);
+    return "alive";
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === "ESRCH")
+      return "dead";
+    if (code === "EPERM")
+      return "alive";
+    return "unknown";
+  }
+}
+var getProcessStartIdentity, LSTART_MONTHS, LSTART_C_RENDERING, MAX_POSIX_ZONE_OFFSET_MS;
+var init_process_identity = __esm(() => {
+  init_resilient();
+  init_win32_executable();
+  getProcessStartIdentity = createProcessStartIdentityReader(readProcessStartIdentity, process.pid);
+  LSTART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  LSTART_C_RENDERING = /^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$/;
+  MAX_POSIX_ZONE_OFFSET_MS = (25 * 3600 - 1) * 1000;
+});
+
+// packages/team-core/src/team-state-store/lock-worker-lifetime.ts
+import { randomUUID as randomUUID5 } from "node:crypto";
+import { BroadcastChannel, parentPort, threadId } from "node:worker_threads";
+function createState() {
+  const channel = new BroadcastChannel(`omo-team-lock-lifetime-v1-${process.pid}`);
+  channel.unref();
+  const state = {
+    incarnation: randomUUID5(),
+    records: new Map,
+    exited: new Set,
+    observed: new WeakSet,
+    observing: new Map,
+    pending: new Map,
+    channel,
+    installed: false,
+    registered: parentPort === null,
+    registration: undefined,
+    onRegistered: undefined
+  };
+  channel.onmessage = (event) => {
+    const parsed = Message.safeParse(event.data);
+    if (!parsed.success)
+      return;
+    const message = parsed.data;
+    switch (message.kind) {
+      case "hello": {
+        const observed = state.observing.get(message.threadId);
+        if (observed !== undefined) {
+          channel.postMessage({ kind: "register", threadId: message.threadId, challenge: observed.challenge });
+        }
+        return;
+      }
+      case "register":
+        if (message.threadId === threadId) {
+          parentPort?.postMessage({
+            kind: "omo-team-lock-register-v1",
+            incarnation: state.incarnation,
+            challenge: message.challenge
+          });
+          state.registered = true;
+          state.onRegistered?.();
+        }
+        return;
+      case "answer":
+        state.pending.get(message.id)?.(message.released);
+        return;
+      case "query": {
+        const status = message.incarnation === state.incarnation ? state.records.get(message.record) : undefined;
+        if (status !== undefined || state.exited.has(message.incarnation)) {
+          channel.postMessage({
+            kind: "answer",
+            id: message.id,
+            released: status === "released" || state.exited.has(message.incarnation)
+          });
+        }
+        return;
+      }
+      default: {
+        const unexpected = message;
+        throw new Error(`Unexpected lock lifetime message: ${unexpected}`);
+      }
+    }
+  };
+  return state;
+}
+function attachWorker(worker) {
+  if (state2.observed.has(worker))
+    return;
+  state2.observed.add(worker);
+  const id = worker.threadId;
+  const challenge = randomUUID5();
+  state2.observing.set(id, { worker, challenge });
+  const incarnations = new Set;
+  let exited = false;
+  worker.on("message", (message) => {
+    const parsed = Registration.safeParse(message);
+    if (!parsed.success || parsed.data.challenge !== challenge)
+      return;
+    incarnations.add(parsed.data.incarnation);
+    if (exited)
+      state2.exited.add(parsed.data.incarnation);
+  });
+  worker.once("exit", () => {
+    exited = true;
+    if (state2.observing.get(id)?.worker === worker)
+      state2.observing.delete(id);
+    for (const incarnation of incarnations)
+      state2.exited.add(incarnation);
+  });
+}
+function installLockWorkerObserver() {
+  if (state2.installed)
+    return;
+  state2.installed = true;
+  process.on("worker", attachWorker);
+  state2.channel.postMessage({ kind: "hello", threadId });
+}
+async function registerLockWorker() {
+  if (state2.registered)
+    return;
+  state2.registration ??= new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      state2.onRegistered = undefined;
+      resolve();
+    };
+    const timer = setTimeout(finish, 250);
+    state2.onRegistered = finish;
+    state2.channel.postMessage({ kind: "hello", threadId });
+  });
+  await state2.registration;
+}
+function markLockRecordHeld(record) {
+  state2.records.set(record, "held");
+}
+function markLockRecordReleased(record) {
+  if (state2.records.has(record))
+    state2.records.set(record, "released");
+}
+function forgetLockRecord(record) {
+  state2.records.delete(record);
+}
+async function isWorkerLockReleased(incarnation, record) {
+  if (state2.exited.has(incarnation))
+    return true;
+  if (incarnation === state2.incarnation)
+    return state2.records.get(record) === "released";
+  const id = randomUUID5();
+  return await new Promise((resolve) => {
+    const finish = (released) => {
+      clearTimeout(timer);
+      state2.pending.delete(id);
+      resolve(released);
+    };
+    const timer = setTimeout(() => finish(false), 250);
+    state2.pending.set(id, finish);
+    state2.channel.postMessage({ kind: "query", id, incarnation, record });
+  });
+}
+var Registration, Message, state2, lockOwnerInstanceId;
+var init_lock_worker_lifetime = __esm(() => {
+  init_zod();
+  Registration = object({
+    kind: literal("omo-team-lock-register-v1"),
+    incarnation: string2(),
+    challenge: string2()
+  });
+  Message = discriminatedUnion("kind", [
+    object({ kind: literal("query"), id: string2(), incarnation: string2(), record: string2() }),
+    object({ kind: literal("answer"), id: string2(), released: boolean2() }),
+    object({ kind: literal("hello"), threadId: number2() }),
+    object({ kind: literal("register"), threadId: number2(), challenge: string2() })
+  ]);
+  state2 = globalThis.__omoTeamLockLifetimeV1 ??= createState();
+  lockOwnerInstanceId = state2.incarnation;
+  installLockWorkerObserver();
+});
+
+// packages/team-core/src/team-state-store/lock-record.ts
+import { randomUUID as randomUUID6 } from "node:crypto";
+import { readFile as readFile35, stat as stat12 } from "node:fs/promises";
+async function buildLockRecord(ownerTag) {
+  await registerLockWorker();
+  const processStart = await lockProcessStartLine(process.pid);
+  return `${ownerTag} ${randomUUID6()}
+${process.pid}
+${Date.now()}
+${lockOwnerInstanceId}
+${processStart}
+`;
+}
+async function lockProcessStartLine(pid) {
+  return await getProcessStartIdentity(pid) ?? "unavailable";
+}
+function errorCode2(error) {
+  if (!(error instanceof Error) || !("code" in error))
+    return null;
+  return typeof error.code === "string" ? error.code : null;
+}
+function isPathAbsenceError(error) {
+  const code = errorCode2(error);
+  return code === "ENOENT" || code === "ENOTDIR";
+}
+function parseLockOwner(content) {
+  const lines = content.split(/\r?\n/).filter((line) => line.length > 0);
+  if (lines.length !== 3 && lines.length !== 4 && lines.length !== 5)
+    return null;
+  const ownerPid = Number.parseInt(lines[1] ?? "", 10);
+  const acquiredAtEpochMs = Number.parseInt(lines[2] ?? "", 10);
+  if (!Number.isInteger(ownerPid) || ownerPid <= 0)
+    return null;
+  if (!Number.isInteger(acquiredAtEpochMs) || acquiredAtEpochMs <= 0)
+    return null;
+  return {
+    ownerPid,
+    acquiredAtEpochMs,
+    instanceId: lines[3] ?? null,
+    processStart: lines[4] ?? null
+  };
+}
+function parseLockHolder(content) {
+  const owner = parseLockOwner(content);
+  return owner === null ? null : { ownerPid: owner.ownerPid, acquiredAtEpochMs: owner.acquiredAtEpochMs };
+}
+async function readLockRecord(lockPath) {
+  try {
+    const content = await readFile35(lockPath, "utf8");
+    const { mtimeMs } = await stat12(lockPath);
+    return { content, modifiedAtEpochMs: mtimeMs };
+  } catch (error) {
+    if (!(error instanceof Error))
+      throw error;
+    return null;
+  }
+}
+async function isLockRecordStale(record, staleAfterMs) {
+  const owner = parseLockOwner(record.content);
+  if (owner === null)
+    return Date.now() - record.modifiedAtEpochMs > staleAfterMs;
+  const liveness = getPidLiveness(owner.ownerPid);
+  if (liveness === "dead") {
+    return owner.instanceId !== null || Date.now() - owner.acquiredAtEpochMs > staleAfterMs;
+  }
+  if (liveness === "unknown")
+    return false;
+  if (owner.processStart !== null) {
+    const actual = await getProcessStartIdentity(owner.ownerPid);
+    if (actual !== null && startIdentitiesConflict(owner.processStart, actual))
+      return true;
+  }
+  if (owner.instanceId !== null && owner.ownerPid === process.pid) {
+    return await isWorkerLockReleased(owner.instanceId, record.content);
+  }
+  return false;
+}
+var init_lock_record = __esm(() => {
+  init_process_identity();
+  init_lock_worker_lifetime();
+  init_lock_worker_lifetime();
+});
+
+// packages/team-core/src/team-state-store/lock-publish.ts
+import { access as access5, open as open4, unlink as unlink4 } from "node:fs/promises";
+import { dirname as dirname44 } from "node:path";
+async function pathMayExist(path, deps = {}) {
+  const accessPath = deps.access ?? access5;
+  try {
+    await accessPath(path);
+    return true;
+  } catch (error) {
+    if (!(error instanceof Error))
+      throw error;
+    return !isPathAbsenceError(error);
+  }
+}
+async function assertRetryableLockOpenError(lockPath, error, deps) {
+  const code = errorCode2(error);
+  if (code === "EEXIST")
+    return;
+  if (code === "EPERM") {
+    if (await pathMayExist(lockPath, deps))
+      return;
+    if ((deps?.platform ?? process.platform) === "win32" && await pathMayExist(dirname44(lockPath), deps))
+      return;
+  }
+  throw error;
+}
+async function publishLockRecord(lockPath, record) {
+  markLockRecordHeld(record);
+  let fileHandle;
+  try {
+    fileHandle = await open4(lockPath, "wx");
+  } catch (error) {
+    forgetLockRecord(record);
+    await assertRetryableLockOpenError(lockPath, error);
+    return false;
+  }
+  try {
+    await fileHandle.writeFile(record);
+  } catch (error) {
+    markLockRecordReleased(record);
+    await fileHandle.close();
+    await unlink4(lockPath).catch(() => {
+      return;
+    });
+    throw error;
+  }
+  await fileHandle.close();
+  return true;
+}
+var init_lock_publish = __esm(() => {
+  init_lock_record();
+});
+
+// packages/team-core/src/team-state-store/lock-reclaim.ts
+import { createHash as createHash11 } from "node:crypto";
+import { unlink as unlink5 } from "node:fs/promises";
+function delay3(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+function reclaimGuardPath(lockPath, record) {
+  return `${lockPath}.reclaim-${createHash11("sha256").update(record).digest("hex").slice(0, 16)}`;
+}
+async function unlinkWithRetry(path, deps) {
+  const wait = deps.delay ?? delay3;
+  const unlinkFile = deps.unlink ?? unlink5;
+  for (let attempt = 1;; attempt += 1) {
+    try {
+      await unlinkFile(path);
+      return "removed";
+    } catch (error) {
+      if (!(error instanceof Error))
+        throw error;
+      if (isPathAbsenceError(error))
+        return "absent";
+      const code = errorCode2(error);
+      if (code !== "EPERM" && code !== "EBUSY" || attempt === RECLAIM_UNLINK_ATTEMPTS)
+        return "stuck";
+      await wait(RECLAIM_UNLINK_RETRY_MS);
+    }
+  }
+}
+async function removeLockRecordIfUnchanged(lockPath, expectedRecord, staleAfterMs, deps = {}) {
+  return withRecordGuard(lockPath, expectedRecord, staleAfterMs, deps, async () => {
+    const current = await readLockRecord(lockPath);
+    if (current === null)
+      return "absent";
+    if (current.content !== expectedRecord || !await isLockRecordStale(current, staleAfterMs))
+      return "changed";
+    const unlinked = await unlinkWithRetry(lockPath, deps);
+    if (unlinked !== "stuck")
+      forgetLockRecord(expectedRecord);
+    return unlinked === "absent" ? "absent" : unlinked;
+  });
+}
+async function withRecordGuard(lockPath, expectedRecord, staleAfterMs, deps, act) {
+  const guardPath = reclaimGuardPath(lockPath, expectedRecord);
+  const guardRecord = await buildLockRecord("lock-reclaim");
+  if (!await publishLockRecord(guardPath, guardRecord)) {
+    const guard = await readLockRecord(guardPath);
+    if (guard !== null && await isLockRecordStale(guard, staleAfterMs)) {
+      await removeLockRecordIfUnchanged(guardPath, guard.content, staleAfterMs, deps);
+    }
+    return "busy";
+  }
+  try {
+    return await act();
+  } finally {
+    markLockRecordReleased(guardRecord);
+    if (await unlinkWithRetry(guardPath, deps) !== "stuck")
+      forgetLockRecord(guardRecord);
+  }
+}
+var RECLAIM_UNLINK_ATTEMPTS = 3, RECLAIM_UNLINK_RETRY_MS = 25;
+var init_lock_reclaim = __esm(() => {
+  init_lock_publish();
+  init_lock_record();
+});
+
+// packages/team-core/src/team-state-store/lock-lease.ts
+import { randomUUID as randomUUID7 } from "node:crypto";
+import { open as open5, readdir as readdir18, readFile as readFile36, rename as rename10, rm as rm18 } from "node:fs/promises";
+import { basename as basename17, dirname as dirname45, join as join114 } from "node:path";
+async function replaceRecord(lockPath, content) {
+  const temporary = join114(dirname45(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID7()}${LEASE_TEMP_SUFFIX}`);
+  try {
+    const handle = await open5(temporary, "wx", 384);
+    try {
+      await handle.writeFile(content);
+    } finally {
+      await handle.close();
+    }
+    await rename10(temporary, lockPath);
+  } catch (error) {
+    await rm18(temporary, { force: true });
+    throw error;
+  }
+}
+async function removeLeftoverTemps(lockPath) {
+  const pattern = leaseTempPattern(lockPath);
+  let entries;
+  try {
+    entries = await readdir18(dirname45(lockPath));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT")
+      return;
+    throw error;
+  }
+  for (const entry of entries) {
+    if (pattern.test(entry))
+      await rm18(join114(dirname45(lockPath), entry), { force: true });
+  }
+}
+async function currentRecord(lockPath) {
+  try {
+    return await readFile36(lockPath, "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && (error.code === "ENOENT" || error.code === "ENOTDIR"))
+      return null;
+    throw error;
+  }
+}
+function createLockLease(lockPath, ownerRecord, ownerTag, options = {}) {
+  const staleAfterMs = options.staleAfterMs ?? Number.POSITIVE_INFINITY;
+  let handedTo = null;
+  return {
+    async handOver(pid) {
+      if (handedTo !== null)
+        throw new Error("The lock is already handed over; restore it first.");
+      if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid)
+        throw new Error(`Cannot hand the lock to pid ${pid}.`);
+      if (await currentRecord(lockPath) !== ownerRecord)
+        throw new LockLeaseLostError(lockPath);
+      await removeLeftoverTemps(lockPath);
+      const processStart = await lockProcessStartLine(pid);
+      const record = `${ownerTag} ${randomUUID7()}
+${pid}
+${Date.now()}
+${randomUUID7()}
+${processStart}
+`;
+      await replaceRecord(lockPath, record);
+      handedTo = record;
+    },
+    async restore() {
+      if (handedTo === null)
+        throw new Error("The lock is not handed over.");
+      const expected = handedTo;
+      handedTo = null;
+      const outcome = await withRecordGuard(lockPath, expected, staleAfterMs, {}, async () => {
+        if (await currentRecord(lockPath) !== expected)
+          return "lost";
+        await options.beforeRestoreRename?.();
+        await replaceRecord(lockPath, ownerRecord);
+        return "restored";
+      });
+      if (outcome !== "restored")
+        throw new LockLeaseLostError(lockPath);
+    }
+  };
+}
+var LockLeaseLostError, leaseTempPrefix = (lockPath) => `.${basename17(lockPath)}.`, LEASE_TEMP_SUFFIX = ".lease", UUID2 = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", escapeRegExp2 = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), leaseTempPattern = (lockPath) => new RegExp(`^\\.${escapeRegExp2(basename17(lockPath))}\\.${UUID2}\\.lease$`);
+var init_lock_lease = __esm(() => {
+  init_lock_record();
+  init_lock_reclaim();
+  LockLeaseLostError = class LockLeaseLostError extends Error {
+    constructor(lockPath) {
+      super(`The lock at ${lockPath} changed while it was handed over; the critical section was aborted.`);
+      this.name = "LockLeaseLostError";
+    }
+  };
+});
+
+// packages/team-core/src/team-state-store/locks.ts
+function delay4(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+async function acquireLock(lockPath, ownerTag, staleAfterMs) {
+  const startedAt = Date.now();
+  for (;; ) {
+    if (Date.now() - startedAt > LOCK_WAIT_TIMEOUT_MS) {
+      const observed = await readLockRecord(lockPath);
+      throw new LockWaitTimeoutError(lockPath, observed === null ? null : parseLockHolder(observed.content));
+    }
+    const record = await buildLockRecord(ownerTag);
+    if (await publishLockRecord(lockPath, record))
+      return record;
+    const outcome = await reapStaleLock(lockPath, staleAfterMs);
+    if (outcome === "removed" || outcome === "absent")
+      continue;
+    await delay4(LOCK_RETRY_MS);
+  }
+}
+async function withLock(lockPath, fn, opts) {
+  const staleAfterMs = opts?.staleAfterMs ?? DEFAULT_STALE_AFTER_MS;
+  const ownerTag = opts?.ownerTag ?? "owner";
+  const record = await acquireLock(lockPath, ownerTag, staleAfterMs);
+  try {
+    return await fn(createLockLease(lockPath, record, ownerTag, { staleAfterMs }));
+  } finally {
+    markLockRecordReleased(record);
+    const outcome = await removeLockRecordIfUnchanged(lockPath, record, staleAfterMs);
+    if (outcome === "removed" || outcome === "absent" || outcome === "changed")
+      forgetLockRecord(record);
+  }
+}
+async function reapStaleLock(lockPath, staleAfterMs = DEFAULT_STALE_AFTER_MS, deps = {}) {
+  const observed = await readLockRecord(lockPath);
+  if (observed === null)
+    return "absent";
+  if (!await isLockRecordStale(observed, staleAfterMs))
+    return "changed";
+  return await removeLockRecordIfUnchanged(lockPath, observed.content, staleAfterMs, deps);
+}
+var LockWaitTimeoutError, LOCK_RETRY_MS = 50, LOCK_WAIT_TIMEOUT_MS = 15000, DEFAULT_STALE_AFTER_MS = 300000;
+var init_locks = __esm(() => {
+  init_lock_lease();
+  init_lock_publish();
+  init_lock_reclaim();
+  init_lock_record();
+  LockWaitTimeoutError = class LockWaitTimeoutError extends Error {
+    lockPath;
+    holder;
+    constructor(lockPath, holder) {
+      super(`Timed out acquiring lock: ${lockPath}`);
+      this.lockPath = lockPath;
+      this.holder = holder;
+      this.name = "LockWaitTimeoutError";
+    }
+  };
+});
+
+// packages/account-core/src/keychain-helper/prompt-lock.ts
+import { mkdir as mkdir11 } from "node:fs/promises";
+import { dirname as dirname46 } from "node:path";
+function promptLockAt(path, hooks = {}) {
+  return async () => {
+    const held = keychainProcessState().heldPromptLocks;
+    if (held.has(path))
+      return null;
+    held.add(path);
+    let granted = false;
+    try {
+      await mkdir11(dirname46(path), { recursive: true, mode: 448 });
+      await hooks.beforePublish?.();
+      for (let attempt = 0;attempt < 2; attempt++) {
+        const record = await buildLockRecord("keychain-prompt");
+        if (await publishLockRecord(path, record)) {
+          granted = true;
+          return async () => {
+            markLockRecordReleased(record);
+            try {
+              await (hooks.removeRecord ?? ((target, owned) => removeLockRecordIfUnchanged(target, owned, Number.POSITIVE_INFINITY)))(path, record);
+            } finally {
+              held.delete(path);
+            }
+          };
+        }
+        if (await reapStaleLock(path, Number.POSITIVE_INFINITY) !== "removed")
+          return null;
+      }
+      return null;
+    } finally {
+      if (!granted)
+        held.delete(path);
+    }
+  };
+}
+var init_prompt_lock = __esm(() => {
+  init_lock_publish();
+  init_lock_record();
+  init_locks();
+  init_lock_reclaim();
+  init_process_state();
+});
+
+// packages/account-core/src/keychain-helper/darwin-backend.ts
+import { join as join115 } from "node:path";
+function sharedHelperAccess(resolve) {
+  const state = keychainProcessState();
+  if (state.helperAccess !== undefined)
+    return state.helperAccess;
+  const started = resolve();
+  state.helperAccess = started;
+  started.then((access) => {
+    if (access.kind === "unavailable" && state.helperAccess === started)
+      state.helperAccess = undefined;
+  }, () => {
+    if (state.helperAccess === started)
+      state.helperAccess = undefined;
+  });
+  return started;
+}
+function asKeystoreError(error, pending) {
+  if (!(error instanceof HelperReadError))
+    return error;
+  if (error.failure === "pending")
+    return pending(error.message);
+  if (error.failure === "locked")
+    return Object.assign(new Error(error.message), { code: "-25308" });
+  if (error.failure === "acl")
+    return new CredentialStoreError(ACL_DENIAL_MESSAGE);
+  if (error.failure === "dedicated")
+    return new DedicatedStoreError(error.message);
+  return error;
+}
+function createDarwinBackend(options) {
+  if (options.dedicated === true)
+    return createDarwinBackend({ ...dedicatedOptions(options), dedicated: false });
+  const silently = options.silently ?? silentSecrets;
+  const key = { service: options.service, name: options.account };
+  const deps = {
+    account: options.account,
+    access: options.access,
+    cache: options.cache ?? processApprovalCache(),
+    background: options.background,
+    takePromptLock: promptLockAt(join115(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
+    ownSilentGet: () => silently(() => options.secrets.get(key)),
+    ownOverwrite: (value) => silently(() => options.secrets.set({ ...key, value })),
+    ownDelete: (name) => name === options.account ? gatedSecrets(() => options.secrets.delete({ ...key, name })) : silently(() => options.secrets.delete({ ...key, name })),
+    notice: options.notice,
+    ...options.row8b === undefined ? {} : { row8b: options.row8b },
+    ...options.handOff === undefined ? {} : { handOff: options.handOff },
+    noDialog: options.noDialog === true
+  };
+  let unowned = false;
+  return {
+    read: async () => {
+      const result = await readThroughHelper(deps, true);
+      unowned = result.kind === "value" && result.source !== "owned";
+      return result.kind === "value" ? result.value : null;
+    },
+    underLock: (lease) => lockedDarwinStore(deps, lease),
+    migrationPending: () => unowned
+  };
+}
+function dedicatedOptions(options) {
+  const access = options.access;
+  return {
+    ...options,
+    access: { ...access, call: (call, lease) => access.call({ ...call, store: "omo" }, lease) },
+    secrets: {
+      get: async () => {
+        throw new HelperReadError("dedicated", NO_LOGIN_KEYCHAIN);
+      },
+      set: async () => {
+        throw new HelperReadError("dedicated", NO_LOGIN_KEYCHAIN);
+      },
+      delete: async () => {
+        throw new HelperReadError("dedicated", NO_LOGIN_KEYCHAIN);
+      }
+    },
+    silently: (run) => run(),
+    handOff: async () => false,
+    noDialog: true
+  };
+}
+async function guardHelperlessRead(service, account, choice = ROW_9B_DEFAULT, probe = probeOwnerMarker) {
+  if (choice === "dialog")
+    return;
+  if (await probe(service, account) === "helper-owned")
+    throw new HelperMissingForOwnedItem("OmO's keychain helper is missing or damaged on this Mac. Reinstall omo, then try again.");
+}
+var ROW_9B_DEFAULT = "reinstall-notice", helperAccess = (port) => sharedHelperAccess(() => {
+  const { entryCandidates } = keychainProcessState();
+  return resolveHelperAccess([...entryCandidates, ...bundleCandidates(import.meta.url), ...machineCandidates(userHomeDir())], { port });
+}), HelperMissingForOwnedItem, NO_LOGIN_KEYCHAIN = "OmO's own keychain is active; omo does not touch the login keychain.", dedicatedHelperMissing = () => new DedicatedStoreError("OmO's own keychain is active on this Mac, but OmO's keychain helper is missing or failed its signature check. Reinstall omo, then try again. omo never falls back to the login keychain.");
+var init_darwin_backend = __esm(() => {
+  init_home_directory();
+  init_account_home();
+  init_keystore();
+  init_access();
+  init_approval_cache();
+  init_darwin_read();
+  init_darwin_store();
+  init_location();
+  init_owner_marker();
+  init_process_state();
+  init_prompt_lock();
+  init_secrets_gate();
+  HelperMissingForOwnedItem = class HelperMissingForOwnedItem extends Error {
+  };
+});
+
+// packages/account-core/src/keychain-helper/runtime-capabilities.ts
+import { readFile as readFile37 } from "node:fs/promises";
+import { dirname as dirname47, join as join116 } from "node:path";
+async function runtimeDeclaresKeychainHandoff(runtime) {
+  const text = await readFile37(join116(dirname47(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
+  if (text === null)
+    return false;
+  try {
+    const parsed = capabilitiesSchema.safeParse(JSON.parse(text));
+    return parsed.success && parsed.data.keychainHandoff >= RUNTIME_CAPABILITIES.keychainHandoff;
+  } catch {
+    return false;
+  }
+}
+var RUNTIME_CAPABILITIES_FILE = "omo-runtime-capabilities.json", RUNTIME_CAPABILITIES, capabilitiesSchema;
+var init_runtime_capabilities = __esm(() => {
+  init_zod();
+  RUNTIME_CAPABILITIES = { keychainHandoff: 1 };
+  capabilitiesSchema = object({ keychainHandoff: number2().int() }).passthrough();
+});
+
+// packages/account-core/src/keychain-helper/creator-handoff.ts
+import { dirname as dirname48, posix as posix15 } from "node:path";
+function desktopRuntimeCandidates(home, arch = process.arch) {
+  const runtimeArch = arch === "arm64" ? "arm64" : "x64";
+  return ["/Applications/OmO.app", posix15.join(home, "Applications", "OmO.app")].map((app) => ({
+    app,
+    runtime: posix15.join(app, "Contents", "Resources", "omo-runtime", `darwin-${runtimeArch}`, "omo")
+  }));
+}
+function createCreatorHandOff(options) {
+  return async () => {
+    const env = options.env ?? process.env;
+    if (env[HANDOFF_ENV] === "1")
+      return false;
+    const checkRuntime = options.checkRuntime ?? verifyWithSecurityFramework;
+    const checkBundle = options.checkBundle ?? verifyBundle;
+    const declaresHandOff = options.declaresHandOff ?? runtimeDeclaresKeychainHandoff;
+    const self = options.selfPath ?? process.execPath;
+    for (const { app, runtime } of options.candidates) {
+      if (runtime === self || !await bunFile(runtime).exists())
+        continue;
+      const verified = await Promise.resolve().then(async () => await checkBundle(app, DESKTOP_APP_REQUIREMENT) && await checkRuntime(runtime, DESKTOP_RUNTIME_REQUIREMENT) && await declaresHandOff(runtime)).catch(() => false);
+      if (!verified)
+        continue;
+      const childEnv = { [HANDOFF_ENV]: "1" };
+      if (env.HOME !== undefined)
+        childEnv.HOME = env.HOME;
+      const origin = options.origin ?? env.OMO_SERVICE_API_URL;
+      if (origin !== undefined)
+        childEnv.OMO_SERVICE_API_URL = origin;
+      try {
+        return await (options.run ?? runBounded)(runtime, ["account", "token"], childEnv, HANDOFF_DEADLINE_MS) === 0;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  };
+}
+var DEVELOPER_ID_TEAM = 'anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "523JNR86LZ"', DESKTOP_RUNTIME_REQUIREMENT, DESKTOP_APP_REQUIREMENT, HANDOFF_ENV = "OMO_KEYCHAIN_HANDOFF", HANDOFF_DEADLINE_MS = 45000, verifyBundle = async (app, requirement) => {
+  const child = spawn(["/usr/bin/codesign", "--verify", "--deep", "--strict", `-R=${requirement}`, app], {
+    stdin: "ignore",
+    stdout: "ignore",
+    stderr: "ignore"
+  });
+  return await child.exited === 0;
+}, runBounded = async (path, args, env, deadlineMs) => {
+  const child = spawn([path, ...args], { cwd: dirname48(path), stdin: "ignore", stdout: "ignore", stderr: "ignore", env });
+  let killed = false;
+  const timer = setTimeout(() => {
+    killed = true;
+    child.kill("SIGKILL");
+  }, deadlineMs);
+  try {
+    const code = await child.exited;
+    return killed ? null : code;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+var init_creator_handoff = __esm(() => {
+  init_runtime();
+  init_runtime();
+  init_runtime_capabilities();
+  init_signature();
+  DESKTOP_RUNTIME_REQUIREMENT = `identifier "com.mengmota.omo-desktop-runtime" and ${DEVELOPER_ID_TEAM}`;
+  DESKTOP_APP_REQUIREMENT = DEVELOPER_ID_TEAM;
+});
+
+// packages/account-core/src/keychain-helper/store-binding.ts
+function processHandOff(origin) {
+  return () => {
+    const state = keychainProcessState();
+    state.handOff ??= createCreatorHandOff({ candidates: desktopRuntimeCandidates(userHomeDir()), origin })();
+    return state.handOff;
+  };
+}
+function bindKeychainHelper(input) {
+  const { secrets: real, key, options } = input;
+  const eligible = input.platform === "darwin" && input.namespace === "omo-cli" && (options !== undefined || typeof Bun !== "undefined" && real === Bun.secrets && !isInjectedSecrets(real));
+  const secrets = !eligible ? real : {
+    get: (entry) => gatedSecrets(() => real.get(entry)),
+    set: (entry) => gatedSecrets(() => real.set(entry)),
+    delete: (entry) => gatedSecrets(() => real.delete(entry))
+  };
+  const dedicatedActive = options?.dedicatedStore ?? (options === undefined ? () => dedicatedStoreState() === "active" : () => false);
+  const owned = new Map;
+  const backend = () => {
+    if (!eligible)
+      return Promise.resolve(null);
+    const dedicated = dedicatedActive();
+    const cacheKey = `${key.service}
+${key.name}
+${input.background ? "bounded" : "interactive"}
+${dedicated ? "omo" : "login"}`;
+    const known = options === undefined ? backends.get(cacheKey) : owned.get(dedicated);
+    if (known !== undefined)
+      return known;
+    const created = (options?.access ?? (() => helperAccess("the credential store")))().then((access) => {
+      if (access.kind !== "ready") {
+        if (dedicated)
+          throw dedicatedHelperMissing();
+        return null;
+      }
+      return createDarwinBackend({
+        dedicated,
+        access,
+        secrets: real,
+        service: key.service,
+        account: key.name,
+        background: input.background,
+        noDialog: options?.noDialog ?? process.env[HANDOFF_ENV] === "1",
+        notice: input.notice,
+        ...options?.home === undefined ? {} : { home: options.home },
+        ...options?.row8b === undefined ? {} : { row8b: options.row8b },
+        ...options?.silently === undefined ? {} : { silently: options.silently },
+        ...options?.cache === undefined ? {} : { cache: options.cache },
+        handOff: options === undefined ? processHandOff(input.origin) : options.handOff ?? (async () => false)
+      });
+    });
+    if (options === undefined) {
+      backends.set(cacheKey, created);
+      const drop = () => {
+        if (backends.get(cacheKey) === created)
+          backends.delete(cacheKey);
+      };
+      created.then((found) => {
+        if (found === null)
+          drop();
+      }, drop);
+    } else
+      owned.set(dedicated, created);
+    return created;
+  };
+  const reader = (helper) => {
+    const known = readers.get(helper);
+    if (known !== undefined)
+      return known;
+    const refuse = async () => {
+      throw new Error("OmO's keychain helper changes the sign-in only under the session lock.");
+    };
+    const created = {
+      get: async () => {
+        try {
+          return await helper.read();
+        } catch (error) {
+          throw asKeystoreError(error, (message) => input.pending(`${message} Credentials are never saved to a file.`));
+        }
+      },
+      set: refuse,
+      delete: refuse
+    };
+    readers.set(helper, created);
+    return created;
+  };
+  return {
+    secrets,
+    eligible,
+    backend,
+    reader,
+    isHelperReader: (api) => [...readers.values()].includes(api),
+    guardHelperless: async () => {
+      if (!eligible)
+        return;
+      if ((options?.noDialog ?? process.env[HANDOFF_ENV] === "1") === true)
+        throw input.pending("The keychain hand-off cannot show a dialog.");
+      await guardHelperlessRead(key.service, key.name, options?.row9b, options?.ownerMarker);
+    }
+  };
+}
+function lockedStoreView(helper, lease, codec, mapError, done) {
+  const locked = helper.underLock(lease);
+  const run = async (step) => {
+    try {
+      return await step();
+    } catch (error) {
+      throw mapError(error);
+    } finally {
+      done();
+    }
+  };
+  return {
+    read: () => run(async () => {
+      const text = await locked.read();
+      return text === null ? null : codec.parse(text);
+    }),
+    write: (value, intent = "update", beforeRetire) => run(async () => {
+      const next = codec.amend === undefined ? value : codec.amend(await locked.read(), value);
+      await locked.write(codec.serialize(next), intent, beforeRetire);
+    }),
+    clear: () => run(() => locked.clear()),
+    recover: () => run(() => locked.recover()),
+    settle: () => run(() => locked.settle())
+  };
+}
+var readers, backends;
+var init_store_binding = __esm(() => {
+  init_home_directory();
+  init_darwin_backend();
+  init_creator_handoff();
+  init_dedicated_store();
+  init_process_state();
+  init_secrets_gate();
+  init_test_preload();
+  readers = new Map;
+  backends = new Map;
+});
+
+// packages/account-core/src/secret-service-lock.ts
+import { spawn as spawn5 } from "node:child_process";
+var DEFAULT_COLLECTION = "/org/freedesktop/secrets/aliases/default", PROBE_TIMEOUT_MS2 = 1e4, UNLOCK_TIMEOUT_MS = 5000, parseLockedReply = (stdout) => {
+  const match = /<\s*(true|false)\s*>/.exec(stdout);
+  if (match === null)
+    return null;
+  return match[1] === "true" ? "locked" : "unlocked";
+}, NO_SECRET_SERVICE, classifyProbeFailure = (stderr) => NO_SECRET_SERVICE.test(stderr) ? "absent" : "unknown", finishedWithoutPrompt = (stdout) => /objectpath\s+'\/'\s*\)\s*$/.test(stdout), gdbus = (args, timeoutMs) => new Promise((resolve) => {
+  const child = spawn5("gdbus", ["call", "--session", "--dest", "org.freedesktop.secrets", ...args], {
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, LC_ALL: "C" }
+  });
+  let stdout = "";
+  let stderr = "";
+  const timer = setTimeout(() => {
+    child.kill();
+    resolve({ kind: "unknown" });
+  }, timeoutMs);
+  child.stdout.on("data", (chunk) => {
+    stdout += chunk.toString();
+  });
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk.toString();
+  });
+  child.on("error", () => {
+    clearTimeout(timer);
+    resolve({ kind: "unknown" });
+  });
+  child.on("close", (code) => {
+    clearTimeout(timer);
+    resolve(code === 0 ? { kind: "reply", stdout } : { kind: "failed", stderr });
+  });
+}), readLocked = async (timeoutMs) => {
+  const answer = await gdbus([
+    "--object-path",
+    DEFAULT_COLLECTION,
+    "--method",
+    "org.freedesktop.DBus.Properties.Get",
+    "org.freedesktop.Secret.Collection",
+    "Locked"
+  ], timeoutMs);
+  if (answer.kind === "unknown")
+    return "unknown";
+  return answer.kind === "reply" ? parseLockedReply(answer.stdout) ?? "unknown" : classifyProbeFailure(answer.stderr);
+}, probeSecretServiceLock = async () => {
+  const state = await readLocked(PROBE_TIMEOUT_MS2);
+  if (state !== "locked")
+    return state;
+  const unlock = await gdbus([
+    "--object-path",
+    "/org/freedesktop/secrets",
+    "--method",
+    "org.freedesktop.Secret.Service.Unlock",
+    `['${DEFAULT_COLLECTION}']`
+  ], UNLOCK_TIMEOUT_MS);
+  if (unlock.kind !== "reply" || !finishedWithoutPrompt(unlock.stdout))
+    return "locked";
+  return await readLocked(UNLOCK_TIMEOUT_MS) === "unlocked" ? "unlocked" : "locked";
+};
+var init_secret_service_lock = __esm(() => {
+  NO_SECRET_SERVICE = /^Error connecting: (?:Could not connect: No such file or directory|Cannot autolaunch D-Bus without X11 \$DISPLAY|Failed to execute child process .dbus-launch. \(No such file or directory\))|org\.freedesktop\.DBus\.Error\.(?:ServiceUnknown|NameHasNoOwner)\b/m;
+});
+
+// packages/account-core/src/credential-lock.ts
+import { AsyncLocalStorage as AsyncLocalStorage3 } from "node:async_hooks";
+import { createHash as createHash12 } from "node:crypto";
+import { mkdir as mkdir12 } from "node:fs/promises";
+import { join as join118 } from "node:path";
+async function takeTurn(lock) {
+  const queue = registry2.queues.get(lock) ?? { tail: Promise.resolve(), heldSince: null };
+  registry2.queues.set(lock, queue);
+  const previous = queue.tail;
+  const mine = Promise.withResolvers();
+  const tail = previous.then(() => mine.promise);
+  queue.tail = tail;
+  const release = () => {
+    mine.resolve();
+    if (queue.tail === tail)
+      registry2.queues.delete(lock);
+  };
+  let done = false;
+  previous.then(() => {
+    done = true;
+  });
+  while (!done) {
+    const heldFor = queue.heldSince === null ? 0 : Date.now() - queue.heldSince;
+    if (heldFor >= IN_PROCESS_WAIT_MS) {
+      previous.then(release);
+      throw sameProcessHolder(lock, heldFor);
+    }
+    await Promise.race([previous, new Promise((resolve) => setTimeout(resolve, IN_PROCESS_POLL_MS))]);
+  }
+  return { release, queue };
+}
+function credentialLockPaths(api, home = accountHome()) {
+  const id = createHash12("sha256").update(serviceOrigin(api)).digest("hex");
+  const directory = lockDirectoryIn(home);
+  return {
+    directory,
+    lock: join118(directory, `${id}.lock`),
+    desktopRecord: join118(directory, `${id}.desktop-generation.json`)
+  };
+}
+function heldCredentialLease(api, home = accountHome()) {
+  return held.getStore()?.get(credentialLockPaths(api, home).lock);
+}
+async function withCredentialLock(api, action, home = accountHome(), ownerTag = "cli-session") {
+  const { directory, lock } = credentialLockPaths(api, home);
+  const owned = held.getStore();
+  const outer = owned?.get(lock);
+  if (outer !== undefined)
+    return action(outer);
+  const { release, queue } = await takeTurn(lock);
+  try {
+    await mkdir12(directory, { recursive: true, mode: 448 });
+    return await withLock(lock, async (lease) => {
+      queue.heldSince = Date.now();
+      try {
+        return await held.run(new Map([...owned ?? [], [lock, lease]]), () => action(lease));
+      } finally {
+        queue.heldSince = null;
+      }
+    }, { ownerTag, staleAfterMs: CREDENTIAL_LOCK_STALE_AFTER_MS });
+  } catch (error) {
+    if (error instanceof LockWaitTimeoutError && error.lockPath === lock)
+      throw await credentialLockBusy(error);
+    throw error;
+  } finally {
+    release();
+  }
+}
+function duration2(ms) {
+  const units = [
+    [86400000, "day"],
+    [3600000, "hour"],
+    [60000, "minute"],
+    [1000, "second"]
+  ];
+  for (const [size, unit] of units) {
+    const count = Math.floor(ms / size);
+    if (count >= 1)
+      return `${count} ${unit}${count === 1 ? "" : "s"}`;
+  }
+  return "under a second";
+}
+function sameProcessHolder(lock, heldForMs) {
+  return new SignInError(`This omo process (pid ${process.pid}) has held OmO's sign-in lock (${lock}) for ${duration2(heldForMs)} in another part of the same command and did not release it. Run the command again, and report it with /bug if it keeps failing.`);
+}
+async function credentialLockBusy(error) {
+  const holder = error.holder;
+  const name = holder === null ? null : await getProcessCommandName(holder.ownerPid);
+  if (holder === null || name === null)
+    return new SignInError(`OmO's sign-in lock stayed busy and its holder has exited or could not be read. Run the command again. If it keeps failing while no omo command is running, delete ${error.lockPath} and try again.`);
+  const pid = holder.ownerPid;
+  const age = Math.max(0, Date.now() - holder.acquiredAtEpochMs);
+  const held = `has held OmO's sign-in lock (${error.lockPath}) for ${duration2(age)}`;
+  if (pid === process.pid)
+    return sameProcessHolder(error.lockPath, age);
+  if (helperArgv0.test(name))
+    return new SignInError(age < HELPER_FINISHING_MS ? `An OmO keychain helper (pid ${pid}) ${held} and is finishing a keychain change. Try again in a minute.` : `An OmO keychain helper (pid ${pid}) left behind by an earlier omo command ${held}. End it with \`${endCommand(pid, true)}\`, then run the command again.`);
+  return new SignInError(`Another process (pid ${pid}, ${name}) ${held}. Wait for it to finish, or end it with \`${endCommand(pid, false)}\`, then run the command again.`);
+}
+var REGISTRY_KEY, registry2, held, IN_PROCESS_WAIT_MS = 15000, IN_PROCESS_POLL_MS = 50, CREDENTIAL_LOCK_STALE_AFTER_MS = 60000, HELPER_FINISHING_MS = 60000, helperArgv0, endCommand = (pid, force) => process.platform === "win32" ? `taskkill /PID ${pid} /F` : force ? `kill -9 ${pid}` : `kill ${pid}`;
+var init_credential_lock = __esm(() => {
+  init_process_identity();
+  init_locks();
+  init_account_home();
+  init_protocol();
+  REGISTRY_KEY = Symbol.for("omo.service-auth.credential-lock");
+  registry2 = globalThis[REGISTRY_KEY] ??= { held: new AsyncLocalStorage3, queues: new Map };
+  held = registry2.held;
+  helperArgv0 = /(^|-)omo-keychain(-test)?$/;
+});
+
+// packages/account-core/src/linux-store-route.ts
+function routeLinuxStore(input) {
+  const { keyring, file, notice } = input;
+  let storage = "keyring";
+  let libsecretNoticed = false;
+  let keptNoticed = false;
+  const underLock = (action) => withCredentialLock(input.api, action, input.home ?? accountHome());
+  const migrate = () => underLock(async () => {
+    const text = await file.text();
+    if (text === null)
+      return;
+    const relation = await input.relation(text);
+    if (relation === "empty" || relation === "older") {
+      await input.moveToKeyring(text);
+      await file.clear();
+      return;
+    }
+    if (keptNoticed)
+      return;
+    keptNoticed = true;
+    notice(`omo: the keyring already holds ${relation === "newer" ? "a newer copy of this" : "another"} OmO sign-in, which stays in use; the private sign-in file in ${file.directory()} is left as it is.`);
+  });
+  const choose = async () => {
+    const answer = await input.probe();
+    if (answer === "absent")
+      return "file";
+    if (await file.present()) {
+      if (answer === "unknown")
+        return "file";
+      await migrate();
+      return "keyring";
+    }
+    if (answer === "unknown" && !libsecretNoticed) {
+      libsecretNoticed = true;
+      notice(LIBSECRET_NOTICE);
+    }
+    return "keyring";
+  };
+  const target = async () => {
+    storage = await choose();
+    return storage === "file" ? file : keyring;
+  };
+  return {
+    read: async () => (await target()).read(),
+    readAuthoritative: async () => (await target()).readAuthoritative(),
+    write: async (value, intent, beforeRetire) => {
+      const store = await target();
+      if (store === file)
+        notice(`omo: No keyring is running; OmO keeps this sign-in in a private file in ${file.directory()}, readable only by you. Start a keyring to keep it there instead.`);
+      await store.write(value, intent, beforeRetire);
+    },
+    clear: async () => {
+      const answer = await input.probe();
+      const present = await file.present();
+      storage = answer === "absent" || answer === "unknown" && present ? "file" : "keyring";
+      if (storage === "file")
+        return file.clear();
+      if (present)
+        await underLock(async () => {
+          const text = await file.text();
+          if (text !== null && await input.relation(text) !== "other")
+            await file.clear();
+        });
+      await keyring.clear();
+    },
+    storage: () => storage
+  };
+}
+var LIBSECRET_NOTICE = "omo: could not check whether the keyring is locked (gdbus or the Secret Service did not answer); using libsecret directly.";
+var init_linux_store_route = __esm(() => {
+  init_account_home();
+  init_credential_lock();
+});
+
+// packages/account-core/src/state-file-store.ts
+import { randomBytes as randomBytes5 } from "node:crypto";
+import { constants as constants15 } from "node:fs";
+import { lstat as lstat19, mkdir as mkdir13, open as open6, readdir as readdir19, rename as rename11, rm as rm19 } from "node:fs/promises";
+import { join as join119 } from "node:path";
+async function checkDir(dir, uid) {
+  const stat = await lstat19(dir).catch((error) => {
+    if (errnoCode(error) === "ENOENT")
+      return null;
+    throw error;
+  });
+  if (stat === null)
+    return false;
+  const refusal = dirRefusal(stat, uid);
+  if (refusal !== undefined)
+    throw new StateFileRefused(refusal);
+  return true;
+}
+async function readStateFile(dir, name, uid) {
+  if (!await checkDir(dir, uid))
+    return null;
+  const handle = await open6(join119(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
+    const code = errnoCode(error);
+    if (code === "ENOENT")
+      return null;
+    if (code === "ELOOP")
+      throw new StateFileRefused("symlink");
+    throw error;
+  });
+  if (handle === null)
+    return null;
+  try {
+    const refusal = fileRefusal(await handle.stat(), uid);
+    if (refusal !== undefined)
+      throw new StateFileRefused(refusal);
+    return await handle.readFile("utf8");
+  } finally {
+    await handle.close();
+  }
+}
+async function removeTempLeftovers(dir, name) {
+  const entries = await readdir19(dir).catch((error) => {
+    if (errnoCode(error) === "ENOENT")
+      return [];
+    throw error;
+  });
+  for (const entry of entries)
+    if (entry.startsWith(`.${name}.`) && entry.endsWith(".tmp"))
+      await rm19(join119(dir, entry), { force: true });
+}
+async function writeStateFile(dir, name, contents, uid) {
+  await mkdir13(dir, { recursive: true, mode: 448 });
+  await checkDir(dir, uid);
+  await removeTempLeftovers(dir, name);
+  const temp = join119(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
+  try {
+    const handle = await open6(temp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 384);
+    try {
+      await handle.writeFile(contents, "utf8");
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    await rename11(temp, join119(dir, name));
+  } catch (error) {
+    await rm19(temp, { force: true });
+    throw error;
+  }
+  const directory = await open6(dir, O_RDONLY | O_DIRECTORY);
+  try {
+    await directory.sync().catch(() => {
+      return;
+    });
+  } finally {
+    await directory.close();
+  }
+}
+async function removeStateFile(dir, name) {
+  await removeTempLeftovers(dir, name);
+  await rm19(join119(dir, name), { force: true });
+}
+function createStateFileStore(input) {
+  const { api, name, codec, failure } = input;
+  const log = input.log ?? ((line) => process.stderr.write(`${line}
+`));
+  const uid = process.getuid?.() ?? -1;
+  const directory = () => stateFileDirectory(input.home ?? accountHome());
+  const failed = (operation, error) => error instanceof StateFileRefused ? failure(`omo: cannot ${operation} the private sign-in file in ${directory()}: ${error.message}.`) : failure(`omo: cannot ${operation} the private sign-in file in ${directory()} (${errnoCode(error) ?? "unknown"}).`);
+  const text = async () => {
+    try {
+      return await readStateFile(directory(), name, uid);
+    } catch (error) {
+      if (!(error instanceof StateFileRefused))
+        throw failed("read", error);
+      log(`omo: ${error.message} in ${directory()} and is not used; this computer reads as signed out.`);
+      return null;
+    }
+  };
+  const read = async () => {
+    const stored = await text();
+    return stored === null ? null : codec.parse(stored);
+  };
+  const locked = (action) => withCredentialLock(api, action, input.home ?? accountHome());
+  return {
+    read,
+    readAuthoritative: read,
+    text,
+    directory,
+    present: async () => await lstat19(join119(directory(), name)).catch(() => null) !== null,
+    write: (value) => locked(async () => {
+      const next = codec.amend === undefined ? value : codec.amend(await text(), value);
+      try {
+        await writeStateFile(directory(), name, codec.serialize(next), uid);
+      } catch (error) {
+        throw failed("write", error);
+      }
+    }),
+    clear: () => locked(async () => {
+      try {
+        await removeStateFile(directory(), name);
+      } catch (error) {
+        throw failed("remove", error);
+      }
+    })
+  };
+}
+var ACCOUNT_STATE_DIR = "account-state", O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY, GROUP_OR_WORLD = 63, StateFileRefused, stateFileDirectory = (home) => join119(home, ".omo", ACCOUNT_STATE_DIR), errnoCode = (error) => typeof error === "object" && error !== null && ("code" in error) && typeof error.code === "string" ? error.code : undefined, dirRefusal = (stat, uid) => !stat.isDirectory() ? "dir-not-a-directory" : stat.uid !== uid ? "dir-other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "dir-open" : undefined, fileRefusal = (stat, uid) => !stat.isFile() ? "not-a-file" : stat.uid !== uid ? "other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "open" : undefined;
+var init_state_file_store = __esm(() => {
+  init_account_home();
+  init_credential_lock();
+  ({ O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY } = constants15);
+  StateFileRefused = class StateFileRefused extends Error {
+    refusal;
+    constructor(refusal) {
+      super(`the private sign-in file was refused (${refusal})`);
+      this.refusal = refusal;
+    }
+  };
+});
+
+// packages/account-core/src/keystore.ts
+import { createHash as createHash13, randomUUID as randomUUID8 } from "node:crypto";
+import { basename as basename18 } from "node:path";
+function credentialId(api) {
+  return createHash13("sha256").update(serviceOrigin(api)).digest("hex");
+}
+function createCredentialStore(api, options = {}) {
+  const store = createSealedStore(api, "omo-cli", credentialSchema, options.secrets, options.platform, options.lockProbe, options.notice, options.wait, (current, value) => {
+    const sameIdentity = current !== null && sameCredentialIdentity(current, value);
+    const accountId = value.accountId ?? (sameIdentity ? current?.accountId : undefined);
+    return {
+      ...value,
+      ...accountId === undefined ? {} : { accountId },
+      credentialGeneration: sameIdentity ? current?.credentialGeneration ?? randomUUID8() : randomUUID8()
+    };
+  }, options.keychainHelper, { ...options.home === undefined ? {} : { home: options.home }, relate: relateCredentials });
+  const sections = new WeakMap;
+  const underLock = (lease) => {
+    const known = sections.get(lease);
+    if (known !== undefined)
+      return known;
+    const view = (async () => {
+      const opened = await store.underLock?.(lease) ?? null;
+      await opened?.recover();
+      return opened;
+    })();
+    sections.set(lease, view);
+    return view;
+  };
+  const held = async () => {
+    const lease = heldCredentialLease(api, options.home);
+    return lease === undefined ? null : underLock(lease);
+  };
+  const locked = async (helper, plain) => {
+    if (heldCredentialLease(api, options.home) === undefined)
+      await store.prepare?.();
+    await withCredentialLock(api, async (lease) => {
+      const view = await underLock(lease);
+      await (view === null ? plain() : helper(view));
+    }, options.home);
+  };
+  return {
+    read: async () => {
+      const view = await held();
+      return view === null ? store.read() : view.read();
+    },
+    readAuthoritative: async () => {
+      const view = await held();
+      return view === null ? store.readAuthoritative() : view.read();
+    },
+    write: (value, intent, beforeRetire) => locked((view) => view.write(value, intent, beforeRetire), () => store.write(value)),
+    clear: () => locked((view) => view.clear(), store.clear),
+    ...store.prepare === undefined ? {} : { prepare: store.prepare },
+    underLock,
+    ...store.migrationPending === undefined ? {} : { migrationPending: store.migrationPending },
+    ...store.storage === undefined ? {} : { storage: store.storage }
+  };
+}
+function createSealedStore(api, namespace, schema, secrets = typeof Bun === "undefined" ? null : Bun.secrets, platform = process.platform, lockProbe = probeSecretServiceLock, notice = stderrNoticeOncePerProcess, wait = SESSION_READ_WAIT, amendWrite, keychainHelper, linux = {}) {
+  const { home } = linux;
+  const parseStored = (value) => {
+    try {
+      return schema.parse(JSON.parse(value));
+    } catch {
+      throw new InvalidCredentialState(signInRoute() === "cli" ? "Stored sign-in data is invalid. Run omo account forget, then omo login." : "The OmO sign-in saved on this computer can't be read. Run omo account forget to remove it, then sign in again from the OmO desktop app on this computer, or with omo login in a terminal.");
+    }
+  };
+  const previousOf = (raw) => {
+    if (raw === null)
+      return null;
+    try {
+      return schema.parse(JSON.parse(raw));
+    } catch {
+      return null;
+    }
+  };
+  const codec = {
+    parse: parseStored,
+    serialize: (value) => JSON.stringify(schema.parse(value)),
+    ...amendWrite === undefined ? {} : { amend: (raw, next) => amendWrite(previousOf(raw), next) }
+  };
+  const stateFile = platform === "linux" ? createStateFileStore({
+    api,
+    name: `${namespace}-${credentialId(api)}.json`,
+    codec,
+    failure: (message) => new CredentialStoreError(message),
+    ...home === undefined ? {} : { home }
+  }) : null;
+  if (!secrets) {
+    if (stateFile !== null)
+      return { ...stateFile, storage: () => "file" };
+    throw new CredentialStoreError("OmO sign-in needs Bun 1.4 or newer with OS credential storage. No file fallback is available.");
+  }
+  const neverInAFile = platform === "linux" ? "" : " Credentials are never saved to a file.";
+  const platformName = platform === "darwin" ? "macOS Keychain" : platform === "linux" ? "Linux Secret Service (libsecret and an unlocked keyring)" : platform === "win32" ? "Windows Credential Manager" : null;
+  if (platformName === null)
+    throw new SignInError("This platform has no supported OS credential store.");
+  const key = { service: namespace, name: credentialId(api) };
+  const slot = `${key.service}
+${key.name}`;
+  const helper = bindKeychainHelper({
+    platform,
+    namespace,
+    secrets,
+    key,
+    background: wait.kind === "bounded",
+    origin: api,
+    notice,
+    pending: (message) => new KeychainApprovalPendingError(message),
+    ...keychainHelper === undefined ? {} : { options: keychainHelper }
+  });
+  secrets = helper.secrets;
+  const readsOf = (api) => {
+    const known = processReads.get(api);
+    if (known !== undefined)
+      return known;
+    const created = new Map;
+    processReads.set(api, created);
+    return created;
+  };
+  const forget = (api) => {
+    readsOf(api).delete(slot);
+  };
+  const sharedRead = (api) => {
+    const reads = readsOf(api);
+    const pending = reads.get(slot);
+    if (pending !== undefined)
+      return pending;
+    const read = Promise.resolve().then(() => api.get(key));
+    const done = () => {
+      if (reads.get(slot) === read)
+        reads.delete(slot);
+    };
+    read.then(done, done);
+    reads.set(slot, read);
+    return read;
+  };
+  const waiting = platform === "darwin" ? `macOS Keychain is waiting for your approval: answer the "${basename18(process.execPath)} wants to access key ${namespace}" dialog ("Always Allow" stops it asking again)` : `${platformName} has not answered; it may be waiting for your approval or an unlock in a system dialog`;
+  const helperWaiting = `macOS Keychain is waiting for your approval: answer the "OmO's keychain helper wants to access key ${namespace}" dialog`;
+  const answered = async (api, fresh = false) => {
+    const waitingFor = helper.isHelperReader(api) ? helperWaiting : waiting;
+    const read = fresh ? Promise.resolve().then(() => api.get(key)) : sharedRead(api);
+    let timer;
+    try {
+      if (wait.kind === "interactive") {
+        timer = setTimeout(() => wait.notice(`omo: ${waitingFor}.`), wait.noticeAfterMs);
+        return await read;
+      }
+      const expired = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new KeychainApprovalPendingError(`${waitingFor}, then try again.${neverInAFile}`)), wait.deadlineMs);
+      });
+      return await Promise.race([read, expired]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const lockedHint = platform === "darwin" ? " On an unattended Mac, omo account store enable keeps the sign-in in OmO's own keychain." : "";
+  const unavailable = (error) => isLocked(error) ? new KeychainLockedError(`${platformName} is locked. Unlock it, then try again.${neverInAFile}${lockedHint}`) : new CredentialStoreError(`Cannot access ${platformName}. Unlock or enable the OS credential store and try again.${neverInAFile}`);
+  let unlockedUntil = 0;
+  const keyringState = async () => {
+    if (Date.now() < unlockedUntil)
+      return "unlocked";
+    const lock = await lockProbe();
+    if (lock === "locked")
+      throw new KeychainLockedError(`${platformName} is locked. Unlock it, then try again.`);
+    if (lock === "unlocked")
+      unlockedUntil = Date.now() + UNLOCKED_REUSE_MS;
+    return lock;
+  };
+  const rawRead = async (fresh) => {
+    const backend = await helper.backend();
+    try {
+      if (backend === null)
+        await helper.guardHelperless();
+      return await answered(backend === null ? secrets : helper.reader(backend), fresh);
+    } catch (error) {
+      if (error instanceof KeychainApprovalPendingError || error instanceof DedicatedStoreError)
+        throw error;
+      if (error instanceof HelperMissingForOwnedItem)
+        throw new CredentialStoreError(error.message);
+      throw unavailable(error);
+    }
+  };
+  const parsedRead = async (fresh) => {
+    const value = await rawRead(fresh);
+    return value === null ? null : parseStored(value);
+  };
+  const lockedFailure = (error) => {
+    const mapped = asKeystoreError(error, (message) => new KeychainApprovalPendingError(message));
+    if (error instanceof HelperOldSlotsFull)
+      return new CredentialStoreError(error.message);
+    if (error instanceof HelperItemNotOwned)
+      return isLocked(error.cause) ? unavailable(error.cause) : new KeychainItemNotOwnedError(error.message);
+    if (mapped instanceof KeychainApprovalPendingError || mapped instanceof SignInError)
+      return mapped;
+    if (mapped instanceof Error && mapped.name === "LockLeaseLostError")
+      return mapped;
+    return unavailable(mapped);
+  };
+  const keyring = {
+    read: () => parsedRead(false),
+    readAuthoritative: () => parsedRead(true),
+    async prepare() {
+      if (await helper.backend() !== null)
+        await rawRead(false);
+    },
+    async underLock(lease) {
+      const backend = await helper.backend();
+      if (backend === null)
+        return null;
+      return lockedStoreView(backend, lease, codec, lockedFailure, () => forget(helper.reader(backend)));
+    },
+    migrationPending: async () => (await helper.backend())?.migrationPending() ?? false,
+    async write(value) {
+      if (await helper.backend() !== null)
+        throw new Error("OmO's keychain helper writes only under the session lock.");
+      try {
+        const next = amendWrite === undefined ? value : amendWrite(previousOf(await answered(secrets, true)), value);
+        await secrets.set({ ...key, value: JSON.stringify(schema.parse(next)) });
+      } catch (error) {
+        throw unavailable(error);
+      }
+      forget(secrets);
+    },
+    async clear() {
+      if (await helper.backend() !== null)
+        throw new Error("OmO's keychain helper deletes only under the session lock.");
+      try {
+        await secrets.delete(key);
+      } catch (error) {
+        throw unavailable(error);
+      }
+      forget(secrets);
+    },
+    storage: () => "keyring"
+  };
+  if (stateFile === null)
+    return keyring;
+  return routeLinuxStore({
+    api,
+    keyring,
+    file: stateFile,
+    probe: keyringState,
+    notice,
+    ...home === undefined ? {} : { home },
+    async relation(text) {
+      let stored;
+      try {
+        stored = await answered(secrets, true);
+      } catch (error) {
+        throw error instanceof CredentialStoreError ? error : unavailable(error);
+      } finally {
+        forget(secrets);
+      }
+      if (stored === null)
+        return "empty";
+      if (stored === text)
+        return "older";
+      const inKeyring = previousOf(stored);
+      const inFile = previousOf(text);
+      if (inKeyring === null || inFile === null || linux.relate === undefined)
+        return "other";
+      return linux.relate(inKeyring, inFile);
+    },
+    async moveToKeyring(text) {
+      try {
+        await secrets.set({ ...key, value: text });
+        if (await answered(secrets, true) !== text)
+          throw new CredentialStoreError(`${platformName} did not return the sign-in it was given; it stays in the private file until it does.`);
+      } catch (error) {
+        throw error instanceof CredentialStoreError ? error : unavailable(error);
+      } finally {
+        forget(secrets);
+      }
+    }
+  });
+}
+var CredentialStoreError, KeychainLockedError, KeychainItemNotOwnedError, DedicatedStoreError, InvalidCredentialState, CredentialIdentityChanged, KeychainApprovalPendingError, SESSION_READ_WAIT, INTERACTIVE_READ_WAIT, processReads, LOCKED, UNLOCKED_REUSE_MS = 30000, fallbackNoticed = false, stderrNoticeOncePerProcess = (message) => {
+  if (fallbackNoticed)
+    return;
+  fallbackNoticed = true;
+  process.stderr.write(`${message}
+`);
+}, isLocked = (error) => error instanceof Error && (LOCKED.test(error.message) || LOCKED.test(String(error.code ?? ""))), sameCredentialIdentity = (current, value) => current.device.id === value.device.id && current.signingPrivateKey === value.signingPrivateKey && current.sealingPrivateKey === value.sealingPrivateKey && (value.accountId === undefined || current.accountId === undefined || current.accountId === value.accountId), relateCredentials = (keyring, file) => !sameCredentialIdentity(keyring, file) || keyring.credentialGeneration !== undefined && file.credentialGeneration !== undefined && keyring.credentialGeneration !== file.credentialGeneration ? "other" : Date.parse(keyring.accessTokenExpiresAt) <= Date.parse(file.accessTokenExpiresAt) ? "older" : "newer";
+var init_keystore = __esm(() => {
+  init_accounts_gate();
+  init_protocol();
+  init_darwin_backend();
+  init_darwin_store();
+  init_store_binding();
+  init_secret_service_lock();
+  init_credential_lock();
+  init_linux_store_route();
+  init_state_file_store();
+  CredentialStoreError = class CredentialStoreError extends SignInError {
+  };
+  KeychainLockedError = class KeychainLockedError extends CredentialStoreError {
+  };
+  KeychainItemNotOwnedError = class KeychainItemNotOwnedError extends CredentialStoreError {
+  };
+  DedicatedStoreError = class DedicatedStoreError extends CredentialStoreError {
+  };
+  InvalidCredentialState = class InvalidCredentialState extends SignInError {
+  };
+  CredentialIdentityChanged = class CredentialIdentityChanged extends Error {
+    constructor() {
+      super("The stored sign-in changed; the captured account is no longer current.");
+    }
+  };
+  KeychainApprovalPendingError = class KeychainApprovalPendingError extends CredentialStoreError {
+  };
+  SESSION_READ_WAIT = { kind: "bounded", deadlineMs: 5000 };
+  INTERACTIVE_READ_WAIT = {
+    kind: "interactive",
+    noticeAfterMs: 2000,
+    notice: (message) => process.stderr.write(`${message}
+`)
+  };
+  processReads = new WeakMap;
+  LOCKED = /-25308|errSecInteractionNotAllowed|interaction is not allowed|locked collection/i;
+});
+
 // packages/device-service-core/src/local-only.ts
 function state3() {
   const holder = globalThis;
@@ -93914,6 +97848,1139 @@ var init_local_only = __esm(() => {
       this.site = site;
     }
   };
+});
+
+// packages/memory-core/src/sync/contract-version.ts
+var SYNC_CONTRACT_VERSION = "1.44.0", SYNC_CAPABILITIES = "phrase", syncRequestHeaders = (token) => ({
+  "omo-contract-version": SYNC_CONTRACT_VERSION,
+  "omo-sync-capabilities": SYNC_CAPABILITIES,
+  authorization: `Bearer ${token}`
+});
+
+// packages/account-core/src/calls/outcome.ts
+var ok = (value) => ({ kind: "ok", value }), refusedWith = (refusal) => ({ kind: "refused", ...refusal });
+
+// packages/account-core/src/calls/whoami.ts
+async function accountWhoami(deps) {
+  const stored = await deps.store.read();
+  if (stored === null)
+    return refusedWith({ code: "signed_out" });
+  const device = { id: stored.device.id, name: stored.device.name };
+  const access = await deps.session.accessToken();
+  let body;
+  try {
+    body = await deps.session.request("/v1/me", { headers: syncRequestHeaders(access) });
+  } catch (error) {
+    return ok({ device, account: { kind: "unread", error } });
+  }
+  const email = text(field(field(body, "user"), "email"));
+  const accountId = text(field(field(body, "account"), "id"));
+  return ok({
+    device,
+    account: {
+      kind: "read",
+      ...email === undefined ? {} : { email },
+      ...accountId === undefined ? {} : { accountId }
+    }
+  });
+}
+var notSignedInMessage = () => `Not signed in. ${signInHint("first")}`, text = (value) => typeof value === "string" && value !== "" ? value : undefined, field = (value, key) => typeof value === "object" && value !== null && (key in value) ? value[key] : undefined;
+var init_whoami = __esm(() => {
+  init_accounts_gate();
+});
+
+// packages/account-core/src/protocol-request.ts
+async function requestApi(api, path, init, signal) {
+  refuseIfLocalOnly("service-auth/protocol-request.ts requestApi");
+  let response;
+  let body;
+  try {
+    response = await fetch(`${api}${path}`, {
+      ...init,
+      redirect: "error",
+      signal: AbortSignal.any([
+        ...signal === undefined ? [] : [signal],
+        ...init.signal === undefined || init.signal === null ? [] : [init.signal],
+        AbortSignal.timeout(30000)
+      ])
+    });
+  } catch (error) {
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+    const code = cause instanceof Error ? Reflect.get(cause, "code") : undefined;
+    throw new RequestFailure(typeof code === "string" && [
+      "ENOTFOUND",
+      "ECONNREFUSED",
+      "ENETUNREACH",
+      "EHOSTUNREACH",
+      "EAI_AGAIN",
+      "ConnectionRefused",
+      "EADDRNOTAVAIL",
+      "ENETDOWN",
+      "EHOSTDOWN",
+      "UND_ERR_CONNECT_TIMEOUT",
+      "ERR_TLS_HANDSHAKE_TIMEOUT",
+      "DEPTH_ZERO_SELF_SIGNED_CERT",
+      "CERT_HAS_EXPIRED",
+      "ERR_TLS_CERT_ALTNAME_INVALID",
+      "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+      "SELF_SIGNED_CERT_IN_CHAIN",
+      "CERT_NOT_YET_VALID",
+      "UNABLE_TO_GET_ISSUER_CERT",
+      "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+      "CERT_SIGNATURE_FAILURE",
+      "CERT_UNTRUSTED",
+      "CERT_REJECTED"
+    ].includes(code));
+  }
+  if (response.status === 204)
+    return null;
+  try {
+    body = await response.json();
+  } catch {
+    throw new RequestFailure(false, response.status);
+  }
+  if (response.ok)
+    return body;
+  const envelope = envelopeSchema.safeParse(body);
+  if (!envelope.success)
+    throw new InvalidApiResponse(response.status);
+  const error = envelope.data.error;
+  const detail = limitSchema.safeParse(error.detail);
+  const machineDevice = error.code === "machine_exists" ? machineDeviceSchema.safeParse(error.detail) : undefined;
+  throw new ApiRefusal(error.code, response.status, error.code === "entitlement_required" && detail.success ? detail.data : undefined, response.headers.get("retry-after"), {
+    ...machineDevice?.success === true ? { machineDevice: machineDevice.data } : {},
+    replaceMismatch: error.code === "invalid_grant" && replaceMismatchSchema.safeParse(error.detail).success,
+    wire: { code: error.code, detail: error.detail },
+    ...resourceOf(path) === undefined ? {} : { resource: resourceOf(path) }
+  });
+}
+var resourceOf = (path) => path === "/v1/me" ? "account" : path.startsWith("/v1/devices") ? "device" : undefined, InvalidApiResponse, envelopeSchema;
+var init_protocol_request = __esm(() => {
+  init_local_only();
+  init_zod();
+  init_protocol();
+  InvalidApiResponse = class InvalidApiResponse extends SignInError {
+    status;
+    constructor(status) {
+      super("The service returned an invalid error response.");
+      this.status = status;
+    }
+  };
+  envelopeSchema = object({
+    error: object({
+      code: nonempty,
+      message: string2(),
+      retryable: boolean2(),
+      requestId: string2(),
+      detail: unknown().optional()
+    })
+  });
+});
+
+// packages/account-core/src/owed-revoke.ts
+import { mkdir as mkdir14, readFile as readFile38, rename as rename12, rm as rm20, writeFile as writeFile18 } from "node:fs/promises";
+import { dirname as dirname49, join as join120 } from "node:path";
+async function readOwed(path) {
+  const text = await readFile38(path, "utf8").catch(() => null);
+  if (text === null)
+    return [];
+  try {
+    const parsed = fileSchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data.owed : [];
+  } catch {
+    return [];
+  }
+}
+async function writeOwed(path, owed) {
+  if (owed.length === 0)
+    return rm20(path, { force: true });
+  await mkdir14(dirname49(path), { recursive: true, mode: 448 });
+  const staging = `${path}.${process.pid}.tmp`;
+  await writeFile18(staging, JSON.stringify({ owed: [...owed] }), { mode: 384 });
+  await rename12(staging, path);
+}
+async function oweRevoke(path, device, account) {
+  const owed = [
+    ...(await readOwed(path)).filter((entry) => entry.device !== device),
+    { device, ...account === undefined ? {} : { account }, at: new Date().toISOString() }
+  ];
+  await writeOwed(path, owed.slice(-MAX_OWED));
+  return Math.max(0, owed.length - MAX_OWED);
+}
+function judge(entry, listed, account) {
+  if (listed === undefined) {
+    if (entry.account !== undefined)
+      return entry.account === account ? "drop" : "keep";
+    return Date.now() - Date.parse(entry.at) > OWED_LIFETIME_MS ? "expire" : "keep";
+  }
+  if (listed.current || listed.kind !== "cli" || listed.platform !== devicePlatform())
+    return "drop";
+  return listed.revokedAt === null ? "send" : "drop";
+}
+async function settleOwedRevokes(options) {
+  const { path, signedIn } = options;
+  const owed = await readOwed(path);
+  if (owed.length === 0)
+    return { unsent: 0, refused: [], expired: 0 };
+  const headers = syncRequestHeaders(signedIn.accessToken);
+  const listed = parseReply(listedSchema, await options.request("/v1/devices", { headers })).devices;
+  const account = accountOfCredentials(signedIn);
+  const settled = new Set;
+  let unsent = 0;
+  let expired = 0;
+  const refused = [];
+  for (const entry of owed) {
+    const verdict = judge(entry, listed.find((device) => device.id === entry.device), account);
+    if (verdict === "drop" || verdict === "expire")
+      settled.add(entry.device);
+    if (verdict === "expire")
+      expired++;
+    if (verdict !== "send")
+      continue;
+    try {
+      await options.request(`/v1/devices/${encodeURIComponent(entry.device)}`, {
+        method: "DELETE",
+        headers
+      });
+      settled.add(entry.device);
+    } catch (error) {
+      if (!(error instanceof SignInError))
+        throw error;
+      if (transient(error)) {
+        unsent++;
+        continue;
+      }
+      settled.add(entry.device);
+      if (!(error instanceof ApiRefusal && error.code === "not_found"))
+        refused.push(error instanceof ApiRefusal ? error.code : "refused");
+    }
+  }
+  if (settled.size > 0)
+    await options.locked(async () => {
+      const current = await readOwed(path);
+      await writeOwed(path, current.filter((entry) => !settled.has(entry.device)));
+    });
+  return { unsent, refused, expired };
+}
+var owedSchema, fileSchema, MAX_OWED = 20, OWED_LIFETIME_MS, listedSchema, owedRevokePath = (home, credential) => join120(home, ".omo", "account-state", `${credential}.revoke-owed.json`), accountOfCredentials = (credentials) => credentials.owner?.accountId ?? credentials.accountId, transient = (error) => !(error instanceof ApiRefusal) || error.status >= 500 || error.status === 429;
+var init_owed_revoke = __esm(() => {
+  init_zod();
+  init_device_name();
+  init_protocol();
+  owedSchema = object({ device: string2().min(1), account: string2().min(1).optional(), at: string2() });
+  fileSchema = object({ owed: array(owedSchema) });
+  OWED_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+  listedSchema = object({
+    devices: array(object({
+      id: nonempty,
+      kind: string2(),
+      platform: string2(),
+      current: boolean2(),
+      revokedAt: string2().nullable()
+    }))
+  });
+});
+
+// packages/memory-core/src/sync/item/machine-id.ts
+import { execFile as execFile8 } from "node:child_process";
+async function darwinPlatformUuid() {
+  const out = await run2("/usr/sbin/ioreg", ["-rd1", "-c", "IOPlatformExpertDevice"]);
+  return /"IOPlatformUUID" = "([^"]+)"/.exec(out ?? "")?.[1] ?? null;
+}
+async function windowsMachineGuid() {
+  const reg = systemCommand("reg");
+  if (reg === null)
+    return null;
+  const out = await run2(reg, ["query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid"]);
+  return /MachineGuid\s+REG_SZ\s+(\S+)/.exec(out ?? "")?.[1] ?? null;
+}
+function normalizeHardwareId(platform, raw) {
+  const text = (raw ?? "").trim().toLowerCase();
+  const id = platform === "win32" && text.startsWith("{") && text.endsWith("}") ? text.slice(1, -1) : text;
+  const valid = platform === "linux" ? LINUX_MACHINE_ID.test(id) : (platform === "darwin" || platform === "win32") && UUID3.test(id);
+  return valid && /[1-9a-f]/.test(id) ? id : null;
+}
+async function readTextOrNull(path, read) {
+  return read(path, "utf8").then((value) => value, () => null);
+}
+async function readHardwareId(platform = process.platform, read = readFile34) {
+  if (platform === "linux") {
+    const primary = await readTextOrNull("/etc/machine-id", read);
+    const raw = primary ?? await readTextOrNull("/var/lib/dbus/machine-id", read) ?? "";
+    return normalizeHardwareId(platform, raw);
+  }
+  if (platform === "darwin")
+    return normalizeHardwareId(platform, await darwinPlatformUuid());
+  if (platform === "win32")
+    return normalizeHardwareId(platform, await windowsMachineGuid());
+  return null;
+}
+function run2(command, args) {
+  return new Promise((resolve) => {
+    execFile8(command, [...args], { timeout: 5000, windowsHide: true }, (error, stdout) => {
+      resolve(error === null ? stdout : null);
+    });
+  });
+}
+var UUID3, LINUX_MACHINE_ID;
+var init_machine_id2 = __esm(() => {
+  init_resilient();
+  init_win32_executable();
+  UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  LINUX_MACHINE_ID = /^[0-9a-f]{32}$/;
+});
+
+// packages/account-core/src/machine-digest.ts
+import { createHash as createHash14 } from "node:crypto";
+function machineDigestOf(hardwareId) {
+  return createHash14("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
+}
+async function readMachineDigest(read = readHardwareId) {
+  const id = await read();
+  return id === null ? undefined : machineDigestOf(id);
+}
+function advertisesMachineIdentity(health) {
+  if (typeof health !== "object" || health === null || !("capabilities" in health))
+    return false;
+  const capabilities = health.capabilities;
+  return typeof capabilities === "object" && capabilities !== null && "machineIdentity" in capabilities && capabilities.machineIdentity === MACHINE_IDENTITY_CAPABILITY;
+}
+var MACHINE_IDENTITY_CAPABILITY = "hardware-digest-v1";
+var init_machine_digest = __esm(() => {
+  init_machine_id2();
+});
+
+// packages/account-core/src/machine-reconcile.ts
+import { createHash as createHash15, createPrivateKey as createPrivateKey3, sign } from "node:crypto";
+import { mkdir as mkdir15, readFile as readFile39, rename as rename13, rm as rm21, writeFile as writeFile19 } from "node:fs/promises";
+import { dirname as dirname50, join as join121 } from "node:path";
+function bounded(work, signal) {
+  if (signal.aborted)
+    return Promise.reject(signal.reason);
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason);
+    signal.addEventListener("abort", stop, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+  });
+}
+async function refusedRecently(path, key, nowMs, signal) {
+  const text = await readFile39(path, { encoding: "utf8", signal }).catch(() => null);
+  if (text === null)
+    return false;
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return false;
+  }
+  const note = refusalNoteSchema.safeParse(value);
+  return note.success && note.data.key === key && nowMs - note.data.at < MACHINE_EXISTS_RETRY_MS;
+}
+async function rememberRefusal(path, key, nowMs, signal) {
+  await mkdir15(dirname50(path), { recursive: true, mode: 448 });
+  const staging = `${path}.${process.pid}.tmp`;
+  await writeFile19(staging, JSON.stringify({ key, at: nowMs }), { mode: 384, signal });
+  if (signal.aborted)
+    await rm21(staging, { force: true });
+  else
+    await rename13(staging, path);
+}
+async function reconcileDevice(options) {
+  const { credentials, request, signal } = options;
+  const log = (line) => {
+    if (!signal.aborted)
+      options.log(line);
+  };
+  const auth = syncRequestHeaders(credentials.accessToken);
+  let own;
+  try {
+    const listed = deviceListSchema2.safeParse(await request("/v1/devices", { headers: auth }));
+    if (!listed.success) {
+      log("omo: the account's device list could not be read after a sign-in refresh.");
+      return;
+    }
+    const row = listed.data.devices.find((device) => typeof device === "object" && device !== null && ("id" in device) && device.id === credentials.device.id);
+    const parsed = ownDeviceSchema.safeParse(row);
+    if (!parsed.success) {
+      log("omo: this device's entry in the account's device list could not be read after a sign-in refresh.");
+      return;
+    }
+    own = parsed.data;
+  } catch (error) {
+    log(`omo: could not read this device's registration after a sign-in refresh (${describe4(error)}).`);
+    return;
+  }
+  if (own.revokedAt !== null || own.current === false)
+    return;
+  if (own.machineBound === false)
+    await bindOnce(options, auth, log);
+  const name = options.machine.name();
+  if (signal.aborted || !isGeneratedDeviceName(own.name) || own.name === name)
+    return;
+  try {
+    await request(`/v1/devices/${encodeURIComponent(own.id)}`, {
+      method: "PATCH",
+      headers: { ...auth, "content-type": "application/json" },
+      body: JSON.stringify({ name })
+    });
+    if (!signal.aborted)
+      await options.renamed(name);
+  } catch (error) {
+    log(`omo: could not rename this device to this computer's name (${describe4(error)}).`);
+  }
+}
+async function bindOnce(options, auth, log) {
+  const { credentials, signal } = options;
+  try {
+    const machineDigest = await bounded(options.machine.digest(), signal);
+    if (machineDigest === undefined)
+      return;
+    const key = refusalKey(credentials.device.id, machineDigest);
+    if (await refusedRecently(options.refusalPath, key, options.nowMs, signal))
+      return;
+    const accountId = credentials.accountId ?? credentials.owner?.accountId ?? await options.accountOf(credentials.accessToken);
+    if (accountId === undefined)
+      throw new Error("the service named no account for this sign-in");
+    const issuedAt = Math.floor(options.nowMs / 1000);
+    const signed = [
+      MACHINE_BIND_CONTEXT,
+      options.api,
+      accountId,
+      credentials.device.id,
+      machineDigest,
+      String(issuedAt)
+    ];
+    const signingKey = createPrivateKey3({
+      key: Buffer.from(credentials.signingPrivateKey, "base64"),
+      format: "der",
+      type: "pkcs8"
+    });
+    const signature = sign(null, Buffer.from(signed.join(`
+`), "utf8"), signingKey).toString("base64url");
+    try {
+      await options.request("/v1/devices/current/machine", {
+        method: "PUT",
+        headers: { ...auth, "content-type": "application/json" },
+        body: JSON.stringify({ machineDigest, issuedAt, signature })
+      });
+    } catch (error) {
+      if (!(error instanceof ApiRefusal && error.code === "machine_exists"))
+        throw error;
+      log("omo: another OmO device already holds this computer, so this sign-in was left as it is. Remove the duplicate device on the Devices page of your OmO account.");
+      if (signal.aborted)
+        return;
+      await rememberRefusal(options.refusalPath, key, options.nowMs, signal).catch((cause) => log(`omo: could not remember that refusal (${describe4(cause)}).`));
+    }
+  } catch (error) {
+    log(`omo: could not bind this device to this computer (${describe4(error)}); the next sign-in refresh retries.`);
+  }
+}
+var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join121(home, ".omo", "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash15("sha256").update(`${deviceId}
+${digest}`, "utf8").digest("hex");
+var init_machine_reconcile = __esm(() => {
+  init_zod();
+  init_device_name();
+  init_machine_digest();
+  init_protocol();
+  MACHINE_EXISTS_RETRY_MS = 7 * 24 * 60 * 60 * 1000;
+  deviceListSchema2 = object({ devices: array(unknown()) });
+  ownDeviceSchema = object({
+    id: nonempty,
+    name: nonempty,
+    current: boolean2().optional(),
+    revokedAt: string2().nullable(),
+    machineBound: boolean2().optional()
+  });
+  refusalNoteSchema = object({ key: string2(), at: number2() });
+  thisMachine = { digest: () => readMachineDigest(), name: () => deviceName() };
+});
+
+// packages/account-core/src/signed-out-marker.ts
+import { mkdir as mkdir16, readFile as readFile40, rename as rename14, rm as rm22, writeFile as writeFile20 } from "node:fs/promises";
+import { dirname as dirname51, join as join122 } from "node:path";
+async function readSignedOutMarker(path) {
+  const text = await readFile40(path, "utf8").catch(() => null);
+  if (text === null)
+    return null;
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const parsed = markerSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+async function writeSignedOutMarker(path, device) {
+  await mkdir16(dirname51(path), { recursive: true, mode: 448 });
+  const staging = `${path}.${process.pid}.tmp`;
+  await writeFile20(staging, JSON.stringify({ device, at: new Date().toISOString() }), {
+    mode: 384
+  });
+  await rename14(staging, path);
+}
+var markerSchema, signedOutMarkerPath = (home, credential) => join122(home, ".omo", "account-state", `${credential}.signed-out.json`), clearSignedOutMarker = (path) => rm22(path, { force: true });
+var init_signed_out_marker = __esm(() => {
+  init_zod();
+  markerSchema = object({ device: string2().nullable(), at: string2() });
+});
+
+// packages/account-core/src/session.ts
+function createSession(options) {
+  const api = serviceOrigin(options.api);
+  const log = options.log ?? (() => {
+    return;
+  });
+  const deviceService = options.deviceService;
+  const now = options.now ?? Date.now;
+  const { store, signal, beforeKeysDiscarded } = options;
+  const markerPath = signedOutMarkerPath(options.home ?? userHomeDir(), credentialId(api));
+  const owedPath = owedRevokePath(options.home ?? userHomeDir(), credentialId(api));
+  async function locked(action, commits = false) {
+    const stop = commits ? undefined : signal;
+    stop?.throwIfAborted();
+    if (heldCredentialLease(api, options.home) === undefined)
+      await store.prepare?.();
+    return withCredentialLock(api, async (lease) => {
+      stop?.throwIfAborted();
+      return action(await store.underLock?.(lease) ?? null);
+    }, options.home);
+  }
+  const request = (path, init) => requestApi(api, path, init, signal);
+  const exchange = (path, init) => requestApi(api, path, init);
+  const accountOf = async (access, stop = signal) => {
+    const body = await requestApi(api, "/v1/me", { headers: syncRequestHeaders(access) }, stop).catch(() => null);
+    const id = typeof body === "object" && body !== null && "account" in body && typeof body.account === "object" && body.account !== null && "id" in body.account ? body.account.id : undefined;
+    return typeof id === "string" && id !== "" ? id : undefined;
+  };
+  const unstampedAccount = async (current, access) => {
+    if (current.accountId !== undefined || current.owner !== undefined)
+      return;
+    if (await beforeKeysDiscarded.wantsAccount?.() !== true)
+      return;
+    const budget = AbortSignal.timeout(options.machine?.budgetMs ?? DEVICE_FIXUP_BUDGET_MS);
+    return accountOf(access, signal === undefined ? budget : AbortSignal.any([signal, budget]));
+  };
+  async function discard(current, cause) {
+    const account = Date.parse(current.accessTokenExpiresAt) > now() ? await unstampedAccount(current, current.accessToken) : undefined;
+    await beforeKeysDiscarded(discardedOf(account === undefined ? current : { ...current, accountId: account }, cause));
+  }
+  async function refreshed(current) {
+    if (current.refreshState === "uncertain" || current.refreshAttempt !== undefined) {
+      throw new SessionEnded(`Refresh recovery can no longer be proved safe. ${signInHint("again")}`, false, "refresh_recovery_expired");
+    }
+    if (Date.parse(current.accessTokenExpiresAt) > now() + 30000)
+      return current;
+    refuseIfLocalOnly("service-auth/session.ts refresh");
+    await store.write({ ...current, refreshState: "uncertain" });
+    try {
+      const tokens = parseReply(tokenSchema, await request("/v1/session/refresh", jsonRequest({ refreshToken: current.refreshToken })));
+      const successor = { ...current, ...tokens };
+      await store.write(successor);
+      return successor;
+    } catch (error) {
+      if (error instanceof CredentialStoreError)
+        throw error;
+      if (error instanceof ApiRefusal && error.status < 500 && ["unauthorized", "account_deleted", "reauth_required", "invalid_grant", "device_revoked"].includes(error.code)) {
+        await discard(current, "refused");
+        await store.clear();
+        await deviceService?.forget();
+        throw new SessionEnded(error.code === "reauth_required" ? `This session was ended because its refresh token was reused. ${signInHint("again")}` : refusalMessage(refusalGuidance(error.code, error.status)), DEVICE_REVOKING_REFUSALS.has(error.code), error.code);
+      }
+      if (error instanceof RequestFailure && error.notSent || error instanceof ApiRefusal && error.status === 429 && error.code === "rate_limited") {
+        await store.write(current);
+        throw error;
+      }
+      throw new SessionEnded(`The refresh outcome is unknown. Saved credentials and keys were retained. ${signInHint("again")}`, false, "refresh_recovery_expired");
+    }
+  }
+  async function renewed(read) {
+    const outcome = await locked(async (view) => {
+      const current = await read(view);
+      if (current === null)
+        return null;
+      const next = await refreshed(current);
+      return { next, rotated: next !== current };
+    });
+    if (outcome === null)
+      return null;
+    if (outcome.rotated)
+      await reconcile(outcome.next);
+    return outcome.next;
+  }
+  async function reconcile(credentials) {
+    const machine = options.machine ?? thisMachine;
+    const budget = AbortSignal.timeout(machine.budgetMs ?? DEVICE_FIXUP_BUDGET_MS);
+    const stop = signal === undefined ? budget : AbortSignal.any([signal, budget]);
+    const stopped = new Promise((resolve) => {
+      if (stop.aborted)
+        resolve();
+      else
+        stop.addEventListener("abort", () => resolve(), { once: true });
+    });
+    const fixup = reconcileDevice({
+      api,
+      credentials,
+      machine,
+      nowMs: now(),
+      request: (path, init) => requestApi(api, path, init, stop),
+      accountOf: (access) => accountOf(access, stop),
+      signal: stop,
+      refusalPath: machineRefusalPath(options.home ?? userHomeDir(), credentialId(api)),
+      log,
+      renamed: (name) => locked(async () => {
+        const stored = await store.readAuthoritative();
+        if (!stop.aborted && stored !== null && stored.device.id === credentials.device.id)
+          await store.write({ ...stored, device: { ...stored.device, name } });
+      })
+    });
+    await Promise.race([fixup, stopped]);
+  }
+  async function snapshot() {
+    return renewed(async (view) => {
+      const current = await store.read();
+      if (current === null)
+        return null;
+      await view?.settle();
+      return current;
+    });
+  }
+  async function emailOf(access) {
+    const body = await request("/v1/me", { headers: syncRequestHeaders(access) }).catch(() => null);
+    const user = typeof body === "object" && body !== null && "user" in body ? body.user : undefined;
+    const email = typeof user === "object" && user !== null && "email" in user ? user.email : undefined;
+    return typeof email === "string" && email !== "" ? email : undefined;
+  }
+  async function accessTokenImpl(expect) {
+    signal?.throwIfAborted();
+    const snapshot = await store.read();
+    signal?.throwIfAborted();
+    if (snapshot !== null && snapshot.refreshState !== "uncertain" && snapshot.refreshAttempt === undefined && Date.parse(snapshot.accessTokenExpiresAt) > now() + 30000 && (expect === undefined || expect(snapshot)) && !await store.migrationPending?.())
+      return snapshot.accessToken;
+    const renewedCredentials = await renewed(async (view) => {
+      const current = await store.readAuthoritative();
+      if (current === null)
+        throw new SignInError(notSignedInMessage());
+      if (expect !== undefined && !expect(current))
+        throw new CredentialIdentityChanged;
+      await view?.settle();
+      return current;
+    });
+    if (renewedCredentials === null)
+      throw new SignInError(notSignedInMessage());
+    return renewedCredentials.accessToken;
+  }
+  return {
+    request,
+    exchange,
+    signal,
+    transaction: locked,
+    async ready() {
+      await store.read();
+    },
+    async save(value) {
+      await locked(async () => {
+        let stored;
+        try {
+          stored = await store.readAuthoritative();
+        } catch (error) {
+          if (!(error instanceof InvalidCredentialState))
+            throw error;
+          await beforeKeysDiscarded({ kind: "unreadable" });
+          stored = null;
+        }
+        if (stored !== null && stored.device.id !== value.device.id)
+          await discard(stored, "replaced");
+        await store.write(value, "fresh-sign-in", () => beforeKeysDiscarded({ kind: "unreadable" }));
+        await clearSignedOutMarker(markerPath);
+      }, true);
+      await deviceService?.adopt(value);
+      const unsettled = (reason) => log(`A device this computer signed out of earlier is not revoked yet (${reason}). Remove it from the Devices page of your OmO account; the next omo login also tries again.`);
+      await settleOwedRevokes({ path: owedPath, signedIn: value, request, locked }).then(({ unsent, refused, expired }) => {
+        if (expired > 0)
+          log(`${expired} device(s) this computer signed out of long ago could not be matched to any account signed in here and will no longer be retried. Remove them from the Devices page of your OmO account.`);
+        if (refused.length > 0)
+          log(`The service refused to revoke a device this computer signed out of earlier (${refused.join(", ")}). Remove it from the Devices page of your OmO account; omo will not try again.`);
+        if (unsent > 0)
+          unsettled("the service could not be reached");
+      }, (error) => unsettled(error instanceof Error ? error.message : String(error)));
+    },
+    signedOutMarker: () => readSignedOutMarker(markerPath),
+    clearSignedOutMarker: () => clearSignedOutMarker(markerPath),
+    async update(action, options = {}) {
+      return locked(async () => {
+        let current;
+        try {
+          current = await store.readAuthoritative();
+        } catch (error) {
+          if (!options.replaceInvalid || !(error instanceof InvalidCredentialState))
+            throw error;
+          current = null;
+        }
+        return action(current);
+      });
+    },
+    discard,
+    async forget() {
+      await locked(async () => {
+        let current;
+        try {
+          current = await store.readAuthoritative();
+        } catch (error) {
+          if (!(error instanceof InvalidCredentialState || error instanceof CredentialStoreError))
+            throw error;
+          await store.clear();
+          await beforeKeysDiscarded({ kind: "unreadable" });
+          return;
+        }
+        if (current !== null)
+          await discard(current, "forget");
+        await store.clear();
+      });
+      await deviceService?.forget();
+    },
+    accessSnapshot: snapshot,
+    accountEmail: async () => emailOf(await accessTokenImpl()),
+    async logout() {
+      try {
+        return await locked(async () => {
+          let current = null;
+          let account;
+          let readSettled = false;
+          let storeUnavailable = false;
+          let revoked = false;
+          try {
+            current = await store.readAuthoritative();
+            readSettled = true;
+            if (current !== null) {
+              if (current.refreshState === "uncertain")
+                return false;
+              const access = Date.parse(current.accessTokenExpiresAt) <= now() ? (await refreshed(current)).accessToken : current.accessToken;
+              account = await unstampedAccount(current, access);
+              await request(`/v1/devices/${encodeURIComponent(current.device.id)}`, {
+                method: "DELETE",
+                headers: syncRequestHeaders(access)
+              });
+            }
+            revoked = true;
+            return revoked;
+          } catch (error) {
+            if (error instanceof SessionEnded) {
+              revoked = error.deviceRevoked;
+              return revoked;
+            }
+            if (!readSettled && error instanceof CredentialStoreError) {
+              storeUnavailable = true;
+              throw error;
+            }
+            if (error instanceof SignInError)
+              return false;
+            throw error;
+          } finally {
+            if (!storeUnavailable) {
+              await writeSignedOutMarker(markerPath, current?.device.id ?? null);
+              if (current !== null && !revoked) {
+                const device = current.device.id;
+                await oweRevoke(owedPath, device, accountOfCredentials(current) ?? account).then((dropped) => {
+                  if (dropped > 0)
+                    log(`${dropped} older sign-out(s) this computer could not confirm will no longer be retried. Remove those devices from the Devices page of your OmO account.`);
+                }, (error) => log(`This sign-out could not be recorded for retry (${error instanceof Error ? error.message : String(error)}). Remove device ${device} from the Devices page of your OmO account.`));
+              }
+              const stored = current === null ? null : await store.read().catch(() => current);
+              if (stored !== null)
+                await beforeKeysDiscarded(discardedOf(stored.accountId === undefined && account !== undefined ? { ...stored, accountId: account } : stored, "logout"));
+              await store.clear();
+            }
+          }
+        });
+      } finally {
+        await deviceService?.forget();
+      }
+    },
+    accessToken: (expect) => accessTokenImpl(expect),
+    async removeForLimit(error, choose) {
+      if (!(error instanceof ApiRefusal) || error.detail === undefined)
+        throw error;
+      const headers = syncRequestHeaders(error.detail.managementToken);
+      const listed = parseReply(deviceListSchema, await request("/v1/devices", { headers }));
+      const devices = listed.devices.filter((device) => device.revokedAt === null);
+      const chosen = await choose(devices);
+      if (chosen === null)
+        return false;
+      if (!devices.some((device) => device.id === chosen))
+        throw new SignInError("No matching device was selected.");
+      await request(`/v1/devices/${encodeURIComponent(chosen)}`, { method: "DELETE", headers });
+      return true;
+    }
+  };
+}
+var SessionEnded, DEVICE_REVOKING_REFUSALS, discardedOf = (credentials, cause) => ({
+  kind: "credential",
+  deviceId: credentials.device.id,
+  accountId: credentials.accountId,
+  owner: credentials.owner,
+  cause
+});
+var init_session = __esm(() => {
+  init_home_directory();
+  init_local_only();
+  init_whoami();
+  init_credential_lock();
+  init_accounts_gate();
+  init_keystore();
+  init_protocol();
+  init_protocol_request();
+  init_owed_revoke();
+  init_machine_reconcile();
+  init_signed_out_marker();
+  SessionEnded = class SessionEnded extends SignInError {
+    deviceRevoked;
+    code;
+    constructor(message, deviceRevoked, code) {
+      super(message);
+      this.deviceRevoked = deviceRevoked;
+      this.code = code;
+    }
+  };
+  DEVICE_REVOKING_REFUSALS = new Set(["account_deleted", "reauth_required", "device_revoked"]);
+});
+
+// packages/account-core/src/machine-device.ts
+function unreadableRefusal(heldDeviceName) {
+  const cost = heldDeviceName === undefined ? "" : heldCost(heldDeviceName);
+  return new MachineCredentialUnreadable(`omo could not read this computer's stored OmO sign-in, so it did not register another device. ${START_OVER}${cost}`);
+}
+async function refuseSecondMachineDevice(session, deviceService) {
+  let damaged;
+  const stored = await session.accessSnapshot().catch((error) => {
+    if (error instanceof CredentialStoreError) {
+      throw new MachineCredentialUnreadable(`omo could not read this computer's OmO sign-in (${terminalText(error.message)}), so it did not register another device. Unlock the credential store, then sign in again.`);
+    }
+    if (error instanceof InvalidCredentialState) {
+      damaged = "unreadable";
+      return DAMAGED;
+    }
+    if (!(error instanceof SessionEnded))
+      throw error;
+    if (error.code === "refresh_recovery_expired") {
+      damaged = "uncertain";
+      return DAMAGED;
+    }
+    return null;
+  });
+  if (stored !== null && stored !== DAMAGED) {
+    throw new MachineAlreadySignedIn(`This computer is already signed in to OmO as ${terminalText(stored.device.name)}, and omo uses that device. Run omo logout first to sign in again.`);
+  }
+  const held = await deviceService?.machineDevice?.() ?? { kind: "absent" };
+  if (damaged === "unreadable" && held.kind !== "unknown") {
+    throw unreadableRefusal(held.kind === "held" ? held.device.name : undefined);
+  }
+  if (damaged === "uncertain" && held.kind === "held") {
+    throw new MachineAlreadySignedIn(`${UNCERTAIN_REFRESH} This computer's OmO device service holds its device, ${terminalText(held.device.name)}: sign in from the OmO desktop app to share it with omo. If this refusal still appears afterwards, ${START_OVER.charAt(0).toLowerCase()}${START_OVER.slice(1)}${heldCost(held.device.name)}`);
+  }
+  if (damaged === "uncertain" && held.kind === "absent") {
+    throw new MachineAlreadySignedIn(`${UNCERTAIN_REFRESH} ${START_OVER}`);
+  }
+  if (held.kind === "held") {
+    throw new MachineAlreadySignedIn(`This computer's OmO device service already holds its device, ${terminalText(held.device.name)}. omo uses that device instead of registering another one: sign in from the OmO desktop app to share it with omo, or run omo logout first to sign this computer in again.`);
+  }
+  if (held.kind === "unknown") {
+    throw new MachineAlreadySignedIn(`This computer's OmO device service is installed but did not answer (${terminalText(held.reason)}), so omo did not register another device. Start the device service (opening the OmO desktop app starts it), then sign in again.${held.endpoint === undefined ? "" : ` If the device service was removed, delete its leftover file ${terminalText(held.endpoint)} first.`}`);
+  }
+}
+var MachineAlreadySignedIn, MachineCredentialUnreadable, DAMAGED, START_OVER = "To start over, remove this computer's device on the Devices page if it is still listed, then run omo account forget, then sign in again. omo account forget ends this computer's local sign-in and has its device service forget the device, without signing the device out on the OmO service.", UNCERTAIN_REFRESH = "This computer's OmO sign-in has a refresh whose outcome is unknown. omo kept its credential and keys and did not register another device.", heldCost = (name) => ` This computer's OmO device service holds that device, ${terminalText(name)}, so these steps also sign out the device service, and the OmO desktop app if it is installed, on this computer.`;
+var init_machine_device = __esm(() => {
+  init_keystore();
+  init_protocol();
+  init_session();
+  init_terminal_text();
+  MachineAlreadySignedIn = class MachineAlreadySignedIn extends SignInError {
+  };
+  MachineCredentialUnreadable = class MachineCredentialUnreadable extends SignInError {
+  };
+  DAMAGED = Symbol("damaged stored sign-in");
+});
+
+// packages/account-core/src/login-prelude.ts
+async function ensureServiceAvailable(session, api) {
+  try {
+    return await session.request("/v1/health", { method: "GET" });
+  } catch (error) {
+    if (!(error instanceof SignInError))
+      throw error;
+    if (error instanceof RequestFailure) {
+      throw new AccountsUnreachable(`Can't reach OmO accounts at ${api}. The service may not be available yet, or your network, proxy or certificate settings are blocking it.`);
+    }
+    throw new AccountsUnreachable(`OmO accounts at ${api} aren't available right now. Try again later.`);
+  }
+}
+async function beginLogin(session, deviceService, api) {
+  await refuseSecondMachineDevice(session, deviceService);
+  return ensureServiceAvailable(session, api);
+}
+var AccountsUnreachable;
+var init_login_prelude = __esm(() => {
+  init_machine_device();
+  init_protocol();
+  AccountsUnreachable = class AccountsUnreachable extends SignInError {
+  };
+});
+
+// packages/account-core/src/device-keys.ts
+import { generateKeyPairSync as generateKeyPairSync2 } from "node:crypto";
+function generateDeviceKeys() {
+  const signing = generateKeyPairSync2("ed25519");
+  const sealing = generateKeyPairSync2("x25519");
+  const signingKey = signing.publicKey.export({ format: "jwk" }).x;
+  const sealingKey = sealing.publicKey.export({ format: "jwk" }).x;
+  if (!signingKey || !sealingKey)
+    throw new SignInError("Unable to generate device keys.");
+  return {
+    public: { signingKey, sealingKey },
+    private: {
+      signingPrivateKey: signing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+      sealingPrivateKey: sealing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64")
+    }
+  };
+}
+var init_device_keys = __esm(() => {
+  init_protocol();
+});
+
+// packages/account-core/src/device-flow.ts
+import { setTimeout as setTimeout2 } from "node:timers/promises";
+async function loginDevice(session, options) {
+  await session.ready();
+  const keys = generateDeviceKeys();
+  if (options.replacing !== undefined)
+    return replaceEarlierDevice(session, options, keys, options.replacing);
+  try {
+    return await authorizeDevice(session, options, keys);
+  } catch (error) {
+    if (!(error instanceof ApiRefusal) || error.code !== "machine_exists")
+      throw error;
+    if (options.replaceDevice === undefined || !await options.replaceDevice(error.machineDevice))
+      throw error;
+    return replaceEarlierDevice(session, options, keys, error.machineDevice);
+  }
+}
+async function replaceEarlierDevice(session, options, keys, existing) {
+  try {
+    return await authorizeDevice(session, options, keys, {
+      ...existing.deviceId === undefined ? {} : { deviceId: existing.deviceId }
+    });
+  } catch (error) {
+    if (error instanceof ApiRefusal && error.code === "machine_exists")
+      throw new DeviceSignInRefused("replace_unsupported", REPLACE_UNSUPPORTED);
+    throw error;
+  }
+}
+async function authorizeDevice(session, options, keys, replace) {
+  const minted = parseReply(deviceCodeSchema, await session.request("/v1/device/code", jsonRequest({
+    client: { name: options.name, platform: options.platform },
+    ...replace === undefined ? {} : { replace }
+  })));
+  const uri = new URL(minted.verificationUri);
+  if (uri.protocol !== "https:" && !(uri.protocol === "http:" && uri.hostname === "127.0.0.1" && uri.port !== "")) {
+    throw new SignInError("The service returned an unsafe verification URL.");
+  }
+  options.show({
+    verificationUri: minted.verificationUri,
+    userCode: minted.userCode,
+    matchingCode: minted.matchingCode,
+    expiresAt: minted.expiresAt
+  });
+  const now = options.now ?? Date.now;
+  const sleep = options.sleep ?? ((ms) => setTimeout2(ms, undefined, { signal: session.signal }));
+  const expiresAt = Date.parse(minted.expiresAt);
+  let interval = minted.intervalSeconds * 1000;
+  while (now() < expiresAt) {
+    await sleep(Math.min(interval, expiresAt - now()));
+    session.signal?.throwIfAborted();
+    if (now() >= expiresAt)
+      break;
+    try {
+      session.signal?.throwIfAborted();
+      const { replacedDeviceId, ...grant } = parseReply(deviceTokenGrantSchema, await session.exchange("/v1/device/token", jsonRequest({
+        deviceCode: minted.deviceCode,
+        ...keys.public,
+        ...options.machineDigest === undefined ? {} : { machineDigest: options.machineDigest }
+      })));
+      await session.save({ ...grant, ...keys.private });
+      return replacedDeviceId === undefined ? {} : { replacedDeviceId };
+    } catch (error) {
+      if (!(error instanceof ApiRefusal))
+        throw error;
+      if (error.code === "machine_exists")
+        throw error;
+      if (error.status === 400 && error.code === "authorization_pending")
+        continue;
+      if (error.status === 400 && error.code === "slow_down") {
+        interval += 5000;
+        continue;
+      }
+      if (error.status === 429) {
+        interval = error.retryDelay(now(), Math.min(60000, interval + 5000));
+        continue;
+      }
+      if (error.detail !== undefined) {
+        if (await session.removeForLimit(error, options.chooseDevice))
+          continue;
+        throw new DeviceSignInRefused("device_limit", "Sign-in cancelled. No device was removed.");
+      }
+      if (error.replaceMismatch)
+        throw new DeviceSignInRefused("replace_mismatch", REPLACE_MISMATCH);
+      if (["access_denied", "expired_token", "invalid_grant"].includes(error.code)) {
+        throw new DeviceSignInRefused(error.code === "access_denied" ? "approval_denied" : "approval_expired", "Device sign-in was denied or expired. Run omo login again for a new code.");
+      }
+      throw error;
+    }
+  }
+  throw new DeviceSignInRefused("approval_expired", "Device sign-in expired. Run omo login again for a new code.");
+}
+var DeviceSignInRefused, REPLACE_UNSUPPORTED = "This OmO service can't replace a computer's earlier device yet. Remove that device on the Devices page of your OmO account, then run omo login again.", REPLACE_MISMATCH = "The device chosen on the approval page is not this computer's earlier device, so nothing was replaced or saved. Run omo login again to start over, and choose this computer's device when replacing.";
+var init_device_flow = __esm(() => {
+  init_device_keys();
+  init_protocol();
+  DeviceSignInRefused = class DeviceSignInRefused extends SignInError {
+    code;
+    constructor(code, message) {
+      super(message);
+      this.code = code;
+    }
+  };
+});
+
+// packages/account-core/src/loopback.ts
+import { createHash as createHash16, randomBytes as randomBytes6, timingSafeEqual } from "node:crypto";
+import { createServer as createServer3 } from "node:http";
+async function authorize(options) {
+  const verifier = randomBytes6(32).toString("base64url");
+  const state = randomBytes6(32).toString("base64url");
+  const answer = Promise.withResolvers();
+  const abort = () => answer.reject(new SignInError("Browser sign-in cancelled or timed out."));
+  let accepted = false;
+  let origin = "";
+  const server = createServer3((request, response) => {
+    response.setHeader("cache-control", "no-store");
+    response.setHeader("referrer-policy", "no-referrer");
+    response.setHeader("content-type", "text/plain; charset=utf-8");
+    const url = new URL(request.url ?? "/", origin);
+    if (request.method !== "GET" || request.headers.host !== new URL(origin).host || url.origin !== origin || url.pathname !== "/callback" || request.headers.forwarded || request.headers["x-forwarded-for"]) {
+      response.writeHead(404).end("Not found");
+      return;
+    }
+    const code = url.searchParams.get("code");
+    const suppliedState = Buffer.from(url.searchParams.get("state") ?? "");
+    const expectedState = Buffer.from(state);
+    if (accepted || url.searchParams.getAll("state").length !== 1 || suppliedState.length !== expectedState.length || !timingSafeEqual(suppliedState, expectedState) || url.searchParams.getAll("code").length !== 1 || !code) {
+      response.writeHead(400).end("Invalid sign-in response");
+      return;
+    }
+    accepted = true;
+    response.writeHead(200).end("Return to the terminal to finish signing in.");
+    answer.resolve(code);
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", () => {
+        server.off("error", reject);
+        resolve();
+      });
+    });
+    const address = server.address();
+    if (!address || typeof address === "string")
+      throw new SignInError("Unable to start the sign-in callback.");
+    origin = `http://127.0.0.1:${address.port}`;
+    const url = new URL(serviceOrigin(options.accounts));
+    url.search = new URLSearchParams({
+      redirect_uri: `${origin}/callback`,
+      code_challenge: createHash16("sha256").update(verifier).digest("base64url"),
+      code_challenge_method: "S256",
+      state
+    }).toString();
+    const timer = setTimeout(abort, 5 * 60000);
+    options.signal?.addEventListener("abort", abort, { once: true });
+    try {
+      options.signal?.throwIfAborted();
+      const openerFailed = () => {
+        if (!accepted)
+          throw new BrowserUnavailable("No browser is available; use device sign-in.");
+      };
+      const [code] = await Promise.all([
+        answer.promise,
+        options.open(url.href).then((opened) => {
+          if (!opened)
+            openerFailed();
+        }, openerFailed)
+      ]);
+      return { code, codeVerifier: verifier };
+    } finally {
+      clearTimeout(timer);
+      options.signal?.removeEventListener("abort", abort);
+    }
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(() => resolve()));
+  }
+}
+async function loginLoopback(session, options) {
+  await session.ready();
+  const keys = generateDeviceKeys();
+  for (;; ) {
+    const authorization = await authorize({ accounts: options.accounts, open: options.open, signal: session.signal });
+    session.signal?.throwIfAborted();
+    try {
+      const grant = parseReply(grantSchema, await session.exchange("/v1/session/exchange", jsonRequest({
+        ...authorization,
+        kind: "cli",
+        deviceName: options.name,
+        platform: options.platform,
+        ...keys.public,
+        ...options.machineDigest === undefined ? {} : { machineDigest: options.machineDigest }
+      })));
+      await session.save({ ...grant, ...keys.private });
+      return;
+    } catch (error) {
+      if (error instanceof ApiRefusal && error.code === "machine_exists")
+        throw error;
+      if (await session.removeForLimit(error, options.chooseDevice))
+        continue;
+      throw new SignInError("Sign-in cancelled. No device was removed.");
+    }
+  }
+}
+var BrowserUnavailable;
+var init_loopback = __esm(() => {
+  init_device_keys();
+  init_protocol();
+  BrowserUnavailable = class BrowserUnavailable extends SignInError {
+  };
+});
+
+// packages/account-core/src/login-routes.ts
+async function signInByRoute(session, routes) {
+  if (routes.loopback !== undefined) {
+    try {
+      await loginLoopback(session, routes.loopback);
+      return {};
+    } catch (error) {
+      if (error instanceof ApiRefusal && error.code === "machine_exists") {
+        if (routes.device.replaceDevice === undefined || !await routes.device.replaceDevice(error.machineDevice))
+          throw error;
+        return loginDevice(session, { ...routes.device, replacing: error.machineDevice });
+      }
+      if (!(error instanceof BrowserUnavailable))
+        throw error;
+    }
+  }
+  return loginDevice(session, routes.device);
+}
+var init_login_routes = __esm(() => {
+  init_device_flow();
+  init_loopback();
+  init_protocol();
 });
 
 // packages/device-service-core/src/local-api/errors.ts
@@ -94001,8 +99068,8 @@ var init_bytes_encoding = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/proof.ts
-import { createHmac as createHmac2, randomBytes as randomBytes8, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-var NONCE_BYTES = 32, mintNonce = () => toBase64url(randomBytes8(NONCE_BYTES)), mintId = () => toBase64url(randomBytes8(16)), decodedBytes = (value, bytes, what) => {
+import { createHmac as createHmac2, randomBytes as randomBytes7, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var NONCE_BYTES = 32, mintNonce = () => toBase64url(randomBytes7(NONCE_BYTES)), mintId = () => toBase64url(randomBytes7(16)), decodedBytes = (value, bytes, what) => {
   const violation = () => new LocalApiError("protocol_violation", `${what} is not ${bytes} base64url bytes`);
   let out;
   try {
@@ -94252,7 +99319,7 @@ import {
   rmSync as rmSync11,
   writeFileSync as writeFileSync17
 } from "node:fs";
-import { dirname as dirname53, join as join127 } from "node:path";
+import { dirname as dirname52, join as join123 } from "node:path";
 var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecure = (detail, cause) => {
   throw new LocalApiError("insecure_state_dir", detail, {
     ...cause === undefined ? {} : { insecure_cause: cause }
@@ -94276,8 +99343,8 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, checkPosixAccess = (stateDir) => {
   const uid = currentUid();
   privateEntry(stateDir, "dir", uid);
-  privateEntry(join127(stateDir, SOCKET_FILE), "socket", uid);
-  privateEntry(join127(stateDir, TOKEN_FILE), "file", uid);
+  privateEntry(join123(stateDir, SOCKET_FILE), "socket", uid);
+  privateEntry(join123(stateDir, TOKEN_FILE), "file", uid);
 }, posixSecureFile = async (path, kind) => {
   const uid = currentUid();
   privateEntry(path, kind, uid, false);
@@ -94286,7 +99353,7 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, readToken = (stateDir) => {
   let value;
   try {
-    value = readFileSync45(join127(stateDir, TOKEN_FILE), "utf8");
+    value = readFileSync45(join123(stateDir, TOKEN_FILE), "utf8");
   } catch (error) {
     if (isMissing(error))
       return insecure("the token is missing");
@@ -94300,12 +99367,1074 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
     throw error;
   }
 };
-var init_access = __esm(() => {
+var init_access2 = __esm(() => {
   init_errors4();
   init_proof();
   init_dacl();
   init_secure_windows();
   init_proof();
+});
+
+// packages/device-service-core/src/release/owner-only-sddl.ts
+var OWNER_ONLY_SID_SLOT = "%SID%", ownerOnlySddl = (sid, kind) => `O:${sid}D:PAI(A;${kind === "dir" ? "OICI" : ""};FA;;;${sid})`;
+
+// packages/device-service-core/src/release/windows-dacl.ts
+var SID_TOKEN_SCRIPT, userSidToken = async (userSid, run = runPowerShell) => {
+  const { code, out } = await run(SID_TOKEN_SCRIPT, { LA_SID: userSid });
+  const match = code === 0 ? /^O:(S-1-\d+(?:-\d+)+|[A-Z]{2})$/.exec(out.trim()) : null;
+  return match?.[1];
+}, aliasedDaclVerdict = (dacl, userSid, kind, userAlias) => {
+  const asSid = (token) => userAlias !== undefined && token === userAlias ? userSid : token;
+  return exactDaclVerdict({ ...dacl, owner: asSid(dacl.owner), aces: dacl.aces.map((ace) => ({ ...ace, sid: asSid(ace.sid) })) }, userSid, kind);
+}, verifyExactDacl2 = async (path, userSid, kind, run = runPowerShell) => {
+  let dacl;
+  try {
+    dacl = await describeDacl(path, run);
+  } catch (error) {
+    if (error instanceof LocalApiError)
+      return false;
+    throw error;
+  }
+  return aliasedDaclVerdict(dacl, userSid, kind, await userSidToken(userSid, run));
+}, OWNER_ONLY_PASS_SCRIPT, insecure2 = (message) => new LocalApiError("insecure_state_dir", message, { insecure_cause: "dacl_not_exact" }), windowsOwnerOnlyPass = async (entries, run = runPowerShell) => {
+  const { code, out } = await run(OWNER_ONLY_PASS_SCRIPT, {
+    LA_SID_SLOT: OWNER_ONLY_SID_SLOT,
+    LA_ENTRIES: JSON.stringify(entries.map((entry, index) => ({ ...entry, index, sddl: ownerOnlySddl(OWNER_ONLY_SID_SLOT, entry.kind) })))
+  });
+  let parsed;
+  try {
+    parsed = code === 0 ? JSON.parse(out.trim()) : {};
+  } catch {
+    parsed = {};
+  }
+  const { sid, account, token } = parsed;
+  if (typeof sid !== "string" || !/^S-1-[0-9-]+$/.test(sid) || typeof account !== "string")
+    throw insecure2("the owner-only pass did not complete");
+  const read = Array.isArray(parsed.entries) ? parsed.entries : [];
+  if (read.length !== entries.length)
+    throw insecure2("the owner-only pass did not read every entry back");
+  const alias = typeof token === "string" ? /^O:(S-1-\d+(?:-\d+)+|[A-Z]{2})$/.exec(token.trim())?.[1] : undefined;
+  for (const [index, entry] of entries.entries()) {
+    if (read[index]?.index !== index)
+      throw insecure2("the owner-only pass read its entries back out of order");
+    const sddl = read[index]?.sddl;
+    const dacl = typeof sddl === "string" ? parseSddl(sddl.trim()) : undefined;
+    if (dacl === undefined || !aliasedDaclVerdict(dacl, sid, entry.kind, alias))
+      throw insecure2("the DACL is not exactly one ACE for the user");
+  }
+  return { sid, account };
+}, windowsSecureFile2 = (userSid, run = runPowerShell) => async (path, kind) => {
+  const target = kind === "dir" ? "dir" : "file";
+  await applyExactDacl(path, userSid, target, run);
+  if (!await verifyExactDacl2(path, userSid, target, run))
+    throw new LocalApiError("insecure_state_dir", "the DACL is not exactly one ACE for the user");
+};
+var init_windows_dacl = __esm(() => {
+  init_errors4();
+  init_dacl();
+  SID_TOKEN_SCRIPT = String.raw`
+$ErrorActionPreference = 'Stop'
+(New-Object System.Security.AccessControl.RawSecurityDescriptor("O:$env:LA_SID")).GetSddlForm('Owner')
+`;
+  OWNER_ONLY_PASS_SCRIPT = String.raw`
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+# Cold Windows PowerShell can stall discovering the first unqualified cmdlet. Activate the OS reader directly
+# and load the two inbox modules this pass uses by their installed paths instead of searching PSModulePath.
+$readerType = [Type]::GetTypeFromProgID('ADsSecurityUtility', $true)
+$reader = [Activator]::CreateInstance($readerType)
+$utilityManifest = [IO.Path]::Combine($PSHOME, 'Modules', 'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Utility.psd1')
+$managementManifest = [IO.Path]::Combine($PSHOME, 'Modules', 'Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Management.psd1')
+Import-Module -Name $utilityManifest -ErrorAction Stop
+Import-Module -Name $managementManifest -ErrorAction Stop
+$reader.SecurityMask = 5 # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION
+$identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+$sid = $identity.User.Value
+$read = @()
+$entries = ConvertFrom-Json -InputObject $env:LA_ENTRIES
+foreach ($entry in $entries) {
+  $sddl = $entry.sddl.Replace($env:LA_SID_SLOT, $sid)
+  $ownerSet = & { $ErrorActionPreference = 'Continue'; & icacls.exe $entry.path /setowner "*$sid" 2>&1 | ForEach-Object { "$_" } }
+  if ($LASTEXITCODE -ne 0) { throw "setowner failed: $ownerSet" }
+  $item = Get-Item -LiteralPath $entry.path -Force
+  $security = $item.GetAccessControl('Access')
+  $security.SetSecurityDescriptorSddlForm($sddl, 'Access')
+  $item.SetAccessControl($security)
+  # ADS_PATH_FILE, ADS_SD_FORMAT_RAW: read the descriptor from the file, not from the object we wrote.
+  $raw = $reader.GetSecurityDescriptor($entry.path, 1, 2)
+  $bytes = [byte[]]($raw | ForEach-Object { $_ -band 255 })
+  $descriptor = [System.Security.AccessControl.RawSecurityDescriptor]::new($bytes, 0)
+  $read += [pscustomobject]@{ index = [int]$entry.index; sddl = $descriptor.GetSddlForm('Owner,Access') }
+}
+$token = (New-Object System.Security.AccessControl.RawSecurityDescriptor("O:$sid")).GetSddlForm('Owner')
+[pscustomobject]@{ sid = $sid; account = $identity.Name; token = $token; entries = @($read) } | ConvertTo-Json -Compress -Depth 4
+`;
+});
+
+// packages/device-service-core/src/release/windows-dacl-ffi.ts
+var FfiCallError, SE_FILE_OBJECT = 1, OWNER = 1, DACL = 4, PROTECTED_DACL = 2147483648, SDDL_REVISION = 1, TOKEN_QUERY = 8, TOKEN_USER = 1, SID_TYPE_UNKNOWN = 8, p = "ptr", u32 = "u32", i32 = "i32", symbols, loadWindowsSecurityApi = async () => {
+  if (process.platform !== "win32")
+    return;
+  try {
+    const ffi = await import("bun:ffi");
+    return {
+      advapi: ffi.dlopen("advapi32.dll", symbols.advapi32).symbols,
+      kernel: ffi.dlopen("kernel32.dll", symbols.kernel32).symbols
+    };
+  } catch {
+    return;
+  }
+}, wide = (text) => Buffer.from(`${text}\x00`, "utf16le"), out = () => new BigUint64Array(1), at = (cell) => cell[0] ?? 0n, check = (ok, call) => {
+  if (!ok)
+    throw new FfiCallError(`${call} failed`);
+}, readWide = (api, address) => {
+  const length = api.kernel.lstrlenW(address);
+  const copy = new Uint16Array(length);
+  api.kernel.RtlMoveMemory(copy, address, BigInt(length * 2));
+  return Buffer.from(copy.buffer).toString("utf16le");
+}, freeing = (api, cell, use) => {
+  try {
+    return use(at(cell));
+  } finally {
+    if (at(cell) !== 0n)
+      api.kernel.LocalFree(at(cell));
+  }
+}, descriptorText = (api, descriptor, info) => {
+  const text = out();
+  check(api.advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(descriptor, SDDL_REVISION, info, text, null) !== 0, "ConvertSecurityDescriptorToStringSecurityDescriptorW");
+  return freeing(api, text, (address) => readWide(api, address));
+}, withDescriptor = (api, sddl, use) => {
+  const descriptor = out();
+  check(api.advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW(wide(sddl), SDDL_REVISION, descriptor, null) !== 0, "ConvertStringSecurityDescriptorToSecurityDescriptorW");
+  return freeing(api, descriptor, use);
+}, ffiCurrentUser = (api) => {
+  const token = out();
+  check(api.advapi.OpenProcessToken(api.kernel.GetCurrentProcess(), TOKEN_QUERY, token) !== 0, "OpenProcessToken");
+  try {
+    const needed = new Uint32Array(1);
+    api.advapi.GetTokenInformation(at(token), TOKEN_USER, null, 0, needed);
+    const user = new BigUint64Array(Math.ceil((needed[0] ?? 0) / 8) + 1);
+    check(api.advapi.GetTokenInformation(at(token), TOKEN_USER, user, user.byteLength, needed) !== 0, "GetTokenInformation");
+    const sidAddress = user[0] ?? 0n;
+    const text = out();
+    check(api.advapi.ConvertSidToStringSidW(sidAddress, text) !== 0, "ConvertSidToStringSidW");
+    const sid = freeing(api, text, (address) => readWide(api, address));
+    const name = new Uint16Array(256);
+    const domain = new Uint16Array(256);
+    const nameLength = new Uint32Array([name.length]);
+    const domainLength = new Uint32Array([domain.length]);
+    const use = new Uint32Array([SID_TYPE_UNKNOWN]);
+    check(api.advapi.LookupAccountSidW(null, sidAddress, name, nameLength, domain, domainLength, use) !== 0, "LookupAccountSidW");
+    const decode = (chars, length) => Buffer.from(chars.buffer, 0, length * 2).toString("utf16le");
+    return { sid, account: `${decode(domain, domainLength[0] ?? 0)}\\${decode(name, nameLength[0] ?? 0)}` };
+  } finally {
+    api.kernel.CloseHandle(at(token));
+  }
+}, ffiSidToken = (api, sid) => withDescriptor(api, `O:${sid}`, (descriptor) => descriptorText(api, descriptor, OWNER)).replace(/^O:/, ""), ffiReadSddl = (api, path) => {
+  const descriptor = out();
+  const status = api.advapi.GetNamedSecurityInfoW(wide(path), SE_FILE_OBJECT, OWNER | DACL, null, null, null, null, descriptor);
+  check(status === 0, `GetNamedSecurityInfoW (${status})`);
+  return freeing(api, descriptor, (address) => descriptorText(api, address, OWNER | DACL));
+}, ffiApplySddl = (api, path, sddl) => withDescriptor(api, sddl, (descriptor) => {
+  const owner = out();
+  const dacl = out();
+  const flag = new Int32Array(1);
+  const present = new Int32Array(1);
+  check(api.advapi.GetSecurityDescriptorOwner(descriptor, owner, flag) !== 0, "GetSecurityDescriptorOwner");
+  check(api.advapi.GetSecurityDescriptorDacl(descriptor, present, dacl, flag) !== 0, "GetSecurityDescriptorDacl");
+  const info = (OWNER | DACL | PROTECTED_DACL) >>> 0;
+  const status = api.advapi.SetNamedSecurityInfoW(wide(path), SE_FILE_OBJECT, info, at(owner), null, at(dacl), null);
+  check(status === 0, `SetNamedSecurityInfoW (${status})`);
+}), ffiOwnerOnlyPass = (api, entries) => {
+  const user = ffiCurrentUser(api);
+  for (const entry of entries)
+    ffiApplySddl(api, entry.path, ownerOnlySddl(user.sid, entry.kind));
+  const alias = ffiSidToken(api, user.sid);
+  for (const entry of entries) {
+    const dacl = parseSddl(ffiReadSddl(api, entry.path));
+    if (dacl === undefined || !aliasedDaclVerdict(dacl, user.sid, entry.kind, alias))
+      throw new LocalApiError("insecure_state_dir", "the DACL is not exactly one ACE for the user", {
+        insecure_cause: "dacl_not_exact"
+      });
+  }
+  return user;
+};
+var init_windows_dacl_ffi = __esm(() => {
+  init_dacl();
+  init_errors4();
+  init_windows_dacl();
+  FfiCallError = class FfiCallError extends Error {
+  };
+  symbols = {
+    advapi32: {
+      GetNamedSecurityInfoW: { args: [p, u32, u32, p, p, p, p, p], returns: u32 },
+      SetNamedSecurityInfoW: { args: [p, u32, u32, p, p, p, p], returns: u32 },
+      ConvertSecurityDescriptorToStringSecurityDescriptorW: { args: [p, u32, u32, p, p], returns: i32 },
+      ConvertStringSecurityDescriptorToSecurityDescriptorW: { args: [p, u32, p, p], returns: i32 },
+      GetSecurityDescriptorOwner: { args: [p, p, p], returns: i32 },
+      GetSecurityDescriptorDacl: { args: [p, p, p, p], returns: i32 },
+      OpenProcessToken: { args: [p, u32, p], returns: i32 },
+      GetTokenInformation: { args: [p, u32, p, u32, p], returns: i32 },
+      ConvertSidToStringSidW: { args: [p, p], returns: i32 },
+      LookupAccountSidW: { args: [p, p, p, p, p, p, p], returns: i32 }
+    },
+    kernel32: {
+      LocalFree: { args: [p], returns: p },
+      CloseHandle: { args: [p], returns: i32 },
+      GetCurrentProcess: { args: [], returns: p },
+      lstrlenW: { args: [p], returns: i32 },
+      RtlMoveMemory: { args: [p, p, "u64"], returns: "void" }
+    }
+  };
+});
+
+// packages/device-service-core/src/owner-only.ts
+import { mkdtemp as mkdtemp3, rm as rm23, writeFile as writeFile21 } from "node:fs/promises";
+import { tmpdir as tmpdir7 } from "node:os";
+import { join as join124 } from "node:path";
+var chooseInProcessPass = async (load = loadWindowsSecurityApi) => {
+  const api = await load();
+  if (api === undefined)
+    return;
+  const dir = await mkdtemp3(join124(tmpdir7(), "omo-owner-only-"));
+  try {
+    const file = join124(dir, "self-test");
+    await writeFile21(file, "");
+    ffiOwnerOnlyPass(api, [
+      { path: dir, kind: "dir" },
+      { path: file, kind: "file" }
+    ]);
+    return (entries) => ffiOwnerOnlyPass(api, entries);
+  } catch {
+    return;
+  } finally {
+    await rm23(dir, { recursive: true, force: true }).catch(() => {
+      return;
+    });
+  }
+}, ownerOnlyWithFallback = (inProcess, powerShell = (entries) => windowsOwnerOnlyPass(entries)) => {
+  return async (entries) => {
+    const pass = await inProcess;
+    if (pass !== undefined) {
+      try {
+        return pass(entries);
+      } catch (error) {
+        if (!(error instanceof FfiCallError))
+          throw error;
+      }
+    }
+    return powerShell(entries);
+  };
+}, inProcessChoice, windowsOwnerOnly, platformSecure;
+var init_owner_only = __esm(() => {
+  init_access2();
+  init_dacl();
+  init_windows_dacl();
+  init_windows_dacl_ffi();
+  windowsOwnerOnly = process.platform === "win32" ? (entries) => ownerOnlyWithFallback(inProcessChoice ??= chooseInProcessPass())(entries) : undefined;
+  platformSecure = process.platform === "win32" ? async (path, kind, origin) => windowsSecureFile2(await currentUserSid())(path, kind, origin) : posixSecureFile;
+});
+
+// packages/account-core/src/recovery-clock.ts
+import { readFile as readFile41 } from "node:fs/promises";
+var readRecoveryClock = async () => {
+  try {
+    switch (process.platform) {
+      case "linux": {
+        const [boot, uptime] = await Promise.all([
+          readFile41("/proc/sys/kernel/random/boot_id", "utf8"),
+          readFile41("/proc/uptime", "utf8")
+        ]);
+        const continuousTimeMs = Number(uptime.trim().split(/\s+/)[0]) * 1000;
+        const bootId = boot.trim();
+        if (!/^[a-f0-9-]{36}$/i.test(bootId) || !Number.isFinite(continuousTimeMs) || continuousTimeMs < 0)
+          return null;
+        return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
+      }
+      case "darwin": {
+        const { dlopen } = await loadBunFfi();
+        const library = dlopen("/usr/lib/libSystem.B.dylib", {
+          mach_continuous_time: { args: [], returns: "u64" },
+          mach_timebase_info: { args: ["buffer"], returns: "int" },
+          sysctlbyname: { args: ["buffer", "buffer", "buffer", "ptr", "u64"], returns: "int" }
+        });
+        try {
+          const timebase = new Uint32Array(2);
+          const boot = new Uint8Array(128);
+          const size = new BigUint64Array([BigInt(boot.byteLength)]);
+          if (library.symbols.mach_timebase_info(timebase) !== 0 || library.symbols.sysctlbyname(Buffer.from("kern.bootsessionuuid\x00"), boot, size, null, 0) !== 0)
+            return null;
+          const numerator = timebase[0];
+          const denominator = timebase[1];
+          if (numerator === undefined || denominator === undefined || numerator === 0 || denominator === 0)
+            return null;
+          const bootId = Buffer.from(boot).toString("utf8").split("\x00")[0] ?? "";
+          if (!/^[a-f0-9-]{36}$/i.test(bootId))
+            return null;
+          const continuousTimeMs = Number(library.symbols.mach_continuous_time()) * numerator / denominator / 1e6;
+          return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
+        } finally {
+          library.close();
+        }
+      }
+      case "win32": {
+        const { dlopen } = await loadBunFfi();
+        const kernel = dlopen("kernel32.dll", { GetTickCount64: { args: [], returns: "u64" } });
+        try {
+          const ntdll = dlopen("ntdll.dll", {
+            NtQuerySystemInformation: { args: ["u32", "buffer", "u32", "buffer"], returns: "i32" }
+          });
+          try {
+            const boot = new Uint8Array(32);
+            const returned = new Uint32Array(1);
+            if (ntdll.symbols.NtQuerySystemInformation(90, boot, boot.byteLength, returned) !== 0 || (returned[0] ?? 0) < 16 || boot.subarray(0, 16).every((byte) => byte === 0))
+              return null;
+            return {
+              wallTimeMs: Date.now(),
+              continuousTimeMs: Number(kernel.symbols.GetTickCount64()),
+              bootId: Buffer.from(boot.subarray(0, 16)).toString("hex")
+            };
+          } finally {
+            ntdll.close();
+          }
+        } finally {
+          kernel.close();
+        }
+      }
+      default:
+        return null;
+    }
+  } catch {
+    return null;
+  }
+};
+var init_recovery_clock = () => {};
+
+// packages/account-core/src/calls/process-scope.ts
+import { readlink as readlink8 } from "node:fs/promises";
+function bootIdentity() {
+  return bootLookup ??= readRecoveryClock().then((clock) => {
+    if (clock === null)
+      bootLookup = undefined;
+    return clock?.bootId ?? null;
+  });
+}
+async function processStart(pid) {
+  const bootId = await bootIdentity();
+  if (bootId === null)
+    return null;
+  const start = await getProcessStartIdentity(pid);
+  return start === null ? null : `${bootId}:${start}`;
+}
+async function readScope() {
+  const bootId = await bootIdentity();
+  if (bootId === null)
+    return null;
+  if (process.platform !== "linux")
+    return bootId;
+  const namespace = await readlink8("/proc/self/ns/pid").catch(() => {
+    return;
+  });
+  const inode = namespace === undefined ? undefined : /\[(\d+)\]/.exec(namespace)?.[1];
+  return inode === undefined ? null : `${bootId}:pid-ns:${inode}`;
+}
+async function processState(named, own, startOf = processStart) {
+  if (named.scope === undefined)
+    return await legacyGone(named) ? "gone" : "alive";
+  if (named.scope === null || own === null)
+    return "unknown";
+  if (own !== named.scope)
+    return "elsewhere";
+  if (getPidLiveness(named.pid) === "dead")
+    return "gone";
+  if (named.start === undefined || named.start === null)
+    return "unknown";
+  const now = await startOf(named.pid);
+  if (now === null)
+    return "unknown";
+  return now === named.start ? "alive" : "gone";
+}
+async function legacyGone(named) {
+  if (getPidLiveness(named.pid) === "dead")
+    return true;
+  if (named.start === undefined || named.start === null)
+    return false;
+  const now = await processStart(named.pid);
+  return now !== null && now !== named.start;
+}
+var bootLookup, ownScope, processScope = () => ownScope ??= readScope();
+var init_process_scope = __esm(() => {
+  init_process_identity();
+  init_recovery_clock();
+});
+
+// packages/account-core/src/calls/custody-lock.ts
+import { randomUUID as randomUUID9 } from "node:crypto";
+import { link as link2, open as open7, readFile as readFile42, stat as stat13, unlink as unlink6 } from "node:fs/promises";
+import { setTimeout as delay5 } from "node:timers/promises";
+function holderOf(text) {
+  try {
+    const value = JSON.parse(text);
+    if (typeof value.pid !== "number" || !Number.isInteger(value.pid) || value.pid <= 0)
+      return;
+    return {
+      pid: value.pid,
+      start: typeof value.start === "string" ? value.start : null,
+      ..."scope" in value ? { scope: typeof value.scope === "string" ? value.scope : null } : {}
+    };
+  } catch {
+    return;
+  }
+}
+async function breakable(path, text) {
+  if (text === undefined)
+    return false;
+  const holder = holderOf(text);
+  if (holder !== undefined) {
+    const state = await processState(holder, await processScope());
+    if (state === "gone")
+      return true;
+    if (state === "alive")
+      return false;
+  }
+  const held = await stat13(path).catch(() => {
+    return;
+  });
+  const breakAge = holder === undefined ? HOLDERLESS_BREAK_AGE_MS : FOREIGN_SCOPE_BREAK_AGE_MS;
+  return held !== undefined && Date.now() - held.mtimeMs > breakAge;
+}
+async function breakIfBreakable(lockPath, seen) {
+  if (!await breakable(lockPath, seen))
+    return false;
+  const breakPath = `${lockPath}.break`;
+  if (!await take(breakPath)) {
+    if (await breakable(breakPath, await readHolder(breakPath)))
+      await unlink6(breakPath).catch(() => {
+        return;
+      });
+    return false;
+  }
+  try {
+    if (!await breakable(lockPath, await readHolder(lockPath)))
+      return false;
+    await unlink6(lockPath).catch(() => {
+      return;
+    });
+    return true;
+  } finally {
+    await unlink6(breakPath).catch(() => {
+      return;
+    });
+  }
+}
+async function take(lockPath) {
+  const acquisition = randomUUID9();
+  const staged = `${lockPath}.${acquisition}.taking`;
+  const [start, scope] = await Promise.all([processStart(process.pid), processScope()]);
+  const handle = await open7(staged, "wx", 384);
+  try {
+    await handle.writeFile(JSON.stringify({ pid: process.pid, start, scope, acquisition }));
+  } finally {
+    await handle.close();
+  }
+  try {
+    await link2(staged, lockPath);
+    return true;
+  } catch (error) {
+    if (error.code !== "EEXIST")
+      throw error;
+    return false;
+  } finally {
+    await unlink6(staged).catch(() => {
+      return;
+    });
+  }
+}
+async function withCustodyLock(logPath, action, wait = DEFAULT_WAIT) {
+  const lockPath = `${logPath}.lock`;
+  const started = Date.now();
+  let holder;
+  let changed = started;
+  for (;; ) {
+    let seen = await readHolder(lockPath);
+    if (seen === undefined) {
+      if (await take(lockPath))
+        break;
+      seen = await readHolder(lockPath);
+    }
+    if (await breakIfBreakable(lockPath, seen))
+      continue;
+    const now = Date.now();
+    if (seen !== holder) {
+      holder = seen;
+      changed = now;
+    }
+    if (now - changed >= wait.patienceMs || now - started >= wait.capMs)
+      return;
+    await delay5(RETRY_MS);
+  }
+  try {
+    return await action();
+  } finally {
+    await unlink6(lockPath).catch(() => {
+      return;
+    });
+  }
+}
+var PATIENCE_MS = 2000, WAIT_CAP_MS = 6000, RETRY_MS = 5, HOLDERLESS_BREAK_AGE_MS = 5000, FOREIGN_SCOPE_BREAK_AGE_MS = 60000, DEFAULT_WAIT, NO_WAIT, readHolder = (path) => readFile42(path, "utf8").catch(() => {
+  return;
+});
+var init_custody_lock = __esm(() => {
+  init_process_scope();
+  DEFAULT_WAIT = { patienceMs: PATIENCE_MS, capMs: WAIT_CAP_MS };
+  NO_WAIT = { patienceMs: 0, capMs: 0 };
+});
+
+// packages/account-core/src/calls/custody-owner-only.ts
+import { lstat as lstat20, readFile as readFile43, realpath as realpath3, rm as rm24, writeFile as writeFile22 } from "node:fs/promises";
+import { userInfo as userInfo4 } from "node:os";
+import { basename as basename19, dirname as dirname53, join as join125 } from "node:path";
+function custodyOwnerOnly(options) {
+  const account = options.account ?? windowsAccount;
+  const now = options.now ?? Date.now;
+  const warn = options.warn ?? ((line) => process.stderr.write(`${line}
+`));
+  const fresh = async (dir, name, maxAge) => {
+    const marker = await readMarker(dir, name);
+    if (marker === undefined)
+      return false;
+    const age = now() - Date.parse(marker.at);
+    return marker.dir === await identityOf(dir) && marker.account.toLowerCase() === account().toLowerCase() && age >= 0 && age < maxAge;
+  };
+  const warnOnce = (dir) => {
+    if (warned.has(dir))
+      return;
+    warned.add(dir);
+    warn(`omo: ${dir} could not be made readable by this account only; the custody log is written there as before.`);
+  };
+  const current = async (dir) => {
+    const marker = await readMarker(dir);
+    if (marker === undefined)
+      return false;
+    const age = now() - Date.parse(marker.at);
+    return marker.dir === await identityOf(dir) && marker.account.toLowerCase() === account().toLowerCase() && age >= 0 && age < OWNER_ONLY_MARKER_MAX_AGE_MS;
+  };
+  return {
+    async ensure(dir, file) {
+      if (await current(dir))
+        return;
+      if (await fresh(dir, OWNER_ONLY_FAILED, OWNER_ONLY_FAILED_MAX_AGE_MS))
+        return warnOnce(dir);
+      const entries = [{ path: dir, kind: "dir" }];
+      if (await identityOf(file) !== undefined)
+        entries.push({ path: file, kind: "file" });
+      try {
+        const verified = await options.pass(entries);
+        const id = await identityOf(dir);
+        if (id === undefined)
+          return;
+        const marker = {
+          dir: id,
+          sid: verified.sid,
+          account: verified.account,
+          at: new Date(now()).toISOString()
+        };
+        await writeFile22(join125(dir, OWNER_ONLY_MARKER), `${JSON.stringify(marker)}
+`, { mode: 384 });
+        await rm24(join125(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+          return;
+        });
+      } catch {
+        const id = await identityOf(dir);
+        if (id !== undefined) {
+          const failure = { dir: id, sid: "", account: account(), at: new Date(now()).toISOString() };
+          await writeFile22(join125(dir, OWNER_ONLY_FAILED), `${JSON.stringify(failure)}
+`, { mode: 384 }).catch(() => {
+            return;
+          });
+        }
+        warnOnce(dir);
+      }
+    },
+    async forget(dir) {
+      await rm24(join125(dir, OWNER_ONLY_MARKER), { force: true }).catch(() => {
+        return;
+      });
+      await rm24(join125(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+        return;
+      });
+    }
+  };
+}
+var OWNER_ONLY_MARKER = ".owner-only", OWNER_ONLY_MARKER_MAX_AGE_MS, OWNER_ONLY_FAILED = ".owner-only-failed", OWNER_ONLY_FAILED_MAX_AGE_MS, identityOf = async (path) => {
+  try {
+    const entry = await lstat20(path, { bigint: true });
+    return `${entry.dev}:${entry.ino}:${entry.birthtimeNs}`;
+  } catch {
+    return;
+  }
+}, samePath = (a, b) => process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b, plainEntry = async (path, kind) => {
+  try {
+    const entry = await lstat20(path);
+    if (entry.isSymbolicLink())
+      return false;
+    if (kind === "file")
+      return entry.isFile();
+    return entry.isDirectory() && samePath(await realpath3(path), join125(await realpath3(dirname53(path)), basename19(path)));
+  } catch {
+    return false;
+  }
+}, readMarker = async (dir, name = OWNER_ONLY_MARKER) => {
+  const path = join125(dir, name);
+  if (!await plainEntry(dir, "dir") || !await plainEntry(path, "file"))
+    return;
+  try {
+    const value = JSON.parse(await readFile43(path, "utf8"));
+    if (typeof value !== "object" || value === null)
+      return;
+    const { dir: id, sid, account, at } = value;
+    return typeof id === "string" && typeof sid === "string" && typeof account === "string" && typeof at === "string" ? { dir: id, sid, account, at } : undefined;
+  } catch {
+    return;
+  }
+}, windowsAccount = () => `${process.env["USERDOMAIN"] ?? ""}\\${userInfo4().username}`, warned;
+var init_custody_owner_only = __esm(() => {
+  OWNER_ONLY_MARKER_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  OWNER_ONLY_FAILED_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+  warned = new Set;
+});
+
+// packages/account-core/src/calls/custody-recovery.ts
+import { randomUUID as randomUUID10 } from "node:crypto";
+import { appendFile as appendFile2, readFile as readFile44, rename as rename15, writeFile as writeFile23 } from "node:fs/promises";
+function parse6(line) {
+  try {
+    const value = JSON.parse(line);
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? value : undefined;
+  } catch {
+    return;
+  }
+}
+async function interruption(record, now, own) {
+  const age = now - Date.parse(record.at);
+  if (typeof record.pid !== "number")
+    return age >= OPERATION_DEADLINE_MS ? "deadline_passed" : undefined;
+  const state = await processState({
+    pid: record.pid,
+    ...record.starter_start === undefined ? {} : { start: record.starter_start },
+    ...record.starter_scope === undefined ? {} : { scope: record.starter_scope }
+  }, own);
+  if (state === "gone")
+    return "starter_ended";
+  if (age < RETENTION_MS)
+    return;
+  if (state === "elsewhere")
+    return "starter_scope_unreachable";
+  if (state === "unknown")
+    return "starter_identity_unknown";
+  return record.starter_scope === undefined ? "starter_legacy_unverified" : undefined;
+}
+async function recoverCustodyLog(path, now) {
+  const text = await readFile44(path, "utf8").catch(() => "");
+  const lines = text.split(`
+`).filter(Boolean);
+  const closed = new Set(lines.map(parse6).filter((record) => record?.phase === "terminal").map((record) => record?.operation_id ?? ""));
+  const kept = lines.filter((line) => !expired(parse6(line), now, closed));
+  if (kept.length !== lines.length) {
+    const staging = `${path}.${process.pid}.tmp`;
+    await writeFile23(staging, kept.map((line) => `${line}
+`).join(""), { mode: 384 });
+    await rename15(staging, path);
+  }
+  const records = kept.map(parse6).filter((record) => record !== undefined);
+  const ended = new Set(records.filter((record) => record.phase === "terminal").map((record) => record.operation_id));
+  const open = records.filter((record) => record.phase === "started" && !ended.has(record.operation_id));
+  const own = await processScope();
+  const causes = await Promise.all(open.map((record) => interruption(record, now, own)));
+  const closings = open.flatMap((record, index) => {
+    const cause = causes[index];
+    if (cause === undefined)
+      return [];
+    return [
+      {
+        id: randomUUID10(),
+        at: new Date(now).toISOString(),
+        operation_id: record.operation_id,
+        principal: record.principal,
+        capability: record.capability,
+        destination: "store",
+        phase: "terminal",
+        outcome: "interrupted",
+        code: cause
+      }
+    ];
+  });
+  if (closings.length > 0)
+    await appendFile2(path, closings.map((record) => `${JSON.stringify(record)}
+`).join(""));
+}
+var RETENTION_MS, OPERATION_DEADLINE_MS, expired = (record, now, closed) => {
+  const at = record === undefined ? Number.NaN : Date.parse(record.at);
+  return record !== undefined && closed.has(record.operation_id) && Number.isFinite(at) && now - at >= RETENTION_MS;
+};
+var init_custody_recovery = __esm(() => {
+  init_process_scope();
+  RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+  OPERATION_DEADLINE_MS = 60 * 60 * 1000;
+});
+
+// packages/account-core/src/calls/custody-log.ts
+import { randomUUID as randomUUID11 } from "node:crypto";
+import { appendFile as appendFile3, chmod as chmod4, mkdir as mkdir17 } from "node:fs/promises";
+import { userInfo as userInfo5 } from "node:os";
+import { dirname as dirname54, join as join126 } from "node:path";
+function custodyLog(options) {
+  const path = custodyLogPath(options.home);
+  const dir = dirname54(path);
+  const now = options.now ?? Date.now;
+  const wait = options.wait ?? DEFAULT_WAIT;
+  const pass = options.ownerOnly?.pass ?? windowsOwnerOnly;
+  const guard = pass === undefined ? undefined : custodyOwnerOnly({ ...options.ownerOnly, pass, now });
+  const protect = async () => {
+    if (guard === undefined)
+      return;
+    await appendFile3(path, "", { mode: 384 }).catch(() => {
+      return;
+    });
+    await guard.ensure(dir, path);
+  };
+  const attempt = async (line) => {
+    await protect();
+    const written = await withCustodyLock(path, async () => {
+      await appendFile3(path, line, { mode: 384 });
+      await chmod4(path, 384);
+      return true;
+    }, wait);
+    return written === true;
+  };
+  const append = async (record) => {
+    const line = `${JSON.stringify({ id: randomUUID11(), at: new Date(now()).toISOString(), ...record })}
+`;
+    try {
+      await mkdir17(dir, { recursive: true, mode: 448 });
+      return await attempt(line);
+    } catch {
+      if (guard === undefined)
+        return false;
+      try {
+        await guard.forget(dir);
+        return await attempt(line);
+      } catch {
+        return false;
+      }
+    }
+  };
+  const open = (capability) => ({
+    operation_id: randomUUID11(),
+    principal: options.principal,
+    capability,
+    destination: "store"
+  });
+  const recover = () => withCustodyLock(path, () => recoverCustodyLog(path, now()), NO_WAIT).catch(() => {
+    return;
+  });
+  return {
+    async begin(capability) {
+      await recover();
+      const base = open(capability);
+      const [starter_start, starter_scope] = await Promise.all([
+        processStart(process.pid).catch(() => null),
+        processScope().catch(() => null)
+      ]);
+      const recorded = await append({ ...base, phase: "started", pid: process.pid, starter_start, starter_scope });
+      return {
+        recorded,
+        end: (outcome, code) => append({ ...base, phase: "terminal", outcome, ...code === undefined ? {} : { code } })
+      };
+    },
+    async refused(capability, code) {
+      await recover();
+      return append({ ...open(capability), phase: "terminal", outcome: "refused", code });
+    }
+  };
+}
+async function audited(log, capability, run, valueOutcome) {
+  if (log === undefined)
+    return run();
+  const operation = await log.begin(capability);
+  let outcome;
+  try {
+    outcome = await run();
+  } catch (error) {
+    await operation.end("failed", failureCode(error));
+    throw error;
+  }
+  const read = outcome.kind === "ok" ? valueOutcome?.(outcome.value) ?? { outcome: "ok" } : { outcome: outcome.code === "cancelled" ? "cancelled" : "refused", code: outcome.code };
+  const ended = await operation.end(read.outcome, read.code);
+  if (outcome.kind !== "ok" || operation.recorded && ended)
+    return outcome;
+  return ok({ ...outcome.value, auditUnavailable: true });
+}
+var custodyLogPath = (home) => join126(home, ".omo", "account-state", "custody.jsonl"), processCustodyLog = () => custodyLog({
+  home: accountHome(),
+  principal: {
+    kind: process.stdin.isTTY === true && process.stdout.isTTY === true ? "person" : "script",
+    id: String(process.getuid?.() ?? userInfo5().uid)
+  }
+}), AUDIT_UNAVAILABLE_NOTE = "omo: the custody log could not be written, so this change is not recorded in it.", failureCode = (error) => error instanceof KeychainLockedError ? "credential_store_locked" : error instanceof CredentialStoreError ? "credential_store_unavailable" : "internal_error";
+var init_custody_log = __esm(() => {
+  init_owner_only();
+  init_account_home();
+  init_keystore();
+  init_custody_lock();
+  init_custody_owner_only();
+  init_custody_recovery();
+  init_process_scope();
+});
+
+// packages/account-core/src/calls/sign-in-refusal.ts
+function signInRefusal(error, limitDevices) {
+  if (error instanceof MachineAlreadySignedIn)
+    return refusal("already_signed_in", "this machine already has an OmO sign-in", "use the existing sign-in", error);
+  if (error instanceof KeychainLockedError)
+    return refusal("credential_store_locked", "the credential store is locked", "unlock it, then sign in again", error);
+  if (error instanceof MachineCredentialUnreadable || error instanceof CredentialStoreError)
+    return refusal("credential_store_unavailable", "the credential store could not be read or written", "make the system keychain available, then sign in again", error);
+  if (error instanceof AccountsUnreachable || error instanceof RequestFailure)
+    return refusal("accounts_unreachable", "OmO accounts could not be reached", "check the connection, then retry", error);
+  if (error instanceof DeviceSignInRefused) {
+    switch (error.code) {
+      case "approval_denied":
+        return refusal("approval_denied", "the sign-in was denied", "start a new sign-in if that was a mistake", error);
+      case "approval_expired":
+        return refusal("approval_expired", "the code expired before it was approved", "start a new sign-in", error);
+      case "device_limit":
+        return refusal("device_limit", "the account has reached its device limit", "remove a device the account no longer uses, then sign in again", error, { devices: view(limitDevices ?? []) });
+      case "replace_unsupported":
+      case "replace_mismatch":
+        return refusal("machine_exists", "this machine's earlier device was not replaced", "start a new sign-in and approve replacing this machine's earlier device", error, { reason: error.code });
+    }
+  }
+  if (error instanceof ApiRefusal && error.code === "machine_exists")
+    return refusal("machine_exists", "this machine already has a device on the account", "sign in again with replace, or remove that device first", error, {
+      ...error.machineDevice.deviceId === undefined ? {} : { deviceId: error.machineDevice.deviceId },
+      ...error.machineDevice.deviceName === undefined ? {} : { deviceName: error.machineDevice.deviceName }
+    });
+  if (error instanceof ApiRefusal && (error.status === 429 || error.status >= 500))
+    return refusal("accounts_unreachable", "OmO accounts are not answering", "retry in a few minutes", error, {
+      status: error.status
+    });
+  return refusal("internal_error", "the sign-in failed", "retry; report it if it repeats", error, {
+    name: error instanceof Error ? error.name : typeof error
+  });
+}
+var refusal = (code, message, next_action, cause, details) => ({ code, message, next_action, ...details === undefined ? {} : { details }, cause }), callbackRefusal = (error) => refusal("internal_error", "the onUserCode callback failed", "fix the callback, then sign in again", error, {
+  reason: "on_user_code_failed",
+  name: error instanceof Error ? error.name : typeof error
+}), view = (devices) => devices.map((device) => ({ id: device.id, name: device.name }));
+var init_sign_in_refusal = __esm(() => {
+  init_device_flow();
+  init_keystore();
+  init_login_prelude();
+  init_machine_device();
+  init_protocol();
+});
+
+// packages/account-core/src/calls/sign-in.ts
+function untilAborted(work, signal) {
+  if (signal === undefined)
+    return work;
+  if (signal.aborted) {
+    work.catch(() => {
+      return;
+    });
+    return Promise.resolve(ABORTED);
+  }
+  return new Promise((resolve, reject) => {
+    const stop = () => resolve(ABORTED);
+    signal.addEventListener("abort", stop, { once: true });
+    work.then((value) => {
+      signal.removeEventListener("abort", stop);
+      resolve(value);
+    }, (error) => {
+      signal.removeEventListener("abort", stop);
+      reject(error);
+    });
+  });
+}
+function accountSignIn(deps, request) {
+  return audited(deps.custody, "account.signIn", () => signIn(deps, request), (value) => request.signal?.aborted === true && value.deviceService === "not_on" ? { outcome: "partial", code: "setup_cancelled" } : { outcome: "ok" });
+}
+async function signIn(deps, request) {
+  if (!deps.accountsOpen && request.method !== "device_code")
+    return refusedWith({ code: "accounts_closed" });
+  const { signal } = request;
+  const cancelled = () => signal?.aborted === true;
+  if (cancelled())
+    return refusedWith({ code: "cancelled" });
+  let limitDevices;
+  let callback = Promise.resolve();
+  let callbackFailure;
+  let replacedDeviceId;
+  try {
+    const health = await beginLogin(deps.session, deps.deviceService, deps.api);
+    const digest = advertisesMachineIdentity(health) ? await (deps.machineDigest ?? readMachineDigest)() : undefined;
+    request.onStarted?.();
+    const name = request.deviceName ?? deviceName();
+    const platform = devicePlatform();
+    const chooseDevice = request.chooseDevice ?? (async (devices) => {
+      limitDevices = devices;
+      return null;
+    });
+    const result = await signInByRoute(deps.session, {
+      ...request.method === "browser" && request.openBrowser !== false ? {
+        loopback: {
+          accounts: request.accounts ?? DEFAULT_ACCOUNTS_ORIGIN,
+          name,
+          platform,
+          open: request.onOpenUrl ?? openSignInBrowser,
+          chooseDevice,
+          ...digest === undefined ? {} : { machineDigest: digest }
+        }
+      } : {},
+      device: {
+        name,
+        platform,
+        chooseDevice,
+        replaceDevice: request.replaceDevice ?? (async () => false),
+        ...digest === undefined ? {} : { machineDigest: digest },
+        ...deps.now === undefined ? {} : { now: deps.now },
+        ...deps.sleep === undefined ? {} : { sleep: deps.sleep },
+        show: (code) => {
+          callback = new Promise((resolve) => resolve(request.onUserCode(code, signal))).catch((error) => {
+            callbackFailure = { error };
+          });
+        }
+      }
+    });
+    replacedDeviceId = result.replacedDeviceId;
+    await untilAborted(callback, signal);
+  } catch (error) {
+    await untilAborted(callback, signal);
+    if (cancelled() && await deps.store.read().catch(() => null) === null)
+      return refusedWith({ code: "cancelled" });
+    if (callbackFailure !== undefined)
+      return refusedWith(callbackRefusal(callbackFailure.error));
+    return refusedWith(signInRefusal(error, limitDevices));
+  }
+  const stored = await deps.store.read();
+  if (stored === null)
+    return refusedWith({
+      code: "internal_error",
+      message: "the approved sign-in was not stored",
+      next_action: "sign in again",
+      cause: undefined
+    });
+  const setUp = deps.setUpDeviceService;
+  const settled = setUp === undefined ? "not_run" : cancelled() ? ABORTED : await untilAborted(setUp(signal).catch(() => "not_on"), signal);
+  const deviceService = settled === ABORTED ? "not_on" : settled;
+  return ok({
+    api: deps.api,
+    device: { id: stored.device.id, name: stored.device.name },
+    ...replacedDeviceId === undefined ? {} : { replacedDeviceId },
+    deviceService
+  });
+}
+var DEFAULT_ACCOUNTS_ORIGIN = "https://signin.omo.dev", ABORTED;
+var init_sign_in = __esm(() => {
+  init_browser();
+  init_device_name();
+  init_login_prelude();
+  init_login_routes();
+  init_machine_digest();
+  init_custody_log();
+  init_sign_in_refusal();
+  ABORTED = Symbol("aborted");
+});
+
+// packages/account-core/src/calls/sign-out.ts
+async function accountSignOut(deps) {
+  const outcome = await audited(deps.custody, "account.signOut", async () => ok({ signedOut: true, revoked: await deps.session.logout() }), (value) => value.revoked ? { outcome: "ok" } : { outcome: "partial", code: "revoke_unconfirmed" });
+  return outcome.value;
+}
+var init_sign_out = __esm(() => {
+  init_custody_log();
+});
+
+// packages/memory-core/src/identity/layout.ts
+import { join as join127, resolve as resolve33 } from "node:path";
+function defaultMemoryRoot() {
+  return join127(userHomeDir(), ".omo", "memory");
+}
+function resolveMemoryRoot(env, cwd) {
+  const override = env[MEMORY_ROOT_ENV_VAR];
+  if (override === undefined || override.trim() === "") {
+    return defaultMemoryRoot();
+  }
+  return resolve33(cwd, override);
+}
+var MEMORY_ROOT_ENV_VAR = "OMO_MEMORY_HOME";
+var init_layout3 = __esm(() => {
+  init_home_directory();
+});
+
+// packages/memory-core/src/sync/pin-dir.ts
+import { join as join128 } from "node:path";
+var syncPinDir = (memoryRoot) => join128(memoryRoot, "sync-device");
+var init_pin_dir = () => {};
+
+// packages/memory-core/src/sync/device-retire.ts
+import { createHash as createHash17, randomBytes as randomBytes8 } from "node:crypto";
+import { join as join129 } from "node:path";
+var trustAnchorRoot = (pinDir) => join129(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash17("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join129(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
+  try {
+    return (await readdir17(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT")
+      return false;
+    throw error;
+  }
+}, retireSyncDevice = async (input) => {
+  const dir = trustAnchorDir(input.pinDir, input.account);
+  try {
+    await rename9(dir, `${dir}.retired-${Date.now()}-${randomBytes8(4).toString("hex")}`);
+  } catch (error) {
+    if (!(error instanceof Error && ("code" in error) && error.code === "ENOENT"))
+      throw error;
+  }
+};
+var init_device_retire = __esm(() => {
+  init_resilient();
+  init_layout3();
+  init_pin_dir();
+});
+
+// packages/account-core/src/sync-pin-retire.ts
+function retireSyncPinOnDiscard(options) {
+  const livePin = () => hasLiveTrustAnchor(options.pinDir()).catch(() => false);
+  const hook = async (discarded) => {
+    if (discarded.kind === "unreadable") {
+      if (await livePin())
+        options.log("memory sync: a stored sign-in could not be read when its keys were discarded; its sync pin was left in place");
+      return;
+    }
+    const account = discarded.owner?.accountId ?? discarded.accountId;
+    if (account === undefined) {
+      if (await livePin())
+        options.log("memory sync: the account of this sign-in is unknown, so a sync pin was kept; if it belongs to this sign-in's account, clear it with `omo account retire-sync --account <id>`. Do not retire the pin of an account that is still signed in here, such as the desktop's.");
+      return;
+    }
+    try {
+      await retireSyncDevice({ pinDir: options.pinDir(), account });
+    } catch (error) {
+      options.log(`memory sync: the sync pin could not be retired (${reason(error)}); it was left in place`);
+    }
+  };
+  return Object.assign(hook, { wantsAccount: livePin });
+}
+var reason = (error) => error instanceof Error && ("code" in error) && typeof error.code === "string" ? error.code : "unknown";
+var init_sync_pin_retire = __esm(() => {
+  init_device_retire();
 });
 
 // packages/device-service-core/src/local-api/spec-proto.ts
@@ -97171,7 +103300,7 @@ var init_client_open = __esm(() => {
 // packages/device-service-core/src/local-api/transport.ts
 import { lstatSync as lstatSync9, readFileSync as readFileSync46, unlinkSync as unlinkSync11 } from "node:fs";
 import { createConnection as createConnection2, createServer as createServer4 } from "node:net";
-import { join as join128 } from "node:path";
+import { join as join130 } from "node:path";
 var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -97204,7 +103333,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
     }
   };
 }, readEndpointPort = (stateDir) => {
-  const parsed = JSON.parse(readFileSync46(join128(stateDir, ENDPOINT_FILE), "utf8"));
+  const parsed = JSON.parse(readFileSync46(join130(stateDir, ENDPOINT_FILE), "utf8"));
   const port = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "port") : undefined;
   if (typeof port !== "number" || !Number.isInteger(port) || port < 1 || port > 65535)
     throw new LocalApiError("insecure_state_dir", "endpoint.json holds no port");
@@ -97212,7 +103341,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
 }, connectLocal = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection2({ path: join128(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection2({ path: join130(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
   socket.once("error", reject);
   socket.once("connect", () => {
     socket.off("error", reject);
@@ -97220,7 +103349,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
   });
 });
 var init_transport = __esm(() => {
-  init_access();
+  init_access2();
   init_errors4();
 });
 
@@ -97236,8 +103365,8 @@ var connectLocalApi = async (options) => {
     ...options.requestTimer === undefined ? {} : { requestTimer: options.requestTimer }
   });
 };
-var init_client4 = __esm(() => {
-  init_access();
+var init_client5 = __esm(() => {
+  init_access2();
   init_client_open();
   init_transport();
   init_client_open();
@@ -97245,7 +103374,7 @@ var init_client4 = __esm(() => {
 
 // packages/device-service-core/src/background-transport.ts
 import { createConnection as createConnection3 } from "node:net";
-import { join as join129 } from "node:path";
+import { join as join131 } from "node:path";
 var wrap2 = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -97280,7 +103409,7 @@ var wrap2 = (socket, endpoint) => {
 }, connectLocalBackground = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection3({ path: join129(stateDir, SOCKET_FILE) }) : createConnection3({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection3({ path: join131(stateDir, SOCKET_FILE) }) : createConnection3({ host: "127.0.0.1", port });
   socket.unref();
   socket.once("error", reject);
   socket.once("connect", () => {
@@ -97289,7 +103418,7 @@ var wrap2 = (socket, endpoint) => {
   });
 });
 var init_background_transport = __esm(() => {
-  init_access();
+  init_access2();
   init_transport();
 });
 
@@ -97462,7 +103591,15 @@ var isObject3 = (value) => typeof value === "object" && value !== null && !Array
 var init_delegated_channel = () => {};
 
 // packages/device-service-core/src/timers.ts
-var realTimers, deadlineTimerOf = (timers) => (expire, ms) => timers.after(ms, expire);
+var realTimers, deadlineTimerOf = (timers) => (expire, ms) => timers.after(ms, expire), withDeadline = (work, timers, waitMs, onTimeout) => new Promise((resolve, reject) => {
+  const cancel = timers.after(waitMs, () => {
+    work.catch(() => {
+      return;
+    });
+    reject(onTimeout());
+  });
+  work.then((value) => (cancel(), resolve(value)), (error) => (cancel(), reject(error)));
+});
 var init_timers = __esm(() => {
   realTimers = {
     after: (ms, fn) => {
@@ -97642,10 +103779,10 @@ function openAttach(client, device, sessionId, timers = realTimers) {
           reject(error);
         });
       }),
-      read: (options = {}) => client.read(attach, {
+      read: (options = {}) => withDeadline(client.read(attach, {
         ...options.before === undefined ? {} : { before_entry_id: options.before },
         ...options.tail === undefined ? {} : { tail: options.tail }
-      }),
+      }), timers, ATTACH_READ_WAIT_MS, () => new LocalApiError("request_timeout", "session read timed out")),
       detach: async () => {
         try {
           await client.request("session.detach", { attach });
@@ -97671,7 +103808,7 @@ var attachEvent = (event) => {
     default:
       return;
   }
-}, ENDED_COMMAND_WAIT_MS = 30000, ATTACH_COMMAND_WAIT_MS = 120000, PROGRESS_STATES, toRemote = (event) => {
+}, ENDED_COMMAND_WAIT_MS = 30000, ATTACH_COMMAND_WAIT_MS = 120000, ATTACH_READ_WAIT_MS = 30000, PROGRESS_STATES, toRemote = (event) => {
   switch (event.kind) {
     case "session.snapshot": {
       const { type: _type, kind: _kind, attach: _attach, ...snapshot } = event;
@@ -97802,13 +103939,13 @@ var init_version2 = __esm(() => {
 
 // packages/device-service-core/src/state-dir.ts
 import { readFileSync as readFileSync47, statSync as statSync10 } from "node:fs";
-import { dirname as dirname54, join as join130, posix as posix17, win32 as win3213 } from "node:path";
+import { dirname as dirname55, join as join132, posix as posix17, win32 as win3213 } from "node:path";
 function defaultStateDir(platform, env, home) {
   if (platform !== "win32")
-    return home === undefined ? undefined : join130(home, ".omo", "device-service");
+    return home === undefined ? undefined : join132(home, ".omo", "device-service");
   const given = nonEmpty2(env.LOCALAPPDATA);
-  const localAppData = (given !== undefined && isAbsoluteOn(platform, given) ? given : undefined) ?? (home === undefined ? undefined : join130(home, "AppData", "Local"));
-  return localAppData === undefined ? undefined : join130(localAppData, "OmO", "device-service");
+  const localAppData = (given !== undefined && isAbsoluteOn(platform, given) ? given : undefined) ?? (home === undefined ? undefined : join132(home, "AppData", "Local"));
+  return localAppData === undefined ? undefined : join132(localAppData, "OmO", "device-service");
 }
 function envHome(platform, env) {
   const home = nonEmpty2(platform === "win32" ? env.USERPROFILE : env.HOME);
@@ -97816,7 +103953,7 @@ function envHome(platform, env) {
 }
 function discoveredStateDir(platform, defaultDir) {
   try {
-    const parsed = JSON.parse(readFileSync47(join130(dirname54(defaultDir), LOCATION_FILE), "utf8"));
+    const parsed = JSON.parse(readFileSync47(join132(dirname55(defaultDir), LOCATION_FILE), "utf8"));
     if (typeof parsed !== "object" || parsed === null || !("v" in parsed) || !("state_dir" in parsed))
       return;
     const { v, state_dir: stateDir } = parsed;
@@ -97828,7 +103965,7 @@ function discoveredStateDir(platform, defaultDir) {
   }
 }
 function deviceServiceStateDir(platform = process.platform, env = process.env, home = envHome(platform, env) ?? userHomeDir()) {
-  return deviceServiceStateDirIn(platform, env, home) ?? join130(home, ".omo", "device-service");
+  return deviceServiceStateDirIn(platform, env, home) ?? join132(home, ".omo", "device-service");
 }
 function deviceServiceStateDirIn(platform, env, home) {
   const explicit = env[DEVICE_SERVICE_STATE_DIR_ENV];
@@ -97875,13 +104012,13 @@ var init_engine_endpoint = __esm(() => {
   };
 });
 // packages/device-service-core/src/local-api/protocol.ts
-var init_protocol = __esm(() => {
+var init_protocol2 = __esm(() => {
   init_vocabulary();
   init_protocol_presenter();
 });
 
 // packages/device-service-core/src/device-service.ts
-import { join as join131 } from "node:path";
+import { join as join133 } from "node:path";
 import { randomBytes as randomBytes10 } from "node:crypto";
 function sendToEndpoint(client, device, endpoint, rpc, locate, timers, waitMs) {
   return followDelegatedCommand(client, device, timers, (commandId) => {
@@ -97927,7 +104064,7 @@ function followDelegatedCommand(client, device, timers, send, waitMs = ENDPOINT_
   });
 }
 function deviceServiceEndpointPath(stateDir, platform = process.platform) {
-  return join131(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
+  return join133(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
 }
 async function connectDeviceService(options) {
   const stateDir = options.stateDir ?? deviceServiceStateDir();
@@ -97942,6 +104079,7 @@ async function connectDeviceService(options) {
   const wakeMarkMinimum = minimumInEffect(options.minimums, "wakeMark", WAKE_MARK_MIN_SERVICE_VERSION);
   const carriesWakeMark = serviceAtLeast(client.welcome.service_version, wakeMarkMinimum);
   const takesSingleLocate = serviceAtLeast(client.welcome.service_version, minimumInEffect(options.minimums, "singleLocate", LOCATE_SINGLE_MIN_SERVICE_VERSION));
+  const listRows = newestRowsListing(client);
   return {
     serviceVersion: client.welcome.service_version,
     carriesWakeMark,
@@ -97989,7 +104127,7 @@ async function connectDeviceService(options) {
     },
     thisDevice: async () => (await client.request("device.info", {})).device,
     devices: async () => (await client.request("devices.list", {})).devices,
-    sessions: newestRowsListing(client),
+    sessions: (filter, onRevision) => withDeadline(listRows(filter, onRevision), timers, LISTING_ROUND_WAIT_MS, () => new LocalApiError("request_timeout", "listing round timed out")),
     attach: async (device, sessionId) => {
       const attached = await openAttach(client, device, sessionId, timers);
       return carriesWakeMark ? attached : {
@@ -98001,19 +104139,11 @@ async function connectDeviceService(options) {
     endpointCommand: async (device, rpc, options) => {
       const started = timers.now();
       let endpoint = options?.endpoint;
+      const lookupTimeout = () => new NotSentError("request_timeout", "the wait ran out during the endpoint lookup; nothing was sent");
       if (endpoint === undefined) {
         const lookup = engineEndpointOf(client, device);
         const waitMs = options?.waitMs;
-        const bounded = waitMs === undefined ? lookup : new Promise((resolve, reject) => {
-          const cancel = timers.after(waitMs, () => reject(new NotSentError("request_timeout", "the wait ran out during the endpoint lookup; nothing was sent")));
-          lookup.then((answer) => {
-            cancel();
-            resolve(answer);
-          }, (error) => {
-            cancel();
-            reject(error);
-          });
-        });
+        const bounded = waitMs === undefined ? lookup : withDeadline(lookup, timers, waitMs, lookupTimeout);
         try {
           endpoint = await bounded;
         } catch (error) {
@@ -98022,10 +104152,13 @@ async function connectDeviceService(options) {
       }
       const waitMs = options?.waitMs === undefined ? undefined : options.waitMs - (timers.now() - started);
       if (waitMs !== undefined && waitMs <= 0)
-        throw new NotSentError("request_timeout", "the wait ran out during the endpoint lookup; nothing was sent");
+        throw lookupTimeout();
       const target = endpoint;
       const write = () => sendToEndpoint(client, device, target, rpc, options?.locate === true, timers, waitMs);
-      return { ...await (options?.dispatch === undefined ? write() : options.dispatch(write)), endpoint };
+      return {
+        ...await (options?.dispatch === undefined ? write() : options.dispatch(write)),
+        endpoint
+      };
     },
     sessionCommand: (device, key, rpc, options) => followDelegatedCommand(client, device, timers, (commandId) => client.commandTo({ session: `${device}.${key}` }, rpc, commandId).catch((error) => {
       throw error instanceof LocalApiError && error.command_id === undefined ? markNotSent(error) : error;
@@ -98046,10 +104179,10 @@ async function connectDeviceService(options) {
     }
   };
 }
-var ENDPOINT_COMMAND_WAIT_MS = 120000, UPDATE_IN_FLIGHT_MAX_MS, UPDATE_IN_FLIGHT, ADOPT_ACCOUNT_MIN_SERVICE_VERSION = "0.1.3", acceptsAdoptAccount = (serviceVersion) => compareVersions4(serviceVersion, ADOPT_ACCOUNT_MIN_SERVICE_VERSION) >= 0, WAKE_MARK_MIN_SERVICE_VERSION = "0.1.31", LOCATE_SINGLE_MIN_SERVICE_VERSION = "0.1.13", SIGN_IN_REASON_MIN_SERVICE_VERSION = "0.1.31", serviceAtLeast = (serviceVersion, minimum) => minimum !== null && compareVersions4(serviceVersion, minimum) >= 0;
+var ENDPOINT_COMMAND_WAIT_MS = 120000, LISTING_ROUND_WAIT_MS = 35000, UPDATE_IN_FLIGHT_MAX_MS, UPDATE_IN_FLIGHT, ADOPT_ACCOUNT_MIN_SERVICE_VERSION = "0.1.3", acceptsAdoptAccount = (serviceVersion) => compareVersions4(serviceVersion, ADOPT_ACCOUNT_MIN_SERVICE_VERSION) >= 0, WAKE_MARK_MIN_SERVICE_VERSION = "0.1.31", LOCATE_SINGLE_MIN_SERVICE_VERSION = "0.1.13", SIGN_IN_REASON_MIN_SERVICE_VERSION = "0.1.31", serviceAtLeast = (serviceVersion, minimum) => minimum !== null && compareVersions4(serviceVersion, minimum) >= 0;
 var init_device_service2 = __esm(() => {
-  init_access();
-  init_client4();
+  init_access2();
+  init_client5();
   init_transport();
   init_background_transport();
   init_background_setup();
@@ -98067,7 +104200,7 @@ var init_device_service2 = __esm(() => {
   init_refused_before_sending();
   init_not_sent_error();
   init_engine_endpoint();
-  init_protocol();
+  init_protocol2();
   init_unsettled_command();
   init_state_dir();
   init_background_setup();
@@ -98078,7 +104211,7 @@ var init_device_service2 = __esm(() => {
 
 // packages/device-service-core/src/delivery-consumer.ts
 var init_delivery_consumer = __esm(() => {
-  init_client4();
+  init_client5();
   init_background_transport();
   init_device_service2();
 });
@@ -98129,6 +104262,11 @@ var init_hand_device_keys = __esm(() => {
   DEAD_ENDPOINT_CODES = new Set(["ENOENT", "ECONNREFUSED", "ECONNRESET", "EPIPE"]);
 });
 
+// packages/device-service-core/src/state-dir-owner.ts
+var init_state_dir_owner = __esm(() => {
+  init_background_setup();
+});
+
 // packages/device-service-core/src/bootstrap.ts
 import { existsSync as existsSync66 } from "node:fs";
 var forgetDeviceService = async (options) => {
@@ -98149,6 +104287,7 @@ var init_bootstrap = __esm(() => {
   init_device_service2();
   init_hand_device_keys();
   init_version2();
+  init_state_dir_owner();
 });
 
 // packages/device-service-core/src/cold-wake/host.ts
@@ -98216,39 +104355,6 @@ var init_cold_wake = __esm(() => {
   init_readback();
   init_refresh();
   init_session_host_unit();
-});
-
-// packages/device-service-core/src/release/windows-dacl.ts
-var SID_TOKEN_SCRIPT, userSidToken = async (userSid, run = runPowerShell) => {
-  const { code, out } = await run(SID_TOKEN_SCRIPT, { LA_SID: userSid });
-  const match = code === 0 ? /^O:(S-1-\d+(?:-\d+)+|[A-Z]{2})$/.exec(out.trim()) : null;
-  return match?.[1];
-}, aliasedDaclVerdict = (dacl, userSid, kind, userAlias) => {
-  const asSid = (token) => userAlias !== undefined && token === userAlias ? userSid : token;
-  return exactDaclVerdict({ ...dacl, owner: asSid(dacl.owner), aces: dacl.aces.map((ace) => ({ ...ace, sid: asSid(ace.sid) })) }, userSid, kind);
-}, verifyExactDacl2 = async (path, userSid, kind, run = runPowerShell) => {
-  let dacl;
-  try {
-    dacl = await describeDacl(path, run);
-  } catch (error) {
-    if (error instanceof LocalApiError)
-      return false;
-    throw error;
-  }
-  return aliasedDaclVerdict(dacl, userSid, kind, await userSidToken(userSid, run));
-}, windowsSecureFile2 = (userSid, run = runPowerShell) => async (path, kind) => {
-  const target = kind === "dir" ? "dir" : "file";
-  await applyExactDacl(path, userSid, target, run);
-  if (!await verifyExactDacl2(path, userSid, target, run))
-    throw new LocalApiError("insecure_state_dir", "the DACL is not exactly one ACE for the user");
-};
-var init_windows_dacl = __esm(() => {
-  init_errors4();
-  init_dacl();
-  SID_TOKEN_SCRIPT = String.raw`
-$ErrorActionPreference = 'Stop'
-(New-Object System.Security.AccessControl.RawSecurityDescriptor("O:$env:LA_SID")).GetSddlForm('Owner')
-`;
 });
 
 // packages/device-service-core/src/release/release-assets.ts
@@ -98328,19 +104434,15 @@ var init_release_signature = __esm(() => {
 });
 
 // packages/device-service-core/src/release/acquire.ts
-var platformSecure;
 var init_acquire = __esm(() => {
-  init_access();
   init_local_only();
-  init_dacl();
+  init_owner_only();
   init_timers();
-  init_windows_dacl();
   init_release_assets();
   init_release_signature();
   init_version2();
   init_release_assets();
   init_release_signature();
-  platformSecure = process.platform === "win32" ? async (path, kind, origin) => windowsSecureFile2(await currentUserSid())(path, kind, origin) : posixSecureFile;
 });
 
 // packages/device-service-core/src/install.ts
@@ -98370,6 +104472,140 @@ var init_src6 = __esm(() => {
   init_timers();
   init_acquire();
   init_device_service2();
+});
+
+// packages/omo-native/package.json
+var package_default4;
+var init_package3 = __esm(() => {
+  package_default4 = {
+    name: "omo-ai",
+    version: "5.1.100",
+    type: "module",
+    description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
+    bin: {
+      omo: "bin/omo.js"
+    },
+    imports: {
+      "#omo-thread-session-runtime": "./plugin/extensions/omo-thread-client.js",
+      "#omo-sdk-account-runtime": "./plugin/runtime/omo-sdk/account.js",
+      "#omo-sdk-config-runtime": "./plugin/runtime/omo-sdk/config.js",
+      "#omo-sdk-custody-runtime": "./plugin/runtime/omo-sdk/custody.js",
+      "#omo-sdk-sign-in-runtime": "./plugin/runtime/omo-sdk/sign-in.js",
+      "#omo-thread-client-runtime": "./plugin/extensions/omo-thread-client.js"
+    },
+    exports: {
+      "./remote": {
+        types: "./bin/lib/remote-sdk.generated.d.ts",
+        default: "./bin/lib/remote-sdk.generated.js"
+      },
+      "./sdk": {
+        types: "./bin/lib/omo-sdk.generated.d.ts",
+        default: "./bin/lib/omo-sdk.generated.js"
+      },
+      "./package.json": "./package.json"
+    },
+    files: [
+      "bin",
+      "plugin"
+    ],
+    engines: {
+      node: ">=24.0.0"
+    },
+    scripts: {
+      postinstall: "node bin/senpi-patch.mjs"
+    },
+    dependencies: {
+      "@code-yeongyu/senpi": "2026.12.5"
+    },
+    repository: {
+      type: "git",
+      url: "git+https://github.com/code-yeongyu/oh-my-openagent.git"
+    }
+  };
+});
+
+// packages/omo-native/device-service-handoff.ts
+import { existsSync as existsSync67 } from "node:fs";
+async function accountOf(api, credentials, doFetch) {
+  if (credentials.accountId !== undefined)
+    return credentials.accountId;
+  refuseIfLocalOnly("omo-native/device-service-handoff.ts accountOf");
+  const response = await doFetch(`${api}/v1/me`, { headers: syncRequestHeaders(credentials.accessToken) });
+  if (!response.ok)
+    throw new Error(`the account read failed (${response.status})`);
+  const body = await response.json();
+  const id = isRecord20(body) && isRecord20(body["account"]) ? body["account"]["id"] : undefined;
+  if (typeof id !== "string" || id === "")
+    throw new Error("the account read named no account");
+  return id;
+}
+function cliDeviceServiceHandoff(options) {
+  const stateDir = options.stateDir ?? deviceServiceStateDir();
+  const connect = options.connect ?? (() => connectDeviceService({ version: package_default4.version, stateDir }));
+  const doFetch = options.fetch ?? fetch;
+  const report = (what) => (error) => {
+    options.log(`OmO device service: ${what} did not complete (${error instanceof Error ? error.message : String(error)}).`);
+  };
+  return {
+    adopt: async (credentials) => {
+      if (!existsSync67(deviceServiceEndpointPath(stateDir)))
+        return;
+      try {
+        const account = await accountOf(options.api, credentials, doFetch);
+        await handDeviceKeys({
+          stateDir,
+          connect,
+          when: "always",
+          log: options.log,
+          credential: {
+            device: { id: credentials.device.id, name: credentials.device.name },
+            signingPrivateKey: credentials.signingPrivateKey,
+            sealingPrivateKey: credentials.sealingPrivateKey,
+            account
+          }
+        });
+      } catch (error) {
+        report("handing this sign-in to it")(error);
+      }
+    },
+    machineDevice: async () => {
+      if (!existsSync67(deviceServiceEndpointPath(stateDir)))
+        return { kind: "absent" };
+      let failure;
+      const service = await connectOrNotRunning(connect, (line) => {
+        failure = line;
+      });
+      if (service === "not_running") {
+        return {
+          kind: "unknown",
+          reason: failure ?? "the device service endpoint is present but nothing answered",
+          endpoint: deviceServiceEndpointPath(stateDir)
+        };
+      }
+      try {
+        const status = await service.status();
+        return status.device === null ? { kind: "absent" } : { kind: "held", device: status.device };
+      } catch (error) {
+        return { kind: "unknown", reason: error instanceof Error ? error.message : String(error) };
+      } finally {
+        service.close();
+      }
+    },
+    forget: async () => {
+      try {
+        await forgetDeviceService({ stateDir, connect, log: options.log });
+      } catch (error) {
+        report("forgetting this device")(error);
+      }
+    }
+  };
+}
+var isRecord20 = (value) => typeof value === "object" && value !== null;
+var init_device_service_handoff = __esm(() => {
+  init_src6();
+  init_hand_device_keys();
+  init_local_only();
+  init_package3();
 });
 
 // packages/device-service-core/src/wire.ts
@@ -98493,7 +104729,7 @@ var init_seams = __esm(() => {
 
 // packages/omo-senpi/src/components/remote/resolve.ts
 var init_resolve = __esm(() => {
-  init_client5();
+  init_client6();
   init_deadlines();
   init_codes();
   init_seams();
@@ -98509,7 +104745,6 @@ var init_aliases = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/thread/gateway/result.ts
-var NOT_STEERABLE_NEXT = "Send with delivery auto or follow_up; a steer needs a running turn.", TURN_CONFLICT_NEXT = "Read the target again and retry with its current turn id, or send with delivery auto.";
 var init_result = __esm(() => {
   init_errors5();
 });
@@ -98542,7 +104777,8 @@ var init_outcome = __esm(() => {
     "handshake_timeout",
     "attach_failed",
     "peer_not_found",
-    "engine_stale"
+    "engine_stale",
+    "lookup_fence_timeout"
   ]);
   LOST_ANSWER = new Set([
     "delivered_unconfirmed",
@@ -98620,6 +104856,7 @@ var init_device_service3 = __esm(() => {
   init_outcome();
   init_device_service2();
   init_attach_pool();
+  init_ports();
   init_remote_watch();
   init_call_deadline();
   init_lookup_gate();
@@ -98638,7 +104875,7 @@ var DIALOG_KINDS;
 var init_attach = __esm(() => {
   init_device_service2();
   init_outcome();
-  init_client5();
+  init_client6();
   init_codes();
   init_deadlines();
   init_device_service3();
@@ -98688,7 +104925,7 @@ var RUN_OVER;
 var init_follow = __esm(() => {
   init_outcome();
   init_attach();
-  init_client5();
+  init_client6();
   init_codes();
   init_deadlines();
   init_seams();
@@ -104191,7 +110428,7 @@ var init_fields = __esm(() => {
   init_build();
   init_thread_read_cursor();
   ThreadAddress = String2({
-    description: "Recipient thread: the thread value of a thread_list row (tool.thread_list() in an eval cell) or of any thread tool result, an alias, a unique name, or the first 8+ characters of a thread value when only one thread starts with them. A name or prefix shared by several threads returns ambiguous_target with candidates. self addresses the caller's own session."
+    description: "Recipient thread: the thread value of a thread_list row (tool.thread_list() in an eval cell) or of any thread tool result, an alias, or a unique name. A name shared by several threads returns ambiguous_target with candidates. self addresses the caller's own session."
   });
   DeadlineMs = Optional(Integer({ minimum: 1, maximum: 2147483647, description: "Milliseconds before the call times out." }));
   AllScope = Optional(Boolean2({
@@ -109088,6 +115325,13 @@ var init_transcript_tail = __esm(() => {
   unpaged = new WeakMap;
 });
 
+// packages/omo-senpi/src/components/thread/refusal-texts.ts
+var PROVENANCE;
+var init_refusal_texts = __esm(() => {
+  init_errors5();
+  PROVENANCE = new WeakMap;
+});
+
 // packages/omo-senpi/src/components/thread/tools/thread-state.ts
 var ACTIVITIES, RETRY_WAIT_KINDS;
 var init_thread_state = __esm(() => {
@@ -109108,6 +115352,7 @@ var init_port = __esm(() => {
 var SESSION_GONE2;
 var init_close_ladder = __esm(() => {
   init_call_deadline();
+  init_refusal_texts();
   init_thread_state();
   init_port();
   SESSION_GONE2 = new Set([
@@ -109170,300 +115415,10 @@ var init_find_session = __esm(() => {
   ]);
 });
 
-// packages/omo-senpi/src/components/thread/address/refusal-texts.ts
-var LIST_ALL = "call thread_list with all_scope (tool.thread_list({{ all_scope: true }}) in an eval cell)", RETRY_LIST = "Retry the call; call thread_list (tool.thread_list() in an eval cell) to see which devices answered.", ADDRESS_TEXTS;
-var init_refusal_texts = __esm(() => {
-  ADDRESS_TEXTS = {
-    "address.no_device": {
-      code: "not_found",
-      message: "No device named {typed} is signed in to this account.",
-      next_action: `Pass a device name or id from candidates, or ${LIST_ALL}.`
-    },
-    "address.devices_share_name": {
-      code: "ambiguous_target",
-      message: "{count} {online}devices are named {typed}; none was picked.",
-      next_action: "Pass the device id from candidates."
-    },
-    "address.devices_share_prefix": {
-      code: "ambiguous_target",
-      message: "{count} devices have an id starting {typed}; none was picked.",
-      next_action: "Pass more of the device id, or its name."
-    },
-    "address.device_offline": {
-      code: "device_offline",
-      message: "Device {typed} is offline.",
-      next_action: "Retry when that device is online; nothing was queued."
-    },
-    "address.listing_incomplete": {
-      code: "host_unavailable",
-      message: "Nothing matched on the devices that answered; {devices} did not answer this listing round.",
-      next_action: RETRY_LIST
-    },
-    "address.device_unanswered": {
-      code: "host_unavailable",
-      message: "No device that answered{answered} holds {target}; {outcomes}.",
-      next_action: "{retry}"
-    },
-    "address.remote_unavailable": {
-      code: "host_unavailable",
-      message: "This device has no connection to the account's other devices, so {device} could not be asked for {thread}.",
-      next_action: "Retry from a session whose device service is set up, or send to another thread as a normal send."
-    },
-    "address.wake_unavailable": {
-      code: "host_unavailable",
-      message: "{device} does not list {thread}, and this device's service cannot carry a wake, so it does not probe, so whether it still holds that session is unknown.",
-      next_action: "Retry when the device service is reachable, or send to another thread as a normal send."
-    },
-    "address.lookup_unavailable": {
-      code: "host_unavailable",
-      message: "{device} does not list {thread}, and this device's service cannot make the single probe that would tell, so whether it still holds that session is unknown.",
-      next_action: "Retry when the device service is reachable, or send to another thread as a normal send."
-    },
-    "address.no_thread_on_device": {
-      code: "not_found",
-      message: "No thread {thread} on {device}.",
-      next_action: `Pass a thread that device holds, or ${LIST_ALL}.`
-    }
-  };
-});
-
-// packages/omo-senpi/src/components/thread/control/refusal-texts.ts
-var init_refusal_texts2 = () => {};
-
-// packages/omo-senpi/src/components/thread/remote/refusal-texts.ts
-var LIST_ALL2 = "Call thread_list with all_scope (tool.thread_list({{ all_scope: true }}) in an eval cell)", ADDRESS_ANOTHER = "Address another thread.", IDEMPOTENCY_UNCERTAIN = "The earlier operation may have been delivered.", READ_BEFORE_RESEND = "Read the thread before deciding whether to send again.", RETRY_SAME_KEY = "Retry with the same idempotency_key; a repeat of this delivery is never delivered twice.", UNKNOWN_ADMISSION = "Device {device} accepted the message but answered an unknown admission ({kind}).", PAIR_LOOP_UNCOUNTED = "Device {device} held this send back: this device sent that session its whole burst; it was not delivered.", PAIR_LOOP_WAIT = "This looks like a send loop between these two sessions; wait before sending to that session again.", HELD_STEER_ENDED = "Turn {turn} of {session} on device {device} ended while that session's open draft held the steer; it was not delivered.", RELAY_TEXTS;
-var init_refusal_texts3 = __esm(() => {
-  init_result();
-  RELAY_TEXTS = {
-    "relay.busy_host": {
-      code: "overloaded",
-      message: "Device {device} did not route {thread} just now (route_unlisted), and nothing shows it stopped there: the device is busy, not gone. Nothing was sent.",
-      next_action: "Retry after details.retry_after_ms under the same idempotency_key, or give up on that device for now: nothing was sent, so a retry delivers once."
-    },
-    "relay.state_read_lost": {
-      code: "idempotency_uncertain",
-      message: "Device {device} lost its answer to the state read before sending ({reason}); this call sent no record, but an earlier send to it may have arrived unconfirmed.",
-      next_action: "Read the thread (tool.thread_read({{ thread }}) in an eval cell) before sending the message again."
-    },
-    "relay.wake_session_gone": {
-      code: "not_found",
-      message: "Device {device} holds no session file for that id.",
-      next_action: `${LIST_ALL2}.`
-    },
-    "relay.wake_ambiguous_session": {
-      code: "ambiguous_target",
-      message: "Device {device} holds more than one session file with that id; none was picked.",
-      next_action: "Address another thread, or resolve the duplicate on that device."
-    },
-    "relay.wake_not_wakeable": {
-      code: "not_resumable",
-      message: "Device {device} cannot wake that session ({reason}).",
-      next_action: ADDRESS_ANOTHER
-    },
-    "relay.wake_sender_not_admitted": {
-      code: "not_resumable",
-      message: "Device {device} cannot wake that session ({reason}).",
-      next_action: "Send from the machine that holds the thread, or ask the owner of {device} to admit this one."
-    },
-    "relay.wake_queue_full": {
-      code: "queue_full",
-      message: "The session on device {device} has a full backlog.",
-      next_action: "Retry later."
-    },
-    "relay.wake_overloaded": {
-      code: "overloaded",
-      message: "Device {device} is waking too many sessions now.",
-      next_action: "Retry after the given delay."
-    },
-    "relay.wake_pair_loop_guard": { code: "pair_loop_guard", message: "{guard}", next_action: "{guard_next}" },
-    "relay.wake_pair_loop_guard_no_retry": { code: "pair_loop_guard", message: "{guard}", next_action: PAIR_LOOP_WAIT },
-    "relay.wake_pair_loop_guard_no_window": {
-      code: "pair_loop_guard",
-      message: PAIR_LOOP_UNCOUNTED,
-      next_action: "{guard_next}"
-    },
-    "relay.wake_pair_loop_guard_bare": {
-      code: "pair_loop_guard",
-      message: PAIR_LOOP_UNCOUNTED,
-      next_action: PAIR_LOOP_WAIT
-    },
-    "relay.wake_limit_reached": {
-      code: "overloaded",
-      message: "The session on device {device} reached its limit of unattended wakes; the message stays queued there.",
-      next_action: "Wait for a person to use that session."
-    },
-    "relay.wake_no_process": {
-      code: "host_unavailable",
-      message: "No omo process on device {device} can take the message now.",
-      next_action: "Start omo once on that device, then retry."
-    },
-    "relay.wake_unsupported": {
-      code: "unsupported",
-      message: "Device {device} cannot wake a session that is not running.",
-      next_action: "Update omo on that device."
-    },
-    "relay.wake_refused": {
-      code: "unsupported",
-      message: "Device {device} refused the message ({reason}).",
-      next_action: ADDRESS_ANOTHER
-    },
-    "relay.wake_refused_unrecognised": {
-      code: "unsupported",
-      message: "Device {device} refused the message (unrecognised reason).",
-      next_action: ADDRESS_ANOTHER
-    },
-    "relay.held_steer_ended_turn_conflict": {
-      code: "turn_conflict",
-      message: HELD_STEER_ENDED,
-      next_action: TURN_CONFLICT_NEXT
-    },
-    "relay.held_steer_ended_not_steerable": {
-      code: "not_steerable",
-      message: HELD_STEER_ENDED,
-      next_action: NOT_STEERABLE_NEXT
-    },
-    "relay.idempotency_conflict": {
-      code: "idempotency_conflict",
-      message: "The idempotency key was already used with different arguments.",
-      next_action: "Retry with a new idempotency_key."
-    },
-    "relay.idempotency_uncertain": {
-      code: "idempotency_uncertain",
-      message: IDEMPOTENCY_UNCERTAIN,
-      next_action: "Read the target transcript before deciding whether to retry."
-    },
-    "relay.idempotency_in_progress": {
-      code: "idempotency_in_progress",
-      message: "The same operation is already in progress.",
-      next_action: "Wait for the earlier call to settle, then retry."
-    },
-    "relay.no_session_file": {
-      code: "not_found",
-      message: "Device {device} holds no session file for {thread}.",
-      next_action: `${LIST_ALL2}.`
-    },
-    "relay.no_running_owner": {
-      code: "not_resumable",
-      message: "No running owner for {thread} on device {device}.",
-      next_action: "Open the thread on that device before sending."
-    },
-    "relay.reopen_no_row": {
-      code: "internal_error",
-      message: "Reopening {thread} on device {device} answered no row.",
-      next_action: "Retry the send."
-    },
-    "relay.running_key_unlocated": {
-      code: "not_resumable",
-      message: "Device {device} runs {thread}, but the key it runs under cannot be found there ({reason}).",
-      next_action: `${LIST_ALL2}, then send again.`
-    },
-    "relay.steer_not_running": {
-      code: "turn_conflict",
-      message: "{thread} on device {device} is not running, so no turn of it can be steered.",
-      next_action: TURN_CONFLICT_NEXT
-    },
-    "relay.steer_refused_turn_conflict": {
-      code: "turn_conflict",
-      message: "A steer to {session} on device {device} was refused: turn_conflict.",
-      next_action: TURN_CONFLICT_NEXT
-    },
-    "relay.steer_refused_not_steerable": {
-      code: "not_steerable",
-      message: "A steer to {session} on device {device} was refused: not_steerable.",
-      next_action: NOT_STEERABLE_NEXT
-    },
-    "relay.admit_unsupported": {
-      code: "unsupported",
-      message: "Device {device} runs an engine without admit_external_message ({reason}); a peer message cannot be delivered there as a delivery.",
-      next_action: "Update omo and senpi on that device, then retry."
-    },
-    "relay.steer_turn_ended": {
-      code: "turn_conflict",
-      message: "Turn {turn} is no longer the running turn of {session} on device {device}.",
-      next_action: TURN_CONFLICT_NEXT
-    },
-    "relay.unknown_admission": {
-      code: "idempotency_uncertain",
-      message: UNKNOWN_ADMISSION,
-      next_action: READ_BEFORE_RESEND
-    },
-    "relay.wake_delivery_uncertain": {
-      code: "idempotency_uncertain",
-      message: "Delivery {delivery} to device {device} may still be delivered when that device wakes the session ({reason}).",
-      next_action: RETRY_SAME_KEY
-    },
-    "relay.wake_unknown_admission": {
-      code: "idempotency_uncertain",
-      message: UNKNOWN_ADMISSION,
-      next_action: RETRY_SAME_KEY
-    },
-    "relay.prompt_steer_refused_not_steerable": {
-      code: "not_steerable",
-      message: "A steer to {session} was refused: not_steerable.",
-      next_action: NOT_STEERABLE_NEXT
-    },
-    "relay.prompt_steer_refused_turn_conflict": {
-      code: "turn_conflict",
-      message: "A steer to {session} was refused: turn_conflict.",
-      next_action: TURN_CONFLICT_NEXT
-    },
-    "relay.prompt_turn_unconfirmed": {
-      code: "turn_conflict",
-      message: "Turn {turn} of {session} cannot be confirmed on device {device}.",
-      next_action: TURN_CONFLICT_NEXT
-    },
-    "relay.prompt_turn_mismatch": {
-      code: "turn_conflict",
-      message: "Turn {turn} is not the running turn of {session} on device {device}.",
-      next_action: TURN_CONFLICT_NEXT
-    },
-    "relay.prompt_wait_unreported": {
-      code: "idempotency_uncertain",
-      message: "Device {device} accepted the message but did not report where it waits.",
-      next_action: READ_BEFORE_RESEND
-    },
-    "relay.cli_sender": {
-      code: "unsupported",
-      message: "A command-line sender cannot reach a session on device {device}: the engine admits a command-line delivery only from its own machine.",
-      next_action: "Use omo remote send {device}/{session} instead."
-    },
-    "relay.turn_not_a_turn": {
-      code: "turn_conflict",
-      message: "Turn {turn} is not a turn of the target session.",
-      next_action: "Read the target again and steer with the turn_id a started or steered result returned."
-    },
-    "relay.collapse_key_unsupported": {
-      code: "unsupported",
-      message: "collapse_key reaches sessions on this device only; the delivery to device {device} was not sent.",
-      next_action: "Send without collapse_key, or send from the device that holds the thread."
-    },
-    "relay.steer_needs_turn": {
-      code: "invalid_arguments",
-      message: "A steer needs expected_turn_id (the target's current turn_epoch).",
-      next_action: "Fix the arguments and send again."
-    },
-    "relay.caller_context_missing": {
-      code: "caller_context_missing",
-      message: "A gateway send needs the calling session's durable id.",
-      next_action: "Retry from a session that passes its execution context."
-    }
-  };
-});
-
-// packages/omo-senpi/src/components/thread/refusal-texts.ts
-var PROVENANCE;
-var init_refusal_texts4 = __esm(() => {
-  init_refusal_texts();
-  init_refusal_texts2();
-  init_errors5();
-  init_refusal_texts3();
-  PROVENANCE = new WeakMap;
-});
-
 // packages/omo-senpi/src/components/thread/address/refusals.ts
 var init_refusals = __esm(() => {
   init_errors5();
-  init_refusal_texts4();
+  init_refusal_texts();
 });
 
 // packages/omo-senpi/src/components/thread/address/device.ts
@@ -109480,7 +115435,7 @@ var init_failures = __esm(() => {
 
 // packages/omo-senpi/src/components/thread/control/open-reply.ts
 var init_open_reply = __esm(() => {
-  init_errors5();
+  init_refusal_texts();
   init_outcome();
   init_failures();
 });
@@ -109641,8 +115596,8 @@ var init_session_host = __esm(() => {
 // packages/omo-senpi/src/components/thread/control/relay-session-host.ts
 var init_relay_session_host = __esm(() => {
   init_ports();
-  init_errors5();
   init_opened_by();
+  init_refusal_texts();
   init_outcome();
   init_remote_ops();
   init_find_session();
@@ -109670,6 +115625,7 @@ var init_relay_control = __esm(() => {
   init_remote_ops();
   init_fields();
   init_close_ladder();
+  init_refusal_texts();
   init_port();
   init_wait_settled();
   init_relay_session_host();
@@ -109696,6 +115652,7 @@ var init_unacted = __esm(() => {
 // packages/omo-senpi/src/components/thread/control/operations.ts
 var NOT_LIVE;
 var init_operations = __esm(() => {
+  init_refusal_texts();
   init_internals();
   init_model_match();
   init_port();
@@ -109707,7 +115664,9 @@ var init_operations = __esm(() => {
 var init_hash_args = () => {};
 
 // packages/omo-senpi/src/components/thread/gateway/provenance-resolver.ts
-var init_provenance_resolver = () => {};
+var init_provenance_resolver = __esm(() => {
+  init_workspace_root();
+});
 // packages/omo-senpi/src/components/thread/remote/client-message-id.ts
 var init_client_message_id = () => {};
 
@@ -109738,6 +115697,7 @@ var init_reopen_parked = __esm(() => {
   init_relay_session_host();
   init_errors5();
   init_find_session();
+  init_outcome();
   init_retired_failure();
 });
 
@@ -109755,7 +115715,7 @@ var init_relay_transport = __esm(() => {
   init_ports();
   init_errors5();
   init_adapter();
-  init_refusal_texts4();
+  init_refusal_texts();
   init_hash_args();
   init_provenance2();
   init_remote_ops();
@@ -109794,6 +115754,8 @@ var init_sessions = __esm(() => {
   init_permission_presets();
   init_operations();
   init_port();
+  init_errors5();
+  init_refusal_texts();
   init_hash_args();
   init_provenance_resolver();
   init_address_book();
@@ -109801,7 +115763,7 @@ var init_sessions = __esm(() => {
   init_relay_transport();
   init_remote_ops();
   init_this_device();
-  init_client5();
+  init_client6();
   init_codes();
   init_deadlines();
   init_device_service3();
@@ -109819,7 +115781,7 @@ var init_unknown_device = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/remote/client.ts
-var init_client5 = __esm(() => {
+var init_client6 = __esm(() => {
   init_connection_of();
   init_device_service2();
   init_aliases();
@@ -109837,13 +115799,14 @@ var init_client5 = __esm(() => {
 // packages/omo-senpi/src/components/remote/factories.ts
 var init_factories = __esm(() => {
   init_process_account();
-  init_client5();
+  init_client6();
 });
 
 // packages/omo-senpi/src/components/thread/address/reply.ts
 var init_reply = __esm(() => {
   init_call_deadline();
   init_errors5();
+  init_refusal_texts();
   init_account();
 });
 
@@ -109978,6 +115941,270 @@ var init_remote = __esm(() => {
   init_device_service2();
   init_local_service();
   init_thread_runtime();
+});
+
+// packages/memory-core/src/journal/fsync.ts
+var SKIPPABLE_SYNC_CODES;
+var init_fsync = __esm(() => {
+  init_resilient();
+  SKIPPABLE_SYNC_CODES = new Set(["ENOENT", "EISDIR", "EPERM", "EACCES", "EINVAL"]);
+});
+
+// packages/memory-core/src/sync/crypto/vendor/sync-format/jcs.ts
+var init_jcs = () => {};
+
+// packages/memory-core/src/sync/crypto/vendor/sync-format/keys.ts
+var hexBytes = (hex) => {
+  const pairs = hex.match(/../g);
+  return Uint8Array.from((pairs ?? []).map((pair) => Number.parseInt(pair, 16)));
+}, ED25519_PKCS8_PREFIX, ED25519_SPKI_PREFIX;
+var init_keys2 = __esm(() => {
+  init_jcs();
+  ED25519_PKCS8_PREFIX = hexBytes("302e020100300506032b657004220420");
+  ED25519_SPKI_PREFIX = hexBytes("302a300506032b6570032100");
+});
+
+// packages/memory-core/src/sync/crypto/vendor/sync-format/chain.ts
+var init_chain = __esm(() => {
+  init_jcs();
+  init_keys2();
+});
+
+// packages/memory-core/src/sync/crypto/recovery-kind.ts
+var init_recovery_kind = __esm(() => {
+  init_chain();
+  init_jcs();
+});
+
+// packages/memory-core/src/sync/crypto/parse.ts
+var init_parse7 = __esm(() => {
+  init_recovery_kind();
+  init_recovery_kind();
+});
+
+// packages/memory-core/src/sync/crypto/anchor.ts
+var anchors, candidates2, bootstraps;
+var init_anchor2 = __esm(() => {
+  init_parse7();
+  anchors = new WeakSet;
+  candidates2 = new WeakSet;
+  bootstraps = new WeakSet;
+});
+
+// packages/memory-core/src/sync/crypto/strict-ed25519/strict-ed25519.ts
+var P2, L2, mod2 = (n) => {
+  const r = n % P2;
+  return r < 0n ? r + P2 : r;
+}, power2 = (base, exponent) => {
+  let result = 1n;
+  let b = mod2(base);
+  for (let n = exponent;n > 0n; n >>= 1n) {
+    if (n & 1n)
+      result = mod2(result * b);
+    b = mod2(b * b);
+  }
+  return result;
+}, D2, SQRT_MINUS_ONE2, keyCache2;
+var init_strict_ed255192 = __esm(() => {
+  P2 = (1n << 255n) - 19n;
+  L2 = (1n << 252n) + 27742317777372353535851937790883648493n;
+  D2 = mod2(-121665n * power2(121666n, P2 - 2n));
+  SQRT_MINUS_ONE2 = power2(2n, (P2 - 1n) / 4n);
+  keyCache2 = new Map;
+});
+
+// packages/memory-core/src/sync/crypto/signatures.ts
+var init_signatures = __esm(() => {
+  init_jcs();
+  init_keys2();
+  init_strict_ed255192();
+});
+// packages/memory-core/src/sync/publication.ts
+var init_publication = __esm(() => {
+  init_resilient();
+});
+
+// packages/memory-core/src/sync/crypto/trust-pin.ts
+var SOURCES;
+var init_trust_pin = __esm(() => {
+  init_resilient();
+  init_fsync();
+  init_anchor2();
+  init_signatures();
+  init_device_retire();
+  init_publication();
+  SOURCES = new Set(["pairing", "recovery", "creator"]);
+});
+
+// packages/account-core/src/refresh-attempt.ts
+var REFRESH_SEND_BUDGET_MS, clockSchema, refreshAttemptSchema;
+var init_refresh_attempt = __esm(() => {
+  init_zod();
+  init_credential_owner();
+  REFRESH_SEND_BUDGET_MS = 60000 - 30000 - 5000;
+  clockSchema = object({
+    wallTimeMs: number2().int().nonnegative().safe(),
+    continuousTimeMs: number2().finite().nonnegative(),
+    bootId: string2().min(1)
+  });
+  refreshAttemptSchema = object({
+    writerProtocol: literal(2),
+    origin: string2().url(),
+    owner: credentialOwnerSchema,
+    refreshTokenHash: string2().regex(/^[a-f0-9]{64}$/),
+    idempotencyKey: string2().regex(/^[A-Za-z0-9_-]{43}$/),
+    firstSend: clockSchema,
+    deadline: number2().int().nonnegative().safe(),
+    state: _enum(["ready", "sent_unknown", "successor_received_uncommitted", "exhausted"])
+  });
+});
+
+// packages/account-core/src/calls/show.ts
+var init_show = __esm(() => {
+  init_keystore();
+  init_protocol();
+  init_recovery_clock();
+  init_refresh_attempt();
+  init_signed_out_marker();
+});
+
+// packages/omo-native/account-show.ts
+var init_account_show = __esm(() => {
+  init_layout3();
+  init_trust_pin();
+  init_pin_dir();
+  init_keystore();
+  init_show();
+  init_protocol();
+});
+
+// packages/omo-native/bin/lib/agent-dir.js
+var init_agent_dir = () => {};
+
+// packages/omo-native/remote-cold-wake.ts
+var init_remote_cold_wake = __esm(() => {
+  init_src6();
+});
+
+// packages/omo-native/remote-exit.ts
+var init_remote_exit = () => {};
+
+// packages/omo-native/remote-render.ts
+var init_remote_render = () => {};
+
+// packages/omo-native/remote-bootstrap.ts
+var init_remote_bootstrap = __esm(() => {
+  init_src6();
+  init_package3();
+  init_remote_cold_wake();
+  init_remote_exit();
+  init_remote_render();
+});
+// packages/omo-native/remote-permission-preset.ts
+var init_remote_permission_preset = __esm(() => {
+  init_agent_dir();
+  init_remote_exit();
+  init_permission_presets();
+});
+
+// packages/omo-native/remote-session-args.ts
+var SESSION_VERBS;
+var init_remote_session_args = __esm(() => {
+  init_fields();
+  init_remote_exit();
+  init_remote_permission_preset();
+  SESSION_VERBS = ["open", "send", "model", "interrupt", "close"];
+});
+
+// packages/omo-native/remote-verbs.ts
+var VERBS;
+var init_remote_verbs = __esm(() => {
+  init_remote_session_args();
+  VERBS = [
+    "status",
+    "devices",
+    "sessions",
+    "enable",
+    "disable",
+    "control",
+    "wake",
+    "bootstrap",
+    "topic",
+    ...SESSION_VERBS
+  ];
+});
+
+// packages/omo-native/remote-background-enable.ts
+var init_remote_background_enable = __esm(() => {
+  init_remote_verbs();
+});
+
+// packages/omo-native/remote-opt-out.ts
+var init_remote_opt_out = __esm(() => {
+  init_agent_dir();
+});
+
+// packages/omo-native/remote-session-answer.ts
+var NO_SUCH_SESSION;
+var init_remote_session_answer = __esm(() => {
+  init_remote_exit();
+  init_remote_render();
+  NO_SUCH_SESSION = new Set(["session_not_found", "unknown_session"]);
+});
+
+// packages/omo-native/remote-session-open.ts
+var init_remote_session_open = __esm(() => {
+  init_remote();
+  init_remote_exit();
+  init_remote_permission_preset();
+  init_remote_render();
+});
+
+// packages/omo-native/remote-session-send.ts
+var init_remote_session_send = __esm(() => {
+  init_remote_exit();
+  init_remote_render();
+});
+
+// packages/omo-native/remote-session-verbs.ts
+var init_remote_session_verbs = __esm(() => {
+  init_remote();
+  init_remote_exit();
+  init_remote_render();
+  init_remote_session_args();
+  init_remote_session_answer();
+  init_remote_session_open();
+  init_remote_session_send();
+});
+
+// packages/omo-native/remote-local.ts
+var READ_VERBS;
+var init_remote_local = __esm(() => {
+  init_remote();
+  init_account_show();
+  init_package3();
+  init_remote_exit();
+  init_remote_render();
+  init_remote_session_args();
+  init_remote_session_verbs();
+  init_remote_verbs();
+  READ_VERBS = new Set(["status", "devices", "sessions", "disable", "control", "wake"]);
+});
+
+// packages/omo-native/remote-entry.ts
+var testSkipKey;
+var init_remote_entry = __esm(() => {
+  init_remote();
+  init_keystore();
+  init_account_show();
+  init_agent_dir();
+  init_device_service_handoff();
+  init_remote_bootstrap();
+  init_remote_background_enable();
+  init_remote_cold_wake();
+  init_remote_opt_out();
+  init_remote_local();
+  testSkipKey = Symbol.for("omo.test.skipRemoteLoginSetup");
 });
 
 // node_modules/.bun/commander@15.0.0/node_modules/commander/lib/error.js
@@ -118204,24 +124431,11 @@ function installLocalLauncher(options) {
 }
 
 // packages/omo-senpi/src/install/plugin-artifacts.ts
+init_manifest();
 import { createHash as createHash7 } from "node:crypto";
 import { constants as constants9 } from "node:fs";
 import { access as access3, readFile as readFile29, stat as stat7 } from "node:fs/promises";
 import { dirname as dirname25, join as join70 } from "node:path";
-
-// packages/memory-core/src/personas/manifest.ts
-var PERSONA_ASSET_FILENAMES = {
-  reflection: "reflection-persona.md",
-  dream: "dream-persona.md",
-  facts: "facts-persona.md",
-  kibitzer: "kibitzer-persona.md"
-};
-var PERSONA_ASSET_FILES = [
-  PERSONA_ASSET_FILENAMES.reflection,
-  PERSONA_ASSET_FILENAMES.dream,
-  PERSONA_ASSET_FILENAMES.facts,
-  PERSONA_ASSET_FILENAMES.kibitzer
-];
 
 // packages/omo-senpi/plugin/scripts/runtime-files.mjs
 import { join as join68 } from "node:path";
@@ -118252,7 +124466,7 @@ var SDK_RUNTIME_FILES = [
     output: "runtime/omo-sdk/config.js",
     specifier: "#omo-sdk-config-runtime",
     lazy: true,
-    ceiling: 319823,
+    ceiling: 321460,
     staticSet: "omo-sdk-config-static-modules.json",
     packages: ["graceful-fs", "jsonc-parser", "proper-lockfile", "retry", "signal-exit", "zod"]
   },
@@ -118265,6 +124479,16 @@ var SDK_RUNTIME_FILES = [
     ceiling: 295501,
     staticSet: "omo-sdk-enroll-static-modules.json",
     packages: ["zod"]
+  },
+  {
+    name: "topics",
+    entry: "src/components/omo-sdk/topics/runtime-entry.ts",
+    output: "runtime/omo-sdk/topics.js",
+    specifier: "#omo-sdk-topics-runtime",
+    lazy: true,
+    ceiling: 98040,
+    staticSet: "omo-sdk-topics-static-modules.json",
+    packages: []
   },
   {
     name: "account",
@@ -130392,507 +136616,9 @@ function createMcpOAuthCommand() {
 }
 
 // packages/account-core/src/keyring/keyring.ts
+init_keyring_port();
 import { Buffer as Buffer6 } from "node:buffer";
 import { randomUUID as randomUUID4 } from "node:crypto";
-
-// packages/memory-core/src/sync/keyring-port.ts
-import { Buffer as Buffer5 } from "node:buffer";
-import { createPrivateKey as createPrivateKey2, createPublicKey as createPublicKey2, generateKeyPairSync, sign as ed25519Sign } from "node:crypto";
-
-// packages/memory-core/src/sync/canonical-json.ts
-import { Buffer as Buffer3 } from "node:buffer";
-
-// packages/memory-core/src/sync/canonical-json-types.ts
-class CanonicalJsonError extends Error {
-  violation;
-  name = "CanonicalJsonError";
-  constructor(violation, message) {
-    super(message);
-    this.violation = violation;
-  }
-}
-
-// packages/memory-core/src/sync/canonical-json-serialize.ts
-import { Buffer as Buffer2 } from "node:buffer";
-function escapeCanonicalString(value) {
-  let out = '"';
-  for (const char of value) {
-    const code = char.codePointAt(0) ?? 0;
-    if (char === '"')
-      out += "\\\"";
-    else if (char === "\\")
-      out += "\\\\";
-    else if (char === "\b")
-      out += "\\b";
-    else if (char === "\t")
-      out += "\\t";
-    else if (char === `
-`)
-      out += "\\n";
-    else if (char === "\f")
-      out += "\\f";
-    else if (char === "\r")
-      out += "\\r";
-    else if (code < 32)
-      out += "\\u" + code.toString(16).padStart(4, "0");
-    else if (code >= 55296 && code <= 57343)
-      throw new CanonicalJsonError("encoding", "lone surrogate in string");
-    else
-      out += char;
-  }
-  return out + '"';
-}
-function compareUtf16(left, right) {
-  const a = Buffer2.from(left, "utf16le").swap16();
-  const b = Buffer2.from(right, "utf16le").swap16();
-  return Buffer2.compare(a, b);
-}
-var MAX_SERIALIZE_DEPTH = 64;
-function serializeValue(value, out, depth = 0) {
-  if (typeof value === "object" && value !== null && depth >= MAX_SERIALIZE_DEPTH) {
-    throw new CanonicalJsonError("json", `nesting deeper than ${MAX_SERIALIZE_DEPTH}`);
-  }
-  if (value === null)
-    out.push("null");
-  else if (typeof value === "boolean")
-    out.push(value ? "true" : "false");
-  else if (typeof value === "number")
-    out.push(JSON.stringify(value));
-  else if (typeof value === "string")
-    out.push(escapeCanonicalString(value));
-  else if (Array.isArray(value)) {
-    out.push("[");
-    value.forEach((element, index) => {
-      if (index > 0)
-        out.push(",");
-      serializeValue(element, out, depth + 1);
-    });
-    out.push("]");
-  } else {
-    out.push("{");
-    Object.keys(value).sort(compareUtf16).forEach((key, index) => {
-      if (index > 0)
-        out.push(",");
-      out.push(escapeCanonicalString(key), ":");
-      serializeValue(value[key], out, depth + 1);
-    });
-    out.push("}");
-  }
-}
-function canonicalizeJson(value) {
-  const out = [];
-  serializeValue(value, out);
-  return new TextEncoder().encode(out.join(""));
-}
-
-// packages/memory-core/src/sync/canonical-json.ts
-var MAX_CANONICAL_DEPTH = 64;
-
-class Parser {
-  text;
-  position = 0;
-  depth = 0;
-  constructor(text) {
-    this.text = text;
-  }
-  parseDocument() {
-    const value = this.parseValue();
-    this.skipInsignificant();
-    if (this.position !== this.text.length)
-      throw this.fail("json", "trailing data after the JSON document");
-    return value;
-  }
-  parseValue() {
-    this.skipInsignificant();
-    const char = this.text[this.position];
-    if (char === "{" || char === "[") {
-      if (this.depth >= MAX_CANONICAL_DEPTH)
-        throw this.fail("json", `nesting deeper than ${MAX_CANONICAL_DEPTH}`);
-      this.depth++;
-      const value = char === "{" ? this.parseObject() : this.parseArray();
-      this.depth--;
-      return value;
-    }
-    if (char === '"')
-      return this.parseString().value;
-    if (char === "-" || char >= "0" && char <= "9")
-      return this.parseNumber();
-    for (const [word, literal] of [
-      ["null", null],
-      ["true", true],
-      ["false", false]
-    ]) {
-      if (this.text.startsWith(word, this.position)) {
-        this.position += word.length;
-        return literal;
-      }
-    }
-    throw this.fail("json", "unexpected token");
-  }
-  parseObject() {
-    this.position++;
-    const object = {};
-    const keys = [];
-    const seen = new Set;
-    this.skipInsignificant();
-    if (this.text[this.position] === "}") {
-      this.position++;
-      return object;
-    }
-    for (;; ) {
-      this.skipInsignificant();
-      if (this.text[this.position] !== '"')
-        throw this.fail("json", "object keys must be strings");
-      const key = this.parseString();
-      if (seen.has(key.value))
-        throw this.fail("duplicate-key", `duplicate property name ${JSON.stringify(key.value)}`);
-      seen.add(key.value);
-      keys.push(key.value);
-      this.skipInsignificant();
-      if (this.text[this.position] !== ":")
-        throw this.fail("json", "expected ':' after object key");
-      this.position++;
-      Object.defineProperty(object, key.value, {
-        value: this.parseValue(),
-        enumerable: true,
-        writable: true,
-        configurable: true
-      });
-      this.skipInsignificant();
-      const next = this.text[this.position];
-      if (next === ",") {
-        this.position++;
-        continue;
-      }
-      if (next === "}") {
-        this.position++;
-        break;
-      }
-      throw this.fail("json", "expected ',' or '}' in object");
-    }
-    for (let i = 1;i < keys.length; i++) {
-      if (compareUtf16(keys[i - 1], keys[i]) >= 0) {
-        throw this.fail("order", `object properties out of order: ${JSON.stringify(keys[i - 1])} precedes ${JSON.stringify(keys[i])}`);
-      }
-    }
-    return object;
-  }
-  parseArray() {
-    this.position++;
-    const array = [];
-    this.skipInsignificant();
-    if (this.text[this.position] === "]") {
-      this.position++;
-      return array;
-    }
-    for (;; ) {
-      array.push(this.parseValue());
-      this.skipInsignificant();
-      const next = this.text[this.position];
-      if (next === ",") {
-        this.position++;
-        continue;
-      }
-      if (next === "]") {
-        this.position++;
-        break;
-      }
-      throw this.fail("json", "expected ',' or ']' in array");
-    }
-    return array;
-  }
-  parseString() {
-    const start = this.position;
-    this.position++;
-    let value = "";
-    for (;; ) {
-      if (this.position >= this.text.length)
-        throw this.fail("json", "unterminated string");
-      const char = this.text[this.position];
-      if (char === '"') {
-        this.position++;
-        const raw = this.text.slice(start, this.position);
-        if (escapeCanonicalString(value) !== raw) {
-          throw this.fail("escape", `string is not minimally escaped: ${raw}`);
-        }
-        return { value, raw };
-      }
-      if (char === "\\") {
-        const escape = this.text[this.position + 1];
-        const simple = {
-          '"': '"',
-          "\\": "\\",
-          "/": "/",
-          b: "\b",
-          f: "\f",
-          n: `
-`,
-          r: "\r",
-          t: "\t"
-        };
-        if (escape in simple) {
-          value += simple[escape];
-          this.position += 2;
-          continue;
-        }
-        if (escape === "u") {
-          const hex = this.text.slice(this.position + 2, this.position + 6);
-          if (!/^[0-9a-fA-F]{4}$/.test(hex))
-            throw this.fail("json", "invalid \\u escape");
-          value += String.fromCharCode(parseInt(hex, 16));
-          this.position += 6;
-          continue;
-        }
-        throw this.fail("json", "invalid escape sequence");
-      }
-      const code = char.codePointAt(0) ?? 0;
-      if (code < 32)
-        throw this.fail("json", "unescaped control character in string");
-      value += char;
-      this.position++;
-    }
-  }
-  parseNumber() {
-    const match = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(this.text.slice(this.position));
-    if (!match)
-      throw this.fail("json", "invalid number");
-    const raw = match[0];
-    this.position += raw.length;
-    const value = Number(raw);
-    if (!Number.isFinite(value))
-      throw this.fail("number", `number is not finite: ${raw}`);
-    if (JSON.stringify(value) !== raw)
-      throw this.fail("number", `number is not in canonical form: ${raw}`);
-    return value;
-  }
-  skipInsignificant() {
-    while (this.position < this.text.length && /[\t\n\r ]/.test(this.text[this.position])) {
-      throw this.fail("whitespace", "insignificant whitespace between JSON tokens");
-    }
-  }
-  fail(violation, message) {
-    return new CanonicalJsonError(violation, `${message} (offset ${this.position})`);
-  }
-}
-function requireCanonicalJson(bytes) {
-  let text;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    throw new CanonicalJsonError("encoding", "canonical JSON must be valid UTF-8");
-  }
-  const parsed = new Parser(text).parseDocument();
-  const canonical = canonicalizeJson(parsed);
-  if (canonical.length !== bytes.length || !Buffer3.from(canonical).equals(Buffer3.from(bytes))) {
-    throw new CanonicalJsonError("json", "input is not byte-identical to its canonical form");
-  }
-  return parsed;
-}
-
-// packages/memory-core/src/sync/hpke-sealed-box.ts
-import { Buffer as Buffer4 } from "node:buffer";
-import { createDecipheriv, createHmac, createPrivateKey, createPublicKey, diffieHellman } from "node:crypto";
-var SEALED_BOX_OVERHEAD = 48;
-var HKDF_HASH_LENGTH = 32;
-function labeledExtract(suiteId, label, ikm, salt) {
-  const key = salt.length === 0 ? Buffer4.alloc(HKDF_HASH_LENGTH) : Buffer4.from(salt);
-  return createHmac("sha256", key).update(Buffer4.concat([Buffer4.from("HPKE-v1"), suiteId, Buffer4.from(label), Buffer4.from(ikm)])).digest();
-}
-function labeledExpand(suiteId, label, prk, info, length) {
-  if (length > HKDF_HASH_LENGTH)
-    throw new Error("hpke expand length exceeds one SHA-256 block");
-  const lengthBytes = Buffer4.alloc(2);
-  lengthBytes.writeUInt16BE(length);
-  const t0 = Buffer4.concat([
-    lengthBytes,
-    Buffer4.from("HPKE-v1"),
-    suiteId,
-    Buffer4.from(label),
-    Buffer4.from(info),
-    Buffer4.from([1])
-  ]);
-  return createHmac("sha256", prk).update(t0).digest().subarray(0, length);
-}
-var KEM_ID = Buffer4.from([0, 32]);
-var KDF_ID = Buffer4.from([0, 1]);
-var AEAD_ID = Buffer4.from([0, 2]);
-function x25519PublicKeyFromRaw(raw) {
-  return createPublicKey({
-    key: { kty: "OKP", crv: "X25519", x: Buffer4.from(raw).toString("base64url") },
-    format: "jwk"
-  });
-}
-function openHpkeSealedBox(sealingPrivateRaw, sealingPublicRaw, wrap, info = Buffer4.alloc(0), aad = Buffer4.alloc(0)) {
-  if (wrap.length < SEALED_BOX_OVERHEAD)
-    throw new Error("sealed box is too short");
-  const enc = wrap.subarray(0, 32);
-  const ciphertext = wrap.subarray(32);
-  const privateKey = createPrivateKey({
-    key: {
-      kty: "OKP",
-      crv: "X25519",
-      d: Buffer4.from(sealingPrivateRaw).toString("base64url"),
-      x: Buffer4.from(sealingPublicRaw).toString("base64url")
-    },
-    format: "jwk"
-  });
-  let dh;
-  try {
-    dh = diffieHellman({ privateKey, publicKey: x25519PublicKeyFromRaw(enc) });
-  } catch {
-    throw new Error("sealed box does not open: wrong recipient or corrupted wrap");
-  }
-  if (dh.every((byte) => byte === 0))
-    throw new Error("sealed box does not open: wrong recipient or corrupted wrap");
-  const kem = Buffer4.concat([Buffer4.from("KEM"), KEM_ID]);
-  const suite = Buffer4.concat([Buffer4.from("HPKE"), KEM_ID, KDF_ID, AEAD_ID]);
-  const sharedSecret = labeledExpand(kem, "shared_secret", labeledExtract(kem, "eae_prk", dh, Buffer4.alloc(0)), Buffer4.concat([Buffer4.from(enc), Buffer4.from(sealingPublicRaw)]), 32);
-  const keyScheduleContext = Buffer4.concat([
-    Buffer4.from([0]),
-    labeledExtract(suite, "psk_id_hash", Buffer4.alloc(0), Buffer4.alloc(0)),
-    labeledExtract(suite, "info_hash", Buffer4.from(info), Buffer4.alloc(0))
-  ]);
-  const secret = labeledExtract(suite, "secret", Buffer4.alloc(0), sharedSecret);
-  const key = labeledExpand(suite, "key", secret, keyScheduleContext, 32);
-  const nonce = labeledExpand(suite, "base_nonce", secret, keyScheduleContext, 12);
-  const decipher = createDecipheriv("aes-256-gcm", key, nonce);
-  if (aad.length > 0)
-    decipher.setAAD(Buffer4.from(aad));
-  decipher.setAuthTag(ciphertext.subarray(ciphertext.length - 16));
-  try {
-    return Buffer4.concat([decipher.update(ciphertext.subarray(0, ciphertext.length - 16)), decipher.final()]);
-  } catch {
-    throw new Error("sealed box does not open: wrong recipient or corrupted wrap");
-  }
-}
-
-// packages/memory-core/src/sync/keyring-port.ts
-class DeviceKeyringSignError extends Error {
-  reason;
-  name = "DeviceKeyringSignError";
-  constructor(reason, message) {
-    super(message);
-    this.reason = reason;
-  }
-}
-var SIGNING_DOMAIN_TAGS = {
-  "object-digest": "omo-sync/v1/object-digest",
-  record: "omo-sync/v1/record",
-  snapshot: "omo-sync/v1/snapshot"
-};
-function domainSeparatedMessage(purpose, payload) {
-  return Buffer5.concat([Buffer5.from(SIGNING_DOMAIN_TAGS[purpose], "ascii"), Buffer5.from([0]), Buffer5.from(payload)]);
-}
-var CANONICAL_REASONS = {
-  json: "record-json",
-  "duplicate-key": "record-canonical-duplicate-key",
-  number: "record-canonical-number",
-  order: "record-canonical-order",
-  escape: "record-canonical-escape",
-  whitespace: "record-canonical-whitespace",
-  encoding: "record-canonical-encoding"
-};
-function parseCanonical(bytes, what) {
-  try {
-    return requireCanonicalJson(bytes);
-  } catch (error) {
-    if (!(error instanceof CanonicalJsonError))
-      throw error;
-    throw new DeviceKeyringSignError(CANONICAL_REASONS[error.violation], `sign: ${what} preimage is not RFC 8785 canonical JSON: ${error.message}`);
-  }
-}
-function validateSignRequest(request) {
-  if (typeof request !== "object" || request === null) {
-    throw new DeviceKeyringSignError("unknown-purpose", "sign: request must be a typed sign request");
-  }
-  if (request.purpose === "object-digest") {
-    if (!(request.digest instanceof Uint8Array) || request.digest.length !== 32) {
-      throw new DeviceKeyringSignError("digest-length", "sign: object-digest needs exactly 32 bytes (SHA-256 of the batch object)");
-    }
-    return request.digest;
-  }
-  if (request.purpose === "record") {
-    if (!(request.canonicalJson instanceof Uint8Array)) {
-      throw new DeviceKeyringSignError("record-json", "sign: record needs RFC 8785 canonical JSON bytes");
-    }
-    const parsed = parseCanonical(request.canonicalJson, "record");
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) || typeof parsed.t !== "string") {
-      throw new DeviceKeyringSignError("record-json", 'sign: record preimage needs a top-level "t" string');
-    }
-    const t = parsed.t;
-    if (!t.startsWith("omo-sync/v1/")) {
-      throw new DeviceKeyringSignError("record-prefix", 'sign: record "t" must start with "omo-sync/v1/"');
-    }
-    if (t === SIGNING_DOMAIN_TAGS["object-digest"] || t === SIGNING_DOMAIN_TAGS.snapshot) {
-      throw new DeviceKeyringSignError("record-prefix", `sign: record "t" must name a keyring record type, not another purpose's tag`);
-    }
-    return request.canonicalJson;
-  }
-  if (request.purpose === "snapshot") {
-    if (!(request.canonicalJson instanceof Uint8Array)) {
-      throw new DeviceKeyringSignError("record-json", "sign: snapshot needs RFC 8785 canonical JSON bytes");
-    }
-    const parsed = parseCanonical(request.canonicalJson, "snapshot");
-    const t = typeof parsed === "object" && parsed !== null ? parsed.t : undefined;
-    if (t !== SIGNING_DOMAIN_TAGS.snapshot) {
-      throw new DeviceKeyringSignError("snapshot-prefix", 'sign: snapshot preimage "t" must be exactly "omo-sync/v1/snapshot"');
-    }
-    return request.canonicalJson;
-  }
-  throw new DeviceKeyringSignError("unknown-purpose", `sign: unsupported purpose ${JSON.stringify(request.purpose ?? null)}`);
-}
-var WRAP_INFO = Buffer5.concat([Buffer5.from("omo-sync/v1/wrap", "ascii"), Buffer5.from([0])]);
-var wrapAad = (binding) => {
-  if (!Number.isSafeInteger(binding.epoch) || binding.epoch < 0)
-    throw new Error("unseal: the wrap epoch must be a non-negative integer");
-  return canonicalizeJson({ account: binding.account, epoch: binding.epoch, id: binding.id });
-};
-function generateDeviceKeyMaterial() {
-  const signing = generateKeyPairSync("ed25519");
-  const sealing = generateKeyPairSync("x25519");
-  const signingPublic = signing.publicKey.export({ format: "jwk" }).x;
-  const sealingPublic = sealing.publicKey.export({ format: "jwk" }).x;
-  if (!signingPublic || !sealingPublic)
-    throw new Error("device key generation produced invalid key material");
-  return {
-    signingPrivatePkcs8: signing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64url"),
-    sealingPrivatePkcs8: sealing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64url"),
-    publicKeys: { signing: signingPublic, sealing: sealingPublic }
-  };
-}
-function createDeviceKeyring(id, material) {
-  const signingPrivateKey = createPrivateKey2({
-    key: Buffer5.from(material.signingPrivatePkcs8, "base64url"),
-    format: "der",
-    type: "pkcs8"
-  });
-  const sealingPrivateKey = createPrivateKey2({
-    key: Buffer5.from(material.sealingPrivatePkcs8, "base64url"),
-    format: "der",
-    type: "pkcs8"
-  });
-  const signingPublic = createPublicKey2(signingPrivateKey).export({ format: "jwk" }).x;
-  const sealingPublic = createPublicKey2(sealingPrivateKey).export({ format: "jwk" }).x;
-  if (!signingPublic || !sealingPublic)
-    throw new Error("invalid device key material");
-  const sealingPrivateJwk = sealingPrivateKey.export({ format: "jwk" });
-  const sealingPrivateRaw = Buffer5.from(sealingPrivateJwk.d ?? "", "base64url");
-  const sealingPublicRaw = Buffer5.from(sealingPublic, "base64url");
-  if (sealingPrivateRaw.length !== 32 || sealingPublicRaw.length !== 32)
-    throw new Error("invalid device key material");
-  const publicKeys = { signing: signingPublic, sealing: sealingPublic };
-  return {
-    principal: () => ({ kind: "device", id }),
-    publicKeys: () => ({ ...publicKeys }),
-    sign: async (request) => {
-      const payload = validateSignRequest(request);
-      return ed25519Sign(null, domainSeparatedMessage(request.purpose, payload), signingPrivateKey);
-    },
-    unseal: async (wrap, binding) => openHpkeSealedBox(sealingPrivateRaw, sealingPublicRaw, wrap, WRAP_INFO, wrapAad(binding))
-  };
-}
-
-// packages/account-core/src/keyring/keyring.ts
 async function initializeDeviceKeyring(store) {
   const existing = await loadDeviceKeyring(store);
   if (existing)
@@ -130935,75 +136661,9 @@ async function loadDeviceKeyring(store) {
 
 // packages/account-core/src/keyring/keystore.ts
 init_home_directory();
+init_secrets_gate();
 import { execFile as execFile5 } from "node:child_process";
 import { join as join109 } from "node:path";
-
-// packages/utils/src/bun-ffi.ts
-async function loadBunFfi() {
-  return import("bun:ffi");
-}
-
-// packages/account-core/src/keychain-helper/process-state.ts
-var KEY = Symbol.for("omo.keychain-helper.process.v1");
-function keychainProcessState() {
-  const holder = globalThis;
-  holder[KEY] ??= {
-    secretsQueue: Promise.resolve(),
-    interactionSwitch: undefined,
-    approvalCache: undefined,
-    entryCandidates: [],
-    helperAccess: undefined,
-    heldPromptLocks: new Set,
-    handOff: undefined
-  };
-  return holder[KEY];
-}
-
-// packages/account-core/src/keychain-helper/secrets-gate.ts
-async function loadInteractionSwitch() {
-  const state = keychainProcessState();
-  if (state.interactionSwitch !== undefined)
-    return state.interactionSwitch;
-  if (process.platform !== "darwin")
-    return state.interactionSwitch = null;
-  try {
-    const { dlopen, FFIType } = await loadBunFfi();
-    const security = dlopen("/System/Library/Frameworks/Security.framework/Security", {
-      SecKeychainSetUserInteractionAllowed: { args: [FFIType.u8], returns: FFIType.i32 }
-    });
-    state.interactionSwitch = (allowed) => {
-      security.symbols.SecKeychainSetUserInteractionAllowed(allowed ? 1 : 0);
-    };
-  } catch {
-    state.interactionSwitch = null;
-  }
-  return state.interactionSwitch;
-}
-function gatedSecrets(run) {
-  const state = keychainProcessState();
-  const next = state.secretsQueue.then(run, run);
-  state.secretsQueue = next.then(() => {
-    return;
-  }, () => {
-    return;
-  });
-  return next;
-}
-function silentSecrets(run) {
-  return gatedSecrets(async () => {
-    const setInteraction = await loadInteractionSwitch();
-    if (setInteraction === null)
-      throw new Error("Keychain interaction cannot be switched off on this host.");
-    setInteraction(false);
-    try {
-      return await run();
-    } finally {
-      setInteraction(true);
-    }
-  });
-}
-
-// packages/account-core/src/keyring/keystore.ts
 var DEFAULT_SERVICE = "omo-cli";
 function defaultRun(argv, input) {
   const [file, ...args] = argv;
@@ -131178,4892 +136838,12 @@ function configureAccountKeysCommands(program, dependencies = defaultDependencie
   }));
 }
 
-// packages/account-core/src/browser.ts
-import { execFile as execFile6 } from "node:child_process";
-var execute = (file, args, env) => new Promise((resolve) => {
-  execFile6(file, [...args], { env, timeout: 1e4, windowsHide: true }, (error) => resolve(error === null));
-});
-async function openSignInBrowser(url, executeBrowser = execute, platform = process.platform, environment = process.env) {
-  const env = {};
-  for (const key of [
-    "PATH",
-    "Path",
-    "HOME",
-    "USERPROFILE",
-    "SystemRoot",
-    "WINDIR",
-    "DISPLAY",
-    "WAYLAND_DISPLAY",
-    "XDG_RUNTIME_DIR",
-    "DBUS_SESSION_BUS_ADDRESS"
-  ]) {
-    const value = environment[key];
-    if (value !== undefined)
-      env[key] = value;
-  }
-  if (platform === "darwin")
-    return executeBrowser("/usr/bin/open", [url], env);
-  if (platform === "win32")
-    return executeBrowser("rundll32.exe", ["url.dll,FileProtocolHandler", url], env);
-  if (platform === "linux" && (env.DISPLAY || env.WAYLAND_DISPLAY))
-    return executeBrowser("xdg-open", [url], env);
-  return false;
-}
-
-// packages/account-core/src/device-name.ts
-import { execFileSync as execFileSync4 } from "node:child_process";
-import { hostname } from "node:os";
-
-// packages/account-core/src/protocol.ts
-init_zod();
-
-// packages/account-core/src/accounts-gate.ts
-var SERVICE_ACCOUNTS_OPEN = false;
-var testOpenKey = Symbol.for("omo.test.serviceAccountsOpen");
-function serviceAccountsOpen() {
-  return SERVICE_ACCOUNTS_OPEN || globalThis[testOpenKey] === true;
-}
-function signInRoute(open = serviceAccountsOpen()) {
-  return open ? "cli" : "desktop";
-}
-var SIGN_IN_HINTS = {
-  cli: { first: "Run omo login first.", again: "Sign in again with omo login." },
-  desktop: {
-    first: "Sign in from the OmO desktop app on this computer, or run omo login in a terminal on a computer without it.",
-    again: "Sign in again from the OmO desktop app on this computer, or run omo login in a terminal."
-  }
-};
-function signInHint(when, route = signInRoute()) {
-  return SIGN_IN_HINTS[route][when];
-}
-
-// packages/account-core/src/credential-owner.ts
-init_zod();
-var identity = string2().regex(/^[A-Za-z0-9_-]{1,128}$/);
-var credentialOwnerSchema = object({
-  accountId: identity,
-  deviceId: identity,
-  familyId: identity,
-  generation: number2().int().positive().safe(),
-  ownerHandle: string2().regex(/^[\x21-\x7e]{1,4096}$/)
-});
-
-// packages/account-core/src/terminal-text.ts
-import { stripVTControlCharacters as stripVTControlCharacters4 } from "node:util";
-function terminalText(value) {
-  return stripVTControlCharacters4(value).replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "");
-}
-
-// packages/account-core/src/protocol.ts
-class SignInError extends Error {
-  retryable;
-  name = "SignInError";
-  constructor(message, retryable = false) {
-    super(message);
-    this.retryable = retryable;
-  }
-}
-
-class RequestFailure extends SignInError {
-  notSent;
-  responseStatus;
-  constructor(notSent, responseStatus) {
-    super("Unable to complete the service request. Check the connection and retry.", true);
-    this.notSent = notSent;
-    this.responseStatus = responseStatus;
-  }
-}
-var platformSchema = _enum(["macos", "linux", "windows"]);
-var nonempty = string2().min(1);
-var timestamp = string2().datetime({ offset: true });
-var tokenSchema = object({
-  accessToken: nonempty,
-  accessTokenExpiresAt: timestamp,
-  refreshToken: nonempty
-});
-var grantSchema = tokenSchema.extend({
-  device: object({ id: nonempty, name: nonempty }),
-  offlineGrant: nonempty.optional(),
-  owner: credentialOwnerSchema.optional(),
-  writerFloor: union([literal(1), literal(2)]).optional(),
-  freshAuthorizationProof: nonempty.optional()
-});
-var deviceTokenGrantSchema = grantSchema.extend({ replacedDeviceId: nonempty.optional() });
-var credentialSchema = grantSchema.extend({
-  signingPrivateKey: nonempty,
-  sealingPrivateKey: nonempty,
-  refreshState: literal("uncertain").optional(),
-  credentialGeneration: nonempty.optional(),
-  accountId: nonempty.optional(),
-  refreshAttempt: unknown().optional()
-});
-var deviceCodeSchema = object({
-  deviceCode: string2().regex(/^dc\.[A-Za-z0-9_-]{43}$/),
-  userCode: string2().regex(/^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/),
-  matchingCode: string2().regex(/^\d{3} \d{3}$/),
-  verificationUri: string2().transform(terminalText).pipe(string2().url()),
-  expiresAt: timestamp,
-  intervalSeconds: number2().int().min(1).max(60)
-});
-var limitSchema = object({
-  reason: literal("device_limit"),
-  managementToken: nonempty,
-  used: number2().int().nonnegative(),
-  limit: number2().int().nonnegative()
-});
-var machineDeviceSchema = object({ deviceId: nonempty.optional(), deviceName: nonempty.optional() });
-var replaceMismatchSchema = object({ reason: literal("replace_mismatch") });
-var deviceListSchema = object({
-  devices: array(object({ id: nonempty, name: nonempty, revokedAt: timestamp.nullable() }))
-});
-var currentDeviceListSchema = object({
-  devices: array(object({ id: nonempty, current: boolean2(), revokedAt: timestamp.nullable() }))
-});
-var REFUSAL_CODES = [
-  "unauthorized",
-  "account_deleted",
-  "reauth_required",
-  "invalid_grant",
-  "device_revoked",
-  "entitlement_required",
-  "authorization_pending",
-  "slow_down",
-  "access_denied",
-  "expired_token",
-  "rate_limited",
-  "internal",
-  "unavailable",
-  "forbidden",
-  "invalid_request",
-  "not_found",
-  "client_upgrade_required",
-  "writer_floor_mismatch",
-  "service_upgrade_required",
-  "refresh_recovery_expired",
-  "machine_exists"
-];
-var isKnownRefusal = (code) => REFUSAL_CODES.includes(code);
-function refusalGuidance(code, status) {
-  switch (code) {
-    case "unauthorized":
-    case "reauth_required":
-    case "invalid_grant":
-    case "device_revoked":
-    case "expired_token":
-      return "sign_in_again";
-    case "rate_limited":
-    case "slow_down":
-      return "wait";
-    case "internal":
-    case "unavailable":
-      return "service_trouble";
-    case "invalid_request":
-    case "not_found":
-      return "update_omo";
-    case "account_deleted":
-      return "account_deleted";
-    case "machine_exists":
-      return "machine_exists";
-    case "entitlement_required":
-    case "forbidden":
-    case "access_denied":
-    case "authorization_pending":
-      return "account_refused";
-    case "client_upgrade_required":
-    case "writer_floor_mismatch":
-    case "service_upgrade_required":
-    case "refresh_recovery_expired":
-    case "unknown":
-      if (status === 401)
-        return "sign_in_again";
-      if (status === 429)
-        return "wait";
-      if (status >= 500)
-        return "service_trouble";
-      return "account_refused";
-  }
-}
-function refusalMessage(guidance) {
-  switch (guidance) {
-    case "sign_in_again":
-      return `Your OmO sign-in ended. ${signInHint("again")}`;
-    case "wait":
-      return "OmO accounts got too many requests from this computer. Wait a minute, then try again.";
-    case "service_trouble":
-      return "OmO accounts are having trouble right now. Try again in a few minutes.";
-    case "update_omo":
-      return "This version of omo can't complete that request. Update omo with omo update, then try again.";
-    case "account_deleted":
-      return "This OmO account was deleted. Sign in with another account to keep using OmO.";
-    case "account_refused":
-      return "OmO accounts refused this request for your account. Check your account and its devices, then try again.";
-    case "machine_exists":
-      return "This computer already has an OmO device. Use its existing sign-in, or remove or replace that device on the Devices page of your OmO account, then try again.";
-  }
-}
-
-class ApiRefusal extends SignInError {
-  status;
-  code;
-  #detail;
-  #retryAfter;
-  #context;
-  constructor(code, status, detail, retryAfter = null, context = {}) {
-    const known = isKnownRefusal(code) ? code : "unknown";
-    super(refusalMessage(refusalGuidance(known, status)), status === 429 || status >= 500);
-    this.status = status;
-    this.code = known;
-    this.#detail = detail;
-    this.#retryAfter = retryAfter;
-    this.#context = context;
-  }
-  get detail() {
-    return this.#detail;
-  }
-  get machineDevice() {
-    return this.#context.machineDevice ?? {};
-  }
-  get replaceMismatch() {
-    return this.#context.replaceMismatch === true;
-  }
-  get wire() {
-    return this.#context.wire;
-  }
-  get retryAfter() {
-    return this.#retryAfter;
-  }
-  get resource() {
-    return this.#context.resource;
-  }
-  retryDelay(now, fallback) {
-    const raw = this.#retryAfter;
-    const delay = raw === null ? Number.NaN : /^\d+$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw) - now;
-    return Math.min(60000, Math.max(fallback, Number.isFinite(delay) ? delay : fallback));
-  }
-}
-function parseReply(schema, value) {
-  const result = schema.safeParse(value);
-  if (!result.success)
-    throw new SignInError("The service returned an invalid response.");
-  return result.data;
-}
-function serviceOrigin(value) {
-  let url;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new SignInError("Invalid service URL.");
-  }
-  const loopback = url.protocol === "http:" && url.hostname === "127.0.0.1" && url.port !== "";
-  if (url.protocol !== "https:" && !loopback || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
-    throw new SignInError("Service URLs must be HTTPS origins, or http://127.0.0.1:<port> for local testing.");
-  }
-  return url.origin;
-}
-var jsonRequest = (body) => ({
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify(body)
-});
-
-// packages/account-core/src/device-name.ts
-var UNNAMED = "unnamed-machine";
-function machineHost() {
-  if (process.platform !== "darwin")
-    return hostname();
-  try {
-    const local = execFileSync4("/usr/sbin/scutil", ["--get", "LocalHostName"], {
-      encoding: "utf8",
-      timeout: 2000,
-      killSignal: "SIGKILL",
-      stdio: ["ignore", "pipe", "ignore"],
-      windowsHide: true
-    }).trim();
-    return local === "" ? hostname() : local;
-  } catch {
-    return hostname();
-  }
-}
-function deviceName(host = machineHost()) {
-  const clean = host.replace(/[\p{Cc}\p{Zl}\p{Zp}\p{Cf}\u3164\u115F\u1160\uFFA0]/gu, "").trim().replace(/\.local$/i, "");
-  const bounded = [...clean].slice(0, 64).join("").trim();
-  return bounded === "" ? UNNAMED : bounded;
-}
-var LEGACY_PREFIXES = ["omo CLI on ", "OmO Desktop on "];
-function isGeneratedDeviceName(name) {
-  return LEGACY_PREFIXES.some((prefix) => name.startsWith(prefix)) || name === UNNAMED || name === deviceName(hostname());
-}
-function devicePlatform() {
-  switch (process.platform) {
-    case "darwin":
-      return "macos";
-    case "linux":
-      return "linux";
-    case "win32":
-      return "windows";
-    default:
-      throw new SignInError("This platform is not supported for OmO sign-in.");
-  }
-}
-
-// packages/account-core/src/keystore.ts
-import { createHash as createHash13, randomUUID as randomUUID8 } from "node:crypto";
-import { basename as basename18 } from "node:path";
-
-// packages/account-core/src/keychain-helper/darwin-backend.ts
-init_home_directory();
-import { join as join115 } from "node:path";
-
-// packages/account-core/src/account-home.ts
-init_home_directory();
-import { execFileSync as execFileSync5 } from "node:child_process";
-import { accessSync as accessSync5, constants as constants13, mkdirSync as mkdirSync20, readFileSync as readFileSync43, statSync as statSync7 } from "node:fs";
-import { join as join110, posix as posix13, win32 as win3210 } from "node:path";
-var lockDirectoryIn = (home) => join110(home, ".omo", "session-locks");
-function userRecordHome(facts) {
-  try {
-    if (facts.platform === "linux")
-      return passwdHome(facts);
-    if (facts.platform === "darwin")
-      return darwinHome(facts);
-    if (facts.platform === "win32")
-      return windowsProfile(facts);
-    return;
-  } catch {
-    return;
-  }
-}
-function passwdHome(facts) {
-  if (facts.uid === undefined)
-    return;
-  const uid = String(facts.uid);
-  const home = facts.readFile("/etc/passwd").split(`
-`).map((line) => line.split(":")).find((fields) => fields[2] === uid)?.[5];
-  return home !== undefined && posix13.isAbsolute(home) ? home : undefined;
-}
-function darwinHome(facts) {
-  const fields = facts.run("/usr/bin/id", ["-P"]).trim().split(":");
-  const home = fields[8];
-  if (facts.uid !== undefined && fields[2] !== String(facts.uid))
-    return;
-  return home !== undefined && posix13.isAbsolute(home) ? home : undefined;
-}
-function windowsProfile(facts) {
-  const whoami = system32Tool(facts, "whoami.exe");
-  const reg = system32Tool(facts, "reg.exe");
-  if (whoami === undefined || reg === undefined)
-    return;
-  const sid = /S-1-[0-9-]+/.exec(facts.run(whoami, ["/user", "/fo", "csv", "/nh"]))?.[0];
-  if (sid === undefined)
-    return;
-  const key = `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList\\${sid}`;
-  const value = /ProfileImagePath\s+REG_(?:EXPAND_)?SZ\s+(.+)/.exec(facts.run(reg, ["query", key, "/v", "ProfileImagePath"]))?.[1]?.trim();
-  const home = value?.replace(/%([^%]+)%/g, (whole, name) => facts.env[name] ?? whole);
-  return home !== undefined && !home.includes("%") && win3210.isAbsolute(home) ? home : undefined;
-}
-function system32Tool(facts, name) {
-  const root = facts.env.SystemRoot;
-  if (root === undefined || !/^[A-Za-z]:[\\/]/.test(root) || root.split(/[\\/]/).includes(".."))
-    return;
-  const tool = win3210.join(root, "System32", name);
-  return facts.isFile(tool) ? tool : undefined;
-}
-function chooseLockHome(facts) {
-  const home = facts.homedir();
-  const record = facts.recordHome();
-  if (record === undefined || record === home)
-    return home;
-  try {
-    facts.prepareLockDirectory(lockDirectoryIn(record));
-    return record;
-  } catch (error) {
-    const reason = error instanceof Error && "code" in error ? String(error.code) : String(error);
-    facts.warn(`omo: the account home ${record} cannot hold the credential lock (${reason}); using ${home}. A process started with another HOME may refresh the same sign-in at the same time (#12978).`);
-    return home;
-  }
-}
-var systemPlatformFacts = {
-  platform: process.platform,
-  uid: process.getuid?.(),
-  env: process.env,
-  readFile: (path) => readFileSync43(path, "utf8"),
-  isFile: (path) => statSync7(path, { throwIfNoEntry: false })?.isFile() ?? false,
-  run: (command, args) => execFileSync5(command, args, {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-    timeout: 5000,
-    windowsHide: true
-  })
-};
-var systemAccountFacts = {
-  recordHome: () => userRecordHome(systemPlatformFacts),
-  homedir: userHomeDir,
-  prepareLockDirectory: (directory) => {
-    mkdirSync20(directory, { recursive: true, mode: 448 });
-    accessSync5(directory, constants13.W_OK);
-  },
-  warn: (message) => process.stderr.write(`${message}
-`)
-};
-var TEST_LOCK_HOME_ENV = "OMO_TEST_CREDENTIAL_LOCK_HOME";
-var INJECTED_SECRETS = Symbol.for("omo.test.injectedSecrets");
-function testLockHome(env, secrets) {
-  const home = env[TEST_LOCK_HOME_ENV];
-  if (home === undefined || !(posix13.isAbsolute(home) || win3210.isAbsolute(home)))
-    return;
-  const marked = typeof secrets === "object" && secrets !== null && secrets[INJECTED_SECRETS] === true;
-  return marked ? home : undefined;
-}
-var facts = systemAccountFacts;
-var chosen;
-function accountHome() {
-  chosen ??= testLockHome(process.env, typeof Bun === "undefined" ? undefined : Bun.secrets) ?? chooseLockHome(facts);
-  return chosen;
-}
-
-// packages/account-core/src/keychain-helper/client.ts
-init_zod();
-init_runtime();
-var MUTATING = new Set([
-  "write",
-  "stage",
-  "retire",
-  "promote",
-  "remove",
-  "store-create",
-  "store-activate",
-  "store-deactivate",
-  "store-erase"
-]);
-var helperReplySchema = object({
-  owned: boolean2(),
-  value: string2(),
-  marker: boolean2(),
-  cdat: number2(),
-  mdat: number2(),
-  partition: _enum(["ours", "other", "none", "unknown"]),
-  present: object({ staging: boolean2(), old: boolean2(), oldSlots: array(number2().int().min(0).max(7)).optional() }).strict(),
-  missing: boolean2(),
-  recover: boolean2(),
-  ok: boolean2(),
-  created: boolean2(),
-  skipped: boolean2(),
-  slot: number2().int().min(0).max(7),
-  error: _enum(["locked", "store", "not-owned", "exists", "missing", "denied", "refused", "acl", "store-refused"]),
-  reason: string2(),
-  status: number2()
-}).partial().strict();
-
-class HelperProtocolError extends Error {
-}
-async function firstLine(stream) {
-  const reader = stream.getReader();
-  const decoder = new TextDecoder;
-  let text = "";
-  for (;; ) {
-    const newline = text.indexOf(`
-`);
-    if (newline !== -1)
-      return text.slice(0, newline);
-    const chunk = await reader.read();
-    if (chunk.done)
-      return null;
-    text += decoder.decode(chunk.value, { stream: true });
-  }
-}
-function isFlushable(stream) {
-  return typeof stream.flush === "function";
-}
-var spawnDetachedHelper = (path) => {
-  const child = spawn([path], {
-    stdin: "pipe",
-    stdout: "pipe",
-    stderr: "ignore",
-    detached: true,
-    env: process.env.HOME === undefined ? {} : { HOME: process.env.HOME }
-  });
-  const pid = child.pid;
-  if (pid === undefined)
-    throw new HelperProtocolError("The keychain helper did not start.");
-  const stdin = child.stdin;
-  return {
-    pid,
-    send: (line) => {
-      stdin.write(line);
-      if (isFlushable(stdin))
-        stdin.flush();
-    },
-    reply: firstLine(child.stdout),
-    close: () => {
-      stdin.end();
-    }
-  };
-};
-async function callHelper(path, call, options = {}) {
-  const mutates = MUTATING.has(call.verb);
-  if (mutates && options.lease === undefined)
-    throw new HelperProtocolError(`The ${call.verb} helper call needs the session lock.`);
-  const helper = (options.spawn ?? spawnDetachedHelper)(path);
-  let handedOver = false;
-  try {
-    if (mutates && options.lease !== undefined) {
-      await options.lease.handOver(helper.pid);
-      handedOver = true;
-    }
-    helper.send(`${JSON.stringify({
-      v: 1,
-      verb: call.verb,
-      account: call.account,
-      ...call.value === undefined ? {} : { value: call.value },
-      ...call.store === undefined ? {} : { store: call.store }
-    })}
-`);
-    const line = await helper.reply;
-    if (handedOver && options.lease !== undefined) {
-      handedOver = false;
-      await options.lease.restore();
-    }
-    if (line === null)
-      throw new HelperProtocolError(`The keychain helper exited without answering ${call.verb}.`);
-    let json;
-    try {
-      json = JSON.parse(line);
-    } catch {
-      throw new HelperProtocolError(`The keychain helper sent a ${call.verb} reply that is not JSON.`);
-    }
-    const parsed = helperReplySchema.safeParse(json);
-    if (!parsed.success)
-      throw new HelperProtocolError(`The keychain helper sent an unexpected ${call.verb} reply.`);
-    return parsed.data;
-  } catch (error) {
-    if (handedOver && options.lease !== undefined) {
-      try {
-        await options.lease.restore();
-      } catch (restoreError) {
-        throw new AggregateError([error, restoreError], `The ${call.verb} helper call failed and the session lock could not be restored.`);
-      }
-    }
-    throw error;
-  } finally {
-    helper.close();
-  }
-}
-
-// packages/account-core/src/keychain-helper/location.ts
-import { dirname as dirname43, join as join111, posix as posix14 } from "node:path";
-import { fileURLToPath as fileURLToPath8 } from "node:url";
-function bundleCandidates(moduleUrl) {
-  const root = dirname43(dirname43(dirname43(fileURLToPath8(moduleUrl))));
-  return [join111(root, "bin", "darwin", "omo-keychain"), join111(root, "omo-keychain")];
-}
-function machineCandidates(home, arch = process.arch) {
-  const runtimeArch = arch === "arm64" ? "arm64" : "x64";
-  return [
-    `/Applications/OmO.app/Contents/Resources/omo-runtime/darwin-${runtimeArch}/omo-keychain`,
-    posix14.join(home, "Applications", "OmO.app", "Contents", "Resources", "omo-runtime", `darwin-${runtimeArch}`, "omo-keychain"),
-    posix14.join(home, ".bun", "install", "global", "node_modules", "omo-ai", "bin", "darwin", "omo-keychain")
-  ];
-}
-async function locateHelper(candidates, verify) {
-  const rejected = [];
-  for (const path of candidates) {
-    const verdict = await verify(path);
-    if (verdict === "valid")
-      return { kind: "found", path };
-    if (verdict === "invalid")
-      rejected.push(path);
-  }
-  return rejected.length === 0 ? { kind: "missing" } : { kind: "invalid", rejected };
-}
-
-// packages/account-core/src/keychain-helper/pin.ts
-import { createHash as createHash10 } from "node:crypto";
-import { readdirSync as readdirSync14, rmSync as rmSync9 } from "node:fs";
-import { chmod as chmod2, copyFile as copyFile4, constants as constants14, mkdir as mkdir10, readFile as readFile33, rename as rename7, rm as rm16, stat as stat9 } from "node:fs/promises";
-import { tmpdir as tmpdir6 } from "node:os";
-import { basename as basename16, join as join112 } from "node:path";
-var DIR_PREFIX = "omo-keychain-";
-var OWNED_DIR = new RegExp(`^${DIR_PREFIX}(\\d+)-`);
-var isAlive = (pid) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return !(error instanceof Error && ("code" in error) && error.code === "ESRCH");
-  }
-};
-function sweepDeadPinDirs(root = tmpdir6()) {
-  const removed = [];
-  let entries;
-  try {
-    entries = readdirSync14(root);
-  } catch {
-    return removed;
-  }
-  for (const entry of entries) {
-    const owner = OWNED_DIR.exec(entry)?.[1];
-    if (owner === undefined || Number(owner) === process.pid || isAlive(Number(owner)))
-      continue;
-    try {
-      rmSync9(join112(root, entry), { recursive: true, force: true });
-    } catch {
-      continue;
-    }
-    removed.push(entry);
-  }
-  return removed;
-}
-var STABLE_DIR = "omo-keychain-stable";
-var DIGEST_CHARS = 32;
-async function sourceDigest(source) {
-  return createHash10("sha256").update(await readFile33(source)).digest("hex").slice(0, DIGEST_CHARS);
-}
-async function defaultPinDir() {
-  sweepDeadPinDirs();
-  const dir = join112(tmpdir6(), STABLE_DIR);
-  await mkdir10(dir, { recursive: true, mode: 448 });
-  return dir;
-}
-async function fileVerdict(path, verify) {
-  try {
-    if (!(await stat9(path)).isFile())
-      return "absent";
-  } catch {
-    return "absent";
-  }
-  return verify(path);
-}
-var pinned = new Map;
-async function sourceIdentity(source) {
-  const info = await stat9(source);
-  return `${source}\x00${info.dev}\x00${info.ino}\x00${info.size}\x00${info.mtimeMs}\x00${info.ctimeMs}`;
-}
-async function copyAndVerify(source, verify, dir) {
-  let target;
-  try {
-    target = join112(dir, `${await sourceDigest(source)}-${basename16(source)}`);
-  } catch (error) {
-    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
-  }
-  try {
-    if (await fileVerdict(target, verify) === "valid")
-      return { kind: "pinned", path: target };
-  } catch (error) {
-    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
-  }
-  const temporary = `${target}.${process.pid}.partial`;
-  const unavailable = (error) => ({
-    kind: "unavailable",
-    reason: error instanceof Error ? error.message : String(error)
-  });
-  try {
-    await copyFile4(source, temporary, constants14.COPYFILE_EXCL);
-    await chmod2(temporary, 320);
-  } catch (error) {
-    await rm16(temporary, { force: true });
-    if (await fileVerdict(target, verify).catch(() => "absent") === "valid")
-      return { kind: "pinned", path: target };
-    return unavailable(error);
-  }
-  let verdict;
-  try {
-    verdict = await verify(temporary);
-  } catch (error) {
-    await rm16(temporary, { force: true });
-    return unavailable(error);
-  }
-  if (verdict !== "valid") {
-    await rm16(temporary, { force: true });
-    return { kind: "invalid" };
-  }
-  try {
-    await rm16(target, { force: true });
-    await rename7(temporary, target);
-  } catch (error) {
-    await rm16(temporary, { force: true });
-    if (await fileVerdict(target, verify).catch(() => "absent") === "valid")
-      return { kind: "pinned", path: target };
-    return unavailable(error);
-  }
-  return { kind: "pinned", path: target };
-}
-async function pinVerifiedCopy(source, verify, dir) {
-  let identity;
-  let resolved;
-  try {
-    resolved = dir ?? await defaultPinDir();
-    identity = `${resolved}\x00${await sourceIdentity(source)}`;
-  } catch (error) {
-    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
-  }
-  const known = pinned.get(identity);
-  if (known !== undefined) {
-    const result = await known;
-    if (result.kind !== "pinned")
-      return result;
-    let verdict;
-    try {
-      verdict = await verify(result.path);
-    } catch (error) {
-      pinned.delete(identity);
-      await rm16(result.path, { force: true });
-      return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
-    }
-    if (verdict === "valid")
-      return result;
-  }
-  const created = Promise.resolve(resolved).then((target) => copyAndVerify(source, verify, target), (error) => ({
-    kind: "unavailable",
-    reason: error instanceof Error ? error.message : String(error)
-  }));
-  pinned.set(identity, created);
-  const result = await created;
-  if (result.kind !== "pinned")
-    pinned.delete(identity);
-  return result;
-}
-
-// packages/account-core/src/keychain-helper/signature.ts
-import { stat as stat10 } from "node:fs/promises";
-init_runtime();
-var KEYCHAIN_HELPER_REQUIREMENT = 'identifier "com.mengmota.omo-keychain-helper" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] ' + 'and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "523JNR86LZ"';
-var STRICT_ALL_ARCHITECTURES = 1 << 4 | 1 << 0;
-var UTF8 = 134217984;
-var security;
-async function loadSecurity() {
-  if (security !== undefined)
-    return security;
-  try {
-    const { dlopen, FFIType, ptr } = await loadBunFfi();
-    const cf = dlopen("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation", {
-      CFStringCreateWithCString: { args: [FFIType.u64, FFIType.ptr, FFIType.u32], returns: FFIType.u64 },
-      CFURLCreateFromFileSystemRepresentation: {
-        args: [FFIType.u64, FFIType.ptr, FFIType.i64, FFIType.bool],
-        returns: FFIType.u64
-      },
-      CFRelease: { args: [FFIType.u64], returns: FFIType.void }
-    });
-    const sec = dlopen("/System/Library/Frameworks/Security.framework/Security", {
-      SecStaticCodeCreateWithPath: { args: [FFIType.u64, FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
-      SecRequirementCreateWithString: { args: [FFIType.u64, FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
-      SecStaticCodeCheckValidityWithErrors: {
-        args: [FFIType.u64, FFIType.u32, FFIType.u64, FFIType.u64],
-        returns: FFIType.i32
-      }
-    });
-    const cString = (text) => Buffer.from(`${text}\x00`, "utf8");
-    security = {
-      check(path, requirement) {
-        const pathBytes = Buffer.from(path, "utf8");
-        const url = BigInt(cf.symbols.CFURLCreateFromFileSystemRepresentation(0n, ptr(pathBytes), pathBytes.length, false));
-        const text = BigInt(cf.symbols.CFStringCreateWithCString(0n, ptr(cString(requirement)), UTF8));
-        const codeOut = new BigUint64Array(1);
-        const requirementOut = new BigUint64Array(1);
-        try {
-          if (url === 0n || text === 0n)
-            return false;
-          if (sec.symbols.SecStaticCodeCreateWithPath(url, 0, ptr(codeOut)) !== 0)
-            return false;
-          if (sec.symbols.SecRequirementCreateWithString(text, 0, ptr(requirementOut)) !== 0)
-            return false;
-          const code = codeOut[0] ?? 0n;
-          const designated = requirementOut[0] ?? 0n;
-          return sec.symbols.SecStaticCodeCheckValidityWithErrors(code, STRICT_ALL_ARCHITECTURES, designated, 0n) === 0;
-        } finally {
-          for (const ref of [url, text, codeOut[0] ?? 0n, requirementOut[0] ?? 0n])
-            if (ref !== 0n)
-              cf.symbols.CFRelease(ref);
-        }
-      }
-    };
-  } catch {
-    security = null;
-  }
-  return security;
-}
-async function verifyWithCodesign(path, requirement) {
-  const child = spawn(["/usr/bin/codesign", "--verify", "--strict", `-R=${requirement}`, path], {
-    stdout: "ignore",
-    stderr: "ignore",
-    env: {}
-  });
-  return await child.exited === 0;
-}
-var verifyWithSecurityFramework = async (path, requirement) => {
-  const loaded = await loadSecurity();
-  return loaded === null ? verifyWithCodesign(path, requirement) : loaded.check(path, requirement);
-};
-async function fileIdentity(path) {
-  try {
-    const info = await stat10(path);
-    if (!info.isFile())
-      return null;
-    return `${path}\x00${info.dev}\x00${info.ino}\x00${info.size}\x00${info.mtimeMs}\x00${info.ctimeMs}`;
-  } catch {
-    return null;
-  }
-}
-function createSignatureChecker(check = verifyWithSecurityFramework, requirement = KEYCHAIN_HELPER_REQUIREMENT) {
-  const verdicts = new Map;
-  const checker = async (path) => {
-    const before = await fileIdentity(path);
-    if (before === null)
-      return "missing";
-    const known = verdicts.get(before);
-    if (known !== undefined)
-      return known;
-    const passed = await check(path, requirement);
-    if (await fileIdentity(path) !== before)
-      return "invalid";
-    const verdict = passed ? "valid" : "invalid";
-    verdicts.set(before, verdict);
-    return verdict;
-  };
-  return checker;
-}
-var processChecker;
-var processSignatureChecker = () => processChecker ??= createSignatureChecker();
-
-// packages/account-core/src/keychain-helper/test-preload.ts
-var INJECTED_SECRETS2 = Symbol.for("omo.test.injectedSecrets");
-var isInjectedSecrets = (api) => typeof api === "object" && api !== null && api[INJECTED_SECRETS2] === true;
-var TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
-var TEST_RUN_MARK = "OMO_TEST_RUN";
-var underTestRun = (main = typeof Bun === "undefined" ? "" : Bun.main, secrets = typeof Bun === "undefined" ? undefined : Bun.secrets, env = process.env) => isInjectedSecrets(secrets) || TEST_FILE.test(main) || env[TEST_RUN_MARK] === "1";
-
-class KeychainHelperUnderTestPreload extends Error {
-  port;
-  constructor(port) {
-    super(`${port} reached for the signed keychain helper under the test preload; a test injects a fake spawner (resolveHelperAccess's spawn option) instead`);
-    this.port = port;
-  }
-}
-
-// packages/account-core/src/keychain-helper/access.ts
-async function resolveHelperAccess(candidates, options) {
-  if (underTestRun() && (options.spawn === undefined || options.spawn === spawnDetachedHelper))
-    throw new KeychainHelperUnderTestPreload(options.port);
-  const verify = options.verify ?? processSignatureChecker();
-  let source;
-  let pin;
-  try {
-    const location = await locateHelper(candidates, verify);
-    if (location.kind !== "found")
-      return location;
-    source = location.path;
-    pin = await (options.pin ?? pinVerifiedCopy)(source, verify);
-  } catch (error) {
-    return { kind: "unavailable", reason: error instanceof Error ? error.message : String(error) };
-  }
-  if (pin.kind === "invalid")
-    return { kind: "invalid", rejected: [source] };
-  if (pin.kind === "unavailable")
-    return { kind: "unavailable", reason: pin.reason };
-  const pinned = pin.path;
-  const spawn = options.spawn ?? spawnDetachedHelper;
-  return {
-    kind: "ready",
-    path: pinned,
-    call: async (call, lease) => {
-      const verdict = await verify(pinned).catch((error) => {
-        throw new HelperProtocolError(`OmO's keychain helper could not be checked before it ran: ${error instanceof Error ? error.message : String(error)}`);
-      });
-      if (verdict !== "valid")
-        throw new HelperProtocolError("OmO's keychain helper changed on disk and failed its signature check; it was not run.");
-      return callHelper(pinned, call, { spawn, ...lease === undefined ? {} : { lease } });
-    }
-  };
-}
-
-// packages/account-core/src/keychain-helper/approval-cache.ts
-var systemClock = {
-  nowSeconds: () => Date.now() / 1000,
-  sleepMs: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-};
-function isEntryValid(entry, current, nowSeconds) {
-  if (nowSeconds < entry.readStartedAt)
-    return false;
-  return current.cdat === entry.cdat && current.mdat === entry.mdat && Math.floor(current.mdat) < Math.floor(entry.readStartedAt);
-}
-function createApprovalCache(clock = systemClock) {
-  let entry = null;
-  let deniedForBackground = false;
-  let pending = null;
-  return {
-    consume(current) {
-      if (entry === null)
-        return null;
-      if (!isEntryValid(entry, current, clock.nowSeconds())) {
-        entry = null;
-        return null;
-      }
-      return entry.value;
-    },
-    deniedForBackground: () => deniedForBackground,
-    inFlight: () => pending,
-    approve(run) {
-      if (pending !== null)
-        return pending;
-      const readStartedAt = clock.nowSeconds();
-      const started = run().then((answer) => {
-        if (answer.kind === "approved") {
-          entry = { value: answer.value, ...answer.attributes, readStartedAt };
-          deniedForBackground = false;
-        } else if (answer.kind === "denied")
-          deniedForBackground = true;
-        return answer;
-      });
-      const settled = () => {
-        if (pending === started)
-          pending = null;
-      };
-      started.then(settled, settled);
-      pending = started;
-      return started;
-    },
-    async afterOwnWrite(value, readAttributes) {
-      if (entry === null)
-        return;
-      const written = await readAttributes();
-      if (written === null) {
-        entry = null;
-        return;
-      }
-      while (Math.floor(clock.nowSeconds()) <= Math.floor(written.mdat)) {
-        await clock.sleepMs(Math.max(1, Math.ceil((Math.floor(written.mdat) + 1 - clock.nowSeconds()) * 1000)));
-      }
-      const readStartedAt = clock.nowSeconds();
-      const fresh = await readAttributes();
-      entry = fresh === null ? null : { value, ...fresh, readStartedAt };
-    },
-    drop() {
-      entry = null;
-    }
-  };
-}
-var processApprovalCache = () => {
-  const state = keychainProcessState();
-  state.approvalCache ??= createApprovalCache();
-  return state.approvalCache;
-};
-
-// packages/account-core/src/keychain-helper/dedicated-store.ts
-import { lstatSync as lstatSync6 } from "node:fs";
-import { userInfo as userInfo3 } from "node:os";
-import { join as join113 } from "node:path";
-var DEDICATED_STORE_DIRECTORY = join113("Library", "Application Support", "OmO", "credential-keychain");
-var accountHomeDirectory = () => userInfo3().homedir;
-var dedicatedStoreRoot = (home = accountHomeDirectory()) => join113(home, DEDICATED_STORE_DIRECTORY);
-var exists7 = (path) => {
-  try {
-    lstatSync6(path);
-    return true;
-  } catch {
-    return false;
-  }
-};
-function dedicatedStoreState(home = accountHomeDirectory()) {
-  const root = dedicatedStoreRoot(home);
-  if (!exists7(root))
-    return "absent";
-  return exists7(join113(root, "active")) ? "active" : "inactive";
-}
-var REFUSAL_MESSAGES = {
-  "store-required": "OmO's own keychain was turned on while this command was running. Run the command again; if this keeps happening, update omo and the OmO desktop app.",
-  "store-inactive": "OmO's own keychain was turned off while omo was using it. Run the command again.",
-  home: "OmO's own keychain is used only when HOME is the home directory the user database lists for your account. Run omo without changing HOME, or check that your account has a home directory.",
-  active: "OmO's own keychain is still active. Run omo account store disable first.",
-  "not-empty": "OmO's own keychain still holds a sign-in. Run omo account store disable to move it back, or omo logout first."
-};
-function dedicatedStoreRefusal(reply) {
-  if (reply.error === "refused" && reply.reason === "unknown-key")
-    return "OmO's keychain helper on this Mac is older than this omo and cannot use OmO's own keychain. Update omo, then try again.";
-  if (reply.error !== "store-refused")
-    return null;
-  const known = reply.reason === undefined ? undefined : REFUSAL_MESSAGES[reply.reason];
-  return known ?? `OmO's own keychain at ${dedicatedStoreRoot()} was refused (${reply.reason ?? "unknown"}). Check that the folder and its files belong to you and are private (0700 folder, 0600 files); omo never repairs them or falls back to the login keychain.`;
-}
-
-// packages/account-core/src/keychain-helper/darwin-read.ts
-var ROW_8B_DEFAULT = "re-login";
-var ACL_DENIAL_MESSAGE = "macOS Keychain refused access because this program is not on the sign-in's access list. The keychain is unlocked. Remove the omo-cli item in Keychain Access, then sign in again.";
-
-class HelperReadError extends Error {
-  failure;
-  constructor(failure, message) {
-    super(message);
-    this.failure = failure;
-  }
-}
-function failure2(reply) {
-  const dedicated = dedicatedStoreRefusal(reply);
-  if (dedicated !== null)
-    return new HelperReadError("dedicated", dedicated);
-  if (reply.error === "locked")
-    return new HelperReadError("locked", "The keychain is locked.");
-  if (reply.error === "acl")
-    return new HelperReadError("acl", ACL_DENIAL_MESSAGE);
-  return new HelperReadError("store", `The keychain helper answered ${reply.error ?? "unexpectedly"}.`);
-}
-async function approveOnce(deps) {
-  const running = deps.cache.inFlight();
-  if (running !== null)
-    return running;
-  const release = await deps.takePromptLock();
-  if (release === null)
-    throw new HelperReadError("pending", "Another omo process is waiting for your keychain approval.");
-  try {
-    return await deps.cache.approve(async () => {
-      const reply = await deps.access.call({ verb: "approve", account: deps.account });
-      if (reply.missing === true)
-        return { kind: "missing" };
-      if (reply.error === "denied")
-        return { kind: "denied" };
-      if (reply.error !== undefined || reply.value === undefined || reply.cdat === undefined || reply.mdat === undefined)
-        throw failure2(reply);
-      return { kind: "approved", value: reply.value, attributes: { cdat: reply.cdat, mdat: reply.mdat } };
-    });
-  } finally {
-    await release();
-  }
-}
-async function readThroughHelper(deps, allowPrompt) {
-  const reply = await deps.access.call({ verb: "read", account: deps.account });
-  if (reply.error !== undefined)
-    throw failure2(reply);
-  if (reply.missing === true)
-    return { kind: "missing", reply };
-  if (reply.owned === true && reply.value !== undefined)
-    return {
-      kind: "value",
-      value: reply.value,
-      source: reply.marker === true || reply.recover === true ? "owned" : "owned-unmarked",
-      reply
-    };
-  const own = await deps.ownSilentGet().catch(() => {
-    return;
-  });
-  if (typeof own === "string")
-    return { kind: "value", value: own, source: "own-identity", reply };
-  if (reply.cdat === undefined || reply.mdat === undefined)
-    throw failure2(reply);
-  const cached = deps.cache.consume({ cdat: reply.cdat, mdat: reply.mdat });
-  if (cached !== null)
-    return { kind: "value", value: cached, source: "approved", reply };
-  const reloginInstead = reply.partition !== "ours" && reply.partition !== "none" && (deps.row8b ?? ROW_8B_DEFAULT) === "re-login";
-  if (!allowPrompt) {
-    if (reloginInstead)
-      return { kind: "missing", reply };
-    throw new HelperReadError("pending", "The keychain needs your approval; run an omo command in a terminal.");
-  }
-  if (deps.background && deps.cache.deniedForBackground())
-    throw new HelperReadError("pending", "Keychain access was denied; run an omo command in a terminal to approve it.");
-  if (reloginInstead)
-    return { kind: "missing", reply };
-  if (deps.noDialog === true)
-    throw new HelperReadError("pending", "The keychain hand-off cannot show a dialog.");
-  if (deps.handOff !== undefined && await deps.handOff()) {
-    const after = await deps.access.call({ verb: "read", account: deps.account });
-    if (after.owned === true && after.value !== undefined)
-      return { kind: "value", value: after.value, source: "owned", reply: after };
-  }
-  const answer = await approveOnce(deps);
-  if (answer.kind === "approved")
-    return { kind: "value", value: answer.value, source: "approved", reply };
-  if (answer.kind === "missing")
-    return { kind: "missing", reply };
-  throw new HelperReadError("denied", "Keychain access was denied.");
-}
-
-// packages/account-core/src/keychain-helper/recovery.ts
-var OLD_SLOT_COUNT = 8;
-var oldSlotName = (account, slot) => slot === 0 ? `${account}.old` : `${account}.old.${slot}`;
-function recoveryPlan(names) {
-  if (!names.original && names.staging)
-    return names.old ? ["promote", "delete-old"] : ["promote"];
-  if (!names.original && names.old)
-    return ["delete-old"];
-  if (names.original && names.staging)
-    return names.old ? ["remove-staging", "delete-old"] : ["remove-staging"];
-  if (names.original && names.old)
-    return ["delete-old"];
-  return [];
-}
-function oldSlotsOf(reply) {
-  return reply.present?.oldSlots ?? (reply.present?.old === true ? [0] : []);
-}
-function namesFromRead(reply) {
-  const original = reply.owned === false || reply.owned === true && reply.recover !== true;
-  return {
-    original,
-    staging: reply.present?.staging === true,
-    old: reply.present?.old === true,
-    oldSlots: oldSlotsOf(reply)
-  };
-}
-async function deleteOld(name, helper, deleteOwn) {
-  const removed = await helper({ verb: "remove", account: name }).catch(() => null);
-  if (removed?.ok === true)
-    return true;
-  return deleteOwn(name).catch(() => false);
-}
-async function deleteOldSlots(account, slots, helper, deleteOwn) {
-  let cleared = true;
-  for (const slot of slots)
-    if (!await deleteOld(oldSlotName(account, slot), helper, deleteOwn))
-      cleared = false;
-  return cleared;
-}
-async function runRecovery(account, names, helper, deleteOwnOld) {
-  const applied = [];
-  for (const step of recoveryPlan(names)) {
-    const ok = step === "promote" ? (await helper({ verb: "promote", account })).ok === true : step === "remove-staging" ? (await helper({ verb: "remove", account: `${account}.staging` })).ok === true : await deleteOldSlots(account, names.oldSlots, helper, deleteOwnOld);
-    if (!ok && step !== "delete-old")
-      return { applied, failed: step };
-    if (ok)
-      applied.push(step);
-  }
-  return { applied, failed: null };
-}
-
-// packages/account-core/src/keychain-helper/migration.ts
-var MIGRATABLE = new Set(["own-identity", "owned-unmarked", "approved"]);
-async function migrate(account, value, source, helper, deleteOwnOld) {
-  if (!MIGRATABLE.has(source))
-    return { kind: "skipped", reason: "not-migratable" };
-  if ((await helper({ verb: "stage", account, value })).ok !== true)
-    return { kind: "failed", step: "stage" };
-  const retired = await helper({ verb: "retire", account });
-  if (retired.error === "exists" && retired.reason === "old-slots-full" || retired.ok === true && retired.skipped === true) {
-    await helper({ verb: "remove", account: `${account}.staging` });
-    return { kind: "skipped", reason: "old-slots-full" };
-  }
-  if (retired.ok !== true)
-    return { kind: "failed", step: "retire" };
-  const slot = retired.slot ?? 0;
-  if ((await helper({ verb: "promote", account })).ok !== true)
-    return { kind: "failed", step: "promote" };
-  return { kind: "migrated", oldDeleted: await deleteOld(oldSlotName(account, slot), helper, deleteOwnOld) };
-}
-
-// packages/account-core/src/keychain-helper/darwin-store.ts
-class HelperOldSlotsFull extends Error {
-}
-
-class HelperItemNotOwned extends Error {
-}
-var ALL_OLD_SLOTS = Array.from({ length: OLD_SLOT_COUNT }, (_, slot) => slot);
-var OLD_SLOTS_FULL_MESSAGE = 'The macOS keychain holds 8 earlier OmO sign-ins that cannot be removed automatically. Open Keychain Access, delete the items whose account name ends in ".old" or ".old.1" to ".old.7" for OmO, then sign in again.';
-var NOT_OWNED_MESSAGE = 'The OmO sign-in in the macOS keychain (item "omo-cli") is owned by a different program, and macOS does not let this one remove it. Open Keychain Access, delete the "omo-cli" item for OmO, then try again.';
-var DEDICATED_NOT_OWNED_MESSAGE = `The OmO sign-in in OmO's own keychain (item "omo-cli") is owned by a different program, so omo cannot remove it. Run "omo account store disable --discard", then sign in again.`;
-var failed = (reply, verb) => {
-  const dedicated = dedicatedStoreRefusal(reply);
-  if (dedicated !== null)
-    return new HelperReadError("dedicated", dedicated);
-  return new HelperReadError(reply.error === "locked" ? "locked" : reply.error === "acl" ? "acl" : "store", reply.error === "acl" ? ACL_DENIAL_MESSAGE : `The keychain helper could not ${verb} the sign-in (${reply.error ?? "no answer"}).`);
-};
-function lockedDarwinStore(deps, lease) {
-  const helper = (call) => deps.access.call(call, lease);
-  const deleteOwnOld = (name) => deps.ownDelete(name);
-  let lastRead = null;
-  const read = async () => {
-    const result = await readThroughHelper(deps, false);
-    lastRead = result.kind === "value" ? result : null;
-    return result.kind === "value" ? result.value : null;
-  };
-  return {
-    async recover() {
-      const reply = await deps.access.call({ verb: "read", account: deps.account });
-      if (reply.error === undefined)
-        await runRecovery(deps.account, namesFromRead(reply), helper, deleteOwnOld);
-    },
-    read,
-    async settle() {
-      if (lastRead === null)
-        return;
-      const outcome = await migrate(deps.account, lastRead.value, lastRead.source, helper, deleteOwnOld);
-      if (outcome.kind === "skipped" && outcome.reason === "old-slots-full")
-        deps.notice(`omo: ${OLD_SLOTS_FULL_MESSAGE}`);
-      if (outcome.kind === "failed")
-        deps.notice(`omo: the macOS keychain item could not be moved to OmO's keychain helper (${outcome.step}); it keeps working as before.`);
-    },
-    async write(value, intent, beforeRetire) {
-      const state = await deps.access.call({ verb: "read", account: deps.account });
-      if (state.error !== undefined)
-        throw failed(state, "check");
-      if (state.owned === false) {
-        const approved = state.cdat !== undefined && state.mdat !== undefined && deps.cache.consume({ cdat: state.cdat, mdat: state.mdat }) !== null;
-        const readable = lastRead !== null || approved || await deps.ownSilentGet().catch(() => {
-          return;
-        }) !== undefined;
-        if (readable || intent !== "fresh-sign-in") {
-          await deps.ownOverwrite(value);
-          if (lastRead?.source === "approved")
-            await deps.cache.afterOwnWrite(value, async () => {
-              const after = await deps.access.call({ verb: "read", account: deps.account });
-              return after.cdat === undefined || after.mdat === undefined ? null : { cdat: after.cdat, mdat: after.mdat };
-            });
-          return;
-        }
-        await beforeRetire?.();
-        const retired = await helper({ verb: "retire", account: deps.account });
-        if (retired.reason === "old-slots-full" || retired.ok === true && retired.skipped === true)
-          throw new HelperOldSlotsFull(OLD_SLOTS_FULL_MESSAGE);
-        if (retired.ok !== true)
-          throw failed(retired, "replace");
-      }
-      const written = await helper({ verb: "write", account: deps.account, value });
-      if (written.ok !== true)
-        throw failed(written, "save");
-      lastRead = { kind: "value", value, source: "owned", reply: written };
-    },
-    async clear() {
-      const removed = await helper({ verb: "remove", account: deps.account });
-      if (removed.error === "not-owned")
-        await deps.ownDelete(deps.account).catch((error) => {
-          if (error instanceof HelperReadError && error.failure === "dedicated")
-            throw new HelperReadError("dedicated", DEDICATED_NOT_OWNED_MESSAGE);
-          throw new HelperItemNotOwned(NOT_OWNED_MESSAGE, { cause: error });
-        });
-      else if (removed.ok !== true)
-        throw failed(removed, "remove");
-      await helper({ verb: "remove", account: `${deps.account}.staging` });
-      const present = await helper({ verb: "read", account: deps.account });
-      const slots = present.error === undefined ? oldSlotsOf(present) : ALL_OLD_SLOTS;
-      await deleteOldSlots(deps.account, slots, helper, deleteOwnOld);
-      lastRead = null;
-    }
-  };
-}
-
-// packages/account-core/src/keychain-helper/owner-marker.ts
-init_runtime();
-var MARKER_LINE = /^\s*"gena"<blob>="omo-owner\/1"\s*$/m;
-var ITEM_NOT_FOUND = 44;
-var probeOwnerMarker = async (service, account, keychain) => {
-  const args = ["find-generic-password", "-s", service, "-a", account, ...keychain === undefined ? [] : [keychain]];
-  const child = spawn(["/usr/bin/security", ...args], {
-    stdout: "pipe",
-    stderr: "ignore",
-    env: process.env.HOME === undefined ? {} : { HOME: process.env.HOME }
-  });
-  const [stdout, code] = await Promise.all([new Response(child.stdout).text(), child.exited]);
-  if (code === ITEM_NOT_FOUND)
-    return "absent";
-  if (code !== 0)
-    return "unknown";
-  return MARKER_LINE.test(stdout) ? "helper-owned" : "other";
-};
-
-// packages/account-core/src/keychain-helper/prompt-lock.ts
-import { mkdir as mkdir11 } from "node:fs/promises";
-import { dirname as dirname46 } from "node:path";
-
-// packages/team-core/src/team-state-store/lock-publish.ts
-import { access as access5, open as open4, unlink as unlink4 } from "node:fs/promises";
-import { dirname as dirname44 } from "node:path";
-
-// packages/team-core/src/team-state-store/lock-record.ts
-import { randomUUID as randomUUID6 } from "node:crypto";
-import { readFile as readFile35, stat as stat12 } from "node:fs/promises";
-
-// packages/memory-core/src/locks/process-identity.ts
-import { execFile as execFile7 } from "node:child_process";
-
-// packages/memory-core/src/fs/resilient.ts
-import * as fsSync from "node:fs";
-import * as fsp from "node:fs/promises";
-
-// packages/memory-core/src/fs/retry.ts
-var EINTR_RETRY_CAP = 128;
-function fsErrorCode(error) {
-  if (!(error instanceof Error) || !("code" in error))
-    return;
-  return typeof error.code === "string" ? error.code : undefined;
-}
-async function retryOnEintr(operation) {
-  for (let attempt = 0;; attempt += 1) {
-    try {
-      return await operation();
-    } catch (error) {
-      if (fsErrorCode(error) !== "EINTR" || attempt >= EINTR_RETRY_CAP)
-        throw error;
-    }
-  }
-}
-function retryOnEintrSync(operation) {
-  for (let attempt = 0;; attempt += 1) {
-    try {
-      return operation();
-    } catch (error) {
-      if (fsErrorCode(error) !== "EINTR" || attempt >= EINTR_RETRY_CAP)
-        throw error;
-    }
-  }
-}
-
-// packages/memory-core/src/fs/rename-contention.ts
-var CONTENTION_CODES = new Set(["EPERM", "EBUSY", "EACCES"]);
-var CONTENTION_DELAYS_MS = [10, 25, 50, 100, 200, 400];
-var sleepFor = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-async function renameWithContentionRetry(from, to, deps) {
-  const delays = deps.platform === "win32" ? deps.delaysMs ?? CONTENTION_DELAYS_MS : [];
-  const sleep = deps.sleep ?? sleepFor;
-  for (let attempt = 0;; attempt += 1) {
-    try {
-      await retryOnEintr(() => deps.admit === undefined ? deps.rename(from, to) : deps.admit(() => deps.rename(from, to)));
-      return;
-    } catch (error) {
-      const delay = delays[attempt];
-      const code = fsErrorCode(error);
-      if (delay === undefined || code === undefined || !CONTENTION_CODES.has(code))
-        throw error;
-      await sleep(delay);
-    }
-  }
-}
-
-// packages/memory-core/src/fs/resilient.ts
-function isFunction2(value) {
-  return typeof value === "function";
-}
-function withAsyncRetry(operation) {
-  return (...args) => retryOnEintr(async () => operation(...args));
-}
-function withSyncRetry(operation) {
-  return (...args) => retryOnEintrSync(() => operation(...args));
-}
-function resilientNamespace(namespace, kind) {
-  const wrapFunction = kind === "async" ? withAsyncRetry : withSyncRetry;
-  const cache = new Map;
-  return new Proxy(namespace, {
-    get(target, property) {
-      if (cache.has(property))
-        return cache.get(property);
-      const value = Reflect.get(target, property);
-      if (!isFunction2(value))
-        return value;
-      const wrapped = wrapFunction(value);
-      const native = Reflect.get(value, "native");
-      if (isFunction2(native))
-        Object.assign(wrapped, { native: wrapFunction(native) });
-      cache.set(property, wrapped);
-      return wrapped;
-    }
-  });
-}
-var IDEMPOTENT_HANDLE_METHODS = new Set(["stat", "sync", "datasync", "chmod", "chown", "utimes", "truncate"]);
-var promises = resilientNamespace(fsp, "async");
-function rename9(from, to, admit) {
-  return renameWithContentionRetry(from, to, {
-    rename: (source, target) => fsp.rename(source, target),
-    platform: process.platform,
-    ...admit === undefined ? {} : { admit }
-  });
-}
-var sync = resilientNamespace(fsSync, "sync");
-var {
-  access: access4,
-  copyFile: copyFile5,
-  cp: cp5,
-  link,
-  lstat: lstat18,
-  mkdtemp: mkdtemp2,
-  readFile: readFile34,
-  readdir: readdir17,
-  readlink: readlink7,
-  realpath: realpath2,
-  rm: rm17,
-  rmdir: rmdir2,
-  stat: stat11,
-  statfs,
-  unlink: unlink3
-} = promises;
-var {
-  accessSync: accessSync6,
-  fsyncSync: fsyncSync3,
-  linkSync,
-  lstatSync: lstatSync7,
-  readFileSync: readFileSync44,
-  readdirSync: readdirSync15,
-  realpathSync: realpathSync13,
-  renameSync: renameSync10,
-  rmSync: rmSync10,
-  statSync: statSync9,
-  unlinkSync: unlinkSync10,
-  writeSync
-} = sync;
-var { chmod: chmod3 } = promises;
-var { chmodSync: chmodSync7 } = sync;
-
-// packages/memory-core/src/locks/process-start-time.ts
-var PROC_PIDTBSDINFO = 3;
-var PROC_BSDINFO_SIZE = 136;
-var START_TVSEC_OFFSET = 120;
-var procPidInfoLookup = null;
-async function openProcPidInfo() {
-  if (process.platform !== "darwin")
-    return null;
-  try {
-    const { dlopen, FFIType } = await import("bun:ffi");
-    const library = dlopen("/usr/lib/libSystem.B.dylib", {
-      proc_pidinfo: {
-        args: [FFIType.i32, FFIType.i32, FFIType.u64, FFIType.ptr, FFIType.i32],
-        returns: FFIType.i32
-      }
-    });
-    return (pid, flavor, arg, buffer, size) => Number(library.symbols.proc_pidinfo(pid, flavor, arg, buffer, size));
-  } catch {
-    return null;
-  }
-}
-function loadProcPidInfo() {
-  procPidInfoLookup ??= openProcPidInfo();
-  return procPidInfoLookup;
-}
-async function readDarwinProcessStartSeconds(pid) {
-  if (process.platform !== "darwin")
-    return null;
-  if (!Number.isSafeInteger(pid) || pid <= 0)
-    return null;
-  const procPidInfo = await loadProcPidInfo();
-  if (procPidInfo === null)
-    return null;
-  const buffer = new Uint8Array(PROC_BSDINFO_SIZE);
-  let written = 0;
-  try {
-    written = procPidInfo(pid, PROC_PIDTBSDINFO, 0n, buffer, PROC_BSDINFO_SIZE);
-  } catch {
-    return null;
-  }
-  if (written !== PROC_BSDINFO_SIZE)
-    return null;
-  const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
-  const startSeconds = Number(view.getBigUint64(START_TVSEC_OFFSET, true));
-  return startSeconds > 0 ? startSeconds : null;
-}
-var PROCESS_QUERY_LIMITED_INFORMATION = 4096;
-var kernel32Lookup = null;
-async function openKernel32() {
-  if (process.platform !== "win32")
-    return null;
-  try {
-    const { dlopen, FFIType } = await import("bun:ffi");
-    const library = dlopen("kernel32.dll", {
-      OpenProcess: { args: [FFIType.u32, FFIType.i32, FFIType.u32], returns: FFIType.ptr },
-      GetProcessTimes: {
-        args: [FFIType.ptr, FFIType.ptr, FFIType.ptr, FFIType.ptr, FFIType.ptr],
-        returns: FFIType.i32
-      },
-      CloseHandle: { args: [FFIType.ptr], returns: FFIType.i32 }
-    });
-    return library.symbols;
-  } catch {
-    return null;
-  }
-}
-async function readWin32ProcessCreationFiletime(pid) {
-  if (process.platform !== "win32")
-    return null;
-  if (!Number.isSafeInteger(pid) || pid <= 0)
-    return null;
-  kernel32Lookup ??= openKernel32();
-  const kernel32 = await kernel32Lookup;
-  if (kernel32 === null)
-    return null;
-  const handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
-  if (handle === null || handle === 0 || handle === 0n)
-    return null;
-  try {
-    const creation = new BigUint64Array(1);
-    const ok = kernel32.GetProcessTimes(handle, creation, new BigUint64Array(1), new BigUint64Array(1), new BigUint64Array(1));
-    const filetime = creation[0] ?? 0n;
-    return ok === 0 || filetime === 0n ? null : filetime;
-  } finally {
-    kernel32.CloseHandle(handle);
-  }
-}
-
-// packages/memory-core/src/git/win32-executable.ts
-import { win32 as win3211 } from "node:path";
-var DRIVE_ABSOLUTE = /^[A-Za-z]:[\\/]/;
-var UNC = /^[\\/]{2}[^\\/]+[\\/][^\\/]+/;
-function isFullyQualifiedWin32(path) {
-  return DRIVE_ABSOLUTE.test(path) || UNC.test(path);
-}
-var SYSTEM_TOOLS = {
-  reg: ["System32", "reg.exe"],
-  taskkill: ["System32", "taskkill.exe"],
-  "powershell.exe": ["System32", "WindowsPowerShell", "v1.0", "powershell.exe"],
-  powershell: ["System32", "WindowsPowerShell", "v1.0", "powershell.exe"]
-};
-function systemCommand(name, environment = process.env, platform = process.platform) {
-  if (platform !== "win32")
-    return name;
-  const parts = SYSTEM_TOOLS[name];
-  const systemRoot = Object.entries(environment).find(([key]) => key.toLowerCase() === "systemroot")?.[1]?.trim();
-  if (parts === undefined || systemRoot === undefined || !isFullyQualifiedWin32(systemRoot))
-    return null;
-  return win3211.join(systemRoot, ...parts);
-}
-
-// packages/memory-core/src/locks/process-identity.ts
-function errorCode(error) {
-  if (!(error instanceof Error) || !("code" in error))
-    return;
-  return typeof error.code === "string" ? error.code : undefined;
-}
-async function execFileText(command, args, env) {
-  return await new Promise((resolve) => {
-    execFile7(command, args, { encoding: "utf8", timeout: 2000, windowsHide: true, env }, (error, stdout) => {
-      if (error !== null) {
-        resolve(null);
-        return;
-      }
-      const value = stdout.trim();
-      resolve(value.length > 0 ? value : null);
-    });
-  });
-}
-async function readLinuxStartIdentity(pid) {
-  try {
-    const stat = await readFile34(`/proc/${pid}/stat`, "utf8");
-    const commandEnd = stat.lastIndexOf(")");
-    if (commandEnd < 0)
-      return null;
-    const fieldsAfterCommand = stat.slice(commandEnd + 2).trim().split(/\s+/);
-    const startTicks = fieldsAfterCommand[19];
-    return startTicks === undefined ? null : `linux-proc-start-ticks:${startTicks}`;
-  } catch {
-    return null;
-  }
-}
-async function readWin32StartIdentity(pid) {
-  if (getPidLiveness(pid) === "dead")
-    return null;
-  const creationFiletime = await readWin32ProcessCreationFiletime(pid);
-  if (creationFiletime !== null)
-    return `win32-creation-filetime:${creationFiletime}`;
-  const powershell = systemCommand("powershell.exe");
-  if (powershell === null)
-    return null;
-  const value = await execFileText(powershell, [
-    "-NoProfile",
-    "-Command",
-    `(Get-Process -Id ${pid} -ErrorAction SilentlyContinue).StartTime.ToUniversalTime().ToString('o')`
-  ]);
-  return value === null ? null : `win32-creation-date:${value}`;
-}
-function tasklistImageName(output, pid) {
-  const match = output === null ? null : /^"([^"]+)","(\d+)"/.exec(output);
-  return match === null || Number(match[2]) !== pid ? null : match[1];
-}
-async function readWin32ImageName(pid) {
-  return tasklistImageName(await execFileText("tasklist.exe", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"]), pid);
-}
-function createProcessStartIdentityReader(read, ownPid) {
-  let ownIdentity;
-  return (pid) => {
-    if (pid !== ownPid)
-      return read(pid);
-    ownIdentity ??= read(pid).then((identity) => {
-      if (identity === null)
-        ownIdentity = undefined;
-      return identity;
-    }, (error) => {
-      ownIdentity = undefined;
-      throw error;
-    });
-    return ownIdentity;
-  };
-}
-var getProcessStartIdentity = createProcessStartIdentityReader(readProcessStartIdentity, process.pid);
-async function readProcessStartIdentity(pid) {
-  if (process.platform === "linux")
-    return await readLinuxStartIdentity(pid);
-  if (process.platform === "darwin" || process.platform === "freebsd") {
-    if (getPidLiveness(pid) === "dead")
-      return null;
-    const startSeconds = await readDarwinProcessStartSeconds(pid);
-    if (startSeconds !== null)
-      return `proc-start-epoch:${startSeconds}`;
-    return await readPsLstartIdentity(pid);
-  }
-  if (process.platform === "win32")
-    return await readWin32StartIdentity(pid);
-  return null;
-}
-async function readPsLstartIdentity(pid, exec = execFileText) {
-  const env = { ...process.env, TZ: "UTC", LC_ALL: "C", LANG: "C" };
-  const value = await exec("/bin/ps", ["-o", "lstart=", "-p", String(pid)], env);
-  return value === null ? null : `ps-lstart-utc:${value.replace(/\s+/g, " ")}`;
-}
-async function getProcessCommandName(pid) {
-  let argv0;
-  if (process.platform === "linux") {
-    try {
-      argv0 = (await readFile34(`/proc/${pid}/cmdline`, "utf8")).split("\x00", 1)[0];
-    } catch {
-      return null;
-    }
-  } else if (process.platform === "darwin" || process.platform === "freebsd") {
-    argv0 = (await execFileText("/bin/ps", ["-o", "args=", "-p", String(pid)]))?.split(/\s+/, 1)[0];
-  } else if (process.platform === "win32") {
-    return readWin32ImageName(pid);
-  }
-  const name = argv0?.slice(argv0.lastIndexOf("/") + 1);
-  return name === undefined || name === "" ? null : name;
-}
-function identityScheme(identity) {
-  const separator = identity.indexOf(":");
-  return separator <= 0 ? null : identity.slice(0, separator);
-}
-var LSTART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-var LSTART_C_RENDERING = /^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$/;
-function lstartWallClockMs(rendering) {
-  const match = LSTART_C_RENDERING.exec(rendering);
-  if (match === null)
-    return null;
-  const [, month, day, hours, minutes, seconds, year] = match;
-  const monthIndex = LSTART_MONTHS.indexOf(month ?? "");
-  if (monthIndex < 0)
-    return null;
-  return Date.UTC(Number(year), monthIndex, Number(day), Number(hours), Number(minutes), Number(seconds));
-}
-var MAX_POSIX_ZONE_OFFSET_MS = (25 * 3600 - 1) * 1000;
-function legacyPsLstartConflict(recorded, actual) {
-  const recordedWall = lstartWallClockMs(recorded.slice("ps-lstart:".length));
-  const actualUtc = lstartWallClockMs(actual.slice("ps-lstart-utc:".length));
-  if (recordedWall === null || actualUtc === null)
-    return false;
-  return Math.abs(recordedWall - actualUtc) > MAX_POSIX_ZONE_OFFSET_MS;
-}
-function startIdentitiesConflict(recorded, actual) {
-  const recordedScheme = identityScheme(recorded);
-  const actualScheme = identityScheme(actual);
-  if (recordedScheme === "ps-lstart" && actualScheme === "ps-lstart-utc")
-    return legacyPsLstartConflict(recorded, actual);
-  if (recordedScheme === null || recordedScheme !== actualScheme)
-    return false;
-  return recorded !== actual;
-}
-function getPidLiveness(pid) {
-  try {
-    process.kill(pid, 0);
-    return "alive";
-  } catch (error) {
-    const code = errorCode(error);
-    if (code === "ESRCH")
-      return "dead";
-    if (code === "EPERM")
-      return "alive";
-    return "unknown";
-  }
-}
-
-// packages/team-core/src/team-state-store/lock-worker-lifetime.ts
-init_zod();
-import { randomUUID as randomUUID5 } from "node:crypto";
-import { BroadcastChannel, parentPort, threadId } from "node:worker_threads";
-var Registration = object({
-  kind: literal("omo-team-lock-register-v1"),
-  incarnation: string2(),
-  challenge: string2()
-});
-var Message = discriminatedUnion("kind", [
-  object({ kind: literal("query"), id: string2(), incarnation: string2(), record: string2() }),
-  object({ kind: literal("answer"), id: string2(), released: boolean2() }),
-  object({ kind: literal("hello"), threadId: number2() }),
-  object({ kind: literal("register"), threadId: number2(), challenge: string2() })
-]);
-function createState() {
-  const channel = new BroadcastChannel(`omo-team-lock-lifetime-v1-${process.pid}`);
-  channel.unref();
-  const state = {
-    incarnation: randomUUID5(),
-    records: new Map,
-    exited: new Set,
-    observed: new WeakSet,
-    observing: new Map,
-    pending: new Map,
-    channel,
-    installed: false,
-    registered: parentPort === null,
-    registration: undefined,
-    onRegistered: undefined
-  };
-  channel.onmessage = (event) => {
-    const parsed = Message.safeParse(event.data);
-    if (!parsed.success)
-      return;
-    const message = parsed.data;
-    switch (message.kind) {
-      case "hello": {
-        const observed = state.observing.get(message.threadId);
-        if (observed !== undefined) {
-          channel.postMessage({ kind: "register", threadId: message.threadId, challenge: observed.challenge });
-        }
-        return;
-      }
-      case "register":
-        if (message.threadId === threadId) {
-          parentPort?.postMessage({
-            kind: "omo-team-lock-register-v1",
-            incarnation: state.incarnation,
-            challenge: message.challenge
-          });
-          state.registered = true;
-          state.onRegistered?.();
-        }
-        return;
-      case "answer":
-        state.pending.get(message.id)?.(message.released);
-        return;
-      case "query": {
-        const status = message.incarnation === state.incarnation ? state.records.get(message.record) : undefined;
-        if (status !== undefined || state.exited.has(message.incarnation)) {
-          channel.postMessage({
-            kind: "answer",
-            id: message.id,
-            released: status === "released" || state.exited.has(message.incarnation)
-          });
-        }
-        return;
-      }
-      default: {
-        const unexpected = message;
-        throw new Error(`Unexpected lock lifetime message: ${unexpected}`);
-      }
-    }
-  };
-  return state;
-}
-var state2 = globalThis.__omoTeamLockLifetimeV1 ??= createState();
-var lockOwnerInstanceId = state2.incarnation;
-function attachWorker(worker) {
-  if (state2.observed.has(worker))
-    return;
-  state2.observed.add(worker);
-  const id = worker.threadId;
-  const challenge = randomUUID5();
-  state2.observing.set(id, { worker, challenge });
-  const incarnations = new Set;
-  let exited = false;
-  worker.on("message", (message) => {
-    const parsed = Registration.safeParse(message);
-    if (!parsed.success || parsed.data.challenge !== challenge)
-      return;
-    incarnations.add(parsed.data.incarnation);
-    if (exited)
-      state2.exited.add(parsed.data.incarnation);
-  });
-  worker.once("exit", () => {
-    exited = true;
-    if (state2.observing.get(id)?.worker === worker)
-      state2.observing.delete(id);
-    for (const incarnation of incarnations)
-      state2.exited.add(incarnation);
-  });
-}
-function installLockWorkerObserver() {
-  if (state2.installed)
-    return;
-  state2.installed = true;
-  process.on("worker", attachWorker);
-  state2.channel.postMessage({ kind: "hello", threadId });
-}
-installLockWorkerObserver();
-async function registerLockWorker() {
-  if (state2.registered)
-    return;
-  state2.registration ??= new Promise((resolve) => {
-    const finish = () => {
-      clearTimeout(timer);
-      state2.onRegistered = undefined;
-      resolve();
-    };
-    const timer = setTimeout(finish, 250);
-    state2.onRegistered = finish;
-    state2.channel.postMessage({ kind: "hello", threadId });
-  });
-  await state2.registration;
-}
-function markLockRecordHeld(record) {
-  state2.records.set(record, "held");
-}
-function markLockRecordReleased(record) {
-  if (state2.records.has(record))
-    state2.records.set(record, "released");
-}
-function forgetLockRecord(record) {
-  state2.records.delete(record);
-}
-async function isWorkerLockReleased(incarnation, record) {
-  if (state2.exited.has(incarnation))
-    return true;
-  if (incarnation === state2.incarnation)
-    return state2.records.get(record) === "released";
-  const id = randomUUID5();
-  return await new Promise((resolve) => {
-    const finish = (released) => {
-      clearTimeout(timer);
-      state2.pending.delete(id);
-      resolve(released);
-    };
-    const timer = setTimeout(() => finish(false), 250);
-    state2.pending.set(id, finish);
-    state2.channel.postMessage({ kind: "query", id, incarnation, record });
-  });
-}
-
-// packages/team-core/src/team-state-store/lock-record.ts
-async function buildLockRecord(ownerTag) {
-  await registerLockWorker();
-  const processStart = await lockProcessStartLine(process.pid);
-  return `${ownerTag} ${randomUUID6()}
-${process.pid}
-${Date.now()}
-${lockOwnerInstanceId}
-${processStart}
-`;
-}
-async function lockProcessStartLine(pid) {
-  return await getProcessStartIdentity(pid) ?? "unavailable";
-}
-function errorCode2(error) {
-  if (!(error instanceof Error) || !("code" in error))
-    return null;
-  return typeof error.code === "string" ? error.code : null;
-}
-function isPathAbsenceError(error) {
-  const code = errorCode2(error);
-  return code === "ENOENT" || code === "ENOTDIR";
-}
-function parseLockOwner(content) {
-  const lines = content.split(/\r?\n/).filter((line) => line.length > 0);
-  if (lines.length !== 3 && lines.length !== 4 && lines.length !== 5)
-    return null;
-  const ownerPid = Number.parseInt(lines[1] ?? "", 10);
-  const acquiredAtEpochMs = Number.parseInt(lines[2] ?? "", 10);
-  if (!Number.isInteger(ownerPid) || ownerPid <= 0)
-    return null;
-  if (!Number.isInteger(acquiredAtEpochMs) || acquiredAtEpochMs <= 0)
-    return null;
-  return {
-    ownerPid,
-    acquiredAtEpochMs,
-    instanceId: lines[3] ?? null,
-    processStart: lines[4] ?? null
-  };
-}
-function parseLockHolder(content) {
-  const owner = parseLockOwner(content);
-  return owner === null ? null : { ownerPid: owner.ownerPid, acquiredAtEpochMs: owner.acquiredAtEpochMs };
-}
-async function readLockRecord(lockPath) {
-  try {
-    const content = await readFile35(lockPath, "utf8");
-    const { mtimeMs } = await stat12(lockPath);
-    return { content, modifiedAtEpochMs: mtimeMs };
-  } catch (error) {
-    if (!(error instanceof Error))
-      throw error;
-    return null;
-  }
-}
-async function isLockRecordStale(record, staleAfterMs) {
-  const owner = parseLockOwner(record.content);
-  if (owner === null)
-    return Date.now() - record.modifiedAtEpochMs > staleAfterMs;
-  const liveness = getPidLiveness(owner.ownerPid);
-  if (liveness === "dead") {
-    return owner.instanceId !== null || Date.now() - owner.acquiredAtEpochMs > staleAfterMs;
-  }
-  if (liveness === "unknown")
-    return false;
-  if (owner.processStart !== null) {
-    const actual = await getProcessStartIdentity(owner.ownerPid);
-    if (actual !== null && startIdentitiesConflict(owner.processStart, actual))
-      return true;
-  }
-  if (owner.instanceId !== null && owner.ownerPid === process.pid) {
-    return await isWorkerLockReleased(owner.instanceId, record.content);
-  }
-  return false;
-}
-
-// packages/team-core/src/team-state-store/lock-publish.ts
-async function pathMayExist(path, deps = {}) {
-  const accessPath = deps.access ?? access5;
-  try {
-    await accessPath(path);
-    return true;
-  } catch (error) {
-    if (!(error instanceof Error))
-      throw error;
-    return !isPathAbsenceError(error);
-  }
-}
-async function assertRetryableLockOpenError(lockPath, error, deps) {
-  const code = errorCode2(error);
-  if (code === "EEXIST")
-    return;
-  if (code === "EPERM") {
-    if (await pathMayExist(lockPath, deps))
-      return;
-    if ((deps?.platform ?? process.platform) === "win32" && await pathMayExist(dirname44(lockPath), deps))
-      return;
-  }
-  throw error;
-}
-async function publishLockRecord(lockPath, record) {
-  markLockRecordHeld(record);
-  let fileHandle;
-  try {
-    fileHandle = await open4(lockPath, "wx");
-  } catch (error) {
-    forgetLockRecord(record);
-    await assertRetryableLockOpenError(lockPath, error);
-    return false;
-  }
-  try {
-    await fileHandle.writeFile(record);
-  } catch (error) {
-    markLockRecordReleased(record);
-    await fileHandle.close();
-    await unlink4(lockPath).catch(() => {
-      return;
-    });
-    throw error;
-  }
-  await fileHandle.close();
-  return true;
-}
-
-// packages/team-core/src/team-state-store/lock-lease.ts
-import { randomUUID as randomUUID7 } from "node:crypto";
-import { open as open5, readdir as readdir18, readFile as readFile36, rename as rename10, rm as rm18 } from "node:fs/promises";
-import { basename as basename17, dirname as dirname45, join as join114 } from "node:path";
-
-// packages/team-core/src/team-state-store/lock-reclaim.ts
-import { createHash as createHash11 } from "node:crypto";
-import { unlink as unlink5 } from "node:fs/promises";
-var RECLAIM_UNLINK_ATTEMPTS = 3;
-var RECLAIM_UNLINK_RETRY_MS = 25;
-function delay3(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-function reclaimGuardPath(lockPath, record) {
-  return `${lockPath}.reclaim-${createHash11("sha256").update(record).digest("hex").slice(0, 16)}`;
-}
-async function unlinkWithRetry(path, deps) {
-  const wait = deps.delay ?? delay3;
-  const unlinkFile = deps.unlink ?? unlink5;
-  for (let attempt = 1;; attempt += 1) {
-    try {
-      await unlinkFile(path);
-      return "removed";
-    } catch (error) {
-      if (!(error instanceof Error))
-        throw error;
-      if (isPathAbsenceError(error))
-        return "absent";
-      const code = errorCode2(error);
-      if (code !== "EPERM" && code !== "EBUSY" || attempt === RECLAIM_UNLINK_ATTEMPTS)
-        return "stuck";
-      await wait(RECLAIM_UNLINK_RETRY_MS);
-    }
-  }
-}
-async function removeLockRecordIfUnchanged(lockPath, expectedRecord, staleAfterMs, deps = {}) {
-  return withRecordGuard(lockPath, expectedRecord, staleAfterMs, deps, async () => {
-    const current = await readLockRecord(lockPath);
-    if (current === null)
-      return "absent";
-    if (current.content !== expectedRecord || !await isLockRecordStale(current, staleAfterMs))
-      return "changed";
-    const unlinked = await unlinkWithRetry(lockPath, deps);
-    if (unlinked !== "stuck")
-      forgetLockRecord(expectedRecord);
-    return unlinked === "absent" ? "absent" : unlinked;
-  });
-}
-async function withRecordGuard(lockPath, expectedRecord, staleAfterMs, deps, act) {
-  const guardPath = reclaimGuardPath(lockPath, expectedRecord);
-  const guardRecord = await buildLockRecord("lock-reclaim");
-  if (!await publishLockRecord(guardPath, guardRecord)) {
-    const guard = await readLockRecord(guardPath);
-    if (guard !== null && await isLockRecordStale(guard, staleAfterMs)) {
-      await removeLockRecordIfUnchanged(guardPath, guard.content, staleAfterMs, deps);
-    }
-    return "busy";
-  }
-  try {
-    return await act();
-  } finally {
-    markLockRecordReleased(guardRecord);
-    if (await unlinkWithRetry(guardPath, deps) !== "stuck")
-      forgetLockRecord(guardRecord);
-  }
-}
-
-// packages/team-core/src/team-state-store/lock-lease.ts
-class LockLeaseLostError extends Error {
-  constructor(lockPath) {
-    super(`The lock at ${lockPath} changed while it was handed over; the critical section was aborted.`);
-    this.name = "LockLeaseLostError";
-  }
-}
-var leaseTempPrefix = (lockPath) => `.${basename17(lockPath)}.`;
-var LEASE_TEMP_SUFFIX = ".lease";
-var UUID2 = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
-var escapeRegExp2 = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-var leaseTempPattern = (lockPath) => new RegExp(`^\\.${escapeRegExp2(basename17(lockPath))}\\.${UUID2}\\.lease$`);
-async function replaceRecord(lockPath, content) {
-  const temporary = join114(dirname45(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID7()}${LEASE_TEMP_SUFFIX}`);
-  try {
-    const handle = await open5(temporary, "wx", 384);
-    try {
-      await handle.writeFile(content);
-    } finally {
-      await handle.close();
-    }
-    await rename10(temporary, lockPath);
-  } catch (error) {
-    await rm18(temporary, { force: true });
-    throw error;
-  }
-}
-async function removeLeftoverTemps(lockPath) {
-  const pattern = leaseTempPattern(lockPath);
-  let entries;
-  try {
-    entries = await readdir18(dirname45(lockPath));
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT")
-      return;
-    throw error;
-  }
-  for (const entry of entries) {
-    if (pattern.test(entry))
-      await rm18(join114(dirname45(lockPath), entry), { force: true });
-  }
-}
-async function currentRecord(lockPath) {
-  try {
-    return await readFile36(lockPath, "utf8");
-  } catch (error) {
-    if (error instanceof Error && "code" in error && (error.code === "ENOENT" || error.code === "ENOTDIR"))
-      return null;
-    throw error;
-  }
-}
-function createLockLease(lockPath, ownerRecord, ownerTag, options = {}) {
-  const staleAfterMs = options.staleAfterMs ?? Number.POSITIVE_INFINITY;
-  let handedTo = null;
-  return {
-    async handOver(pid) {
-      if (handedTo !== null)
-        throw new Error("The lock is already handed over; restore it first.");
-      if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid)
-        throw new Error(`Cannot hand the lock to pid ${pid}.`);
-      if (await currentRecord(lockPath) !== ownerRecord)
-        throw new LockLeaseLostError(lockPath);
-      await removeLeftoverTemps(lockPath);
-      const processStart = await lockProcessStartLine(pid);
-      const record = `${ownerTag} ${randomUUID7()}
-${pid}
-${Date.now()}
-${randomUUID7()}
-${processStart}
-`;
-      await replaceRecord(lockPath, record);
-      handedTo = record;
-    },
-    async restore() {
-      if (handedTo === null)
-        throw new Error("The lock is not handed over.");
-      const expected = handedTo;
-      handedTo = null;
-      const outcome = await withRecordGuard(lockPath, expected, staleAfterMs, {}, async () => {
-        if (await currentRecord(lockPath) !== expected)
-          return "lost";
-        await options.beforeRestoreRename?.();
-        await replaceRecord(lockPath, ownerRecord);
-        return "restored";
-      });
-      if (outcome !== "restored")
-        throw new LockLeaseLostError(lockPath);
-    }
-  };
-}
-
-// packages/team-core/src/team-state-store/locks.ts
-class LockWaitTimeoutError extends Error {
-  lockPath;
-  holder;
-  constructor(lockPath, holder) {
-    super(`Timed out acquiring lock: ${lockPath}`);
-    this.lockPath = lockPath;
-    this.holder = holder;
-    this.name = "LockWaitTimeoutError";
-  }
-}
-var LOCK_RETRY_MS = 50;
-var LOCK_WAIT_TIMEOUT_MS = 15000;
-var DEFAULT_STALE_AFTER_MS = 300000;
-function delay4(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-async function acquireLock(lockPath, ownerTag, staleAfterMs) {
-  const startedAt = Date.now();
-  for (;; ) {
-    if (Date.now() - startedAt > LOCK_WAIT_TIMEOUT_MS) {
-      const observed = await readLockRecord(lockPath);
-      throw new LockWaitTimeoutError(lockPath, observed === null ? null : parseLockHolder(observed.content));
-    }
-    const record = await buildLockRecord(ownerTag);
-    if (await publishLockRecord(lockPath, record))
-      return record;
-    const outcome = await reapStaleLock(lockPath, staleAfterMs);
-    if (outcome === "removed" || outcome === "absent")
-      continue;
-    await delay4(LOCK_RETRY_MS);
-  }
-}
-async function withLock(lockPath, fn, opts) {
-  const staleAfterMs = opts?.staleAfterMs ?? DEFAULT_STALE_AFTER_MS;
-  const ownerTag = opts?.ownerTag ?? "owner";
-  const record = await acquireLock(lockPath, ownerTag, staleAfterMs);
-  try {
-    return await fn(createLockLease(lockPath, record, ownerTag, { staleAfterMs }));
-  } finally {
-    markLockRecordReleased(record);
-    const outcome = await removeLockRecordIfUnchanged(lockPath, record, staleAfterMs);
-    if (outcome === "removed" || outcome === "absent" || outcome === "changed")
-      forgetLockRecord(record);
-  }
-}
-async function reapStaleLock(lockPath, staleAfterMs = DEFAULT_STALE_AFTER_MS, deps = {}) {
-  const observed = await readLockRecord(lockPath);
-  if (observed === null)
-    return "absent";
-  if (!await isLockRecordStale(observed, staleAfterMs))
-    return "changed";
-  return await removeLockRecordIfUnchanged(lockPath, observed.content, staleAfterMs, deps);
-}
-
-// packages/account-core/src/keychain-helper/prompt-lock.ts
-function promptLockAt(path, hooks = {}) {
-  return async () => {
-    const held = keychainProcessState().heldPromptLocks;
-    if (held.has(path))
-      return null;
-    held.add(path);
-    let granted = false;
-    try {
-      await mkdir11(dirname46(path), { recursive: true, mode: 448 });
-      await hooks.beforePublish?.();
-      for (let attempt = 0;attempt < 2; attempt++) {
-        const record = await buildLockRecord("keychain-prompt");
-        if (await publishLockRecord(path, record)) {
-          granted = true;
-          return async () => {
-            markLockRecordReleased(record);
-            try {
-              await (hooks.removeRecord ?? ((target, owned) => removeLockRecordIfUnchanged(target, owned, Number.POSITIVE_INFINITY)))(path, record);
-            } finally {
-              held.delete(path);
-            }
-          };
-        }
-        if (await reapStaleLock(path, Number.POSITIVE_INFINITY) !== "removed")
-          return null;
-      }
-      return null;
-    } finally {
-      if (!granted)
-        held.delete(path);
-    }
-  };
-}
-
-// packages/account-core/src/keychain-helper/darwin-backend.ts
-var ROW_9B_DEFAULT = "reinstall-notice";
-var helperAccess = (port) => sharedHelperAccess(() => {
-  const { entryCandidates } = keychainProcessState();
-  return resolveHelperAccess([...entryCandidates, ...bundleCandidates(import.meta.url), ...machineCandidates(userHomeDir())], { port });
-});
-function sharedHelperAccess(resolve) {
-  const state = keychainProcessState();
-  if (state.helperAccess !== undefined)
-    return state.helperAccess;
-  const started = resolve();
-  state.helperAccess = started;
-  started.then((access) => {
-    if (access.kind === "unavailable" && state.helperAccess === started)
-      state.helperAccess = undefined;
-  }, () => {
-    if (state.helperAccess === started)
-      state.helperAccess = undefined;
-  });
-  return started;
-}
-
-class HelperMissingForOwnedItem extends Error {
-}
-function asKeystoreError(error, pending) {
-  if (!(error instanceof HelperReadError))
-    return error;
-  if (error.failure === "pending")
-    return pending(error.message);
-  if (error.failure === "locked")
-    return Object.assign(new Error(error.message), { code: "-25308" });
-  if (error.failure === "acl")
-    return new CredentialStoreError(ACL_DENIAL_MESSAGE);
-  if (error.failure === "dedicated")
-    return new DedicatedStoreError(error.message);
-  return error;
-}
-function createDarwinBackend(options) {
-  if (options.dedicated === true)
-    return createDarwinBackend({ ...dedicatedOptions(options), dedicated: false });
-  const silently = options.silently ?? silentSecrets;
-  const key = { service: options.service, name: options.account };
-  const deps = {
-    account: options.account,
-    access: options.access,
-    cache: options.cache ?? processApprovalCache(),
-    background: options.background,
-    takePromptLock: promptLockAt(join115(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
-    ownSilentGet: () => silently(() => options.secrets.get(key)),
-    ownOverwrite: (value) => silently(() => options.secrets.set({ ...key, value })),
-    ownDelete: (name) => name === options.account ? gatedSecrets(() => options.secrets.delete({ ...key, name })) : silently(() => options.secrets.delete({ ...key, name })),
-    notice: options.notice,
-    ...options.row8b === undefined ? {} : { row8b: options.row8b },
-    ...options.handOff === undefined ? {} : { handOff: options.handOff },
-    noDialog: options.noDialog === true
-  };
-  let unowned = false;
-  return {
-    read: async () => {
-      const result = await readThroughHelper(deps, true);
-      unowned = result.kind === "value" && result.source !== "owned";
-      return result.kind === "value" ? result.value : null;
-    },
-    underLock: (lease) => lockedDarwinStore(deps, lease),
-    migrationPending: () => unowned
-  };
-}
-var NO_LOGIN_KEYCHAIN = "OmO's own keychain is active; omo does not touch the login keychain.";
-var dedicatedHelperMissing = () => new DedicatedStoreError("OmO's own keychain is active on this Mac, but OmO's keychain helper is missing or failed its signature check. Reinstall omo, then try again. omo never falls back to the login keychain.");
-function dedicatedOptions(options) {
-  const access = options.access;
-  return {
-    ...options,
-    access: { ...access, call: (call, lease) => access.call({ ...call, store: "omo" }, lease) },
-    secrets: {
-      get: async () => {
-        throw new HelperReadError("dedicated", NO_LOGIN_KEYCHAIN);
-      },
-      set: async () => {
-        throw new HelperReadError("dedicated", NO_LOGIN_KEYCHAIN);
-      },
-      delete: async () => {
-        throw new HelperReadError("dedicated", NO_LOGIN_KEYCHAIN);
-      }
-    },
-    silently: (run) => run(),
-    handOff: async () => false,
-    noDialog: true
-  };
-}
-async function guardHelperlessRead(service, account, choice = ROW_9B_DEFAULT, probe = probeOwnerMarker) {
-  if (choice === "dialog")
-    return;
-  if (await probe(service, account) === "helper-owned")
-    throw new HelperMissingForOwnedItem("OmO's keychain helper is missing or damaged on this Mac. Reinstall omo, then try again.");
-}
-
-// packages/account-core/src/keychain-helper/store-binding.ts
-init_home_directory();
-
-// packages/account-core/src/keychain-helper/creator-handoff.ts
-init_runtime();
-init_runtime();
-import { dirname as dirname48, posix as posix15 } from "node:path";
-
-// packages/account-core/src/keychain-helper/runtime-capabilities.ts
-init_zod();
-import { readFile as readFile37 } from "node:fs/promises";
-import { dirname as dirname47, join as join116 } from "node:path";
-var RUNTIME_CAPABILITIES_FILE = "omo-runtime-capabilities.json";
-var RUNTIME_CAPABILITIES = { keychainHandoff: 1 };
-var capabilitiesSchema = object({ keychainHandoff: number2().int() }).passthrough();
-async function runtimeDeclaresKeychainHandoff(runtime) {
-  const text = await readFile37(join116(dirname47(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
-  if (text === null)
-    return false;
-  try {
-    const parsed = capabilitiesSchema.safeParse(JSON.parse(text));
-    return parsed.success && parsed.data.keychainHandoff >= RUNTIME_CAPABILITIES.keychainHandoff;
-  } catch {
-    return false;
-  }
-}
-
-// packages/account-core/src/keychain-helper/creator-handoff.ts
-var DEVELOPER_ID_TEAM = 'anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = "523JNR86LZ"';
-var DESKTOP_RUNTIME_REQUIREMENT = `identifier "com.mengmota.omo-desktop-runtime" and ${DEVELOPER_ID_TEAM}`;
-var DESKTOP_APP_REQUIREMENT = DEVELOPER_ID_TEAM;
-var HANDOFF_ENV = "OMO_KEYCHAIN_HANDOFF";
-var HANDOFF_DEADLINE_MS = 45000;
-function desktopRuntimeCandidates(home, arch = process.arch) {
-  const runtimeArch = arch === "arm64" ? "arm64" : "x64";
-  return ["/Applications/OmO.app", posix15.join(home, "Applications", "OmO.app")].map((app) => ({
-    app,
-    runtime: posix15.join(app, "Contents", "Resources", "omo-runtime", `darwin-${runtimeArch}`, "omo")
-  }));
-}
-var verifyBundle = async (app, requirement) => {
-  const child = spawn(["/usr/bin/codesign", "--verify", "--deep", "--strict", `-R=${requirement}`, app], {
-    stdin: "ignore",
-    stdout: "ignore",
-    stderr: "ignore"
-  });
-  return await child.exited === 0;
-};
-var runBounded = async (path, args, env, deadlineMs) => {
-  const child = spawn([path, ...args], { cwd: dirname48(path), stdin: "ignore", stdout: "ignore", stderr: "ignore", env });
-  let killed = false;
-  const timer = setTimeout(() => {
-    killed = true;
-    child.kill("SIGKILL");
-  }, deadlineMs);
-  try {
-    const code = await child.exited;
-    return killed ? null : code;
-  } finally {
-    clearTimeout(timer);
-  }
-};
-function createCreatorHandOff(options) {
-  return async () => {
-    const env = options.env ?? process.env;
-    if (env[HANDOFF_ENV] === "1")
-      return false;
-    const checkRuntime = options.checkRuntime ?? verifyWithSecurityFramework;
-    const checkBundle = options.checkBundle ?? verifyBundle;
-    const declaresHandOff = options.declaresHandOff ?? runtimeDeclaresKeychainHandoff;
-    const self = options.selfPath ?? process.execPath;
-    for (const { app, runtime } of options.candidates) {
-      if (runtime === self || !await bunFile(runtime).exists())
-        continue;
-      const verified = await Promise.resolve().then(async () => await checkBundle(app, DESKTOP_APP_REQUIREMENT) && await checkRuntime(runtime, DESKTOP_RUNTIME_REQUIREMENT) && await declaresHandOff(runtime)).catch(() => false);
-      if (!verified)
-        continue;
-      const childEnv = { [HANDOFF_ENV]: "1" };
-      if (env.HOME !== undefined)
-        childEnv.HOME = env.HOME;
-      const origin = options.origin ?? env.OMO_SERVICE_API_URL;
-      if (origin !== undefined)
-        childEnv.OMO_SERVICE_API_URL = origin;
-      try {
-        return await (options.run ?? runBounded)(runtime, ["account", "token"], childEnv, HANDOFF_DEADLINE_MS) === 0;
-      } catch {
-        return false;
-      }
-    }
-    return false;
-  };
-}
-
-// packages/account-core/src/keychain-helper/store-binding.ts
-var readers = new Map;
-var backends = new Map;
-function processHandOff(origin) {
-  return () => {
-    const state = keychainProcessState();
-    state.handOff ??= createCreatorHandOff({ candidates: desktopRuntimeCandidates(userHomeDir()), origin })();
-    return state.handOff;
-  };
-}
-function bindKeychainHelper(input) {
-  const { secrets: real, key, options } = input;
-  const eligible = input.platform === "darwin" && input.namespace === "omo-cli" && (options !== undefined || typeof Bun !== "undefined" && real === Bun.secrets && !isInjectedSecrets(real));
-  const secrets = !eligible ? real : {
-    get: (entry) => gatedSecrets(() => real.get(entry)),
-    set: (entry) => gatedSecrets(() => real.set(entry)),
-    delete: (entry) => gatedSecrets(() => real.delete(entry))
-  };
-  const dedicatedActive = options?.dedicatedStore ?? (options === undefined ? () => dedicatedStoreState() === "active" : () => false);
-  const owned = new Map;
-  const backend = () => {
-    if (!eligible)
-      return Promise.resolve(null);
-    const dedicated = dedicatedActive();
-    const cacheKey = `${key.service}
-${key.name}
-${input.background ? "bounded" : "interactive"}
-${dedicated ? "omo" : "login"}`;
-    const known = options === undefined ? backends.get(cacheKey) : owned.get(dedicated);
-    if (known !== undefined)
-      return known;
-    const created = (options?.access ?? (() => helperAccess("the credential store")))().then((access) => {
-      if (access.kind !== "ready") {
-        if (dedicated)
-          throw dedicatedHelperMissing();
-        return null;
-      }
-      return createDarwinBackend({
-        dedicated,
-        access,
-        secrets: real,
-        service: key.service,
-        account: key.name,
-        background: input.background,
-        noDialog: options?.noDialog ?? process.env[HANDOFF_ENV] === "1",
-        notice: input.notice,
-        ...options?.home === undefined ? {} : { home: options.home },
-        ...options?.row8b === undefined ? {} : { row8b: options.row8b },
-        ...options?.silently === undefined ? {} : { silently: options.silently },
-        ...options?.cache === undefined ? {} : { cache: options.cache },
-        handOff: options === undefined ? processHandOff(input.origin) : options.handOff ?? (async () => false)
-      });
-    });
-    if (options === undefined) {
-      backends.set(cacheKey, created);
-      const drop = () => {
-        if (backends.get(cacheKey) === created)
-          backends.delete(cacheKey);
-      };
-      created.then((found) => {
-        if (found === null)
-          drop();
-      }, drop);
-    } else
-      owned.set(dedicated, created);
-    return created;
-  };
-  const reader = (helper) => {
-    const known = readers.get(helper);
-    if (known !== undefined)
-      return known;
-    const refuse = async () => {
-      throw new Error("OmO's keychain helper changes the sign-in only under the session lock.");
-    };
-    const created = {
-      get: async () => {
-        try {
-          return await helper.read();
-        } catch (error) {
-          throw asKeystoreError(error, (message) => input.pending(`${message} Credentials are never saved to a file.`));
-        }
-      },
-      set: refuse,
-      delete: refuse
-    };
-    readers.set(helper, created);
-    return created;
-  };
-  return {
-    secrets,
-    eligible,
-    backend,
-    reader,
-    isHelperReader: (api) => [...readers.values()].includes(api),
-    guardHelperless: async () => {
-      if (!eligible)
-        return;
-      if ((options?.noDialog ?? process.env[HANDOFF_ENV] === "1") === true)
-        throw input.pending("The keychain hand-off cannot show a dialog.");
-      await guardHelperlessRead(key.service, key.name, options?.row9b, options?.ownerMarker);
-    }
-  };
-}
-function lockedStoreView(helper, lease, codec, mapError, done) {
-  const locked = helper.underLock(lease);
-  const run = async (step) => {
-    try {
-      return await step();
-    } catch (error) {
-      throw mapError(error);
-    } finally {
-      done();
-    }
-  };
-  return {
-    read: () => run(async () => {
-      const text = await locked.read();
-      return text === null ? null : codec.parse(text);
-    }),
-    write: (value, intent = "update", beforeRetire) => run(async () => {
-      const next = codec.amend === undefined ? value : codec.amend(await locked.read(), value);
-      await locked.write(codec.serialize(next), intent, beforeRetire);
-    }),
-    clear: () => run(() => locked.clear()),
-    recover: () => run(() => locked.recover()),
-    settle: () => run(() => locked.settle())
-  };
-}
-
-// packages/account-core/src/secret-service-lock.ts
-import { spawn as spawn5 } from "node:child_process";
-var DEFAULT_COLLECTION = "/org/freedesktop/secrets/aliases/default";
-var PROBE_TIMEOUT_MS2 = 1e4;
-var UNLOCK_TIMEOUT_MS = 5000;
-var parseLockedReply = (stdout) => {
-  const match = /<\s*(true|false)\s*>/.exec(stdout);
-  if (match === null)
-    return null;
-  return match[1] === "true" ? "locked" : "unlocked";
-};
-var NO_SECRET_SERVICE = /^Error connecting: (?:Could not connect: No such file or directory|Cannot autolaunch D-Bus without X11 \$DISPLAY|Failed to execute child process .dbus-launch. \(No such file or directory\))|org\.freedesktop\.DBus\.Error\.(?:ServiceUnknown|NameHasNoOwner)\b/m;
-var classifyProbeFailure = (stderr) => NO_SECRET_SERVICE.test(stderr) ? "absent" : "unknown";
-var finishedWithoutPrompt = (stdout) => /objectpath\s+'\/'\s*\)\s*$/.test(stdout);
-var gdbus = (args, timeoutMs) => new Promise((resolve) => {
-  const child = spawn5("gdbus", ["call", "--session", "--dest", "org.freedesktop.secrets", ...args], {
-    stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, LC_ALL: "C" }
-  });
-  let stdout = "";
-  let stderr = "";
-  const timer = setTimeout(() => {
-    child.kill();
-    resolve({ kind: "unknown" });
-  }, timeoutMs);
-  child.stdout.on("data", (chunk) => {
-    stdout += chunk.toString();
-  });
-  child.stderr.on("data", (chunk) => {
-    stderr += chunk.toString();
-  });
-  child.on("error", () => {
-    clearTimeout(timer);
-    resolve({ kind: "unknown" });
-  });
-  child.on("close", (code) => {
-    clearTimeout(timer);
-    resolve(code === 0 ? { kind: "reply", stdout } : { kind: "failed", stderr });
-  });
-});
-var readLocked = async (timeoutMs) => {
-  const answer = await gdbus([
-    "--object-path",
-    DEFAULT_COLLECTION,
-    "--method",
-    "org.freedesktop.DBus.Properties.Get",
-    "org.freedesktop.Secret.Collection",
-    "Locked"
-  ], timeoutMs);
-  if (answer.kind === "unknown")
-    return "unknown";
-  return answer.kind === "reply" ? parseLockedReply(answer.stdout) ?? "unknown" : classifyProbeFailure(answer.stderr);
-};
-var probeSecretServiceLock = async () => {
-  const state = await readLocked(PROBE_TIMEOUT_MS2);
-  if (state !== "locked")
-    return state;
-  const unlock = await gdbus([
-    "--object-path",
-    "/org/freedesktop/secrets",
-    "--method",
-    "org.freedesktop.Secret.Service.Unlock",
-    `['${DEFAULT_COLLECTION}']`
-  ], UNLOCK_TIMEOUT_MS);
-  if (unlock.kind !== "reply" || !finishedWithoutPrompt(unlock.stdout))
-    return "locked";
-  return await readLocked(UNLOCK_TIMEOUT_MS) === "unlocked" ? "unlocked" : "locked";
-};
-
-// packages/account-core/src/credential-lock.ts
-import { AsyncLocalStorage as AsyncLocalStorage3 } from "node:async_hooks";
-import { createHash as createHash12 } from "node:crypto";
-import { mkdir as mkdir12 } from "node:fs/promises";
-import { join as join118 } from "node:path";
-var REGISTRY_KEY = Symbol.for("omo.service-auth.credential-lock");
-var registry2 = globalThis[REGISTRY_KEY] ??= { held: new AsyncLocalStorage3, queues: new Map };
-var held = registry2.held;
-var IN_PROCESS_WAIT_MS = 15000;
-var IN_PROCESS_POLL_MS = 50;
-async function takeTurn(lock) {
-  const queue = registry2.queues.get(lock) ?? { tail: Promise.resolve(), heldSince: null };
-  registry2.queues.set(lock, queue);
-  const previous = queue.tail;
-  const mine = Promise.withResolvers();
-  const tail = previous.then(() => mine.promise);
-  queue.tail = tail;
-  const release = () => {
-    mine.resolve();
-    if (queue.tail === tail)
-      registry2.queues.delete(lock);
-  };
-  let done = false;
-  previous.then(() => {
-    done = true;
-  });
-  while (!done) {
-    const heldFor = queue.heldSince === null ? 0 : Date.now() - queue.heldSince;
-    if (heldFor >= IN_PROCESS_WAIT_MS) {
-      previous.then(release);
-      throw sameProcessHolder(lock, heldFor);
-    }
-    await Promise.race([previous, new Promise((resolve) => setTimeout(resolve, IN_PROCESS_POLL_MS))]);
-  }
-  return { release, queue };
-}
-var CREDENTIAL_LOCK_STALE_AFTER_MS = 60000;
-function credentialLockPaths(api, home = accountHome()) {
-  const id = createHash12("sha256").update(serviceOrigin(api)).digest("hex");
-  const directory = lockDirectoryIn(home);
-  return {
-    directory,
-    lock: join118(directory, `${id}.lock`),
-    desktopRecord: join118(directory, `${id}.desktop-generation.json`)
-  };
-}
-function heldCredentialLease(api, home = accountHome()) {
-  return held.getStore()?.get(credentialLockPaths(api, home).lock);
-}
-async function withCredentialLock(api, action, home = accountHome(), ownerTag = "cli-session") {
-  const { directory, lock } = credentialLockPaths(api, home);
-  const owned = held.getStore();
-  const outer = owned?.get(lock);
-  if (outer !== undefined)
-    return action(outer);
-  const { release, queue } = await takeTurn(lock);
-  try {
-    await mkdir12(directory, { recursive: true, mode: 448 });
-    return await withLock(lock, async (lease) => {
-      queue.heldSince = Date.now();
-      try {
-        return await held.run(new Map([...owned ?? [], [lock, lease]]), () => action(lease));
-      } finally {
-        queue.heldSince = null;
-      }
-    }, { ownerTag, staleAfterMs: CREDENTIAL_LOCK_STALE_AFTER_MS });
-  } catch (error) {
-    if (error instanceof LockWaitTimeoutError && error.lockPath === lock)
-      throw await credentialLockBusy(error);
-    throw error;
-  } finally {
-    release();
-  }
-}
-var HELPER_FINISHING_MS = 60000;
-var helperArgv0 = /(^|-)omo-keychain(-test)?$/;
-var endCommand = (pid, force) => process.platform === "win32" ? `taskkill /PID ${pid} /F` : force ? `kill -9 ${pid}` : `kill ${pid}`;
-function duration2(ms) {
-  const units = [
-    [86400000, "day"],
-    [3600000, "hour"],
-    [60000, "minute"],
-    [1000, "second"]
-  ];
-  for (const [size, unit] of units) {
-    const count = Math.floor(ms / size);
-    if (count >= 1)
-      return `${count} ${unit}${count === 1 ? "" : "s"}`;
-  }
-  return "under a second";
-}
-function sameProcessHolder(lock, heldForMs) {
-  return new SignInError(`This omo process (pid ${process.pid}) has held OmO's sign-in lock (${lock}) for ${duration2(heldForMs)} in another part of the same command and did not release it. Run the command again, and report it with /bug if it keeps failing.`);
-}
-async function credentialLockBusy(error) {
-  const holder = error.holder;
-  const name = holder === null ? null : await getProcessCommandName(holder.ownerPid);
-  if (holder === null || name === null)
-    return new SignInError(`OmO's sign-in lock stayed busy and its holder has exited or could not be read. Run the command again. If it keeps failing while no omo command is running, delete ${error.lockPath} and try again.`);
-  const pid = holder.ownerPid;
-  const age = Math.max(0, Date.now() - holder.acquiredAtEpochMs);
-  const held = `has held OmO's sign-in lock (${error.lockPath}) for ${duration2(age)}`;
-  if (pid === process.pid)
-    return sameProcessHolder(error.lockPath, age);
-  if (helperArgv0.test(name))
-    return new SignInError(age < HELPER_FINISHING_MS ? `An OmO keychain helper (pid ${pid}) ${held} and is finishing a keychain change. Try again in a minute.` : `An OmO keychain helper (pid ${pid}) left behind by an earlier omo command ${held}. End it with \`${endCommand(pid, true)}\`, then run the command again.`);
-  return new SignInError(`Another process (pid ${pid}, ${name}) ${held}. Wait for it to finish, or end it with \`${endCommand(pid, false)}\`, then run the command again.`);
-}
-
-// packages/account-core/src/linux-store-route.ts
-var LIBSECRET_NOTICE = "omo: could not check whether the keyring is locked (gdbus or the Secret Service did not answer); using libsecret directly.";
-function routeLinuxStore(input) {
-  const { keyring, file, notice } = input;
-  let storage = "keyring";
-  let libsecretNoticed = false;
-  let keptNoticed = false;
-  const underLock = (action) => withCredentialLock(input.api, action, input.home ?? accountHome());
-  const migrate = () => underLock(async () => {
-    const text = await file.text();
-    if (text === null)
-      return;
-    const relation = await input.relation(text);
-    if (relation === "empty" || relation === "older") {
-      await input.moveToKeyring(text);
-      await file.clear();
-      return;
-    }
-    if (keptNoticed)
-      return;
-    keptNoticed = true;
-    notice(`omo: the keyring already holds ${relation === "newer" ? "a newer copy of this" : "another"} OmO sign-in, which stays in use; the private sign-in file in ${file.directory()} is left as it is.`);
-  });
-  const choose = async () => {
-    const answer = await input.probe();
-    if (answer === "absent")
-      return "file";
-    if (await file.present()) {
-      if (answer === "unknown")
-        return "file";
-      await migrate();
-      return "keyring";
-    }
-    if (answer === "unknown" && !libsecretNoticed) {
-      libsecretNoticed = true;
-      notice(LIBSECRET_NOTICE);
-    }
-    return "keyring";
-  };
-  const target = async () => {
-    storage = await choose();
-    return storage === "file" ? file : keyring;
-  };
-  return {
-    read: async () => (await target()).read(),
-    readAuthoritative: async () => (await target()).readAuthoritative(),
-    write: async (value, intent, beforeRetire) => {
-      const store = await target();
-      if (store === file)
-        notice(`omo: No keyring is running; OmO keeps this sign-in in a private file in ${file.directory()}, readable only by you. Start a keyring to keep it there instead.`);
-      await store.write(value, intent, beforeRetire);
-    },
-    clear: async () => {
-      const answer = await input.probe();
-      const present = await file.present();
-      storage = answer === "absent" || answer === "unknown" && present ? "file" : "keyring";
-      if (storage === "file")
-        return file.clear();
-      if (present)
-        await underLock(async () => {
-          const text = await file.text();
-          if (text !== null && await input.relation(text) !== "other")
-            await file.clear();
-        });
-      await keyring.clear();
-    },
-    storage: () => storage
-  };
-}
-
-// packages/account-core/src/state-file-store.ts
-import { randomBytes as randomBytes5 } from "node:crypto";
-import { constants as constants15 } from "node:fs";
-import { lstat as lstat19, mkdir as mkdir13, open as open6, readdir as readdir19, rename as rename11, rm as rm19 } from "node:fs/promises";
-import { join as join119 } from "node:path";
-var ACCOUNT_STATE_DIR = "account-state";
-var { O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY } = constants15;
-var GROUP_OR_WORLD = 63;
-
-class StateFileRefused extends Error {
-  refusal;
-  constructor(refusal) {
-    super(`the private sign-in file was refused (${refusal})`);
-    this.refusal = refusal;
-  }
-}
-var stateFileDirectory = (home) => join119(home, ".omo", ACCOUNT_STATE_DIR);
-var errnoCode = (error) => typeof error === "object" && error !== null && ("code" in error) && typeof error.code === "string" ? error.code : undefined;
-var dirRefusal = (stat, uid) => !stat.isDirectory() ? "dir-not-a-directory" : stat.uid !== uid ? "dir-other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "dir-open" : undefined;
-var fileRefusal = (stat, uid) => !stat.isFile() ? "not-a-file" : stat.uid !== uid ? "other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "open" : undefined;
-async function checkDir(dir, uid) {
-  const stat = await lstat19(dir).catch((error) => {
-    if (errnoCode(error) === "ENOENT")
-      return null;
-    throw error;
-  });
-  if (stat === null)
-    return false;
-  const refusal = dirRefusal(stat, uid);
-  if (refusal !== undefined)
-    throw new StateFileRefused(refusal);
-  return true;
-}
-async function readStateFile(dir, name, uid) {
-  if (!await checkDir(dir, uid))
-    return null;
-  const handle = await open6(join119(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
-    const code = errnoCode(error);
-    if (code === "ENOENT")
-      return null;
-    if (code === "ELOOP")
-      throw new StateFileRefused("symlink");
-    throw error;
-  });
-  if (handle === null)
-    return null;
-  try {
-    const refusal = fileRefusal(await handle.stat(), uid);
-    if (refusal !== undefined)
-      throw new StateFileRefused(refusal);
-    return await handle.readFile("utf8");
-  } finally {
-    await handle.close();
-  }
-}
-async function removeTempLeftovers(dir, name) {
-  const entries = await readdir19(dir).catch((error) => {
-    if (errnoCode(error) === "ENOENT")
-      return [];
-    throw error;
-  });
-  for (const entry of entries)
-    if (entry.startsWith(`.${name}.`) && entry.endsWith(".tmp"))
-      await rm19(join119(dir, entry), { force: true });
-}
-async function writeStateFile(dir, name, contents, uid) {
-  await mkdir13(dir, { recursive: true, mode: 448 });
-  await checkDir(dir, uid);
-  await removeTempLeftovers(dir, name);
-  const temp = join119(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
-  try {
-    const handle = await open6(temp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 384);
-    try {
-      await handle.writeFile(contents, "utf8");
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
-    await rename11(temp, join119(dir, name));
-  } catch (error) {
-    await rm19(temp, { force: true });
-    throw error;
-  }
-  const directory = await open6(dir, O_RDONLY | O_DIRECTORY);
-  try {
-    await directory.sync().catch(() => {
-      return;
-    });
-  } finally {
-    await directory.close();
-  }
-}
-async function removeStateFile(dir, name) {
-  await removeTempLeftovers(dir, name);
-  await rm19(join119(dir, name), { force: true });
-}
-function createStateFileStore(input) {
-  const { api, name, codec, failure } = input;
-  const log = input.log ?? ((line) => process.stderr.write(`${line}
-`));
-  const uid = process.getuid?.() ?? -1;
-  const directory = () => stateFileDirectory(input.home ?? accountHome());
-  const failed = (operation, error) => error instanceof StateFileRefused ? failure(`omo: cannot ${operation} the private sign-in file in ${directory()}: ${error.message}.`) : failure(`omo: cannot ${operation} the private sign-in file in ${directory()} (${errnoCode(error) ?? "unknown"}).`);
-  const text = async () => {
-    try {
-      return await readStateFile(directory(), name, uid);
-    } catch (error) {
-      if (!(error instanceof StateFileRefused))
-        throw failed("read", error);
-      log(`omo: ${error.message} in ${directory()} and is not used; this computer reads as signed out.`);
-      return null;
-    }
-  };
-  const read = async () => {
-    const stored = await text();
-    return stored === null ? null : codec.parse(stored);
-  };
-  const locked = (action) => withCredentialLock(api, action, input.home ?? accountHome());
-  return {
-    read,
-    readAuthoritative: read,
-    text,
-    directory,
-    present: async () => await lstat19(join119(directory(), name)).catch(() => null) !== null,
-    write: (value) => locked(async () => {
-      const next = codec.amend === undefined ? value : codec.amend(await text(), value);
-      try {
-        await writeStateFile(directory(), name, codec.serialize(next), uid);
-      } catch (error) {
-        throw failed("write", error);
-      }
-    }),
-    clear: () => locked(async () => {
-      try {
-        await removeStateFile(directory(), name);
-      } catch (error) {
-        throw failed("remove", error);
-      }
-    })
-  };
-}
-
-// packages/account-core/src/keystore.ts
-class CredentialStoreError extends SignInError {
-}
-
-class KeychainLockedError extends CredentialStoreError {
-}
-
-class KeychainItemNotOwnedError extends CredentialStoreError {
-}
-class DedicatedStoreError extends CredentialStoreError {
-}
-
-class InvalidCredentialState extends SignInError {
-}
-
-class CredentialIdentityChanged extends Error {
-  constructor() {
-    super("The stored sign-in changed; the captured account is no longer current.");
-  }
-}
-
-class KeychainApprovalPendingError extends CredentialStoreError {
-}
-var SESSION_READ_WAIT = { kind: "bounded", deadlineMs: 5000 };
-var INTERACTIVE_READ_WAIT = {
-  kind: "interactive",
-  noticeAfterMs: 2000,
-  notice: (message) => process.stderr.write(`${message}
-`)
-};
-var processReads = new WeakMap;
-var LOCKED = /-25308|errSecInteractionNotAllowed|interaction is not allowed|locked collection/i;
-var UNLOCKED_REUSE_MS = 30000;
-var fallbackNoticed = false;
-var stderrNoticeOncePerProcess = (message) => {
-  if (fallbackNoticed)
-    return;
-  fallbackNoticed = true;
-  process.stderr.write(`${message}
-`);
-};
-var isLocked = (error) => error instanceof Error && (LOCKED.test(error.message) || LOCKED.test(String(error.code ?? "")));
-var sameCredentialIdentity = (current, value) => current.device.id === value.device.id && current.signingPrivateKey === value.signingPrivateKey && current.sealingPrivateKey === value.sealingPrivateKey && (value.accountId === undefined || current.accountId === undefined || current.accountId === value.accountId);
-var relateCredentials = (keyring, file) => !sameCredentialIdentity(keyring, file) || keyring.credentialGeneration !== undefined && file.credentialGeneration !== undefined && keyring.credentialGeneration !== file.credentialGeneration ? "other" : Date.parse(keyring.accessTokenExpiresAt) <= Date.parse(file.accessTokenExpiresAt) ? "older" : "newer";
-function credentialId(api) {
-  return createHash13("sha256").update(serviceOrigin(api)).digest("hex");
-}
-function createCredentialStore(api, options = {}) {
-  const store = createSealedStore(api, "omo-cli", credentialSchema, options.secrets, options.platform, options.lockProbe, options.notice, options.wait, (current, value) => {
-    const sameIdentity = current !== null && sameCredentialIdentity(current, value);
-    const accountId = value.accountId ?? (sameIdentity ? current?.accountId : undefined);
-    return {
-      ...value,
-      ...accountId === undefined ? {} : { accountId },
-      credentialGeneration: sameIdentity ? current?.credentialGeneration ?? randomUUID8() : randomUUID8()
-    };
-  }, options.keychainHelper, { ...options.home === undefined ? {} : { home: options.home }, relate: relateCredentials });
-  const sections = new WeakMap;
-  const underLock = (lease) => {
-    const known = sections.get(lease);
-    if (known !== undefined)
-      return known;
-    const view = (async () => {
-      const opened = await store.underLock?.(lease) ?? null;
-      await opened?.recover();
-      return opened;
-    })();
-    sections.set(lease, view);
-    return view;
-  };
-  const held = async () => {
-    const lease = heldCredentialLease(api, options.home);
-    return lease === undefined ? null : underLock(lease);
-  };
-  const locked = async (helper, plain) => {
-    if (heldCredentialLease(api, options.home) === undefined)
-      await store.prepare?.();
-    await withCredentialLock(api, async (lease) => {
-      const view = await underLock(lease);
-      await (view === null ? plain() : helper(view));
-    }, options.home);
-  };
-  return {
-    read: async () => {
-      const view = await held();
-      return view === null ? store.read() : view.read();
-    },
-    readAuthoritative: async () => {
-      const view = await held();
-      return view === null ? store.readAuthoritative() : view.read();
-    },
-    write: (value, intent, beforeRetire) => locked((view) => view.write(value, intent, beforeRetire), () => store.write(value)),
-    clear: () => locked((view) => view.clear(), store.clear),
-    ...store.prepare === undefined ? {} : { prepare: store.prepare },
-    underLock,
-    ...store.migrationPending === undefined ? {} : { migrationPending: store.migrationPending },
-    ...store.storage === undefined ? {} : { storage: store.storage }
-  };
-}
-function createSealedStore(api, namespace, schema, secrets = typeof Bun === "undefined" ? null : Bun.secrets, platform = process.platform, lockProbe = probeSecretServiceLock, notice = stderrNoticeOncePerProcess, wait = SESSION_READ_WAIT, amendWrite, keychainHelper, linux = {}) {
-  const { home } = linux;
-  const parseStored = (value) => {
-    try {
-      return schema.parse(JSON.parse(value));
-    } catch {
-      throw new InvalidCredentialState(signInRoute() === "cli" ? "Stored sign-in data is invalid. Run omo account forget, then omo login." : "The OmO sign-in saved on this computer can't be read. Run omo account forget to remove it, then sign in again from the OmO desktop app on this computer, or with omo login in a terminal.");
-    }
-  };
-  const previousOf = (raw) => {
-    if (raw === null)
-      return null;
-    try {
-      return schema.parse(JSON.parse(raw));
-    } catch {
-      return null;
-    }
-  };
-  const codec = {
-    parse: parseStored,
-    serialize: (value) => JSON.stringify(schema.parse(value)),
-    ...amendWrite === undefined ? {} : { amend: (raw, next) => amendWrite(previousOf(raw), next) }
-  };
-  const stateFile = platform === "linux" ? createStateFileStore({
-    api,
-    name: `${namespace}-${credentialId(api)}.json`,
-    codec,
-    failure: (message) => new CredentialStoreError(message),
-    ...home === undefined ? {} : { home }
-  }) : null;
-  if (!secrets) {
-    if (stateFile !== null)
-      return { ...stateFile, storage: () => "file" };
-    throw new SignInError("OmO sign-in needs Bun 1.4 or newer with OS credential storage. No file fallback is available.");
-  }
-  const neverInAFile = platform === "linux" ? "" : " Credentials are never saved to a file.";
-  const platformName = platform === "darwin" ? "macOS Keychain" : platform === "linux" ? "Linux Secret Service (libsecret and an unlocked keyring)" : platform === "win32" ? "Windows Credential Manager" : null;
-  if (platformName === null)
-    throw new SignInError("This platform has no supported OS credential store.");
-  const key = { service: namespace, name: credentialId(api) };
-  const slot = `${key.service}
-${key.name}`;
-  const helper = bindKeychainHelper({
-    platform,
-    namespace,
-    secrets,
-    key,
-    background: wait.kind === "bounded",
-    origin: api,
-    notice,
-    pending: (message) => new KeychainApprovalPendingError(message),
-    ...keychainHelper === undefined ? {} : { options: keychainHelper }
-  });
-  secrets = helper.secrets;
-  const readsOf = (api) => {
-    const known = processReads.get(api);
-    if (known !== undefined)
-      return known;
-    const created = new Map;
-    processReads.set(api, created);
-    return created;
-  };
-  const forget = (api) => {
-    readsOf(api).delete(slot);
-  };
-  const sharedRead = (api) => {
-    const reads = readsOf(api);
-    const pending = reads.get(slot);
-    if (pending !== undefined)
-      return pending;
-    const read = Promise.resolve().then(() => api.get(key));
-    const done = () => {
-      if (reads.get(slot) === read)
-        reads.delete(slot);
-    };
-    read.then(done, done);
-    reads.set(slot, read);
-    return read;
-  };
-  const waiting = platform === "darwin" ? `macOS Keychain is waiting for your approval: answer the "${basename18(process.execPath)} wants to access key ${namespace}" dialog ("Always Allow" stops it asking again)` : `${platformName} has not answered; it may be waiting for your approval or an unlock in a system dialog`;
-  const helperWaiting = `macOS Keychain is waiting for your approval: answer the "OmO's keychain helper wants to access key ${namespace}" dialog`;
-  const answered = async (api, fresh = false) => {
-    const waitingFor = helper.isHelperReader(api) ? helperWaiting : waiting;
-    const read = fresh ? Promise.resolve().then(() => api.get(key)) : sharedRead(api);
-    let timer;
-    try {
-      if (wait.kind === "interactive") {
-        timer = setTimeout(() => wait.notice(`omo: ${waitingFor}.`), wait.noticeAfterMs);
-        return await read;
-      }
-      const expired = new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new KeychainApprovalPendingError(`${waitingFor}, then try again.${neverInAFile}`)), wait.deadlineMs);
-      });
-      return await Promise.race([read, expired]);
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-  const lockedHint = platform === "darwin" ? " On an unattended Mac, omo account store enable keeps the sign-in in OmO's own keychain." : "";
-  const unavailable = (error) => isLocked(error) ? new KeychainLockedError(`${platformName} is locked. Unlock it, then try again.${neverInAFile}${lockedHint}`) : new CredentialStoreError(`Cannot access ${platformName}. Unlock or enable the OS credential store and try again.${neverInAFile}`);
-  let unlockedUntil = 0;
-  const keyringState = async () => {
-    if (Date.now() < unlockedUntil)
-      return "unlocked";
-    const lock = await lockProbe();
-    if (lock === "locked")
-      throw new KeychainLockedError(`${platformName} is locked. Unlock it, then try again.`);
-    if (lock === "unlocked")
-      unlockedUntil = Date.now() + UNLOCKED_REUSE_MS;
-    return lock;
-  };
-  const rawRead = async (fresh) => {
-    const backend = await helper.backend();
-    try {
-      if (backend === null)
-        await helper.guardHelperless();
-      return await answered(backend === null ? secrets : helper.reader(backend), fresh);
-    } catch (error) {
-      if (error instanceof KeychainApprovalPendingError || error instanceof DedicatedStoreError)
-        throw error;
-      if (error instanceof HelperMissingForOwnedItem)
-        throw new CredentialStoreError(error.message);
-      throw unavailable(error);
-    }
-  };
-  const parsedRead = async (fresh) => {
-    const value = await rawRead(fresh);
-    return value === null ? null : parseStored(value);
-  };
-  const lockedFailure = (error) => {
-    const mapped = asKeystoreError(error, (message) => new KeychainApprovalPendingError(message));
-    if (error instanceof HelperOldSlotsFull)
-      return new CredentialStoreError(error.message);
-    if (error instanceof HelperItemNotOwned)
-      return isLocked(error.cause) ? unavailable(error.cause) : new KeychainItemNotOwnedError(error.message);
-    if (mapped instanceof KeychainApprovalPendingError || mapped instanceof SignInError)
-      return mapped;
-    if (mapped instanceof Error && mapped.name === "LockLeaseLostError")
-      return mapped;
-    return unavailable(mapped);
-  };
-  const keyring = {
-    read: () => parsedRead(false),
-    readAuthoritative: () => parsedRead(true),
-    async prepare() {
-      if (await helper.backend() !== null)
-        await rawRead(false);
-    },
-    async underLock(lease) {
-      const backend = await helper.backend();
-      if (backend === null)
-        return null;
-      return lockedStoreView(backend, lease, codec, lockedFailure, () => forget(helper.reader(backend)));
-    },
-    migrationPending: async () => (await helper.backend())?.migrationPending() ?? false,
-    async write(value) {
-      if (await helper.backend() !== null)
-        throw new Error("OmO's keychain helper writes only under the session lock.");
-      try {
-        const next = amendWrite === undefined ? value : amendWrite(previousOf(await answered(secrets, true)), value);
-        await secrets.set({ ...key, value: JSON.stringify(schema.parse(next)) });
-      } catch (error) {
-        throw unavailable(error);
-      }
-      forget(secrets);
-    },
-    async clear() {
-      if (await helper.backend() !== null)
-        throw new Error("OmO's keychain helper deletes only under the session lock.");
-      try {
-        await secrets.delete(key);
-      } catch (error) {
-        throw unavailable(error);
-      }
-      forget(secrets);
-    },
-    storage: () => "keyring"
-  };
-  if (stateFile === null)
-    return keyring;
-  return routeLinuxStore({
-    api,
-    keyring,
-    file: stateFile,
-    probe: keyringState,
-    notice,
-    ...home === undefined ? {} : { home },
-    async relation(text) {
-      let stored;
-      try {
-        stored = await answered(secrets, true);
-      } catch (error) {
-        throw error instanceof CredentialStoreError ? error : unavailable(error);
-      } finally {
-        forget(secrets);
-      }
-      if (stored === null)
-        return "empty";
-      if (stored === text)
-        return "older";
-      const inKeyring = previousOf(stored);
-      const inFile = previousOf(text);
-      if (inKeyring === null || inFile === null || linux.relate === undefined)
-        return "other";
-      return linux.relate(inKeyring, inFile);
-    },
-    async moveToKeyring(text) {
-      try {
-        await secrets.set({ ...key, value: text });
-        if (await answered(secrets, true) !== text)
-          throw new CredentialStoreError(`${platformName} did not return the sign-in it was given; it stays in the private file until it does.`);
-      } catch (error) {
-        throw error instanceof CredentialStoreError ? error : unavailable(error);
-      } finally {
-        forget(secrets);
-      }
-    }
-  });
-}
-
-// packages/account-core/src/session.ts
-init_home_directory();
-init_local_only();
-
-// packages/memory-core/src/sync/contract-version.ts
-var SYNC_CONTRACT_VERSION = "1.44.0";
-var SYNC_CAPABILITIES = "phrase";
-var syncRequestHeaders = (token) => ({
-  "omo-contract-version": SYNC_CONTRACT_VERSION,
-  "omo-sync-capabilities": SYNC_CAPABILITIES,
-  authorization: `Bearer ${token}`
-});
-
-// packages/account-core/src/calls/outcome.ts
-var ok = (value) => ({ kind: "ok", value });
-var refusedWith = (refusal) => ({ kind: "refused", ...refusal });
-
-// packages/account-core/src/calls/whoami.ts
-var notSignedInMessage = () => `Not signed in. ${signInHint("first")}`;
-var text = (value) => typeof value === "string" && value !== "" ? value : undefined;
-var field = (value, key) => typeof value === "object" && value !== null && (key in value) ? value[key] : undefined;
-async function accountWhoami(deps) {
-  const stored = await deps.store.read();
-  if (stored === null)
-    return refusedWith({ code: "signed_out" });
-  const device = { id: stored.device.id, name: stored.device.name };
-  const access = await deps.session.accessToken();
-  let body;
-  try {
-    body = await deps.session.request("/v1/me", { headers: syncRequestHeaders(access) });
-  } catch (error) {
-    return ok({ device, account: { kind: "unread", error } });
-  }
-  const email = text(field(field(body, "user"), "email"));
-  const accountId = text(field(field(body, "account"), "id"));
-  return ok({
-    device,
-    account: {
-      kind: "read",
-      ...email === undefined ? {} : { email },
-      ...accountId === undefined ? {} : { accountId }
-    }
-  });
-}
-
-// packages/account-core/src/protocol-request.ts
-init_local_only();
-init_zod();
-var resourceOf = (path) => path === "/v1/me" ? "account" : path.startsWith("/v1/devices") ? "device" : undefined;
-
-class InvalidApiResponse extends SignInError {
-  status;
-  constructor(status) {
-    super("The service returned an invalid error response.");
-    this.status = status;
-  }
-}
-var envelopeSchema = object({
-  error: object({
-    code: nonempty,
-    message: string2(),
-    retryable: boolean2(),
-    requestId: string2(),
-    detail: unknown().optional()
-  })
-});
-async function requestApi(api, path, init, signal) {
-  refuseIfLocalOnly("service-auth/protocol-request.ts requestApi");
-  let response;
-  let body;
-  try {
-    response = await fetch(`${api}${path}`, {
-      ...init,
-      redirect: "error",
-      signal: AbortSignal.any([
-        ...signal === undefined ? [] : [signal],
-        ...init.signal === undefined || init.signal === null ? [] : [init.signal],
-        AbortSignal.timeout(30000)
-      ])
-    });
-  } catch (error) {
-    const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
-    const code = cause instanceof Error ? Reflect.get(cause, "code") : undefined;
-    throw new RequestFailure(typeof code === "string" && [
-      "ENOTFOUND",
-      "ECONNREFUSED",
-      "ENETUNREACH",
-      "EHOSTUNREACH",
-      "EAI_AGAIN",
-      "ConnectionRefused",
-      "EADDRNOTAVAIL",
-      "ENETDOWN",
-      "EHOSTDOWN",
-      "UND_ERR_CONNECT_TIMEOUT",
-      "ERR_TLS_HANDSHAKE_TIMEOUT",
-      "DEPTH_ZERO_SELF_SIGNED_CERT",
-      "CERT_HAS_EXPIRED",
-      "ERR_TLS_CERT_ALTNAME_INVALID",
-      "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
-      "SELF_SIGNED_CERT_IN_CHAIN",
-      "CERT_NOT_YET_VALID",
-      "UNABLE_TO_GET_ISSUER_CERT",
-      "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
-      "CERT_SIGNATURE_FAILURE",
-      "CERT_UNTRUSTED",
-      "CERT_REJECTED"
-    ].includes(code));
-  }
-  if (response.status === 204)
-    return null;
-  try {
-    body = await response.json();
-  } catch {
-    throw new RequestFailure(false, response.status);
-  }
-  if (response.ok)
-    return body;
-  const envelope = envelopeSchema.safeParse(body);
-  if (!envelope.success)
-    throw new InvalidApiResponse(response.status);
-  const error = envelope.data.error;
-  const detail = limitSchema.safeParse(error.detail);
-  const machineDevice = error.code === "machine_exists" ? machineDeviceSchema.safeParse(error.detail) : undefined;
-  throw new ApiRefusal(error.code, response.status, error.code === "entitlement_required" && detail.success ? detail.data : undefined, response.headers.get("retry-after"), {
-    ...machineDevice?.success === true ? { machineDevice: machineDevice.data } : {},
-    replaceMismatch: error.code === "invalid_grant" && replaceMismatchSchema.safeParse(error.detail).success,
-    wire: { code: error.code, detail: error.detail },
-    ...resourceOf(path) === undefined ? {} : { resource: resourceOf(path) }
-  });
-}
-
-// packages/account-core/src/owed-revoke.ts
-import { mkdir as mkdir14, readFile as readFile38, rename as rename12, rm as rm20, writeFile as writeFile18 } from "node:fs/promises";
-import { dirname as dirname49, join as join120 } from "node:path";
-init_zod();
-var owedSchema = object({ device: string2().min(1), account: string2().min(1).optional(), at: string2() });
-var fileSchema = object({ owed: array(owedSchema) });
-var MAX_OWED = 20;
-var OWED_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
-var listedSchema = object({
-  devices: array(object({
-    id: nonempty,
-    kind: string2(),
-    platform: string2(),
-    current: boolean2(),
-    revokedAt: string2().nullable()
-  }))
-});
-var owedRevokePath = (home, credential) => join120(home, ".omo", "account-state", `${credential}.revoke-owed.json`);
-var accountOfCredentials = (credentials) => credentials.owner?.accountId ?? credentials.accountId;
-async function readOwed(path) {
-  const text = await readFile38(path, "utf8").catch(() => null);
-  if (text === null)
-    return [];
-  try {
-    const parsed = fileSchema.safeParse(JSON.parse(text));
-    return parsed.success ? parsed.data.owed : [];
-  } catch {
-    return [];
-  }
-}
-async function writeOwed(path, owed) {
-  if (owed.length === 0)
-    return rm20(path, { force: true });
-  await mkdir14(dirname49(path), { recursive: true, mode: 448 });
-  const staging = `${path}.${process.pid}.tmp`;
-  await writeFile18(staging, JSON.stringify({ owed: [...owed] }), { mode: 384 });
-  await rename12(staging, path);
-}
-async function oweRevoke(path, device, account) {
-  const owed = [
-    ...(await readOwed(path)).filter((entry) => entry.device !== device),
-    { device, ...account === undefined ? {} : { account }, at: new Date().toISOString() }
-  ];
-  await writeOwed(path, owed.slice(-MAX_OWED));
-  return Math.max(0, owed.length - MAX_OWED);
-}
-function judge(entry, listed, account) {
-  if (listed === undefined) {
-    if (entry.account !== undefined)
-      return entry.account === account ? "drop" : "keep";
-    return Date.now() - Date.parse(entry.at) > OWED_LIFETIME_MS ? "expire" : "keep";
-  }
-  if (listed.current || listed.kind !== "cli" || listed.platform !== devicePlatform())
-    return "drop";
-  return listed.revokedAt === null ? "send" : "drop";
-}
-var transient = (error) => !(error instanceof ApiRefusal) || error.status >= 500 || error.status === 429;
-async function settleOwedRevokes(options) {
-  const { path, signedIn } = options;
-  const owed = await readOwed(path);
-  if (owed.length === 0)
-    return { unsent: 0, refused: [], expired: 0 };
-  const headers = syncRequestHeaders(signedIn.accessToken);
-  const listed = parseReply(listedSchema, await options.request("/v1/devices", { headers })).devices;
-  const account = accountOfCredentials(signedIn);
-  const settled = new Set;
-  let unsent = 0;
-  let expired = 0;
-  const refused = [];
-  for (const entry of owed) {
-    const verdict = judge(entry, listed.find((device) => device.id === entry.device), account);
-    if (verdict === "drop" || verdict === "expire")
-      settled.add(entry.device);
-    if (verdict === "expire")
-      expired++;
-    if (verdict !== "send")
-      continue;
-    try {
-      await options.request(`/v1/devices/${encodeURIComponent(entry.device)}`, {
-        method: "DELETE",
-        headers
-      });
-      settled.add(entry.device);
-    } catch (error) {
-      if (!(error instanceof SignInError))
-        throw error;
-      if (transient(error)) {
-        unsent++;
-        continue;
-      }
-      settled.add(entry.device);
-      if (!(error instanceof ApiRefusal && error.code === "not_found"))
-        refused.push(error instanceof ApiRefusal ? error.code : "refused");
-    }
-  }
-  if (settled.size > 0)
-    await options.locked(async () => {
-      const current = await readOwed(path);
-      await writeOwed(path, current.filter((entry) => !settled.has(entry.device)));
-    });
-  return { unsent, refused, expired };
-}
-
-// packages/account-core/src/machine-reconcile.ts
-import { createHash as createHash15, createPrivateKey as createPrivateKey3, sign } from "node:crypto";
-import { mkdir as mkdir15, readFile as readFile39, rename as rename13, rm as rm21, writeFile as writeFile19 } from "node:fs/promises";
-import { dirname as dirname50, join as join121 } from "node:path";
-init_zod();
-
-// packages/account-core/src/machine-digest.ts
-import { createHash as createHash14 } from "node:crypto";
-
-// packages/memory-core/src/sync/item/machine-id.ts
-import { execFile as execFile8 } from "node:child_process";
-async function darwinPlatformUuid() {
-  const out = await run2("/usr/sbin/ioreg", ["-rd1", "-c", "IOPlatformExpertDevice"]);
-  return /"IOPlatformUUID" = "([^"]+)"/.exec(out ?? "")?.[1] ?? null;
-}
-async function windowsMachineGuid() {
-  const reg = systemCommand("reg");
-  if (reg === null)
-    return null;
-  const out = await run2(reg, ["query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid"]);
-  return /MachineGuid\s+REG_SZ\s+(\S+)/.exec(out ?? "")?.[1] ?? null;
-}
-var UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-var LINUX_MACHINE_ID = /^[0-9a-f]{32}$/;
-function normalizeHardwareId(platform, raw) {
-  const text = (raw ?? "").trim().toLowerCase();
-  const id = platform === "win32" && text.startsWith("{") && text.endsWith("}") ? text.slice(1, -1) : text;
-  const valid = platform === "linux" ? LINUX_MACHINE_ID.test(id) : (platform === "darwin" || platform === "win32") && UUID3.test(id);
-  return valid && /[1-9a-f]/.test(id) ? id : null;
-}
-async function readTextOrNull(path, read) {
-  return read(path, "utf8").then((value) => value, () => null);
-}
-async function readHardwareId(platform = process.platform, read = readFile34) {
-  if (platform === "linux") {
-    const primary = await readTextOrNull("/etc/machine-id", read);
-    const raw = primary ?? await readTextOrNull("/var/lib/dbus/machine-id", read) ?? "";
-    return normalizeHardwareId(platform, raw);
-  }
-  if (platform === "darwin")
-    return normalizeHardwareId(platform, await darwinPlatformUuid());
-  if (platform === "win32")
-    return normalizeHardwareId(platform, await windowsMachineGuid());
-  return null;
-}
-function run2(command, args) {
-  return new Promise((resolve) => {
-    execFile8(command, [...args], { timeout: 5000, windowsHide: true }, (error, stdout) => {
-      resolve(error === null ? stdout : null);
-    });
-  });
-}
-
-// packages/account-core/src/machine-digest.ts
-var MACHINE_IDENTITY_CAPABILITY = "hardware-digest-v1";
-function machineDigestOf(hardwareId) {
-  return createHash14("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
-}
-async function readMachineDigest(read = readHardwareId) {
-  const id = await read();
-  return id === null ? undefined : machineDigestOf(id);
-}
-function advertisesMachineIdentity(health) {
-  if (typeof health !== "object" || health === null || !("capabilities" in health))
-    return false;
-  const capabilities = health.capabilities;
-  return typeof capabilities === "object" && capabilities !== null && "machineIdentity" in capabilities && capabilities.machineIdentity === MACHINE_IDENTITY_CAPABILITY;
-}
-
-// packages/account-core/src/machine-reconcile.ts
-var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1";
-var DEVICE_FIXUP_BUDGET_MS = 5000;
-var MACHINE_EXISTS_RETRY_MS = 7 * 24 * 60 * 60 * 1000;
-var deviceListSchema2 = object({ devices: array(unknown()) });
-var ownDeviceSchema = object({
-  id: nonempty,
-  name: nonempty,
-  current: boolean2().optional(),
-  revokedAt: string2().nullable(),
-  machineBound: boolean2().optional()
-});
-var refusalNoteSchema = object({ key: string2(), at: number2() });
-var thisMachine = { digest: () => readMachineDigest(), name: () => deviceName() };
-var machineRefusalPath = (home, credential) => join121(home, ".omo", "account-state", `${credential}.machine-exists.json`);
-var describe4 = (error) => error instanceof Error ? error.message : String(error);
-var refusalKey = (deviceId, digest) => createHash15("sha256").update(`${deviceId}
-${digest}`, "utf8").digest("hex");
-function bounded(work, signal) {
-  if (signal.aborted)
-    return Promise.reject(signal.reason);
-  return new Promise((resolve, reject) => {
-    const stop = () => reject(signal.reason);
-    signal.addEventListener("abort", stop, { once: true });
-    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
-  });
-}
-async function refusedRecently(path, key, nowMs, signal) {
-  const text = await readFile39(path, { encoding: "utf8", signal }).catch(() => null);
-  if (text === null)
-    return false;
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return false;
-  }
-  const note = refusalNoteSchema.safeParse(value);
-  return note.success && note.data.key === key && nowMs - note.data.at < MACHINE_EXISTS_RETRY_MS;
-}
-async function rememberRefusal(path, key, nowMs, signal) {
-  await mkdir15(dirname50(path), { recursive: true, mode: 448 });
-  const staging = `${path}.${process.pid}.tmp`;
-  await writeFile19(staging, JSON.stringify({ key, at: nowMs }), { mode: 384, signal });
-  if (signal.aborted)
-    await rm21(staging, { force: true });
-  else
-    await rename13(staging, path);
-}
-async function reconcileDevice(options) {
-  const { credentials, request, signal } = options;
-  const log = (line) => {
-    if (!signal.aborted)
-      options.log(line);
-  };
-  const auth = syncRequestHeaders(credentials.accessToken);
-  let own;
-  try {
-    const listed = deviceListSchema2.safeParse(await request("/v1/devices", { headers: auth }));
-    if (!listed.success) {
-      log("omo: the account's device list could not be read after a sign-in refresh.");
-      return;
-    }
-    const row = listed.data.devices.find((device) => typeof device === "object" && device !== null && ("id" in device) && device.id === credentials.device.id);
-    const parsed = ownDeviceSchema.safeParse(row);
-    if (!parsed.success) {
-      log("omo: this device's entry in the account's device list could not be read after a sign-in refresh.");
-      return;
-    }
-    own = parsed.data;
-  } catch (error) {
-    log(`omo: could not read this device's registration after a sign-in refresh (${describe4(error)}).`);
-    return;
-  }
-  if (own.revokedAt !== null || own.current === false)
-    return;
-  if (own.machineBound === false)
-    await bindOnce(options, auth, log);
-  const name = options.machine.name();
-  if (signal.aborted || !isGeneratedDeviceName(own.name) || own.name === name)
-    return;
-  try {
-    await request(`/v1/devices/${encodeURIComponent(own.id)}`, {
-      method: "PATCH",
-      headers: { ...auth, "content-type": "application/json" },
-      body: JSON.stringify({ name })
-    });
-    if (!signal.aborted)
-      await options.renamed(name);
-  } catch (error) {
-    log(`omo: could not rename this device to this computer's name (${describe4(error)}).`);
-  }
-}
-async function bindOnce(options, auth, log) {
-  const { credentials, signal } = options;
-  try {
-    const machineDigest = await bounded(options.machine.digest(), signal);
-    if (machineDigest === undefined)
-      return;
-    const key = refusalKey(credentials.device.id, machineDigest);
-    if (await refusedRecently(options.refusalPath, key, options.nowMs, signal))
-      return;
-    const accountId = credentials.accountId ?? credentials.owner?.accountId ?? await options.accountOf(credentials.accessToken);
-    if (accountId === undefined)
-      throw new Error("the service named no account for this sign-in");
-    const issuedAt = Math.floor(options.nowMs / 1000);
-    const signed = [
-      MACHINE_BIND_CONTEXT,
-      options.api,
-      accountId,
-      credentials.device.id,
-      machineDigest,
-      String(issuedAt)
-    ];
-    const signingKey = createPrivateKey3({
-      key: Buffer.from(credentials.signingPrivateKey, "base64"),
-      format: "der",
-      type: "pkcs8"
-    });
-    const signature = sign(null, Buffer.from(signed.join(`
-`), "utf8"), signingKey).toString("base64url");
-    try {
-      await options.request("/v1/devices/current/machine", {
-        method: "PUT",
-        headers: { ...auth, "content-type": "application/json" },
-        body: JSON.stringify({ machineDigest, issuedAt, signature })
-      });
-    } catch (error) {
-      if (!(error instanceof ApiRefusal && error.code === "machine_exists"))
-        throw error;
-      log("omo: another OmO device already holds this computer, so this sign-in was left as it is. Remove the duplicate device on the Devices page of your OmO account.");
-      if (signal.aborted)
-        return;
-      await rememberRefusal(options.refusalPath, key, options.nowMs, signal).catch((cause) => log(`omo: could not remember that refusal (${describe4(cause)}).`));
-    }
-  } catch (error) {
-    log(`omo: could not bind this device to this computer (${describe4(error)}); the next sign-in refresh retries.`);
-  }
-}
-
-// packages/account-core/src/signed-out-marker.ts
-init_zod();
-import { mkdir as mkdir16, readFile as readFile40, rename as rename14, rm as rm22, writeFile as writeFile20 } from "node:fs/promises";
-import { dirname as dirname51, join as join122 } from "node:path";
-var markerSchema = object({ device: string2().nullable(), at: string2() });
-var signedOutMarkerPath = (home, credential) => join122(home, ".omo", "account-state", `${credential}.signed-out.json`);
-async function readSignedOutMarker(path) {
-  const text = await readFile40(path, "utf8").catch(() => null);
-  if (text === null)
-    return null;
-  let value;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  const parsed = markerSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
-}
-async function writeSignedOutMarker(path, device) {
-  await mkdir16(dirname51(path), { recursive: true, mode: 448 });
-  const staging = `${path}.${process.pid}.tmp`;
-  await writeFile20(staging, JSON.stringify({ device, at: new Date().toISOString() }), {
-    mode: 384
-  });
-  await rename14(staging, path);
-}
-var clearSignedOutMarker = (path) => rm22(path, { force: true });
-
-// packages/account-core/src/session.ts
-class SessionEnded extends SignInError {
-  deviceRevoked;
-  code;
-  constructor(message, deviceRevoked, code) {
-    super(message);
-    this.deviceRevoked = deviceRevoked;
-    this.code = code;
-  }
-}
-var DEVICE_REVOKING_REFUSALS = new Set(["account_deleted", "reauth_required", "device_revoked"]);
-var discardedOf = (credentials, cause) => ({
-  kind: "credential",
-  deviceId: credentials.device.id,
-  accountId: credentials.accountId,
-  owner: credentials.owner,
-  cause
-});
-function createSession(options) {
-  const api = serviceOrigin(options.api);
-  const log = options.log ?? (() => {
-    return;
-  });
-  const deviceService = options.deviceService;
-  const now = options.now ?? Date.now;
-  const { store, signal, beforeKeysDiscarded } = options;
-  const markerPath = signedOutMarkerPath(options.home ?? userHomeDir(), credentialId(api));
-  const owedPath = owedRevokePath(options.home ?? userHomeDir(), credentialId(api));
-  async function locked(action, commits = false) {
-    const stop = commits ? undefined : signal;
-    stop?.throwIfAborted();
-    if (heldCredentialLease(api, options.home) === undefined)
-      await store.prepare?.();
-    return withCredentialLock(api, async (lease) => {
-      stop?.throwIfAborted();
-      return action(await store.underLock?.(lease) ?? null);
-    }, options.home);
-  }
-  const request = (path, init) => requestApi(api, path, init, signal);
-  const exchange = (path, init) => requestApi(api, path, init);
-  const accountOf = async (access, stop = signal) => {
-    const body = await requestApi(api, "/v1/me", { headers: syncRequestHeaders(access) }, stop).catch(() => null);
-    const id = typeof body === "object" && body !== null && "account" in body && typeof body.account === "object" && body.account !== null && "id" in body.account ? body.account.id : undefined;
-    return typeof id === "string" && id !== "" ? id : undefined;
-  };
-  const unstampedAccount = async (current, access) => {
-    if (current.accountId !== undefined || current.owner !== undefined)
-      return;
-    if (await beforeKeysDiscarded.wantsAccount?.() !== true)
-      return;
-    const budget = AbortSignal.timeout(options.machine?.budgetMs ?? DEVICE_FIXUP_BUDGET_MS);
-    return accountOf(access, signal === undefined ? budget : AbortSignal.any([signal, budget]));
-  };
-  async function discard(current, cause) {
-    const account = Date.parse(current.accessTokenExpiresAt) > now() ? await unstampedAccount(current, current.accessToken) : undefined;
-    await beforeKeysDiscarded(discardedOf(account === undefined ? current : { ...current, accountId: account }, cause));
-  }
-  async function refreshed(current) {
-    if (current.refreshState === "uncertain" || current.refreshAttempt !== undefined) {
-      throw new SessionEnded(`Refresh recovery can no longer be proved safe. ${signInHint("again")}`, false, "refresh_recovery_expired");
-    }
-    if (Date.parse(current.accessTokenExpiresAt) > now() + 30000)
-      return current;
-    refuseIfLocalOnly("service-auth/session.ts refresh");
-    await store.write({ ...current, refreshState: "uncertain" });
-    try {
-      const tokens = parseReply(tokenSchema, await request("/v1/session/refresh", jsonRequest({ refreshToken: current.refreshToken })));
-      const successor = { ...current, ...tokens };
-      await store.write(successor);
-      return successor;
-    } catch (error) {
-      if (error instanceof CredentialStoreError)
-        throw error;
-      if (error instanceof ApiRefusal && error.status < 500 && ["unauthorized", "account_deleted", "reauth_required", "invalid_grant", "device_revoked"].includes(error.code)) {
-        await discard(current, "refused");
-        await store.clear();
-        await deviceService?.forget();
-        throw new SessionEnded(error.code === "reauth_required" ? `This session was ended because its refresh token was reused. ${signInHint("again")}` : refusalMessage(refusalGuidance(error.code, error.status)), DEVICE_REVOKING_REFUSALS.has(error.code), error.code);
-      }
-      if (error instanceof RequestFailure && error.notSent || error instanceof ApiRefusal && error.status === 429 && error.code === "rate_limited") {
-        await store.write(current);
-        throw error;
-      }
-      throw new SessionEnded(`The refresh outcome is unknown. Saved credentials and keys were retained. ${signInHint("again")}`, false, "refresh_recovery_expired");
-    }
-  }
-  async function renewed(read) {
-    const outcome = await locked(async (view) => {
-      const current = await read(view);
-      if (current === null)
-        return null;
-      const next = await refreshed(current);
-      return { next, rotated: next !== current };
-    });
-    if (outcome === null)
-      return null;
-    if (outcome.rotated)
-      await reconcile(outcome.next);
-    return outcome.next;
-  }
-  async function reconcile(credentials) {
-    const machine = options.machine ?? thisMachine;
-    const budget = AbortSignal.timeout(machine.budgetMs ?? DEVICE_FIXUP_BUDGET_MS);
-    const stop = signal === undefined ? budget : AbortSignal.any([signal, budget]);
-    const stopped = new Promise((resolve) => {
-      if (stop.aborted)
-        resolve();
-      else
-        stop.addEventListener("abort", () => resolve(), { once: true });
-    });
-    const fixup = reconcileDevice({
-      api,
-      credentials,
-      machine,
-      nowMs: now(),
-      request: (path, init) => requestApi(api, path, init, stop),
-      accountOf: (access) => accountOf(access, stop),
-      signal: stop,
-      refusalPath: machineRefusalPath(options.home ?? userHomeDir(), credentialId(api)),
-      log,
-      renamed: (name) => locked(async () => {
-        const stored = await store.readAuthoritative();
-        if (!stop.aborted && stored !== null && stored.device.id === credentials.device.id)
-          await store.write({ ...stored, device: { ...stored.device, name } });
-      })
-    });
-    await Promise.race([fixup, stopped]);
-  }
-  async function snapshot() {
-    return renewed(async (view) => {
-      const current = await store.read();
-      if (current === null)
-        return null;
-      await view?.settle();
-      return current;
-    });
-  }
-  async function emailOf(access) {
-    const body = await request("/v1/me", { headers: syncRequestHeaders(access) }).catch(() => null);
-    const user = typeof body === "object" && body !== null && "user" in body ? body.user : undefined;
-    const email = typeof user === "object" && user !== null && "email" in user ? user.email : undefined;
-    return typeof email === "string" && email !== "" ? email : undefined;
-  }
-  async function accessTokenImpl(expect) {
-    signal?.throwIfAborted();
-    const snapshot = await store.read();
-    signal?.throwIfAborted();
-    if (snapshot !== null && snapshot.refreshState !== "uncertain" && snapshot.refreshAttempt === undefined && Date.parse(snapshot.accessTokenExpiresAt) > now() + 30000 && (expect === undefined || expect(snapshot)) && !await store.migrationPending?.())
-      return snapshot.accessToken;
-    const renewedCredentials = await renewed(async (view) => {
-      const current = await store.readAuthoritative();
-      if (current === null)
-        throw new SignInError(notSignedInMessage());
-      if (expect !== undefined && !expect(current))
-        throw new CredentialIdentityChanged;
-      await view?.settle();
-      return current;
-    });
-    if (renewedCredentials === null)
-      throw new SignInError(notSignedInMessage());
-    return renewedCredentials.accessToken;
-  }
-  return {
-    request,
-    exchange,
-    signal,
-    transaction: locked,
-    async ready() {
-      await store.read();
-    },
-    async save(value) {
-      await locked(async () => {
-        let stored;
-        try {
-          stored = await store.readAuthoritative();
-        } catch (error) {
-          if (!(error instanceof InvalidCredentialState))
-            throw error;
-          await beforeKeysDiscarded({ kind: "unreadable" });
-          stored = null;
-        }
-        if (stored !== null && stored.device.id !== value.device.id)
-          await discard(stored, "replaced");
-        await store.write(value, "fresh-sign-in", () => beforeKeysDiscarded({ kind: "unreadable" }));
-        await clearSignedOutMarker(markerPath);
-      }, true);
-      await deviceService?.adopt(value);
-      const unsettled = (reason) => log(`A device this computer signed out of earlier is not revoked yet (${reason}). Remove it from the Devices page of your OmO account; the next omo login also tries again.`);
-      await settleOwedRevokes({ path: owedPath, signedIn: value, request, locked }).then(({ unsent, refused, expired }) => {
-        if (expired > 0)
-          log(`${expired} device(s) this computer signed out of long ago could not be matched to any account signed in here and will no longer be retried. Remove them from the Devices page of your OmO account.`);
-        if (refused.length > 0)
-          log(`The service refused to revoke a device this computer signed out of earlier (${refused.join(", ")}). Remove it from the Devices page of your OmO account; omo will not try again.`);
-        if (unsent > 0)
-          unsettled("the service could not be reached");
-      }, (error) => unsettled(error instanceof Error ? error.message : String(error)));
-    },
-    signedOutMarker: () => readSignedOutMarker(markerPath),
-    clearSignedOutMarker: () => clearSignedOutMarker(markerPath),
-    async update(action, options = {}) {
-      return locked(async () => {
-        let current;
-        try {
-          current = await store.readAuthoritative();
-        } catch (error) {
-          if (!options.replaceInvalid || !(error instanceof InvalidCredentialState))
-            throw error;
-          current = null;
-        }
-        return action(current);
-      });
-    },
-    discard,
-    async forget() {
-      await locked(async () => {
-        let current;
-        try {
-          current = await store.readAuthoritative();
-        } catch (error) {
-          if (!(error instanceof InvalidCredentialState || error instanceof CredentialStoreError))
-            throw error;
-          await store.clear();
-          await beforeKeysDiscarded({ kind: "unreadable" });
-          return;
-        }
-        if (current !== null)
-          await discard(current, "forget");
-        await store.clear();
-      });
-      await deviceService?.forget();
-    },
-    accessSnapshot: snapshot,
-    accountEmail: async () => emailOf(await accessTokenImpl()),
-    async logout() {
-      try {
-        return await locked(async () => {
-          let current = null;
-          let account;
-          let readSettled = false;
-          let storeUnavailable = false;
-          let revoked = false;
-          try {
-            current = await store.readAuthoritative();
-            readSettled = true;
-            if (current !== null) {
-              if (current.refreshState === "uncertain")
-                return false;
-              const access = Date.parse(current.accessTokenExpiresAt) <= now() ? (await refreshed(current)).accessToken : current.accessToken;
-              account = await unstampedAccount(current, access);
-              await request(`/v1/devices/${encodeURIComponent(current.device.id)}`, {
-                method: "DELETE",
-                headers: syncRequestHeaders(access)
-              });
-            }
-            revoked = true;
-            return revoked;
-          } catch (error) {
-            if (error instanceof SessionEnded) {
-              revoked = error.deviceRevoked;
-              return revoked;
-            }
-            if (!readSettled && error instanceof CredentialStoreError) {
-              storeUnavailable = true;
-              throw error;
-            }
-            if (error instanceof SignInError)
-              return false;
-            throw error;
-          } finally {
-            if (!storeUnavailable) {
-              await writeSignedOutMarker(markerPath, current?.device.id ?? null);
-              if (current !== null && !revoked) {
-                const device = current.device.id;
-                await oweRevoke(owedPath, device, accountOfCredentials(current) ?? account).then((dropped) => {
-                  if (dropped > 0)
-                    log(`${dropped} older sign-out(s) this computer could not confirm will no longer be retried. Remove those devices from the Devices page of your OmO account.`);
-                }, (error) => log(`This sign-out could not be recorded for retry (${error instanceof Error ? error.message : String(error)}). Remove device ${device} from the Devices page of your OmO account.`));
-              }
-              const stored = current === null ? null : await store.read().catch(() => current);
-              if (stored !== null)
-                await beforeKeysDiscarded(discardedOf(stored.accountId === undefined && account !== undefined ? { ...stored, accountId: account } : stored, "logout"));
-              await store.clear();
-            }
-          }
-        });
-      } finally {
-        await deviceService?.forget();
-      }
-    },
-    accessToken: (expect) => accessTokenImpl(expect),
-    async removeForLimit(error, choose) {
-      if (!(error instanceof ApiRefusal) || error.detail === undefined)
-        throw error;
-      const headers = syncRequestHeaders(error.detail.managementToken);
-      const listed = parseReply(deviceListSchema, await request("/v1/devices", { headers }));
-      const devices = listed.devices.filter((device) => device.revokedAt === null);
-      const chosen = await choose(devices);
-      if (chosen === null)
-        return false;
-      if (!devices.some((device) => device.id === chosen))
-        throw new SignInError("No matching device was selected.");
-      await request(`/v1/devices/${encodeURIComponent(chosen)}`, { method: "DELETE", headers });
-      return true;
-    }
-  };
-}
-
-// packages/account-core/src/machine-device.ts
-class MachineAlreadySignedIn extends SignInError {
-}
-
-class MachineCredentialUnreadable extends SignInError {
-}
-var DAMAGED = Symbol("damaged stored sign-in");
-var START_OVER = "To start over, remove this computer's device on the Devices page if it is still listed, then run omo account forget, then sign in again. omo account forget ends this computer's local sign-in and has its device service forget the device, without signing the device out on the OmO service.";
-var UNCERTAIN_REFRESH = "This computer's OmO sign-in has a refresh whose outcome is unknown. omo kept its credential and keys and did not register another device.";
-var heldCost = (name) => ` This computer's OmO device service holds that device, ${terminalText(name)}, so these steps also sign out the device service, and the OmO desktop app if it is installed, on this computer.`;
-function unreadableRefusal(heldDeviceName) {
-  const cost = heldDeviceName === undefined ? "" : heldCost(heldDeviceName);
-  return new MachineCredentialUnreadable(`omo could not read this computer's stored OmO sign-in, so it did not register another device. ${START_OVER}${cost}`);
-}
-async function refuseSecondMachineDevice(session, deviceService) {
-  let damaged;
-  const stored = await session.accessSnapshot().catch((error) => {
-    if (error instanceof CredentialStoreError) {
-      throw new MachineCredentialUnreadable(`omo could not read this computer's OmO sign-in (${terminalText(error.message)}), so it did not register another device. Unlock the credential store, then sign in again.`);
-    }
-    if (error instanceof InvalidCredentialState) {
-      damaged = "unreadable";
-      return DAMAGED;
-    }
-    if (!(error instanceof SessionEnded))
-      throw error;
-    if (error.code === "refresh_recovery_expired") {
-      damaged = "uncertain";
-      return DAMAGED;
-    }
-    return null;
-  });
-  if (stored !== null && stored !== DAMAGED) {
-    throw new MachineAlreadySignedIn(`This computer is already signed in to OmO as ${terminalText(stored.device.name)}, and omo uses that device. Run omo logout first to sign in again.`);
-  }
-  const held = await deviceService?.machineDevice?.() ?? { kind: "absent" };
-  if (damaged === "unreadable" && held.kind !== "unknown") {
-    throw unreadableRefusal(held.kind === "held" ? held.device.name : undefined);
-  }
-  if (damaged === "uncertain" && held.kind === "held") {
-    throw new MachineAlreadySignedIn(`${UNCERTAIN_REFRESH} This computer's OmO device service holds its device, ${terminalText(held.device.name)}: sign in from the OmO desktop app to share it with omo. If this refusal still appears afterwards, ${START_OVER.charAt(0).toLowerCase()}${START_OVER.slice(1)}${heldCost(held.device.name)}`);
-  }
-  if (damaged === "uncertain" && held.kind === "absent") {
-    throw new MachineAlreadySignedIn(`${UNCERTAIN_REFRESH} ${START_OVER}`);
-  }
-  if (held.kind === "held") {
-    throw new MachineAlreadySignedIn(`This computer's OmO device service already holds its device, ${terminalText(held.device.name)}. omo uses that device instead of registering another one: sign in from the OmO desktop app to share it with omo, or run omo logout first to sign this computer in again.`);
-  }
-  if (held.kind === "unknown") {
-    throw new MachineAlreadySignedIn(`This computer's OmO device service is installed but did not answer (${terminalText(held.reason)}), so omo did not register another device. Start the device service (opening the OmO desktop app starts it), then sign in again.${held.endpoint === undefined ? "" : ` If the device service was removed, delete its leftover file ${terminalText(held.endpoint)} first.`}`);
-  }
-}
-
-// packages/account-core/src/login-prelude.ts
-class AccountsUnreachable extends SignInError {
-}
-async function ensureServiceAvailable(session, api) {
-  try {
-    return await session.request("/v1/health", { method: "GET" });
-  } catch (error) {
-    if (!(error instanceof SignInError))
-      throw error;
-    if (error instanceof RequestFailure) {
-      throw new AccountsUnreachable(`Can't reach OmO accounts at ${api}. The service may not be available yet, or your network, proxy or certificate settings are blocking it.`);
-    }
-    throw new AccountsUnreachable(`OmO accounts at ${api} aren't available right now. Try again later.`);
-  }
-}
-async function beginLogin(session, deviceService, api) {
-  await refuseSecondMachineDevice(session, deviceService);
-  return ensureServiceAvailable(session, api);
-}
-
-// packages/account-core/src/device-flow.ts
-import { setTimeout as setTimeout2 } from "node:timers/promises";
-
-// packages/account-core/src/device-keys.ts
-import { generateKeyPairSync as generateKeyPairSync2 } from "node:crypto";
-function generateDeviceKeys() {
-  const signing = generateKeyPairSync2("ed25519");
-  const sealing = generateKeyPairSync2("x25519");
-  const signingKey = signing.publicKey.export({ format: "jwk" }).x;
-  const sealingKey = sealing.publicKey.export({ format: "jwk" }).x;
-  if (!signingKey || !sealingKey)
-    throw new SignInError("Unable to generate device keys.");
-  return {
-    public: { signingKey, sealingKey },
-    private: {
-      signingPrivateKey: signing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
-      sealingPrivateKey: sealing.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64")
-    }
-  };
-}
-
-// packages/account-core/src/device-flow.ts
-class DeviceSignInRefused extends SignInError {
-  code;
-  constructor(code, message) {
-    super(message);
-    this.code = code;
-  }
-}
-var REPLACE_UNSUPPORTED = "This OmO service can't replace a computer's earlier device yet. Remove that device on the Devices page of your OmO account, then run omo login again.";
-var REPLACE_MISMATCH = "The device chosen on the approval page is not this computer's earlier device, so nothing was replaced or saved. Run omo login again to start over, and choose this computer's device when replacing.";
-async function loginDevice(session, options) {
-  await session.ready();
-  const keys = generateDeviceKeys();
-  if (options.replacing !== undefined)
-    return replaceEarlierDevice(session, options, keys, options.replacing);
-  try {
-    return await authorizeDevice(session, options, keys);
-  } catch (error) {
-    if (!(error instanceof ApiRefusal) || error.code !== "machine_exists")
-      throw error;
-    if (options.replaceDevice === undefined || !await options.replaceDevice(error.machineDevice))
-      throw error;
-    return replaceEarlierDevice(session, options, keys, error.machineDevice);
-  }
-}
-async function replaceEarlierDevice(session, options, keys, existing) {
-  try {
-    return await authorizeDevice(session, options, keys, {
-      ...existing.deviceId === undefined ? {} : { deviceId: existing.deviceId }
-    });
-  } catch (error) {
-    if (error instanceof ApiRefusal && error.code === "machine_exists")
-      throw new DeviceSignInRefused("replace_unsupported", REPLACE_UNSUPPORTED);
-    throw error;
-  }
-}
-async function authorizeDevice(session, options, keys, replace) {
-  const minted = parseReply(deviceCodeSchema, await session.request("/v1/device/code", jsonRequest({
-    client: { name: options.name, platform: options.platform },
-    ...replace === undefined ? {} : { replace }
-  })));
-  const uri = new URL(minted.verificationUri);
-  if (uri.protocol !== "https:" && !(uri.protocol === "http:" && uri.hostname === "127.0.0.1" && uri.port !== "")) {
-    throw new SignInError("The service returned an unsafe verification URL.");
-  }
-  options.show({
-    verificationUri: minted.verificationUri,
-    userCode: minted.userCode,
-    matchingCode: minted.matchingCode,
-    expiresAt: minted.expiresAt
-  });
-  const now = options.now ?? Date.now;
-  const sleep = options.sleep ?? ((ms) => setTimeout2(ms, undefined, { signal: session.signal }));
-  const expiresAt = Date.parse(minted.expiresAt);
-  let interval = minted.intervalSeconds * 1000;
-  while (now() < expiresAt) {
-    await sleep(Math.min(interval, expiresAt - now()));
-    session.signal?.throwIfAborted();
-    if (now() >= expiresAt)
-      break;
-    try {
-      session.signal?.throwIfAborted();
-      const { replacedDeviceId, ...grant } = parseReply(deviceTokenGrantSchema, await session.exchange("/v1/device/token", jsonRequest({
-        deviceCode: minted.deviceCode,
-        ...keys.public,
-        ...options.machineDigest === undefined ? {} : { machineDigest: options.machineDigest }
-      })));
-      await session.save({ ...grant, ...keys.private });
-      return replacedDeviceId === undefined ? {} : { replacedDeviceId };
-    } catch (error) {
-      if (!(error instanceof ApiRefusal))
-        throw error;
-      if (error.code === "machine_exists")
-        throw error;
-      if (error.status === 400 && error.code === "authorization_pending")
-        continue;
-      if (error.status === 400 && error.code === "slow_down") {
-        interval += 5000;
-        continue;
-      }
-      if (error.status === 429) {
-        interval = error.retryDelay(now(), Math.min(60000, interval + 5000));
-        continue;
-      }
-      if (error.detail !== undefined) {
-        if (await session.removeForLimit(error, options.chooseDevice))
-          continue;
-        throw new DeviceSignInRefused("device_limit", "Sign-in cancelled. No device was removed.");
-      }
-      if (error.replaceMismatch)
-        throw new DeviceSignInRefused("replace_mismatch", REPLACE_MISMATCH);
-      if (["access_denied", "expired_token", "invalid_grant"].includes(error.code)) {
-        throw new DeviceSignInRefused(error.code === "access_denied" ? "approval_denied" : "approval_expired", "Device sign-in was denied or expired. Run omo login again for a new code.");
-      }
-      throw error;
-    }
-  }
-  throw new DeviceSignInRefused("approval_expired", "Device sign-in expired. Run omo login again for a new code.");
-}
-
-// packages/account-core/src/loopback.ts
-import { createHash as createHash16, randomBytes as randomBytes6, timingSafeEqual } from "node:crypto";
-import { createServer as createServer3 } from "node:http";
-class BrowserUnavailable extends SignInError {
-}
-async function authorize(options) {
-  const verifier = randomBytes6(32).toString("base64url");
-  const state = randomBytes6(32).toString("base64url");
-  const answer = Promise.withResolvers();
-  const abort = () => answer.reject(new SignInError("Browser sign-in cancelled or timed out."));
-  let accepted = false;
-  let origin = "";
-  const server = createServer3((request, response) => {
-    response.setHeader("cache-control", "no-store");
-    response.setHeader("referrer-policy", "no-referrer");
-    response.setHeader("content-type", "text/plain; charset=utf-8");
-    const url = new URL(request.url ?? "/", origin);
-    if (request.method !== "GET" || request.headers.host !== new URL(origin).host || url.origin !== origin || url.pathname !== "/callback" || request.headers.forwarded || request.headers["x-forwarded-for"]) {
-      response.writeHead(404).end("Not found");
-      return;
-    }
-    const code = url.searchParams.get("code");
-    const suppliedState = Buffer.from(url.searchParams.get("state") ?? "");
-    const expectedState = Buffer.from(state);
-    if (accepted || url.searchParams.getAll("state").length !== 1 || suppliedState.length !== expectedState.length || !timingSafeEqual(suppliedState, expectedState) || url.searchParams.getAll("code").length !== 1 || !code) {
-      response.writeHead(400).end("Invalid sign-in response");
-      return;
-    }
-    accepted = true;
-    response.writeHead(200).end("Return to the terminal to finish signing in.");
-    answer.resolve(code);
-  });
-  try {
-    await new Promise((resolve, reject) => {
-      server.once("error", reject);
-      server.listen(0, "127.0.0.1", () => {
-        server.off("error", reject);
-        resolve();
-      });
-    });
-    const address = server.address();
-    if (!address || typeof address === "string")
-      throw new SignInError("Unable to start the sign-in callback.");
-    origin = `http://127.0.0.1:${address.port}`;
-    const url = new URL(serviceOrigin(options.accounts));
-    url.search = new URLSearchParams({
-      redirect_uri: `${origin}/callback`,
-      code_challenge: createHash16("sha256").update(verifier).digest("base64url"),
-      code_challenge_method: "S256",
-      state
-    }).toString();
-    const timer = setTimeout(abort, 5 * 60000);
-    options.signal?.addEventListener("abort", abort, { once: true });
-    try {
-      options.signal?.throwIfAborted();
-      const openerFailed = () => {
-        if (!accepted)
-          throw new BrowserUnavailable("No browser is available; use device sign-in.");
-      };
-      const [code] = await Promise.all([
-        answer.promise,
-        options.open(url.href).then((opened) => {
-          if (!opened)
-            openerFailed();
-        }, openerFailed)
-      ]);
-      return { code, codeVerifier: verifier };
-    } finally {
-      clearTimeout(timer);
-      options.signal?.removeEventListener("abort", abort);
-    }
-  } finally {
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(() => resolve()));
-  }
-}
-async function loginLoopback(session, options) {
-  await session.ready();
-  const keys = generateDeviceKeys();
-  for (;; ) {
-    const authorization = await authorize({ accounts: options.accounts, open: options.open, signal: session.signal });
-    session.signal?.throwIfAborted();
-    try {
-      const grant = parseReply(grantSchema, await session.exchange("/v1/session/exchange", jsonRequest({
-        ...authorization,
-        kind: "cli",
-        deviceName: options.name,
-        platform: options.platform,
-        ...keys.public,
-        ...options.machineDigest === undefined ? {} : { machineDigest: options.machineDigest }
-      })));
-      await session.save({ ...grant, ...keys.private });
-      return;
-    } catch (error) {
-      if (error instanceof ApiRefusal && error.code === "machine_exists")
-        throw error;
-      if (await session.removeForLimit(error, options.chooseDevice))
-        continue;
-      throw new SignInError("Sign-in cancelled. No device was removed.");
-    }
-  }
-}
-
-// packages/account-core/src/login-routes.ts
-async function signInByRoute(session, routes) {
-  if (routes.loopback !== undefined) {
-    try {
-      await loginLoopback(session, routes.loopback);
-      return {};
-    } catch (error) {
-      if (error instanceof ApiRefusal && error.code === "machine_exists") {
-        if (routes.device.replaceDevice === undefined || !await routes.device.replaceDevice(error.machineDevice))
-          throw error;
-        return loginDevice(session, { ...routes.device, replacing: error.machineDevice });
-      }
-      if (!(error instanceof BrowserUnavailable))
-        throw error;
-    }
-  }
-  return loginDevice(session, routes.device);
-}
-
-// packages/account-core/src/calls/custody-log.ts
-import { randomUUID as randomUUID11 } from "node:crypto";
-import { appendFile as appendFile3, chmod as chmod4, mkdir as mkdir17 } from "node:fs/promises";
-import { userInfo as userInfo4 } from "node:os";
-import { dirname as dirname52, join as join123 } from "node:path";
-
-// packages/account-core/src/calls/custody-lock.ts
-import { randomUUID as randomUUID9 } from "node:crypto";
-import { link as link2, open as open7, readFile as readFile42, stat as stat13, unlink as unlink6 } from "node:fs/promises";
-import { setTimeout as delay5 } from "node:timers/promises";
-
-// packages/account-core/src/calls/process-scope.ts
-import { readlink as readlink8 } from "node:fs/promises";
-
-// packages/account-core/src/recovery-clock.ts
-import { readFile as readFile41 } from "node:fs/promises";
-var readRecoveryClock = async () => {
-  try {
-    switch (process.platform) {
-      case "linux": {
-        const [boot, uptime] = await Promise.all([
-          readFile41("/proc/sys/kernel/random/boot_id", "utf8"),
-          readFile41("/proc/uptime", "utf8")
-        ]);
-        const continuousTimeMs = Number(uptime.trim().split(/\s+/)[0]) * 1000;
-        const bootId = boot.trim();
-        if (!/^[a-f0-9-]{36}$/i.test(bootId) || !Number.isFinite(continuousTimeMs) || continuousTimeMs < 0)
-          return null;
-        return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
-      }
-      case "darwin": {
-        const { dlopen } = await loadBunFfi();
-        const library = dlopen("/usr/lib/libSystem.B.dylib", {
-          mach_continuous_time: { args: [], returns: "u64" },
-          mach_timebase_info: { args: ["buffer"], returns: "int" },
-          sysctlbyname: { args: ["buffer", "buffer", "buffer", "ptr", "u64"], returns: "int" }
-        });
-        try {
-          const timebase = new Uint32Array(2);
-          const boot = new Uint8Array(128);
-          const size = new BigUint64Array([BigInt(boot.byteLength)]);
-          if (library.symbols.mach_timebase_info(timebase) !== 0 || library.symbols.sysctlbyname(Buffer.from("kern.bootsessionuuid\x00"), boot, size, null, 0) !== 0)
-            return null;
-          const numerator = timebase[0];
-          const denominator = timebase[1];
-          if (numerator === undefined || denominator === undefined || numerator === 0 || denominator === 0)
-            return null;
-          const bootId = Buffer.from(boot).toString("utf8").split("\x00")[0] ?? "";
-          if (!/^[a-f0-9-]{36}$/i.test(bootId))
-            return null;
-          const continuousTimeMs = Number(library.symbols.mach_continuous_time()) * numerator / denominator / 1e6;
-          return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
-        } finally {
-          library.close();
-        }
-      }
-      case "win32": {
-        const { dlopen } = await loadBunFfi();
-        const kernel = dlopen("kernel32.dll", { GetTickCount64: { args: [], returns: "u64" } });
-        try {
-          const ntdll = dlopen("ntdll.dll", {
-            NtQuerySystemInformation: { args: ["u32", "buffer", "u32", "buffer"], returns: "i32" }
-          });
-          try {
-            const boot = new Uint8Array(32);
-            const returned = new Uint32Array(1);
-            if (ntdll.symbols.NtQuerySystemInformation(90, boot, boot.byteLength, returned) !== 0 || (returned[0] ?? 0) < 16 || boot.subarray(0, 16).every((byte) => byte === 0))
-              return null;
-            return {
-              wallTimeMs: Date.now(),
-              continuousTimeMs: Number(kernel.symbols.GetTickCount64()),
-              bootId: Buffer.from(boot.subarray(0, 16)).toString("hex")
-            };
-          } finally {
-            ntdll.close();
-          }
-        } finally {
-          kernel.close();
-        }
-      }
-      default:
-        return null;
-    }
-  } catch {
-    return null;
-  }
-};
-
-// packages/account-core/src/calls/process-scope.ts
-async function processStart(pid) {
-  const [clock, start] = await Promise.all([readRecoveryClock(), getProcessStartIdentity(pid)]);
-  return clock === null || start === null ? null : `${clock.bootId}:${start}`;
-}
-async function readScope() {
-  const clock = await readRecoveryClock();
-  if (clock === null)
-    return null;
-  if (process.platform !== "linux")
-    return clock.bootId;
-  const namespace = await readlink8("/proc/self/ns/pid").catch(() => {
-    return;
-  });
-  const inode = namespace === undefined ? undefined : /\[(\d+)\]/.exec(namespace)?.[1];
-  return inode === undefined ? null : `${clock.bootId}:pid-ns:${inode}`;
-}
-var ownScope;
-var processScope = () => ownScope ??= readScope();
-async function processState(named, own, startOf = processStart) {
-  if (named.scope === undefined)
-    return await legacyGone(named) ? "gone" : "alive";
-  if (named.scope === null || own === null)
-    return "unknown";
-  if (own !== named.scope)
-    return "elsewhere";
-  if (getPidLiveness(named.pid) === "dead")
-    return "gone";
-  if (named.start === undefined || named.start === null)
-    return "unknown";
-  const now = await startOf(named.pid);
-  if (now === null)
-    return "unknown";
-  return now === named.start ? "alive" : "gone";
-}
-async function legacyGone(named) {
-  if (getPidLiveness(named.pid) === "dead")
-    return true;
-  if (named.start === undefined || named.start === null)
-    return false;
-  const now = await processStart(named.pid);
-  return now !== null && now !== named.start;
-}
-
-// packages/account-core/src/calls/custody-lock.ts
-var PATIENCE_MS = 2000;
-var WAIT_CAP_MS = 6000;
-var RETRY_MS = 5;
-var HOLDERLESS_BREAK_AGE_MS = 5000;
-var FOREIGN_SCOPE_BREAK_AGE_MS = 60000;
-var DEFAULT_WAIT = { patienceMs: PATIENCE_MS, capMs: WAIT_CAP_MS };
-var NO_WAIT = { patienceMs: 0, capMs: 0 };
-function holderOf(text) {
-  try {
-    const value = JSON.parse(text);
-    if (typeof value.pid !== "number" || !Number.isInteger(value.pid) || value.pid <= 0)
-      return;
-    return {
-      pid: value.pid,
-      start: typeof value.start === "string" ? value.start : null,
-      ..."scope" in value ? { scope: typeof value.scope === "string" ? value.scope : null } : {}
-    };
-  } catch {
-    return;
-  }
-}
-async function breakable(path) {
-  const text = await readFile42(path, "utf8").catch(() => {
-    return;
-  });
-  if (text === undefined)
-    return false;
-  const held = await stat13(path).catch(() => {
-    return;
-  });
-  const age = held === undefined ? 0 : Date.now() - held.mtimeMs;
-  const holder = holderOf(text);
-  if (holder === undefined)
-    return age > HOLDERLESS_BREAK_AGE_MS;
-  const state = await processState(holder, await processScope());
-  return state === "gone" || (state === "elsewhere" || state === "unknown") && age > FOREIGN_SCOPE_BREAK_AGE_MS;
-}
-async function breakIfBreakable(lockPath) {
-  const breakPath = `${lockPath}.break`;
-  if (!await take(breakPath)) {
-    if (await breakable(breakPath))
-      await unlink6(breakPath).catch(() => {
-        return;
-      });
-    return false;
-  }
-  try {
-    if (!await breakable(lockPath))
-      return false;
-    await unlink6(lockPath).catch(() => {
-      return;
-    });
-    return true;
-  } finally {
-    await unlink6(breakPath).catch(() => {
-      return;
-    });
-  }
-}
-async function take(lockPath) {
-  const staged = `${lockPath}.${randomUUID9()}.taking`;
-  const [start, scope] = await Promise.all([processStart(process.pid), processScope()]);
-  const handle = await open7(staged, "wx", 384);
-  try {
-    await handle.writeFile(JSON.stringify({ pid: process.pid, start, scope }));
-  } finally {
-    await handle.close();
-  }
-  try {
-    await link2(staged, lockPath);
-    return true;
-  } catch (error) {
-    if (error.code !== "EEXIST")
-      throw error;
-    return false;
-  } finally {
-    await unlink6(staged).catch(() => {
-      return;
-    });
-  }
-}
-async function withCustodyLock(logPath, action, wait = DEFAULT_WAIT) {
-  const lockPath = `${logPath}.lock`;
-  const started = Date.now();
-  let holder;
-  let changed = started;
-  for (;; ) {
-    if (await take(lockPath))
-      break;
-    if (await breakIfBreakable(lockPath))
-      continue;
-    const seen = await readFile42(lockPath, "utf8").catch(() => {
-      return;
-    });
-    const now = Date.now();
-    if (seen !== holder) {
-      holder = seen;
-      changed = now;
-    }
-    if (now - changed >= wait.patienceMs || now - started >= wait.capMs)
-      return;
-    await delay5(RETRY_MS);
-  }
-  try {
-    return await action();
-  } finally {
-    await unlink6(lockPath).catch(() => {
-      return;
-    });
-  }
-}
-
-// packages/account-core/src/calls/custody-recovery.ts
-import { randomUUID as randomUUID10 } from "node:crypto";
-import { appendFile as appendFile2, readFile as readFile43, rename as rename15, writeFile as writeFile21 } from "node:fs/promises";
-var RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
-var OPERATION_DEADLINE_MS = 60 * 60 * 1000;
-function parse6(line) {
-  try {
-    const value = JSON.parse(line);
-    return typeof value === "object" && value !== null && !Array.isArray(value) ? value : undefined;
-  } catch {
-    return;
-  }
-}
-async function interruption(record, now, own) {
-  const age = now - Date.parse(record.at);
-  if (typeof record.pid !== "number")
-    return age >= OPERATION_DEADLINE_MS ? "deadline_passed" : undefined;
-  const state = await processState({
-    pid: record.pid,
-    ...record.starter_start === undefined ? {} : { start: record.starter_start },
-    ...record.starter_scope === undefined ? {} : { scope: record.starter_scope }
-  }, own);
-  if (state === "gone")
-    return "starter_ended";
-  if (age < RETENTION_MS)
-    return;
-  if (state === "elsewhere")
-    return "starter_scope_unreachable";
-  if (state === "unknown")
-    return "starter_identity_unknown";
-  return record.starter_scope === undefined ? "starter_legacy_unverified" : undefined;
-}
-var expired = (record, now, closed) => {
-  const at = record === undefined ? Number.NaN : Date.parse(record.at);
-  return record !== undefined && closed.has(record.operation_id) && Number.isFinite(at) && now - at >= RETENTION_MS;
-};
-async function recoverCustodyLog(path, now) {
-  const text = await readFile43(path, "utf8").catch(() => "");
-  const lines = text.split(`
-`).filter(Boolean);
-  const closed = new Set(lines.map(parse6).filter((record) => record?.phase === "terminal").map((record) => record?.operation_id ?? ""));
-  const kept = lines.filter((line) => !expired(parse6(line), now, closed));
-  if (kept.length !== lines.length) {
-    const staging = `${path}.${process.pid}.tmp`;
-    await writeFile21(staging, kept.map((line) => `${line}
-`).join(""), { mode: 384 });
-    await rename15(staging, path);
-  }
-  const records = kept.map(parse6).filter((record) => record !== undefined);
-  const ended = new Set(records.filter((record) => record.phase === "terminal").map((record) => record.operation_id));
-  const open = records.filter((record) => record.phase === "started" && !ended.has(record.operation_id));
-  const own = await processScope();
-  const causes = await Promise.all(open.map((record) => interruption(record, now, own)));
-  const closings = open.flatMap((record, index) => {
-    const cause = causes[index];
-    if (cause === undefined)
-      return [];
-    return [
-      {
-        id: randomUUID10(),
-        at: new Date(now).toISOString(),
-        operation_id: record.operation_id,
-        principal: record.principal,
-        capability: record.capability,
-        destination: "store",
-        phase: "terminal",
-        outcome: "interrupted",
-        code: cause
-      }
-    ];
-  });
-  if (closings.length > 0)
-    await appendFile2(path, closings.map((record) => `${JSON.stringify(record)}
-`).join(""));
-}
-
-// packages/account-core/src/calls/custody-log.ts
-var custodyLogPath = (home) => join123(home, ".omo", "account-state", "custody.jsonl");
-function custodyLog(options) {
-  const path = custodyLogPath(options.home);
-  const now = options.now ?? Date.now;
-  const wait = options.wait ?? DEFAULT_WAIT;
-  const append = async (record) => {
-    try {
-      await mkdir17(dirname52(path), { recursive: true, mode: 448 });
-      const line = `${JSON.stringify({ id: randomUUID11(), at: new Date(now()).toISOString(), ...record })}
-`;
-      const written = await withCustodyLock(path, async () => {
-        await appendFile3(path, line, { mode: 384 });
-        await chmod4(path, 384);
-        return true;
-      }, wait);
-      return written === true;
-    } catch {
-      return false;
-    }
-  };
-  const open = (capability) => ({
-    operation_id: randomUUID11(),
-    principal: options.principal,
-    capability,
-    destination: "store"
-  });
-  const recover = () => withCustodyLock(path, () => recoverCustodyLog(path, now()), NO_WAIT).catch(() => {
-    return;
-  });
-  return {
-    async begin(capability) {
-      await recover();
-      const base = open(capability);
-      const [starter_start, starter_scope] = await Promise.all([
-        processStart(process.pid).catch(() => null),
-        processScope().catch(() => null)
-      ]);
-      const recorded = await append({ ...base, phase: "started", pid: process.pid, starter_start, starter_scope });
-      return {
-        recorded,
-        end: (outcome, code) => append({ ...base, phase: "terminal", outcome, ...code === undefined ? {} : { code } })
-      };
-    },
-    async refused(capability, code) {
-      await recover();
-      return append({ ...open(capability), phase: "terminal", outcome: "refused", code });
-    }
-  };
-}
-var processCustodyLog = () => custodyLog({
-  home: accountHome(),
-  principal: {
-    kind: process.stdin.isTTY === true && process.stdout.isTTY === true ? "person" : "script",
-    id: String(process.getuid?.() ?? userInfo4().uid)
-  }
-});
-var AUDIT_UNAVAILABLE_NOTE = "omo: the custody log could not be written, so this change is not recorded in it.";
-var failureCode = (error) => error instanceof KeychainLockedError ? "credential_store_locked" : error instanceof CredentialStoreError ? "credential_store_unavailable" : "internal_error";
-async function audited(log, capability, run, valueOutcome) {
-  if (log === undefined)
-    return run();
-  const operation = await log.begin(capability);
-  let outcome;
-  try {
-    outcome = await run();
-  } catch (error) {
-    await operation.end("failed", failureCode(error));
-    throw error;
-  }
-  const read = outcome.kind === "ok" ? valueOutcome?.(outcome.value) ?? { outcome: "ok" } : { outcome: outcome.code === "cancelled" ? "cancelled" : "refused", code: outcome.code };
-  const ended = await operation.end(read.outcome, read.code);
-  if (outcome.kind !== "ok" || operation.recorded && ended)
-    return outcome;
-  return ok({ ...outcome.value, auditUnavailable: true });
-}
-
-// packages/account-core/src/calls/sign-in-refusal.ts
-var refusal = (code, message, next_action, cause, details) => ({ code, message, next_action, ...details === undefined ? {} : { details }, cause });
-var callbackRefusal = (error) => refusal("internal_error", "the onUserCode callback failed", "fix the callback, then sign in again", error, {
-  reason: "on_user_code_failed",
-  name: error instanceof Error ? error.name : typeof error
-});
-var view = (devices) => devices.map((device) => ({ id: device.id, name: device.name }));
-function signInRefusal(error, limitDevices) {
-  if (error instanceof MachineAlreadySignedIn)
-    return refusal("already_signed_in", "this machine already has an OmO sign-in", "use the existing sign-in", error);
-  if (error instanceof KeychainLockedError)
-    return refusal("credential_store_locked", "the credential store is locked", "unlock it, then sign in again", error);
-  if (error instanceof MachineCredentialUnreadable || error instanceof CredentialStoreError)
-    return refusal("credential_store_unavailable", "the credential store could not be read or written", "make the system keychain available, then sign in again", error);
-  if (error instanceof AccountsUnreachable || error instanceof RequestFailure)
-    return refusal("accounts_unreachable", "OmO accounts could not be reached", "check the connection, then retry", error);
-  if (error instanceof DeviceSignInRefused) {
-    switch (error.code) {
-      case "approval_denied":
-        return refusal("approval_denied", "the sign-in was denied", "start a new sign-in if that was a mistake", error);
-      case "approval_expired":
-        return refusal("approval_expired", "the code expired before it was approved", "start a new sign-in", error);
-      case "device_limit":
-        return refusal("device_limit", "the account has reached its device limit", "remove a device the account no longer uses, then sign in again", error, { devices: view(limitDevices ?? []) });
-      case "replace_unsupported":
-      case "replace_mismatch":
-        return refusal("machine_exists", "this machine's earlier device was not replaced", "start a new sign-in and approve replacing this machine's earlier device", error, { reason: error.code });
-    }
-  }
-  if (error instanceof ApiRefusal && error.code === "machine_exists")
-    return refusal("machine_exists", "this machine already has a device on the account", "sign in again with replace, or remove that device first", error, {
-      ...error.machineDevice.deviceId === undefined ? {} : { deviceId: error.machineDevice.deviceId },
-      ...error.machineDevice.deviceName === undefined ? {} : { deviceName: error.machineDevice.deviceName }
-    });
-  if (error instanceof ApiRefusal && (error.status === 429 || error.status >= 500))
-    return refusal("accounts_unreachable", "OmO accounts are not answering", "retry in a few minutes", error, {
-      status: error.status
-    });
-  return refusal("internal_error", "the sign-in failed", "retry; report it if it repeats", error, {
-    name: error instanceof Error ? error.name : typeof error
-  });
-}
-
-// packages/account-core/src/calls/sign-in.ts
-var DEFAULT_ACCOUNTS_ORIGIN = "https://signin.omo.dev";
-var ABORTED = Symbol("aborted");
-function untilAborted(work, signal) {
-  if (signal === undefined)
-    return work;
-  if (signal.aborted) {
-    work.catch(() => {
-      return;
-    });
-    return Promise.resolve(ABORTED);
-  }
-  return new Promise((resolve, reject) => {
-    const stop = () => resolve(ABORTED);
-    signal.addEventListener("abort", stop, { once: true });
-    work.then((value) => {
-      signal.removeEventListener("abort", stop);
-      resolve(value);
-    }, (error) => {
-      signal.removeEventListener("abort", stop);
-      reject(error);
-    });
-  });
-}
-function accountSignIn(deps, request) {
-  return audited(deps.custody, "account.signIn", () => signIn(deps, request), (value) => request.signal?.aborted === true && value.deviceService === "not_on" ? { outcome: "partial", code: "setup_cancelled" } : { outcome: "ok" });
-}
-async function signIn(deps, request) {
-  if (!deps.accountsOpen && request.method !== "device_code")
-    return refusedWith({ code: "accounts_closed" });
-  const { signal } = request;
-  const cancelled = () => signal?.aborted === true;
-  if (cancelled())
-    return refusedWith({ code: "cancelled" });
-  let limitDevices;
-  let callback = Promise.resolve();
-  let callbackFailure;
-  let replacedDeviceId;
-  try {
-    const health = await beginLogin(deps.session, deps.deviceService, deps.api);
-    const digest = advertisesMachineIdentity(health) ? await (deps.machineDigest ?? readMachineDigest)() : undefined;
-    request.onStarted?.();
-    const name = request.deviceName ?? deviceName();
-    const platform = devicePlatform();
-    const chooseDevice = request.chooseDevice ?? (async (devices) => {
-      limitDevices = devices;
-      return null;
-    });
-    const result = await signInByRoute(deps.session, {
-      ...request.method === "browser" && request.openBrowser !== false ? {
-        loopback: {
-          accounts: request.accounts ?? DEFAULT_ACCOUNTS_ORIGIN,
-          name,
-          platform,
-          open: request.onOpenUrl ?? openSignInBrowser,
-          chooseDevice,
-          ...digest === undefined ? {} : { machineDigest: digest }
-        }
-      } : {},
-      device: {
-        name,
-        platform,
-        chooseDevice,
-        replaceDevice: request.replaceDevice ?? (async () => false),
-        ...digest === undefined ? {} : { machineDigest: digest },
-        ...deps.now === undefined ? {} : { now: deps.now },
-        ...deps.sleep === undefined ? {} : { sleep: deps.sleep },
-        show: (code) => {
-          callback = new Promise((resolve) => resolve(request.onUserCode(code, signal))).catch((error) => {
-            callbackFailure = { error };
-          });
-        }
-      }
-    });
-    replacedDeviceId = result.replacedDeviceId;
-    await untilAborted(callback, signal);
-  } catch (error) {
-    await untilAborted(callback, signal);
-    if (cancelled() && await deps.store.read().catch(() => null) === null)
-      return refusedWith({ code: "cancelled" });
-    if (callbackFailure !== undefined)
-      return refusedWith(callbackRefusal(callbackFailure.error));
-    return refusedWith(signInRefusal(error, limitDevices));
-  }
-  const stored = await deps.store.read();
-  if (stored === null)
-    return refusedWith({
-      code: "internal_error",
-      message: "the approved sign-in was not stored",
-      next_action: "sign in again",
-      cause: undefined
-    });
-  const setUp = deps.setUpDeviceService;
-  const settled = setUp === undefined ? "not_run" : cancelled() ? ABORTED : await untilAborted(setUp(signal).catch(() => "not_on"), signal);
-  const deviceService = settled === ABORTED ? "not_on" : settled;
-  return ok({
-    api: deps.api,
-    device: { id: stored.device.id, name: stored.device.name },
-    ...replacedDeviceId === undefined ? {} : { replacedDeviceId },
-    deviceService
-  });
-}
-
-// packages/account-core/src/calls/sign-out.ts
-async function accountSignOut(deps) {
-  const outcome = await audited(deps.custody, "account.signOut", async () => ok({ signedOut: true, revoked: await deps.session.logout() }), (value) => value.revoked ? { outcome: "ok" } : { outcome: "partial", code: "revoke_unconfirmed" });
-  return outcome.value;
-}
+// packages/omo-opencode/src/cli/service-auth/commands.ts
+init_sign_in();
+init_custody_log();
+init_sign_out();
+init_whoami();
+init_accounts_gate();
 
 // packages/omo-opencode/src/cli/service-auth/closed-device-login.ts
 function withClosedDeviceLoginOptions(command) {
@@ -136076,7 +136856,14 @@ function isClosedBareLogin(options, leftover) {
   return options.device === undefined && options.browser !== false && options.api === undefined && options.help === undefined && leftover.length === 0;
 }
 
+// packages/omo-opencode/src/cli/service-auth/commands.ts
+init_keystore();
+init_login_prelude();
+init_protocol();
+
 // packages/account-core/src/replace-device.ts
+init_protocol();
+init_terminal_text();
 function earlierDeviceLabel(existing) {
   const parts = [
     ...existing.deviceName === undefined ? [] : [terminalText(existing.deviceName)],
@@ -136099,77 +136886,13 @@ function decideReplace(options) {
   };
 }
 
-// packages/memory-core/src/sync/device-retire.ts
-import { createHash as createHash17, randomBytes as randomBytes7 } from "node:crypto";
-import { join as join126 } from "node:path";
-
-// packages/memory-core/src/identity/layout.ts
-init_home_directory();
-import { join as join124, resolve as resolve33 } from "node:path";
-var MEMORY_ROOT_ENV_VAR = "OMO_MEMORY_HOME";
-function defaultMemoryRoot() {
-  return join124(userHomeDir(), ".omo", "memory");
-}
-function resolveMemoryRoot(env, cwd) {
-  const override = env[MEMORY_ROOT_ENV_VAR];
-  if (override === undefined || override.trim() === "") {
-    return defaultMemoryRoot();
-  }
-  return resolve33(cwd, override);
-}
-// packages/memory-core/src/sync/pin-dir.ts
-import { join as join125 } from "node:path";
-var syncPinDir = (memoryRoot) => join125(memoryRoot, "sync-device");
-
-// packages/memory-core/src/sync/device-retire.ts
-var trustAnchorRoot = (pinDir) => join126(pinDir, "trust-anchor");
-var trustAnchorKey = (account) => createHash17("sha256").update(account, "utf8").digest("base64url");
-var trustAnchorDir = (pinDir, account) => join126(trustAnchorRoot(pinDir), trustAnchorKey(account));
-var hasLiveTrustAnchor = async (pinDir) => {
-  try {
-    return (await readdir17(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT")
-      return false;
-    throw error;
-  }
-};
-var retireSyncDevice = async (input) => {
-  const dir = trustAnchorDir(input.pinDir, input.account);
-  try {
-    await rename9(dir, `${dir}.retired-${Date.now()}-${randomBytes7(4).toString("hex")}`);
-  } catch (error) {
-    if (!(error instanceof Error && ("code" in error) && error.code === "ENOENT"))
-      throw error;
-  }
-};
-
-// packages/account-core/src/sync-pin-retire.ts
-var reason = (error) => error instanceof Error && ("code" in error) && typeof error.code === "string" ? error.code : "unknown";
-function retireSyncPinOnDiscard(options) {
-  const livePin = () => hasLiveTrustAnchor(options.pinDir()).catch(() => false);
-  const hook = async (discarded) => {
-    if (discarded.kind === "unreadable") {
-      if (await livePin())
-        options.log("memory sync: a stored sign-in could not be read when its keys were discarded; its sync pin was left in place");
-      return;
-    }
-    const account = discarded.owner?.accountId ?? discarded.accountId;
-    if (account === undefined) {
-      if (await livePin())
-        options.log("memory sync: the account of this sign-in is unknown, so a sync pin was kept; if it belongs to this sign-in's account, clear it with `omo account retire-sync --account <id>`. Do not retire the pin of an account that is still signed in here, such as the desktop's.");
-      return;
-    }
-    try {
-      await retireSyncDevice({ pinDir: options.pinDir(), account });
-    } catch (error) {
-      options.log(`memory sync: the sync pin could not be retired (${reason(error)}); it was left in place`);
-    }
-  };
-  return Object.assign(hook, { wantsAccount: livePin });
-}
-
 // packages/omo-opencode/src/cli/service-auth/commands.ts
+init_device_retire();
+init_session();
+init_sync_pin_retire();
+init_terminal_text();
+init_dedicated_store();
+init_accounts_gate();
 function noteDedicatedStore() {
   if (process.platform === "darwin" && dedicatedStoreState() === "active")
     console.log("The sign-in is kept in OmO's own keychain on this Mac (omo account store status).");
@@ -136363,321 +137086,9 @@ function configureServiceAuthCommands(program, open = serviceAccountsOpen(), hoo
   }
 }
 
-// packages/omo-native/device-service-handoff.ts
-init_src6();
-init_hand_device_keys();
-init_local_only();
-import { existsSync as existsSync67 } from "node:fs";
-// packages/omo-native/package.json
-var package_default4 = {
-  name: "omo-ai",
-  version: "5.1.99",
-  type: "module",
-  description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
-  bin: {
-    omo: "bin/omo.js"
-  },
-  imports: {
-    "#omo-thread-session-runtime": "./plugin/extensions/omo-thread-client.js",
-    "#omo-sdk-account-runtime": "./plugin/runtime/omo-sdk/account.js",
-    "#omo-sdk-config-runtime": "./plugin/runtime/omo-sdk/config.js",
-    "#omo-sdk-custody-runtime": "./plugin/runtime/omo-sdk/custody.js",
-    "#omo-sdk-sign-in-runtime": "./plugin/runtime/omo-sdk/sign-in.js"
-  },
-  exports: {
-    "./remote": {
-      types: "./bin/lib/remote-sdk.generated.d.ts",
-      default: "./bin/lib/remote-sdk.generated.js"
-    },
-    "./sdk": {
-      types: "./bin/lib/omo-sdk.generated.d.ts",
-      default: "./bin/lib/omo-sdk.generated.js"
-    },
-    "./package.json": "./package.json"
-  },
-  files: [
-    "bin",
-    "plugin"
-  ],
-  engines: {
-    node: ">=24.0.0"
-  },
-  scripts: {
-    postinstall: "node bin/senpi-patch.mjs"
-  },
-  dependencies: {
-    "@code-yeongyu/senpi": "2026.12.5"
-  },
-  repository: {
-    type: "git",
-    url: "git+https://github.com/code-yeongyu/oh-my-openagent.git"
-  }
-};
-
-// packages/omo-native/device-service-handoff.ts
-var isRecord20 = (value) => typeof value === "object" && value !== null;
-async function accountOf(api, credentials, doFetch) {
-  if (credentials.accountId !== undefined)
-    return credentials.accountId;
-  refuseIfLocalOnly("omo-native/device-service-handoff.ts accountOf");
-  const response = await doFetch(`${api}/v1/me`, { headers: syncRequestHeaders(credentials.accessToken) });
-  if (!response.ok)
-    throw new Error(`the account read failed (${response.status})`);
-  const body = await response.json();
-  const id = isRecord20(body) && isRecord20(body["account"]) ? body["account"]["id"] : undefined;
-  if (typeof id !== "string" || id === "")
-    throw new Error("the account read named no account");
-  return id;
-}
-function cliDeviceServiceHandoff(options) {
-  const stateDir = options.stateDir ?? deviceServiceStateDir();
-  const connect = options.connect ?? (() => connectDeviceService({ version: package_default4.version, stateDir }));
-  const doFetch = options.fetch ?? fetch;
-  const report = (what) => (error) => {
-    options.log(`OmO device service: ${what} did not complete (${error instanceof Error ? error.message : String(error)}).`);
-  };
-  return {
-    adopt: async (credentials) => {
-      if (!existsSync67(deviceServiceEndpointPath(stateDir)))
-        return;
-      try {
-        const account = await accountOf(options.api, credentials, doFetch);
-        await handDeviceKeys({
-          stateDir,
-          connect,
-          when: "always",
-          log: options.log,
-          credential: {
-            device: { id: credentials.device.id, name: credentials.device.name },
-            signingPrivateKey: credentials.signingPrivateKey,
-            sealingPrivateKey: credentials.sealingPrivateKey,
-            account
-          }
-        });
-      } catch (error) {
-        report("handing this sign-in to it")(error);
-      }
-    },
-    machineDevice: async () => {
-      if (!existsSync67(deviceServiceEndpointPath(stateDir)))
-        return { kind: "absent" };
-      let failure;
-      const service = await connectOrNotRunning(connect, (line) => {
-        failure = line;
-      });
-      if (service === "not_running") {
-        return {
-          kind: "unknown",
-          reason: failure ?? "the device service endpoint is present but nothing answered",
-          endpoint: deviceServiceEndpointPath(stateDir)
-        };
-      }
-      try {
-        const status = await service.status();
-        return status.device === null ? { kind: "absent" } : { kind: "held", device: status.device };
-      } catch (error) {
-        return { kind: "unknown", reason: error instanceof Error ? error.message : String(error) };
-      } finally {
-        service.close();
-      }
-    },
-    forget: async () => {
-      try {
-        await forgetDeviceService({ stateDir, connect, log: options.log });
-      } catch (error) {
-        report("forgetting this device")(error);
-      }
-    }
-  };
-}
-
-// packages/omo-native/remote-entry.ts
-init_remote();
-
-// packages/memory-core/src/journal/fsync.ts
-var SKIPPABLE_SYNC_CODES = new Set(["ENOENT", "EISDIR", "EPERM", "EACCES", "EINVAL"]);
-
-// packages/memory-core/src/sync/crypto/vendor/sync-format/keys.ts
-var hexBytes = (hex) => {
-  const pairs = hex.match(/../g);
-  return Uint8Array.from((pairs ?? []).map((pair) => Number.parseInt(pair, 16)));
-};
-var ED25519_PKCS8_PREFIX = hexBytes("302e020100300506032b657004220420");
-var ED25519_SPKI_PREFIX = hexBytes("302a300506032b6570032100");
-// packages/memory-core/src/sync/crypto/anchor.ts
-var anchors = new WeakSet;
-var candidates2 = new WeakSet;
-var bootstraps = new WeakSet;
-
-// packages/memory-core/src/sync/crypto/strict-ed25519/strict-ed25519.ts
-var P2 = (1n << 255n) - 19n;
-var L2 = (1n << 252n) + 27742317777372353535851937790883648493n;
-var mod2 = (n) => {
-  const r = n % P2;
-  return r < 0n ? r + P2 : r;
-};
-var power2 = (base, exponent) => {
-  let result = 1n;
-  let b = mod2(base);
-  for (let n = exponent;n > 0n; n >>= 1n) {
-    if (n & 1n)
-      result = mod2(result * b);
-    b = mod2(b * b);
-  }
-  return result;
-};
-var D2 = mod2(-121665n * power2(121666n, P2 - 2n));
-var SQRT_MINUS_ONE2 = power2(2n, (P2 - 1n) / 4n);
-var keyCache2 = new Map;
-
-// packages/memory-core/src/sync/crypto/trust-pin.ts
-var SOURCES = new Set(["pairing", "recovery", "creator"]);
-
-// packages/account-core/src/refresh-attempt.ts
-init_zod();
-var REFRESH_SEND_BUDGET_MS = 60000 - 30000 - 5000;
-var clockSchema = object({
-  wallTimeMs: number2().int().nonnegative().safe(),
-  continuousTimeMs: number2().finite().nonnegative(),
-  bootId: string2().min(1)
-});
-var refreshAttemptSchema = object({
-  writerProtocol: literal(2),
-  origin: string2().url(),
-  owner: credentialOwnerSchema,
-  refreshTokenHash: string2().regex(/^[a-f0-9]{64}$/),
-  idempotencyKey: string2().regex(/^[A-Za-z0-9_-]{43}$/),
-  firstSend: clockSchema,
-  deadline: number2().int().nonnegative().safe(),
-  state: _enum(["ready", "sent_unknown", "successor_received_uncommitted", "exhausted"])
-});
-
-// packages/omo-native/remote-bootstrap.ts
-init_src6();
-
-// packages/omo-native/remote-cold-wake.ts
-init_src6();
-
-// packages/omo-native/remote-session-args.ts
-init_fields();
-
-// packages/omo-native/remote-permission-preset.ts
-init_permission_presets();
-
-// packages/omo-native/remote-session-args.ts
-var SESSION_VERBS = ["open", "send", "model", "interrupt", "close"];
-
-// packages/omo-native/remote-verbs.ts
-var VERBS = [
-  "status",
-  "devices",
-  "sessions",
-  "enable",
-  "disable",
-  "control",
-  "wake",
-  "bootstrap",
-  ...SESSION_VERBS
-];
-
-// packages/omo-native/remote-cli.ts
-init_remote();
-
-// packages/omo-native/remote-attach-presentation.ts
-init_outcome();
-var FORWARD_WAIT_MS = 60 * 60000;
-
-// packages/omo-native/remote-attach.ts
-var MAX_LINE_CHARS = 64 * 1024 * 1024;
-
-// packages/omo-native/remote-local.ts
-init_remote();
-
-// packages/omo-native/remote-session-verbs.ts
-init_remote();
-
-// packages/omo-native/remote-session-answer.ts
-var NO_SUCH_SESSION = new Set(["session_not_found", "unknown_session"]);
-
-// packages/omo-native/remote-session-open.ts
-init_remote();
-
-// packages/omo-native/remote-local.ts
-var READ_VERBS = new Set(["status", "devices", "sessions", "disable", "control", "wake"]);
-
-// packages/omo-native/remote-usage.ts
-var USAGE_HEAD = "usage: omo remote <command> [--json]";
-var USAGE_ENTRIES = [
-  {
-    verbs: ["status"],
-    text: "  status                                   the device service's connection state"
-  },
-  {
-    verbs: ["devices"],
-    text: "  devices                                  the devices on this account"
-  },
-  {
-    verbs: ["sessions"],
-    text: `  sessions [--device D] [--project P] [--state running|idle|ended]
-                                           sessions across the account's devices`
-  },
-  {
-    verbs: ["enable", "disable"],
-    text: "  enable | disable                         turn remote sessions on or off for this device"
-  },
-  {
-    verbs: ["control"],
-    text: `  control [on|off]                         whether your other signed-in devices can view and command this
-                                           device's sessions (on unless you turn it off)`
-  },
-  {
-    verbs: ["wake"],
-    text: `  wake [on|off|default]                    whether sessions on this device that are not running may be started
-                                           by a message from your other signed-in devices; on unless turned off`
-  },
-  {
-    verbs: ["bootstrap"],
-    text: "  bootstrap                                set up this device's service for your sign-in (every omo start runs it)"
-  },
-  {
-    verbs: ["attach"],
-    text: "  attach <session>                         open a session in the terminal UI; also takes <device>/<session>"
-  },
-  {
-    verbs: ["open"],
-    text: `  open <device> --project P [--model provider/id] [--thinking LEVEL] [--permission-preset MODE]
-       [--worktree [--branch B] [--base REF]] [--prompt TEXT [--steer|--follow-up]]
-                                           start a session on another device; prints <device>/<session>; it runs
-                                           in MODE (default: this device's own setting, else full-access), on the
-                                           model and thinking level given (a model it cannot run opens nothing),
-                                           in a new git worktree of P with --worktree, and is handed TEXT first`
-  },
-  {
-    verbs: ["send"],
-    text: `  send <session> <text|-> [--steer|--follow-up] [--no-wait]
-                                           send a message and print the answer as it arrives (--steer: into the
-                                           running turn; --no-wait: return once the session took it).
-                                           Use the thread value from open --json, or <device>/<session>.`
-  },
-  {
-    verbs: ["model"],
-    text: "  model <session> <provider/id>            switch the model; also takes <device>/<session>"
-  },
-  {
-    verbs: ["interrupt"],
-    text: "  interrupt <session>                      stop the running turn; also takes <device>/<session>"
-  },
-  {
-    verbs: ["close"],
-    text: "  close <session> [--force]                end the session; --force also drops messages it has not read"
-  }
-];
-var REMOTE_USAGE = [USAGE_HEAD, ...USAGE_ENTRIES.map((entry) => entry.text)].join(`
-`);
-// packages/omo-native/remote-entry.ts
-var testSkipKey = Symbol.for("omo.test.skipRemoteLoginSetup");
-
 // packages/omo-native/service-auth-command.ts
+init_device_service_handoff();
+init_remote_entry();
 var cliServiceAuthHooks = {
   deviceService: (api) => cliDeviceServiceHandoff({ api, log: (line) => process.stderr.write(`${line}
 `) })
@@ -136697,6 +137108,9 @@ function openCodeServiceAuthHooks() {
 
 // packages/omo-opencode/src/cli/service-auth/cli-service-auth-hooks.js
 installCliServiceAuthHooks(cliServiceAuthHooks);
+
+// packages/omo-opencode/src/cli/cli-program.ts
+init_accounts_gate();
 
 // packages/omo-opencode/src/cli/install-command-options.ts
 function resolveInstallArgs(options, invocationName = process.env.OMO_INVOCATION_NAME) {

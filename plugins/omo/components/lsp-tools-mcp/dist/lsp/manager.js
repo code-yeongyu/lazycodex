@@ -9,11 +9,46 @@ function reportBestEffortCleanupError(operation, error, logger = writeCleanupErr
 }
 
 // ../lsp-core/src/lsp/client.ts
-import { resolve as resolve5 } from "node:path";
-import { pathToFileURL as pathToFileURL3 } from "node:url";
+import { resolve as resolve6 } from "node:path";
+import { pathToFileURL as pathToFileURL4 } from "node:url";
+
+// ../lsp-core/src/lsp/client-diagnostics.ts
+import { resolve as resolve2 } from "node:path";
 
 // ../lsp-core/src/lsp/connection.ts
+import { pathToFileURL as pathToFileURL2 } from "node:url";
+
+// ../lsp-core/src/lsp/server-requests.ts
 import { pathToFileURL } from "node:url";
+var CLIENT_SETTINGS = { json: { validate: { enable: true } } };
+function workspaceFoldersFor(root) {
+  return [{ uri: pathToFileURL(root).href, name: "workspace" }];
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function resolveConfigurationSection(settings, section) {
+  if (typeof section !== "string" || section === "")
+    return settings;
+  let current = settings;
+  for (const key of section.split(".")) {
+    if (!isRecord(current) || !Object.hasOwn(current, key))
+      return null;
+    current = current[key];
+  }
+  return current ?? null;
+}
+function configurationItems(params) {
+  return isRecord(params) && Array.isArray(params["items"]) ? params["items"] : [];
+}
+function registerServerRequestHandlers(connection, root) {
+  connection.onRequest("workspace/configuration", (params) => configurationItems(params).map((item) => resolveConfigurationSection(CLIENT_SETTINGS, isRecord(item) ? item["section"] : undefined)));
+  connection.onRequest("workspace/workspaceFolders", () => workspaceFoldersFor(root));
+  connection.onRequest("client/registerCapability", () => null);
+  connection.onRequest("client/unregisterCapability", () => null);
+  connection.onRequest("window/workDoneProgress/create", () => null);
+  connection.onRequest("window/showMessageRequest", () => null);
+}
 
 // ../lsp-core/src/lsp/timer-provider.ts
 var realTimerProvider = {
@@ -612,23 +647,11 @@ function spawnProcess(command, options) {
 }
 
 // ../lsp-core/src/lsp/transport-protocol.ts
-function isRecord(value) {
+function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function parseConfigurationItems(params) {
-  if (!isRecord(params) || !Array.isArray(params["items"]))
-    return [];
-  const items = [];
-  for (const item of params["items"]) {
-    if (!isRecord(item))
-      continue;
-    const section = item["section"];
-    items.push(section === undefined || typeof section !== "string" ? {} : { section });
-  }
-  return items;
-}
 function parseDiagnosticsParams(params) {
-  if (!isRecord(params) || typeof params["uri"] !== "string")
+  if (!isRecord2(params) || typeof params["uri"] !== "string")
     return null;
   const diagnostics = Array.isArray(params["diagnostics"]) ? params["diagnostics"].filter(isDiagnostic) : [];
   const version = typeof params["version"] === "number" ? params["version"] : undefined;
@@ -638,13 +661,13 @@ function createLspSpawnEnv(_root, input) {
   return { ...input };
 }
 function isDiagnostic(value) {
-  return isRecord(value) && isRange(value["range"]) && typeof value["message"] === "string";
+  return isRecord2(value) && isRange(value["range"]) && typeof value["message"] === "string";
 }
 function isRange(value) {
-  return isRecord(value) && isPosition(value["start"]) && isPosition(value["end"]);
+  return isRecord2(value) && isPosition(value["start"]) && isPosition(value["end"]);
 }
 function isPosition(value) {
-  return isRecord(value) && typeof value["line"] === "number" && typeof value["character"] === "number";
+  return isRecord2(value) && typeof value["line"] === "number" && typeof value["character"] === "number";
 }
 
 // ../lsp-core/src/lsp/transport.ts
@@ -722,16 +745,7 @@ class LspClientTransport {
         this.handlePublishDiagnostics(diagnosticsParams);
       }
     });
-    this.connection.onRequest("workspace/configuration", (params) => {
-      const items = parseConfigurationItems(params);
-      return items.map((item) => {
-        if (item.section === "json")
-          return { validate: { enable: true } };
-        return {};
-      });
-    });
-    this.connection.onRequest("client/registerCapability", () => null);
-    this.connection.onRequest("window/workDoneProgress/create", () => null);
+    registerServerRequestHandlers(this.connection, this.root);
     if (this.workspaceApplyEditHandler) {
       this.connection.onRequest("workspace/applyEdit", this.workspaceApplyEditHandler);
     }
@@ -905,6 +919,7 @@ function combineAbortSignals(primary, secondary) {
 }
 
 // ../lsp-core/src/lsp/connection.ts
+var TYPESCRIPT_TSSERVER_REQUEST = "typescript.tsserverRequest";
 function supportsDiagnosticPull(capabilities) {
   if (capabilities === undefined)
     return false;
@@ -920,13 +935,17 @@ function supportsDocumentFormatting(capabilities) {
 }
 
 class LspClientConnection extends LspClientTransport {
+  constructor() {
+    super(...arguments);
+    this.supportsTypeScriptServerRequests = false;
+  }
   async initialize() {
-    const rootUri = pathToFileURL(this.root).href;
+    const rootUri = pathToFileURL2(this.root).href;
     const result = await this.sendRequest("initialize", {
       processId: process.pid,
       rootUri,
       rootPath: this.root,
-      workspaceFolders: [{ uri: rootUri, name: "workspace" }],
+      workspaceFolders: workspaceFoldersFor(this.root),
       capabilities: {
         textDocument: {
           hover: { contentFormat: ["markdown", "plaintext"] },
@@ -977,9 +996,11 @@ class LspClientConnection extends LspClientTransport {
     }, { timeoutMs: this.initializeTimeoutMs });
     this.setDiagnosticPullSupported(supportsDiagnosticPull(result?.capabilities));
     this.setDocumentFormattingSupported(supportsDocumentFormatting(result?.capabilities));
+    const commands = result?.capabilities?.executeCommandProvider?.commands;
+    this.supportsTypeScriptServerRequests = Array.isArray(commands) && commands.includes(TYPESCRIPT_TSSERVER_REQUEST);
     await this.sendNotification("initialized", {});
     await this.sendNotification("workspace/didChangeConfiguration", {
-      settings: { json: { validate: { enable: true } } }
+      settings: CLIENT_SETTINGS
     });
   }
 }
@@ -987,7 +1008,7 @@ class LspClientConnection extends LspClientTransport {
 // ../lsp-core/src/lsp/workspace-document-state.ts
 import { readFileSync, realpathSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { pathToFileURL as pathToFileURL2 } from "node:url";
+import { pathToFileURL as pathToFileURL3 } from "node:url";
 
 // ../lsp-core/src/lsp/effective-extension.ts
 import { basename, extname } from "node:path";
@@ -1171,6 +1192,117 @@ function getLanguageId(ext) {
   return EXT_TO_LANG[ext] ?? "plaintext";
 }
 
+// ../lsp-core/src/lsp/workspace-diagnostics-state.ts
+class WorkspaceDiagnosticsState {
+  constructor(findDocument, findByUri, options) {
+    this.findDocument = findDocument;
+    this.findByUri = findByUri;
+    this.options = options;
+  }
+  getStoredDiagnostics(uri) {
+    const state = this.findByUri(uri);
+    return state?.lastPublish?.diagnostics ?? state?.pullCache?.diagnostics ?? [];
+  }
+  captureDiagnosticSnapshot(filePath) {
+    const document = this.findDocument(filePath);
+    if (!document)
+      return null;
+    return {
+      document,
+      uri: document.uri,
+      version: document.version,
+      documentGeneration: document.generation,
+      publishGeneration: document.publishGeneration
+    };
+  }
+  isCurrentSnapshot(snapshot) {
+    const document = snapshot.document;
+    return this.findByUri(snapshot.uri) === document && document.version === snapshot.version && document.generation === snapshot.documentGeneration;
+  }
+  getPullCache(snapshot) {
+    const cache = snapshot.document.pullCache;
+    return cache?.documentVersion === snapshot.version ? cache : null;
+  }
+  recordPullDiagnostics(snapshot, report) {
+    snapshot.document.pullCache = {
+      documentVersion: snapshot.version,
+      diagnostics: [...report.diagnostics],
+      ...report.resultId === undefined ? {} : { resultId: report.resultId }
+    };
+  }
+  recordPublishedDiagnostics(params) {
+    const document = this.findByUri(params.uri);
+    if (!document)
+      return;
+    document.publishGeneration += 1;
+    document.lastPublish = {
+      diagnostics: [...params.diagnostics],
+      documentGenerationAtArrival: document.generation,
+      arrivedAt: this.options.timer.now(),
+      ...params.version === undefined ? {} : { version: params.version }
+    };
+    this.notifyWaiters(document);
+  }
+  resolvePushDiagnostics(snapshot) {
+    const publish = snapshot.document.lastPublish;
+    if (!publish)
+      return { status: "missing" };
+    if (publish.version !== undefined) {
+      return publish.version === snapshot.version ? { status: "ready", diagnostics: publish.diagnostics } : { status: "missing" };
+    }
+    if (publish.documentGenerationAtArrival < snapshot.documentGeneration)
+      return { status: "missing" };
+    const readyAt = publish.arrivedAt + this.options.versionlessPublishQuiescenceMs;
+    const waitMs = Math.max(0, readyAt - this.options.timer.now());
+    return waitMs === 0 ? { status: "ready", diagnostics: publish.diagnostics } : { status: "wait", waitMs };
+  }
+  hasEarlierVersionlessCleanPublish(snapshot) {
+    const publish = snapshot.document.lastPublish;
+    return publish !== undefined && publish.version === undefined && publish.documentGenerationAtArrival < snapshot.documentGeneration && publish.diagnostics.length === 0;
+  }
+  waitForDiagnosticsActivity(snapshot, timeoutMs, signal) {
+    if (signal?.aborted)
+      return Promise.reject(diagnosticsAbortError(signal.reason));
+    const document = snapshot.document;
+    if (timeoutMs <= 0 || !this.isCurrentSnapshot(snapshot))
+      return Promise.resolve();
+    if (document.publishGeneration !== snapshot.publishGeneration)
+      return Promise.resolve();
+    const timers = this.options.timer;
+    return new Promise((resolve, reject) => {
+      const dispose = () => {
+        timers.clearTimeout(timer);
+        document.waiters.delete(finish);
+        signal?.removeEventListener("abort", abort);
+      };
+      const finish = () => {
+        dispose();
+        resolve();
+      };
+      const abort = () => {
+        dispose();
+        reject(diagnosticsAbortError(signal?.reason));
+      };
+      const timer = timers.setTimeout(finish, timeoutMs);
+      if (typeof timer.unref === "function")
+        timer.unref();
+      document.waiters.add(finish);
+      signal?.addEventListener("abort", abort, { once: true });
+    });
+  }
+  notifyWaiters(document) {
+    for (const waiter of [...document.waiters])
+      waiter();
+  }
+}
+function diagnosticsAbortError(reason) {
+  if (reason instanceof Error)
+    return reason;
+  const error = new Error(typeof reason === "string" ? reason : "operation cancelled");
+  error.name = "AbortError";
+  return error;
+}
+
 // ../lsp-core/src/lsp/workspace-document-state.ts
 var WATCHED_FILE_BATCH_SIZE = 128;
 var DEFAULT_VERSIONLESS_PUBLISH_QUIESCENCE_MS = 250;
@@ -1209,13 +1341,15 @@ class WorkspaceDocumentState {
     this.openDocuments = new Map;
     this.openByUri = new Map;
     this.openPromises = new Map;
-    this.timerProvider = options.timerProvider ?? {
+    const timer = options.timerProvider ?? {
       now: options.now ?? (() => Date.now()),
       setTimeout: (callback, delayMs) => setTimeout(callback, delayMs),
       clearTimeout: (handle) => clearTimeout(handle)
     };
-    this.now = () => this.timerProvider.now();
-    this.versionlessPublishQuiescenceMs = options.versionlessPublishQuiescenceMs ?? DEFAULT_VERSIONLESS_PUBLISH_QUIESCENCE_MS;
+    this.diagnostics = new WorkspaceDiagnosticsState((path) => this.openDocuments.get(canonicalPath(path)), (uri) => this.openByUri.get(normalizeDocumentUri(uri)), {
+      timer,
+      versionlessPublishQuiescenceMs: options.versionlessPublishQuiescenceMs ?? DEFAULT_VERSIONLESS_PUBLISH_QUIESCENCE_MS
+    });
   }
   async openFile(filePath) {
     const path = canonicalPath(filePath);
@@ -1234,94 +1368,6 @@ class WorkspaceDocumentState {
   }
   getVersion(filePath) {
     return this.openDocuments.get(canonicalPath(filePath))?.version;
-  }
-  getStoredDiagnostics(uri) {
-    const state = this.openByUri.get(normalizeDocumentUri(uri));
-    if (!state)
-      return [];
-    return state.lastPublish?.diagnostics ?? state.pullCache?.diagnostics ?? [];
-  }
-  captureDiagnosticSnapshot(filePath) {
-    const state = this.openDocuments.get(canonicalPath(filePath));
-    if (!state)
-      return null;
-    return {
-      path: state.path,
-      uri: state.uri,
-      version: state.version,
-      documentGeneration: state.generation,
-      publishGeneration: state.publishGeneration
-    };
-  }
-  isCurrentSnapshot(snapshot) {
-    const state = this.openDocuments.get(snapshot.path);
-    return state !== undefined && state.uri === snapshot.uri && state.version === snapshot.version && state.generation === snapshot.documentGeneration;
-  }
-  getPullCache(snapshot) {
-    const state = this.openByUri.get(normalizeDocumentUri(snapshot.uri));
-    if (!state?.pullCache || state.pullCache.documentVersion !== snapshot.version)
-      return null;
-    return state.pullCache;
-  }
-  recordPullDiagnostics(snapshot, report) {
-    const state = this.openByUri.get(normalizeDocumentUri(snapshot.uri));
-    if (!state)
-      return;
-    state.pullCache = {
-      documentVersion: snapshot.version,
-      diagnostics: [...report.diagnostics],
-      ...report.resultId === undefined ? {} : { resultId: report.resultId }
-    };
-  }
-  recordPublishedDiagnostics(params) {
-    const state = this.openByUri.get(normalizeDocumentUri(params.uri));
-    if (!state)
-      return;
-    state.publishGeneration += 1;
-    state.lastPublish = {
-      diagnostics: [...params.diagnostics],
-      publishGeneration: state.publishGeneration,
-      documentGenerationAtArrival: state.generation,
-      arrivedAt: this.now(),
-      ...params.version === undefined ? {} : { version: params.version }
-    };
-    this.notifyWaiters(state);
-  }
-  resolvePushDiagnostics(snapshot) {
-    const state = this.openByUri.get(normalizeDocumentUri(snapshot.uri));
-    if (!state?.lastPublish)
-      return { status: "missing" };
-    const publish = state.lastPublish;
-    if (publish.version !== undefined) {
-      return publish.version === snapshot.version ? { status: "ready", diagnostics: publish.diagnostics } : { status: "missing" };
-    }
-    if (publish.documentGenerationAtArrival < snapshot.documentGeneration)
-      return { status: "missing" };
-    const readyAt = publish.arrivedAt + this.versionlessPublishQuiescenceMs;
-    const waitMs = Math.max(0, readyAt - this.now());
-    return waitMs === 0 ? { status: "ready", diagnostics: publish.diagnostics } : { status: "wait", waitMs };
-  }
-  waitForDiagnosticsActivity(snapshot, timeoutMs) {
-    const state = this.openByUri.get(normalizeDocumentUri(snapshot.uri));
-    if (!state || timeoutMs <= 0)
-      return Promise.resolve();
-    if (state.publishGeneration !== snapshot.publishGeneration)
-      return Promise.resolve();
-    return new Promise((resolveActivity) => {
-      let settled = false;
-      const finish = () => {
-        if (settled)
-          return;
-        settled = true;
-        this.timerProvider.clearTimeout(timer);
-        state.waiters.delete(finish);
-        resolveActivity();
-      };
-      const timer = this.timerProvider.setTimeout(finish, timeoutMs);
-      if (typeof timer.unref === "function")
-        timer.unref();
-      state.waiters.add(finish);
-    });
   }
   validateVersions(operations) {
     const versions = new Map([...this.openDocuments].map(([path, state]) => [path, state.version]));
@@ -1376,7 +1422,7 @@ class WorkspaceDocumentState {
       if (state)
         await this.changeDocument(state, mutation.afterText);
       else
-        watched.push({ uri: pathToFileURL2(mutation.path).href, type: 2 });
+        watched.push({ uri: pathToFileURL3(mutation.path).href, type: 2 });
       return;
     }
     if (mutation.kind === "create") {
@@ -1385,7 +1431,7 @@ class WorkspaceDocumentState {
         await this.closeDocument(state);
         await this.openDocumentSingleFlight(mutation.path, readFileSync(mutation.path, "utf-8"));
       } else {
-        watched.push({ uri: pathToFileURL2(mutation.path).href, type: mutation.replaced ? 2 : 1 });
+        watched.push({ uri: pathToFileURL3(mutation.path).href, type: mutation.replaced ? 2 : 1 });
       }
       return;
     }
@@ -1398,8 +1444,8 @@ class WorkspaceDocumentState {
         await this.openDocumentSingleFlight(path, readFileSync(path, "utf-8"));
       }
       if (moved.length === 0) {
-        watched.push({ uri: pathToFileURL2(mutation.oldPath).href, type: 3 });
-        watched.push({ uri: pathToFileURL2(mutation.newPath).href, type: 1 });
+        watched.push({ uri: pathToFileURL3(mutation.oldPath).href, type: 3 });
+        watched.push({ uri: pathToFileURL3(mutation.newPath).href, type: 1 });
       }
       return;
     }
@@ -1407,7 +1453,7 @@ class WorkspaceDocumentState {
     for (const state of removed)
       await this.closeDocument(state);
     if (removed.length === 0)
-      watched.push({ uri: pathToFileURL2(mutation.path).href, type: 3 });
+      watched.push({ uri: pathToFileURL3(mutation.path).href, type: 3 });
   }
   async openDocumentSingleFlight(path, text) {
     const existing = this.openPromises.get(path);
@@ -1416,7 +1462,7 @@ class WorkspaceDocumentState {
     const open = (async () => {
       const state = {
         path,
-        uri: pathToFileURL2(path).href,
+        uri: pathToFileURL3(path).href,
         languageId: getLanguageId(effectiveExtension(path)),
         text,
         version: 1,
@@ -1426,7 +1472,6 @@ class WorkspaceDocumentState {
       };
       this.openDocuments.set(path, state);
       this.openByUri.set(normalizeDocumentUri(state.uri), state);
-      this.notifyWaiters(state);
       await this.sendNotification("textDocument/didOpen", {
         textDocument: { uri: state.uri, languageId: state.languageId, version: state.version, text }
       });
@@ -1441,7 +1486,7 @@ class WorkspaceDocumentState {
     state.version += 1;
     state.generation += 1;
     this.clearDiagnostics(state.uri);
-    this.notifyWaiters(state);
+    this.diagnostics.notifyWaiters(state);
     await this.sendNotification("textDocument/didChange", {
       textDocument: { uri: state.uri, version: state.version },
       contentChanges: [{ text }]
@@ -1452,12 +1497,168 @@ class WorkspaceDocumentState {
     this.openDocuments.delete(state.path);
     this.openByUri.delete(normalizeDocumentUri(state.uri));
     this.clearDiagnostics(state.uri);
-    this.notifyWaiters(state);
+    this.diagnostics.notifyWaiters(state);
     await this.sendNotification("textDocument/didClose", { textDocument: { uri: state.uri } });
   }
-  notifyWaiters(state) {
-    for (const waiter of [...state.waiters])
-      waiter();
+}
+
+// ../lsp-core/src/lsp/client-diagnostics.ts
+var DIAGNOSTICS_FRESHNESS_TIMEOUT_MS = 3000;
+var VERSIONLESS_PUBLISH_QUIESCENCE_MS = 250;
+var TYPESCRIPT_DIAGNOSTIC_COMMANDS = [
+  "syntacticDiagnosticsSync",
+  "semanticDiagnosticsSync",
+  "suggestionDiagnosticsSync"
+];
+
+class LspClientDiagnostics extends LspClientConnection {
+  constructor(root, server, options) {
+    super(root, server, options);
+    this.diagnosticPullErrors = [];
+    this.diagnosticsFreshnessTimeoutMs = options.diagnosticsFreshnessTimeoutMs ?? DIAGNOSTICS_FRESHNESS_TIMEOUT_MS;
+    this.documents = new WorkspaceDocumentState((method, params) => this.sendNotification(method, params), (uri) => this.diagnosticsStore.delete(uri), {
+      timerProvider: this.timerProvider,
+      versionlessPublishQuiescenceMs: options.versionlessPublishQuiescenceMs ?? VERSIONLESS_PUBLISH_QUIESCENCE_MS
+    });
+  }
+  getDiagnosticPullErrors() {
+    return this.diagnosticPullErrors;
+  }
+  getStoredDiagnostics(uri) {
+    return [...this.documents.diagnostics.getStoredDiagnostics(uri)];
+  }
+  handlePublishDiagnostics(params) {
+    super.handlePublishDiagnostics(params);
+    this.documents.diagnostics.recordPublishedDiagnostics(params);
+  }
+  isUnsupportedDiagnosticPullError(error) {
+    if (!(error instanceof Error))
+      return false;
+    const code = "code" in error && typeof error.code === "number" ? error.code : undefined;
+    if (code === -32601)
+      return true;
+    return /unsupported|not supported|method not found|unknown request/i.test(error.message);
+  }
+  freshnessTimeout(absPath) {
+    return {
+      items: [],
+      transientError: {
+        kind: "freshness_timeout",
+        message: `Timed out waiting for fresh diagnostics for ${absPath} within ${this.diagnosticsFreshnessTimeoutMs}ms.`
+      }
+    };
+  }
+  async confirmCleanTypeScriptDocument(snapshot, deadlineAt, signal) {
+    for (const command of TYPESCRIPT_DIAGNOSTIC_COMMANDS) {
+      const timeoutMs = deadlineAt - this.timerProvider.now();
+      if (timeoutMs <= 0)
+        return false;
+      try {
+        const report = await this.sendRequest("workspace/executeCommand", { command: TYPESCRIPT_TSSERVER_REQUEST, arguments: [command, { file: snapshot.uri }] }, { timeoutMs, signal });
+        if (report?.type !== "response" || report.command !== command || report.success !== true)
+          return false;
+        if (!Array.isArray(report.body) || report.body.length !== 0)
+          return false;
+      } catch (error) {
+        signal.throwIfAborted();
+        if (error instanceof LspRequestTimeoutError || error instanceof Error && /^JsonRpcError\(/.test(error.name)) {
+          return false;
+        }
+        throw error;
+      }
+    }
+    return true;
+  }
+  async confirmCleanBeforePush(snapshot, deadlineAt, signal) {
+    const race = new AbortController;
+    const combined = combineAbortSignals(signal, race.signal);
+    const documents = this.documents.diagnostics;
+    try {
+      const confirmed = await Promise.race([
+        this.confirmCleanTypeScriptDocument(snapshot, deadlineAt, combined.signal),
+        documents.waitForDiagnosticsActivity(snapshot, deadlineAt - this.timerProvider.now(), combined.signal).then(() => false)
+      ]);
+      signal?.throwIfAborted();
+      return confirmed;
+    } finally {
+      race.abort();
+      combined.dispose();
+    }
+  }
+  async diagnostics(filePath, signal) {
+    signal?.throwIfAborted();
+    const absPath = resolve2(this.root, filePath);
+    await this.documents.openFile(absPath);
+    const deadlineAt = this.timerProvider.now() + this.diagnosticsFreshnessTimeoutMs;
+    const documents = this.documents.diagnostics;
+    let probedDocument;
+    for (;; ) {
+      signal?.throwIfAborted();
+      const snapshot = documents.captureDiagnosticSnapshot(absPath);
+      if (!snapshot)
+        return this.freshnessTimeout(absPath);
+      const push = documents.resolvePushDiagnostics(snapshot);
+      if (push.status === "ready")
+        return { items: [...push.diagnostics] };
+      let pushFallbackOnly = !this.isDiagnosticPullSupported();
+      if (!pushFallbackOnly) {
+        const cached = documents.getPullCache(snapshot);
+        try {
+          const remainingMs = deadlineAt - this.timerProvider.now();
+          if (remainingMs <= 0)
+            return this.freshnessTimeout(absPath);
+          const report = await this.sendRequest("textDocument/diagnostic", {
+            textDocument: { uri: snapshot.uri },
+            ...cached?.resultId === undefined ? {} : { previousResultId: cached.resultId }
+          }, { timeoutMs: remainingMs, ...signal === undefined ? {} : { signal } });
+          if (!documents.isCurrentSnapshot(snapshot))
+            continue;
+          if (report.kind !== "unchanged") {
+            const diagnostics = report.items ?? [];
+            documents.recordPullDiagnostics(snapshot, {
+              kind: "full",
+              diagnostics,
+              ...report.resultId === undefined ? {} : { resultId: report.resultId }
+            });
+            return { items: [...diagnostics] };
+          }
+          if (cached !== null && cached.documentVersion === snapshot.version && cached.resultId === report.resultId) {
+            return { items: [...cached.diagnostics] };
+          }
+        } catch (error) {
+          if (this.isUnsupportedDiagnosticPullError(error)) {
+            this.setDiagnosticPullSupported(false);
+            continue;
+          } else if (error instanceof LspRequestTimeoutError) {
+            pushFallbackOnly = true;
+          } else {
+            this.diagnosticPullErrors.push(error instanceof Error ? error : new Error(String(error)));
+            throw error;
+          }
+        }
+      }
+      if (!pushFallbackOnly)
+        continue;
+      const remainingMs = deadlineAt - this.timerProvider.now();
+      if (remainingMs <= 0) {
+        if (!this.isDiagnosticPullSupported() && snapshot.publishGeneration === 0) {
+          const cached = documents.getPullCache(snapshot);
+          return { items: cached === null ? [] : [...cached.diagnostics] };
+        }
+        return this.freshnessTimeout(absPath);
+      }
+      if (push.status === "missing" && !this.isDiagnosticPullSupported() && this.supportsTypeScriptServerRequests && (probedDocument?.document !== snapshot.document || probedDocument.version !== snapshot.version) && documents.hasEarlierVersionlessCleanPublish(snapshot)) {
+        probedDocument = snapshot;
+        const confirmed = await this.confirmCleanBeforePush(snapshot, deadlineAt, signal);
+        signal?.throwIfAborted();
+        if (confirmed && documents.isCurrentSnapshot(snapshot) && snapshot.document.publishGeneration === snapshot.publishGeneration) {
+          return { items: [] };
+        }
+        continue;
+      }
+      const waitMs = push.status === "wait" ? Math.min(push.waitMs, remainingMs) : remainingMs;
+      await documents.waitForDiagnosticsActivity(snapshot, waitMs, signal);
+    }
   }
 }
 
@@ -1475,7 +1676,7 @@ import { existsSync as existsSync3, lstatSync as lstatSync2, renameSync, rmSync,
 
 // ../lsp-core/src/lsp/workspace-edit-path.ts
 import { existsSync as existsSync2, lstatSync, readFileSync as readFileSync2, readdirSync, realpathSync as realpathSync2 } from "node:fs";
-import { dirname, isAbsolute, relative as relative2, resolve as resolve2 } from "node:path";
+import { dirname, isAbsolute, relative as relative2, resolve as resolve3 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 class WorkspaceEditPathError extends Error {
@@ -1498,19 +1699,19 @@ function canonicalizeMissingPath(filePath) {
       throw new WorkspaceEditPathError(filePath, "no existing ancestor");
     ancestor = parent;
   }
-  return resolve2(realpathSync2(ancestor), relative2(ancestor, filePath));
+  return resolve3(realpathSync2(ancestor), relative2(ancestor, filePath));
 }
 function canonicalWorkspaceRoot(workspaceRoot) {
   try {
-    const canonical = realpathSync2(resolve2(workspaceRoot));
+    const canonical = realpathSync2(resolve3(workspaceRoot));
     if (!lstatSync(canonical).isDirectory()) {
       return { success: false, error: `workspace root is not a directory: ${workspaceRoot}` };
     }
     return {
       success: true,
       path: canonical,
-      requestedPath: resolve2(workspaceRoot),
-      followedSymbolicLink: existsSync2(resolve2(workspaceRoot)) && lstatSync(resolve2(workspaceRoot)).isSymbolicLink()
+      requestedPath: resolve3(workspaceRoot),
+      followedSymbolicLink: existsSync2(resolve3(workspaceRoot)) && lstatSync(resolve3(workspaceRoot)).isSymbolicLink()
     };
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
@@ -1524,7 +1725,7 @@ function uriToCanonicalWorkspacePath(uri, workspaceRoot) {
     if (parsed.protocol !== "file:" || parsed.search !== "" || parsed.hash !== "") {
       return { success: false, error: `non-file URI ${uri}` };
     }
-    requestedPath = resolve2(fileURLToPath(parsed));
+    requestedPath = resolve3(fileURLToPath(parsed));
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     return { success: false, error: `non-file URI ${uri}: ${detail}` };
@@ -1784,17 +1985,17 @@ class WorkspaceEditValidationError extends Error {
 }
 
 // ../lsp-core/src/lsp/workspace-edit-parse-helpers.ts
-function isRecord2(value) {
+function isRecord3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function parsePosition(value) {
-  if (!isRecord2(value) || typeof value["line"] !== "number" || typeof value["character"] !== "number") {
+  if (!isRecord3(value) || typeof value["line"] !== "number" || typeof value["character"] !== "number") {
     return null;
   }
   return { line: value["line"], character: value["character"] };
 }
 function parseRange(value) {
-  if (!isRecord2(value))
+  if (!isRecord3(value))
     return null;
   const start = parsePosition(value["start"]);
   const end = parsePosition(value["end"]);
@@ -1806,7 +2007,7 @@ function parseTextEdits(value, changeIndex) {
   }
   const edits = [];
   for (const candidate of value) {
-    if (!isRecord2(candidate) || typeof candidate["newText"] !== "string") {
+    if (!isRecord3(candidate) || typeof candidate["newText"] !== "string") {
       throw new WorkspaceEditValidationError(changeIndex, "text edit requires range and newText");
     }
     if ("annotationId" in candidate) {
@@ -1831,7 +2032,7 @@ function parseBooleanOption(options, key, changeIndex) {
 function parseOptions(value, allowed, changeIndex) {
   if (value === undefined)
     return {};
-  if (!isRecord2(value))
+  if (!isRecord3(value))
     throw new WorkspaceEditValidationError(changeIndex, "resource options must be an object");
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key))
@@ -1929,7 +2130,7 @@ function failureResult(failures) {
   };
 }
 function parseWorkspaceEdit(edit, workspaceRoot) {
-  if (!isRecord2(edit))
+  if (!isRecord3(edit))
     return { operations: [], failures: [{ changeIndex: 0, message: "No edit provided" }] };
   if (edit["changeAnnotations"] !== undefined) {
     return { operations: [], failures: [{ changeIndex: 0, message: "change annotations are unsupported" }] };
@@ -1948,7 +2149,7 @@ function parseWorkspaceEdit(edit, workspaceRoot) {
   return parseDocumentChanges(edit["documentChanges"], workspaceRoot, target);
 }
 function parseChanges(value, workspaceRoot, target) {
-  if (!isRecord2(value))
+  if (!isRecord3(value))
     return { ...target, failures: [{ changeIndex: 0, message: "changes must be an object" }] };
   const entries = Object.entries(value).sort(([left], [right]) => left.localeCompare(right));
   for (const [changeIndex, [uri, rawEdits]] of entries.entries()) {
@@ -1997,7 +2198,7 @@ function parseDocumentChanges(value, workspaceRoot, target) {
 }
 function parseDocumentChange(input) {
   const { change, changeIndex, workspaceRoot, target } = input;
-  if (!isRecord2(change))
+  if (!isRecord3(change))
     throw new WorkspaceEditValidationError(changeIndex, "document change must be an object");
   if ("annotationId" in change) {
     throw new WorkspaceEditValidationError(changeIndex, "annotated resource operations are unsupported");
@@ -2007,7 +2208,7 @@ function parseDocumentChange(input) {
     return;
   }
   const identifier = change["textDocument"];
-  if (!isRecord2(identifier) || typeof identifier["uri"] !== "string") {
+  if (!isRecord3(identifier) || typeof identifier["uri"] !== "string") {
     throw new WorkspaceEditValidationError(changeIndex, "textDocument.uri is required");
   }
   const version = identifier["version"];
@@ -2030,7 +2231,7 @@ function parseDocumentChange(input) {
 }
 
 // ../lsp-core/src/lsp/workspace-edit-simulation.ts
-import { dirname as dirname2, relative as relative3, resolve as resolve3 } from "node:path";
+import { dirname as dirname2, relative as relative3, resolve as resolve4 } from "node:path";
 
 // ../lsp-core/src/lsp/workspace-edit-text.ts
 function comparePosition(left, right) {
@@ -2143,7 +2344,7 @@ function moveVirtualSubtree(virtual, oldPath, newPath) {
   removeVirtualSubtree(virtual, newPath);
   for (const [candidate, entry] of moved) {
     const suffix = relative3(oldPath, candidate);
-    virtual.set(suffix === "" ? newPath : resolve3(newPath, suffix), entry);
+    virtual.set(suffix === "" ? newPath : resolve4(newPath, suffix), entry);
   }
 }
 function virtualDirectoryHasChildren(virtual, path) {
@@ -2275,7 +2476,7 @@ function simulateDelete(operation, virtual) {
 
 // ../lsp-core/src/lsp/workspace-edit-snapshot.ts
 import { existsSync as existsSync4, lstatSync as lstatSync3, readdirSync as readdirSync2 } from "node:fs";
-import { dirname as dirname3, resolve as resolve4 } from "node:path";
+import { dirname as dirname3, resolve as resolve5 } from "node:path";
 class WorkspaceSnapshotBuilder {
   constructor(workspaceRoot) {
     this.workspaceRoot = workspaceRoot;
@@ -2314,7 +2515,7 @@ class WorkspaceSnapshotBuilder {
     if (!includeChildren || !existsSync4(path) || !lstatSync3(path).isDirectory())
       return;
     for (const child of readdirSync2(path))
-      this.add(resolve4(path, child), true);
+      this.add(resolve5(path, child), true);
   }
 }
 function snapshotOperations(operations, workspaceRoot) {
@@ -2410,7 +2611,7 @@ function responseFor(result) {
     ...result.failedChange === undefined ? {} : { failedChange: result.failedChange }
   };
 }
-function isRecord3(value) {
+function isRecord4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -2461,7 +2662,7 @@ class WorkspaceMutationController {
     lease.applyCompletion = new Promise((resolve) => {
       lease.resolveApply = resolve;
     });
-    const edit = isRecord3(params) ? params["edit"] : undefined;
+    const edit = isRecord4(params) ? params["edit"] : undefined;
     const record = edit === undefined ? { fingerprint: null, result: failure("workspace/applyEdit params.edit is required", 0) } : await this.applyEdit(edit, lease);
     lease.serverApply = record;
     lease.phase = "settled";
@@ -2528,23 +2729,11 @@ class WorkspaceMutationController {
 }
 
 // ../lsp-core/src/lsp/client.ts
-var DIAGNOSTICS_FRESHNESS_TIMEOUT_MS = 3000;
-var VERSIONLESS_PUBLISH_QUIESCENCE_MS = 250;
-
-class LspClient extends LspClientConnection {
+class LspClient extends LspClientDiagnostics {
   constructor(root, server, options = {}) {
     super(root, server, options);
-    this.diagnosticPullErrors = [];
-    this.diagnosticsFreshnessTimeoutMs = options.diagnosticsFreshnessTimeoutMs ?? DIAGNOSTICS_FRESHNESS_TIMEOUT_MS;
-    this.documents = new WorkspaceDocumentState((method, params) => this.sendNotification(method, params), (uri) => this.diagnosticsStore.delete(uri), {
-      timerProvider: this.timerProvider,
-      versionlessPublishQuiescenceMs: options.versionlessPublishQuiescenceMs ?? VERSIONLESS_PUBLISH_QUIESCENCE_MS
-    });
     this.workspaceMutations = new WorkspaceMutationController(root, this.documents);
     this.setWorkspaceApplyEditHandler((params) => this.workspaceMutations.handleApplyEdit(params));
-  }
-  getDiagnosticPullErrors() {
-    return this.diagnosticPullErrors;
   }
   async openFile(filePath) {
     const absPath = this.resolveWorkspacePath(filePath);
@@ -2553,22 +2742,15 @@ class LspClient extends LspClientConnection {
   getOpenDocumentVersion(filePath) {
     return this.documents.getVersion(this.resolveWorkspacePath(filePath));
   }
-  getStoredDiagnostics(uri) {
-    return [...this.documents.getStoredDiagnostics(uri)];
-  }
   setWorkspaceEditIo(io) {
     this.workspaceMutations.setIo(io);
-  }
-  handlePublishDiagnostics(params) {
-    super.handlePublishDiagnostics(params);
-    this.documents.recordPublishedDiagnostics(params);
   }
   async definition(filePath, line, character, signal) {
     const absPath = this.resolveWorkspacePath(filePath);
     await this.openFile(absPath);
     const options = signal === undefined ? {} : { signal };
     return this.sendRequest("textDocument/definition", {
-      textDocument: { uri: pathToFileURL3(absPath).href },
+      textDocument: { uri: pathToFileURL4(absPath).href },
       position: { line: line - 1, character }
     }, options);
   }
@@ -2577,7 +2759,7 @@ class LspClient extends LspClientConnection {
     await this.openFile(absPath);
     const options = signal === undefined ? {} : { signal };
     return this.sendRequest("textDocument/references", {
-      textDocument: { uri: pathToFileURL3(absPath).href },
+      textDocument: { uri: pathToFileURL4(absPath).href },
       position: { line: line - 1, character },
       context: { includeDeclaration }
     }, options);
@@ -2587,7 +2769,7 @@ class LspClient extends LspClientConnection {
     await this.openFile(absPath);
     const options = signal === undefined ? {} : { signal };
     return this.sendRequest("textDocument/documentSymbol", {
-      textDocument: { uri: pathToFileURL3(absPath).href }
+      textDocument: { uri: pathToFileURL4(absPath).href }
     }, options);
   }
   async formatDocument(filePath, options, signal) {
@@ -2597,7 +2779,7 @@ class LspClient extends LspClientConnection {
     await this.openFile(absPath);
     const requestOptions = signal === undefined ? {} : { signal };
     const edits = await this.sendRequest("textDocument/formatting", {
-      textDocument: { uri: pathToFileURL3(absPath).href },
+      textDocument: { uri: pathToFileURL4(absPath).href },
       options
     }, requestOptions);
     return edits ?? [];
@@ -2606,107 +2788,12 @@ class LspClient extends LspClientConnection {
     const options = signal === undefined ? {} : { signal };
     return this.sendRequest("workspace/symbol", { query }, options);
   }
-  isUnsupportedDiagnosticPullError(error) {
-    if (!(error instanceof Error))
-      return false;
-    const code = "code" in error && typeof error.code === "number" ? error.code : undefined;
-    if (code === -32601)
-      return true;
-    return /unsupported|not supported|method not found|unknown request/i.test(error.message);
-  }
-  freshnessTimeout(absPath) {
-    return {
-      items: [],
-      transientError: {
-        kind: "freshness_timeout",
-        message: `Timed out waiting for fresh diagnostics for ${absPath} within ${this.diagnosticsFreshnessTimeoutMs}ms.`
-      }
-    };
-  }
-  parseDiagnosticPullReport(value) {
-    if (value.kind === "unchanged") {
-      return {
-        type: "unchanged",
-        ...value.resultId === undefined ? {} : { resultId: value.resultId }
-      };
-    }
-    return {
-      type: "full",
-      diagnostics: value.items ?? [],
-      ...value.resultId === undefined ? {} : { resultId: value.resultId }
-    };
-  }
-  async diagnostics(filePath, signal) {
-    signal?.throwIfAborted();
-    const absPath = this.resolveWorkspacePath(filePath);
-    const uri = pathToFileURL3(absPath).href;
-    await this.openFile(absPath);
-    const deadlineAt = this.timerProvider.now() + this.diagnosticsFreshnessTimeoutMs;
-    for (;; ) {
-      signal?.throwIfAborted();
-      const snapshot = this.documents.captureDiagnosticSnapshot(absPath);
-      if (!snapshot)
-        return this.freshnessTimeout(absPath);
-      const push = this.documents.resolvePushDiagnostics(snapshot);
-      if (push.status === "ready")
-        return { items: [...push.diagnostics] };
-      let pushFallbackOnly = !this.isDiagnosticPullSupported();
-      if (!pushFallbackOnly) {
-        const cached = this.documents.getPullCache(snapshot);
-        try {
-          const remainingMs = deadlineAt - this.timerProvider.now();
-          if (remainingMs <= 0)
-            return this.freshnessTimeout(absPath);
-          const result = await this.sendRequest("textDocument/diagnostic", {
-            textDocument: { uri },
-            ...cached?.resultId === undefined ? {} : { previousResultId: cached.resultId }
-          }, { timeoutMs: remainingMs, ...signal === undefined ? {} : { signal } });
-          if (!this.documents.isCurrentSnapshot(snapshot))
-            continue;
-          const report = this.parseDiagnosticPullReport(result);
-          if (report.type === "full") {
-            this.documents.recordPullDiagnostics(snapshot, {
-              kind: "full",
-              diagnostics: report.diagnostics,
-              ...report.resultId === undefined ? {} : { resultId: report.resultId }
-            });
-            return { items: [...report.diagnostics] };
-          }
-          if (cached !== null && cached.documentVersion === snapshot.version && cached.resultId === report.resultId) {
-            return { items: [...cached.diagnostics] };
-          }
-        } catch (error) {
-          if (this.isUnsupportedDiagnosticPullError(error)) {
-            this.setDiagnosticPullSupported(false);
-            continue;
-          } else if (error instanceof LspRequestTimeoutError) {
-            pushFallbackOnly = true;
-          } else {
-            this.diagnosticPullErrors.push(error instanceof Error ? error : new Error(String(error)));
-            throw error;
-          }
-        }
-      }
-      if (!pushFallbackOnly)
-        continue;
-      const remainingMs = deadlineAt - this.timerProvider.now();
-      if (remainingMs <= 0) {
-        if (!this.isDiagnosticPullSupported() && snapshot.publishGeneration === 0) {
-          const cached = this.documents.getPullCache(snapshot);
-          return { items: cached === null ? [] : [...cached.diagnostics] };
-        }
-        return this.freshnessTimeout(absPath);
-      }
-      const waitMs = push.status === "wait" ? Math.min(push.waitMs, remainingMs) : remainingMs;
-      await waitForDiagnosticsActivity(this.documents.waitForDiagnosticsActivity(snapshot, waitMs), signal);
-    }
-  }
   async prepareRename(filePath, line, character, signal) {
     const absPath = this.resolveWorkspacePath(filePath);
     await this.openFile(absPath);
     const options = signal === undefined ? {} : { signal };
     return this.sendRequest("textDocument/prepareRename", {
-      textDocument: { uri: pathToFileURL3(absPath).href },
+      textDocument: { uri: pathToFileURL4(absPath).href },
       position: { line: line - 1, character }
     }, options);
   }
@@ -2719,7 +2806,7 @@ class LspClient extends LspClientConnection {
     const preCommitSignal = createPreCommitAbortSignal(signal, () => this.workspaceMutations.isBeforeCommit(acquired.lease));
     try {
       const renameParams = {
-        textDocument: { uri: pathToFileURL3(absPath).href },
+        textDocument: { uri: pathToFileURL4(absPath).href },
         position: { line: line - 1, character },
         newName
       };
@@ -2733,28 +2820,8 @@ class LspClient extends LspClientConnection {
     }
   }
   resolveWorkspacePath(filePath) {
-    return resolve5(this.root, filePath);
+    return resolve6(this.root, filePath);
   }
-}
-function waitForDiagnosticsActivity(wait, signal) {
-  if (!signal)
-    return wait;
-  if (signal.aborted)
-    return Promise.reject(abortError2(signal));
-  return new Promise((resolve, reject) => {
-    const onAbort = () => {
-      signal.removeEventListener("abort", onAbort);
-      reject(abortError2(signal));
-    };
-    signal.addEventListener("abort", onAbort, { once: true });
-    wait.then(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, (error) => {
-      signal.removeEventListener("abort", onAbort);
-      reject(error);
-    });
-  });
 }
 function createPreCommitAbortSignal(source, isBeforeCommit) {
   if (!source)
@@ -2778,14 +2845,6 @@ function preCommitAbortReason(source) {
   if (reason instanceof Error && reason.name !== "AbortError")
     return reason;
   return new Error("LSP request cancelled before workspace edit commit");
-}
-function abortError2(signal) {
-  const reason = signal.reason;
-  if (reason instanceof Error)
-    return reason;
-  const error = new Error(typeof reason === "string" ? reason : "operation cancelled");
-  error.name = "AbortError";
-  return error;
 }
 
 // ../lsp-core/src/lsp/client-key.ts
@@ -2907,7 +2966,8 @@ class LspManager {
     this.idleTimeoutMs = options.idleTimeoutMs ?? IDLE_TIMEOUT_MS;
     this.initTimeoutMs = options.initTimeoutMs ?? INIT_TIMEOUT_MS;
     this.maxResidentClients = options.maxResidentClients ?? MAX_RESIDENT_CLIENTS;
-    this.clientFactory = options.clientFactory ?? ((root, server) => new LspClient(root, server));
+    const clientOptions = options.diagnosticsFreshnessTimeoutMs === undefined ? {} : { diagnosticsFreshnessTimeoutMs: options.diagnosticsFreshnessTimeoutMs };
+    this.clientFactory = options.clientFactory ?? ((root, server) => new LspClient(root, server, clientOptions));
     this.now = options.now ?? (() => Date.now());
     this.startups = new ClientStartups(this.now, (managed) => this.discard(managed));
     const reaperIntervalMs = options.reaperIntervalMs ?? REAPER_INTERVAL_MS;
@@ -3112,7 +3172,8 @@ class LspManager {
 var _defaultInstance = null;
 function getLspManager() {
   if (!_defaultInstance) {
-    _defaultInstance = new LspManager;
+    const budget = Number(process.env["OMO_LSP_DIAGNOSTICS_FRESHNESS_TIMEOUT_MS"]);
+    _defaultInstance = new LspManager(Number.isInteger(budget) && budget > 0 && budget <= 2147483647 ? { diagnosticsFreshnessTimeoutMs: budget } : {});
   }
   return _defaultInstance;
 }

@@ -28,6 +28,9 @@ export async function runLspDiagnosticsText(filePath) {
 }
 function postEditOutcomeFromDaemonResult(result) {
     const text = result.content.map((block) => block.text).join("\n");
+    if (isRecord(result.details) && result.details["errorKind"] === "freshness_timeout") {
+        return { kind: "freshness_timeout", text };
+    }
     const availability = availabilityDetails(result.details);
     if (availability === undefined)
         return text;

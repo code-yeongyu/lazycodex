@@ -385,11 +385,12 @@ function resolveEvidenceArtifacts(repoRoot, artifacts) {
 // components/ulw-loop/src/plan-commit.ts
 import { AsyncLocalStorage as AsyncLocalStorage2 } from "node:async_hooks";
 import { randomUUID as randomUUID2 } from "node:crypto";
-import { linkSync, mkdirSync as mkdirSync2, renameSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync as mkdirSync3, renameSync, rmSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { rename, writeFile } from "node:fs/promises";
-import { join as join4 } from "node:path";
+import { join as join5 } from "node:path";
 
-// components/ulw-loop/src/ledger.ts
+// components/ulw-loop/src/evidence-ignore.ts
+import { lstatSync, mkdirSync, writeFileSync } from "node:fs";
 import { join as join3 } from "node:path";
 
 // components/ulw-loop/src/plan-log.ts
@@ -484,10 +485,40 @@ function planExists(repoRoot, scope) {
   return existsSync3(join2(dir, "goals.json")) || logNames(dir).length > 0;
 }
 
+// components/ulw-loop/src/evidence-ignore.ts
+function ensureEvidenceIgnored(repoRoot) {
+  const workspace = join3(repoRoot, ".omo");
+  const root = join3(workspace, "evidence");
+  try {
+    if (!lstatSync(workspace).isDirectory())
+      throw new Error(".omo is not a real directory");
+    try {
+      mkdirSync(root);
+    } catch (error) {
+      if (!hasCode(error, "EEXIST"))
+        throw error;
+    }
+    if (!lstatSync(root).isDirectory())
+      throw new Error(".omo/evidence is not a real directory");
+    try {
+      writeFileSync(join3(root, ".gitignore"), `*
+`, { flag: "wx" });
+    } catch (error) {
+      if (!hasCode(error, "EEXIST"))
+        throw error;
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`[ulw-loop] could not set up .omo/evidence/.gitignore: ${message}
+`);
+  }
+}
+
 // components/ulw-loop/src/ledger.ts
+import { join as join4 } from "node:path";
 function readLedgerAt(dir) {
   const entries = new Map;
-  const lines = (readOptional(join3(dir, "ledger.jsonl")) ?? "").split(/\r?\n/);
+  const lines = (readOptional(join4(dir, "ledger.jsonl")) ?? "").split(/\r?\n/);
   let reached = 0;
   for (const [index, line] of lines.entries()) {
     if (line.trim().length === 0)
@@ -563,7 +594,7 @@ function sessionIdRequiredMessage(flag) {
 
 // components/ulw-loop/src/state-lock.ts
 import { randomUUID } from "node:crypto";
-import { closeSync, ftruncateSync, mkdirSync, openSync, readFileSync as readFileSync2, statSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, ftruncateSync, mkdirSync as mkdirSync2, openSync, readFileSync as readFileSync2, statSync, unlinkSync, writeSync } from "node:fs";
 import { dirname } from "node:path";
 var ULW_LOOP_LOCK_TIMEOUT_CODE = "ULW_LOOP_LOCK_TIMEOUT";
 var DEFAULT_TIMEOUT_MS = 1e4;
@@ -629,7 +660,7 @@ function isStateLockTimeout(error) {
 async function acquireAsync(lockPath, options) {
   const clock = options.clock ?? systemClock;
   const deadline = clock.now() + (options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  mkdirSync(dirname(lockPath), { recursive: true });
+  mkdirSync2(dirname(lockPath), { recursive: true });
   for (let attempt = 0;; ) {
     const outcome = attemptOnce(lockPath, options, clock.now(), options.leaseMs ?? DEFAULT_LEASE_MS);
     if (outcome.kind === "acquired")
@@ -644,7 +675,7 @@ async function acquireAsync(lockPath, options) {
 }
 function acquireSync(lockPath, options) {
   const deadline = Date.now() + (options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  mkdirSync(dirname(lockPath), { recursive: true });
+  mkdirSync2(dirname(lockPath), { recursive: true });
   for (let attempt = 0;; ) {
     const outcome = attemptOnce(lockPath, options, Date.now());
     if (outcome.kind === "acquired")
@@ -938,7 +969,7 @@ async function commit(repoRoot, scope, mutation) {
   assertStateLockOwned(ulwLoopStateLockPath(repoRoot, scope));
   await hooks.getStore()?.beforeCommit?.();
   const next = (plan.revision ?? 0) + 1;
-  const brief = plan.brief ?? readOptional(join4(dir, "brief.md")) ?? "";
+  const brief = plan.brief ?? readOptional(join5(dir, "brief.md")) ?? "";
   const entries = [...migrationEntries(plan), ...mutation.entries].map((entry, seq) => ({
     ...entry,
     revision: next,
@@ -950,14 +981,14 @@ async function commit(repoRoot, scope, mutation) {
     plan: { ...plan, revision: next, brief },
     ledger: entries
   };
-  mkdirSync2(join4(dir, "revisions"), { recursive: true });
-  mkdirSync2(join4(dir, "tmp"), { recursive: true });
-  const temp = join4(dir, "tmp", `${process.pid}-${randomUUID2()}.json`);
+  mkdirSync3(join5(dir, "revisions"), { recursive: true });
+  mkdirSync3(join5(dir, "tmp"), { recursive: true });
+  const temp = join5(dir, "tmp", `${process.pid}-${randomUUID2()}.json`);
   try {
-    writeFileSync(temp, `${JSON.stringify(record)}
+    writeFileSync2(temp, `${JSON.stringify(record)}
 `, { flag: "wx" });
     try {
-      (hooks.getStore()?.link ?? linkSync)(temp, join4(dir, "revisions", `${String(next).padStart(8, "0")}.json`));
+      (hooks.getStore()?.link ?? linkSync)(temp, join5(dir, "revisions", `${String(next).padStart(8, "0")}.json`));
     } catch (error) {
       if (hasCode(error, "EEXIST"))
         throw new UlwLoopError("Another writer published the read revision.", "ULW_LOOP_PUBLISH_CONFLICT", {
@@ -976,6 +1007,7 @@ async function commit(repoRoot, scope, mutation) {
     Object.assign(entry, entries[index + entries.length - mutation.entries.length]);
   await hooks.getStore()?.afterCommit?.();
   await materialize(dir);
+  ensureEvidenceIgnored(repoRoot);
 }
 function viewContents(dir) {
   const plan = reconcilePlan(dir);
@@ -989,17 +1021,17 @@ function viewContents(dir) {
     ["ledger.jsonl", ledger.length === 0 ? "" : `${ledger.map((entry) => JSON.stringify(entry)).join(`
 `)}
 `],
-    ["brief.md", plan.brief ?? readOptional(join4(dir, "brief.md")) ?? ""]
+    ["brief.md", plan.brief ?? readOptional(join5(dir, "brief.md")) ?? ""]
   ];
-  return views.filter(([name, content]) => readOptional(join4(dir, name)) !== content);
+  return views.filter(([name, content]) => readOptional(join5(dir, name)) !== content);
 }
 function materializeSync(dir) {
   for (const [name, content] of viewContents(dir)) {
-    mkdirSync2(join4(dir, "tmp"), { recursive: true });
-    const temp = join4(dir, "tmp", `${process.pid}-${randomUUID2()}-${name}`);
+    mkdirSync3(join5(dir, "tmp"), { recursive: true });
+    const temp = join5(dir, "tmp", `${process.pid}-${randomUUID2()}-${name}`);
     try {
-      writeFileSync(temp, content, { flag: "wx" });
-      renameSync(temp, join4(dir, name));
+      writeFileSync2(temp, content, { flag: "wx" });
+      renameSync(temp, join5(dir, name));
     } finally {
       rmSync(temp, { force: true });
     }
@@ -1007,11 +1039,11 @@ function materializeSync(dir) {
 }
 async function materialize(dir) {
   for (const [name, content] of viewContents(dir)) {
-    mkdirSync2(join4(dir, "tmp"), { recursive: true });
-    const temp = join4(dir, "tmp", `${process.pid}-${randomUUID2()}-${name}`);
+    mkdirSync3(join5(dir, "tmp"), { recursive: true });
+    const temp = join5(dir, "tmp", `${process.pid}-${randomUUID2()}-${name}`);
     try {
       await writeViewFile(temp, content);
-      await rename(temp, join4(dir, name));
+      await rename(temp, join5(dir, name));
     } finally {
       rmSync(temp, { force: true });
     }
@@ -1353,7 +1385,7 @@ function adversarialVerdict(row, field) {
 
 // components/ulw-loop/src/surface.ts
 import { existsSync as existsSync4, readFileSync as readFileSync3 } from "node:fs";
-import { dirname as dirname2, join as join5 } from "node:path";
+import { dirname as dirname2, join as join6 } from "node:path";
 import { fileURLToPath } from "node:url";
 var REVIEWER_ROLES_BY_SURFACE = {
   lazycodex: {
@@ -1427,7 +1459,7 @@ function resolveToolkitSurface(options) {
   if (fromEnv !== null)
     return fromEnv;
   const entryDir = options?.entryDir ?? dirname2(fileURLToPath(import.meta.url));
-  const markerPath = join5(entryDir, SURFACE_MARKER_FILENAME);
+  const markerPath = join6(entryDir, SURFACE_MARKER_FILENAME);
   return readMarkerSurface(markerPath) ?? "lazycodex";
 }
 function readMarkerSurface(markerPath) {
@@ -4359,13 +4391,13 @@ function readAll(stdin) {
 }
 
 // components/ulw-loop/src/spawn-guard.ts
-import { mkdirSync as mkdirSync3 } from "node:fs";
-import { join as join8 } from "node:path";
+import { mkdirSync as mkdirSync4 } from "node:fs";
+import { join as join9 } from "node:path";
 
 // components/ulw-loop/src/registered-agent-roles.ts
 import { readdirSync as readdirSync3, readFileSync as readFileSync6 } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname as dirname3, join as join6, resolve as resolve5 } from "node:path";
+import { basename, dirname as dirname3, join as join7, resolve as resolve5 } from "node:path";
 var NAME_LINE = /^\s*name\s*=\s*"([^"\n]+)"\s*(?:#.*)?$/m;
 var AGENT_TABLE = /^\s*\[agents\.(?:"([^"\n]+)"|([A-Za-z0-9_-]+))\]\s*(?:#.*)?$/gm;
 function readText(path) {
@@ -4386,7 +4418,7 @@ function standaloneRoleNames(agentsDir) {
   for (const entry of entries) {
     if (!entry.endsWith(".toml"))
       continue;
-    const text = readText(join6(agentsDir, entry));
+    const text = readText(join7(agentsDir, entry));
     if (text === null)
       continue;
     names.push(text.match(NAME_LINE)?.[1] ?? basename(entry, ".toml"));
@@ -4400,9 +4432,9 @@ function configTableRoleNames(configPath) {
   return [...text.matchAll(AGENT_TABLE)].map((match) => match[1] ?? match[2] ?? "").filter(Boolean);
 }
 function codexDirs(cwd, env) {
-  const dirs = [resolve5(env["CODEX_HOME"]?.trim() || join6(homedir(), ".codex"))];
+  const dirs = [resolve5(env["CODEX_HOME"]?.trim() || join7(homedir(), ".codex"))];
   for (let dir = resolve5(cwd);; dir = dirname3(dir)) {
-    dirs.push(join6(dir, ".codex"));
+    dirs.push(join7(dir, ".codex"));
     if (dirname3(dir) === dir)
       break;
   }
@@ -4411,9 +4443,9 @@ function codexDirs(cwd, env) {
 function registeredAgentRoles(cwd, env = process.env) {
   const names = new Set;
   for (const dir of codexDirs(cwd, env)) {
-    for (const name of standaloneRoleNames(join6(dir, "agents")))
+    for (const name of standaloneRoleNames(join7(dir, "agents")))
       names.add(name);
-    for (const name of configTableRoleNames(join6(dir, "config.toml")))
+    for (const name of configTableRoleNames(join7(dir, "config.toml")))
       names.add(name);
   }
   return names;
@@ -4421,22 +4453,22 @@ function registeredAgentRoles(cwd, env = process.env) {
 
 // components/ulw-loop/src/spawn-budget-io.ts
 import { randomBytes } from "node:crypto";
-import { existsSync as existsSync7, readFileSync as readFileSync7, renameSync as renameSync2, statSync as statSync3, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname as dirname4, join as join7 } from "node:path";
+import { existsSync as existsSync7, readFileSync as readFileSync7, renameSync as renameSync2, statSync as statSync3, writeFileSync as writeFileSync3 } from "node:fs";
+import { dirname as dirname4, join as join8 } from "node:path";
 function readAdmissionBreaker(sessionId) {
   const dataDir = process.env["PLUGIN_DATA"];
   if (typeof dataDir !== "string")
     return null;
   try {
-    const value = JSON.parse(readFileSync7(join7(dataDir, "spawn-breaker", `${sessionId}.json`), "utf8"));
+    const value = JSON.parse(readFileSync7(join8(dataDir, "spawn-breaker", `${sessionId}.json`), "utf8"));
     return typeof value === "object" && value !== null && "reason" in value && typeof value.reason === "string" ? value.reason : "capacity limit";
   } catch {
     return null;
   }
 }
 function atomicWriteJson(targetPath, data) {
-  const tmp = join7(dirname4(targetPath), `.tmp-${randomBytes(6).toString("hex")}`);
-  writeFileSync2(tmp, JSON.stringify(data));
+  const tmp = join8(dirname4(targetPath), `.tmp-${randomBytes(6).toString("hex")}`);
+  writeFileSync3(tmp, JSON.stringify(data));
   renameSync2(tmp, targetPath);
 }
 function isNonEmptyFile(path) {
@@ -4575,10 +4607,10 @@ async function runSpawnAdmissionRecorderCli(stdin, stdout) {
     const dataDir = process.env["PLUGIN_DATA"];
     if (typeof dataDir !== "string" || typeof payload["session_id"] !== "string")
       return;
-    const markerDir = join8(dataDir, "spawn-breaker");
+    const markerDir = join9(dataDir, "spawn-breaker");
     try {
-      mkdirSync3(markerDir, { recursive: true });
-      atomicWriteJson(join8(markerDir, `${payload["session_id"]}.json`), {
+      mkdirSync4(markerDir, { recursive: true });
+      atomicWriteJson(join9(markerDir, `${payload["session_id"]}.json`), {
         reason: response,
         at: new Date().toISOString()
       });
@@ -4607,7 +4639,7 @@ async function runSpawnGuardCli(stdin, stdout) {
   }
 }
 function peekFanOutBudget(stateDir) {
-  const counterPath = join8(stateDir, "spawn-count.json");
+  const counterPath = join9(stateDir, "spawn-count.json");
   const count = readCount(counterPath) + 1;
   const limit = fanOutLimit();
   if (count <= limit)
@@ -4615,7 +4647,7 @@ function peekFanOutBudget(stateDir) {
   return `ulw-loop spawn fan-out cap reached (${count}/${limit}). Consolidate work into the agents already running, or raise OMO_SPAWN_FANOUT_LIMIT if this volume is intentional.`;
 }
 function consumeFanOutBudget(stateDir) {
-  const counterPath = join8(stateDir, "spawn-count.json");
+  const counterPath = join9(stateDir, "spawn-count.json");
   const count = readCount(counterPath) + 1;
   atomicWriteJson(counterPath, { count });
   const limit = fanOutLimit();
@@ -4630,7 +4662,7 @@ function consumeReviewSpawnBudget(payload, plan, stateDir) {
   const goal = plan.goals.find((candidate) => candidate.id === plan.activeGoalId) ?? plan.goals.find((candidate) => isFinalRunCompletionCandidate(plan, candidate));
   if (goal === undefined)
     return null;
-  const counterPath = join8(stateDir, "review-spawn-counts.json");
+  const counterPath = join9(stateDir, "review-spawn-counts.json");
   const limit = reviewSpawnLimit();
   const counts = readCounts(counterPath);
   const key = `${agentType}:${goal.id}:a${goal.attempt}`;
@@ -4655,13 +4687,13 @@ function missingGateArtifact(payload, plan) {
     const attemptDir = ulwLoopAttemptEvidenceDir(goal.id, goal.attempt, scope);
     for (const name of requiredArtifacts) {
       const relative = `${attemptDir}/${name}`;
-      if (!isNonEmptyFile(join8(payload.cwd, relative)))
+      if (!isNonEmptyFile(join9(payload.cwd, relative)))
         return relative;
     }
     return null;
   }
   const manualQa = `.omo/evidence/${goal.id}-manual-qa.md`;
-  return isNonEmptyFile(join8(payload.cwd, manualQa)) ? null : manualQa;
+  return isNonEmptyFile(join9(payload.cwd, manualQa)) ? null : manualQa;
 }
 function isGateReviewerSpawn(toolInput) {
   const agentType = reviewAgentType(toolInput);
@@ -4745,8 +4777,8 @@ function readPlan(repoRoot, sessionId) {
 }
 
 // components/ulw-loop/src/stop-resume-hook.ts
-import { existsSync as existsSync8, readFileSync as readFileSync8, writeFileSync as writeFileSync3 } from "node:fs";
-import { isAbsolute as isAbsolute3, join as join9, resolve as resolve6, sep as sep3 } from "node:path";
+import { existsSync as existsSync8, readFileSync as readFileSync8, writeFileSync as writeFileSync4 } from "node:fs";
+import { isAbsolute as isAbsolute3, join as join10, resolve as resolve6, sep as sep3 } from "node:path";
 var RESUME_CAP = 2;
 var CONTEXT_PRESSURE_MARKERS2 = [
   "context compacted",
@@ -4821,11 +4853,11 @@ function consumeResumeBudget(stateDir, goalId) {
   const previous = readCounter(counterPath);
   const count = previous !== null && previous.ledgerLineCount === ledgerLineCount ? previous.count : 0;
   if (count >= RESUME_CAP) {
-    writeFileSync3(stuckPath, `no ledger progress after ${count} resumes
+    writeFileSync4(stuckPath, `no ledger progress after ${count} resumes
 `);
     return false;
   }
-  writeFileSync3(counterPath, JSON.stringify({ count: count + 1, ledgerLineCount }));
+  writeFileSync4(counterPath, JSON.stringify({ count: count + 1, ledgerLineCount }));
   return true;
 }
 function isInsideDir(dir, candidate) {
@@ -4869,7 +4901,7 @@ function readCounter(counterPath) {
 }
 function boulderContinuationWillFire(cwd, sessionId) {
   try {
-    const raw = JSON.parse(readFileSync8(join9(cwd, ".omo", "boulder.json"), "utf8"));
+    const raw = JSON.parse(readFileSync8(join10(cwd, ".omo", "boulder.json"), "utf8"));
     const works = raw["works"];
     const entries = typeof works === "object" && works !== null ? Object.values(works) : [raw];
     return entries.some((work) => {
@@ -4900,9 +4932,9 @@ function boulderPlanHasChecklist(cwd, entry) {
   const activePlan = entry["active_plan"];
   if (typeof activePlan !== "string" || activePlan.trim().length === 0)
     return false;
-  const planPath = isAbsolute3(activePlan) ? activePlan : join9(cwd, activePlan);
+  const planPath = isAbsolute3(activePlan) ? activePlan : join10(cwd, activePlan);
   const worktree = entry["worktree_path"];
-  const candidates = typeof worktree === "string" && worktree.trim().length > 0 && !isAbsolute3(activePlan) ? [join9(isAbsolute3(worktree) ? worktree : join9(cwd, worktree), activePlan), planPath] : [planPath];
+  const candidates = typeof worktree === "string" && worktree.trim().length > 0 && !isAbsolute3(activePlan) ? [join10(isAbsolute3(worktree) ? worktree : join10(cwd, worktree), activePlan), planPath] : [planPath];
   for (const candidate of candidates) {
     try {
       return readFileSync8(candidate, "utf8").split(/\r?\n/).some((line) => line.startsWith("- [ ] ") || line.startsWith("- [x] ") || line.startsWith("- [X] "));

@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.106",
+    version: "5.1.107",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -274,7 +274,7 @@ var init_package = __esm(() => {
     },
     devDependencies: {
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.9",
+      "@code-yeongyu/senpi": "2026.12.11",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -350,18 +350,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.106",
-      "oh-my-opencode-darwin-x64": "5.1.106",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.106",
-      "oh-my-opencode-linux-arm64": "5.1.106",
-      "oh-my-opencode-linux-arm64-musl": "5.1.106",
-      "oh-my-opencode-linux-x64": "5.1.106",
-      "oh-my-opencode-linux-x64-baseline": "5.1.106",
-      "oh-my-opencode-linux-x64-musl": "5.1.106",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.106",
-      "oh-my-opencode-windows-arm64": "5.1.106",
-      "oh-my-opencode-windows-x64": "5.1.106",
-      "oh-my-opencode-windows-x64-baseline": "5.1.106"
+      "oh-my-opencode-darwin-arm64": "5.1.107",
+      "oh-my-opencode-darwin-x64": "5.1.107",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.107",
+      "oh-my-opencode-linux-arm64": "5.1.107",
+      "oh-my-opencode-linux-arm64-musl": "5.1.107",
+      "oh-my-opencode-linux-x64": "5.1.107",
+      "oh-my-opencode-linux-x64-baseline": "5.1.107",
+      "oh-my-opencode-linux-x64-musl": "5.1.107",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.107",
+      "oh-my-opencode-windows-arm64": "5.1.107",
+      "oh-my-opencode-windows-x64": "5.1.107",
+      "oh-my-opencode-windows-x64-baseline": "5.1.107"
     },
     overrides: {
       hono: "^4.13.8",
@@ -137949,7 +137949,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.106",
+    version: "5.1.107",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -150632,8 +150632,9 @@ function openAttach(client, device, sessionId, timers = realTimers) {
         } catch (error) {
           if (!(error instanceof LocalApiError && error.code === "not_attached"))
             throw error;
+        } finally {
+          finish("detached");
         }
-        finish("detached");
       }
     };
   }, (error) => {
@@ -151337,7 +151338,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.106",
+    version: "5.1.107",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -151373,7 +151374,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.9"
+      "@code-yeongyu/senpi": "2026.12.11"
     },
     repository: {
       type: "git",
@@ -151608,11 +151609,29 @@ var init_result = __esm(() => {
   init_errors5();
 });
 
+// packages/omo-senpi/src/components/thread/refusal-texts.ts
+var PROVENANCE;
+var init_refusal_texts = __esm(() => {
+  init_errors5();
+  PROVENANCE = new WeakMap;
+});
+
 // packages/omo-senpi/src/components/thread/remote/outcome.ts
-var READ_UNCERTAIN, UNANSWERED, BUSY_DEVICE, DEVICE_UPDATING = "draining", UPDATING_DEVICE, LOST_ANSWER, NOT_SIGNED_IN, ENGINE_NOT_READY;
+var ENGINE_LACKS_RECORD, SERVICE_LACKS_RECORD, NO_CREDENTIALS, READ_UNCERTAIN, UNANSWERED, BUSY_DEVICE, DEVICE_UPDATING = "draining", UPDATING_DEVICE, LOST_ANSWER, NOT_SIGNED_IN, ENGINE_NOT_READY;
 var init_outcome = __esm(() => {
   init_errors5();
   init_result();
+  init_refusal_texts();
+  ENGINE_LACKS_RECORD = new Set([
+    "method_unclassified",
+    "delegation_unclassified",
+    "unknown_command",
+    "engine_capability_missing",
+    "unsupported_command",
+    "method_unknown"
+  ]);
+  SERVICE_LACKS_RECORD = new Set(["unsupported", "unknown_type"]);
+  NO_CREDENTIALS = new Set(["provider_credentials_missing", "provider_credentials_expired"]);
   READ_UNCERTAIN = {
     request_gone: "retry",
     no_receipt: "retry",
@@ -162206,13 +162225,6 @@ var init_transcript_tail = __esm(() => {
   unpaged = new WeakMap;
 });
 
-// packages/omo-senpi/src/components/thread/refusal-texts.ts
-var PROVENANCE;
-var init_refusal_texts = __esm(() => {
-  init_errors5();
-  PROVENANCE = new WeakMap;
-});
-
 // packages/omo-senpi/src/components/thread/tools/thread-state.ts
 var ACTIVITIES, RETRY_WAIT_KINDS;
 var init_thread_state = __esm(() => {
@@ -162610,7 +162622,7 @@ var init_receipt = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/thread/remote/relay-transport.ts
-var ADMIT_UNSUPPORTED, WAITS;
+var WAITS;
 var init_relay_transport = __esm(() => {
   init_client_message_id();
   init_held_answers();
@@ -162631,14 +162643,6 @@ var init_relay_transport = __esm(() => {
   init_retired_failure();
   init_call_deadline();
   init_receipt();
-  ADMIT_UNSUPPORTED = new Set([
-    "method_unclassified",
-    "delegation_unclassified",
-    "unknown_command",
-    "engine_capability_missing",
-    "unsupported_command",
-    "method_unknown"
-  ]);
   WAITS = new Set(["wake", "hold", "approval"]);
 });
 
@@ -181020,8 +181024,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.9",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.9",
+    "@code-yeongyu/senpi": "2026.12.11",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.11",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",

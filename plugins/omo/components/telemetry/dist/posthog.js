@@ -16713,7 +16713,10 @@ var OmoConfigLayerSchema = object({
 }).strict();
 
 // ../../../../omo-config-core/src/schema/legacy-category-names.ts
-var LEGACY_CATEGORY_NAME_ALIASES = { deep: "deep-low" };
+var LEGACY_CATEGORY_NAME_ALIASES = {
+  "deep-low": "deep",
+  "deep-high": "deep"
+};
 function canonicalCategoryName(name) {
   return Object.hasOwn(LEGACY_CATEGORY_NAME_ALIASES, name) ? LEGACY_CATEGORY_NAME_ALIASES[name] ?? name : name;
 }
@@ -16731,7 +16734,7 @@ function canonicalizeCategoriesRecord(categories, path, renames) {
       result[name] = definition;
       continue;
     }
-    const dropped = Object.hasOwn(categories, canonical);
+    const dropped = Object.hasOwn(categories, canonical) || Object.hasOwn(result, canonical);
     renames.push({ canonical, dropped, legacy: name, path: joinPath(path, name) });
     if (!dropped)
       result[canonical] = definition;

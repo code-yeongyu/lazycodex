@@ -45,9 +45,10 @@ export const GATE_SECTION_BY_ACCEPTOR = {
         manualQa: [REVIEWER_ROLES_BY_SURFACE.lazycodex.manualQa, "main-session"],
         gateReview: [
             REVIEWER_ROLES_BY_SURFACE.lazycodex.gateReview,
+            "category:deep",
+            // Legacy split names (#16620): gate evidence written before the merge still names them.
             "category:deep-high",
             "category:deep-low",
-            "category:deep",
             "category:unspecified-high",
             "category:unspecified-low",
             "main-session",
@@ -56,9 +57,10 @@ export const GATE_SECTION_BY_ACCEPTOR = {
     "omo-senpi": {
         manualQa: ["main-session"],
         gateReview: [
+            "category:deep",
+            // Legacy split names (#16620): gate evidence written before the merge still names them.
             "category:deep-high",
             "category:deep-low",
-            "category:deep",
             "category:unspecified-high",
             "category:unspecified-low",
         ],

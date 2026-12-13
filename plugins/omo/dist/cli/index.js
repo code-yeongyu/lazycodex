@@ -64,7 +64,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.109",
+    version: "5.1.110",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -200,7 +200,7 @@ var init_package = __esm(() => {
       "build:codex-plugin": "npm --prefix packages/omo-codex/plugin ci && bun run --cwd packages/omo-codex/plugin build",
       "build:senpi-plugin": "bun run build:lsp-daemon && bun run build:ast-grep-mcp && bun run build:senpi-plugin:stage",
       "build:senpi-plugin:native": "node packages/omo-senpi/plugin/scripts/stage-lsp-daemon-runtime.mjs && node packages/omo-senpi/plugin/scripts/stage-ast-grep-mcp-runtime.mjs && node packages/omo-senpi/plugin/scripts/stage-x-search-skill.mjs && node packages/omo-senpi/plugin/scripts/build-extension.mjs && node packages/omo-senpi/plugin/scripts/build-daemon-launch-spec.mjs && node packages/omo-senpi/plugin/scripts/sync-skills.mjs && node packages/omo-senpi/plugin/scripts/embed-directive.mjs --check && node packages/omo-senpi/plugin/scripts/build-install.mjs",
-      "build:senpi-plugin:stage": "bun run build:materialize-frontend && node packages/omo-senpi/plugin/scripts/stage-lsp-daemon-runtime.mjs && node packages/omo-senpi/plugin/scripts/stage-ast-grep-mcp-runtime.mjs && node packages/omo-senpi/plugin/scripts/stage-x-search-skill.mjs && node packages/omo-senpi/plugin/scripts/build-extension.mjs && node packages/omo-senpi/plugin/scripts/build-daemon-launch-spec.mjs && node packages/omo-senpi/plugin/scripts/sync-skills.mjs && node packages/omo-senpi/plugin/scripts/embed-directive.mjs --check && node packages/omo-senpi/plugin/scripts/build-install.mjs",
+      "build:senpi-plugin:stage": "bun run build:materialize-frontend && node packages/omo-senpi/plugin/scripts/stage-lsp-daemon-runtime.mjs && node packages/omo-senpi/plugin/scripts/stage-ast-grep-mcp-runtime.mjs && node packages/omo-senpi/plugin/scripts/stage-x-search-skill.mjs && node packages/omo-senpi/plugin/scripts/build-extension.mjs && node packages/omo-senpi/plugin/scripts/build-stamp.mjs && node packages/omo-senpi/plugin/scripts/build-daemon-launch-spec.mjs && node packages/omo-senpi/plugin/scripts/sync-skills.mjs && node packages/omo-senpi/plugin/scripts/embed-directive.mjs --check && node packages/omo-senpi/plugin/scripts/build-install.mjs",
       "bundle-inputs": "node packages/omo-senpi/plugin/scripts/bundle-inputs.mjs",
       "bundle-inputs:check": "node packages/omo-senpi/plugin/scripts/bundle-inputs.mjs --check",
       "brand-logo:check": "bun script/build-brand-logo.ts --check",
@@ -349,18 +349,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.109",
-      "oh-my-opencode-darwin-x64": "5.1.109",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.109",
-      "oh-my-opencode-linux-arm64": "5.1.109",
-      "oh-my-opencode-linux-arm64-musl": "5.1.109",
-      "oh-my-opencode-linux-x64": "5.1.109",
-      "oh-my-opencode-linux-x64-baseline": "5.1.109",
-      "oh-my-opencode-linux-x64-musl": "5.1.109",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.109",
-      "oh-my-opencode-windows-arm64": "5.1.109",
-      "oh-my-opencode-windows-x64": "5.1.109",
-      "oh-my-opencode-windows-x64-baseline": "5.1.109"
+      "oh-my-opencode-darwin-arm64": "5.1.110",
+      "oh-my-opencode-darwin-x64": "5.1.110",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.110",
+      "oh-my-opencode-linux-arm64": "5.1.110",
+      "oh-my-opencode-linux-arm64-musl": "5.1.110",
+      "oh-my-opencode-linux-x64": "5.1.110",
+      "oh-my-opencode-linux-x64-baseline": "5.1.110",
+      "oh-my-opencode-linux-x64-musl": "5.1.110",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.110",
+      "oh-my-opencode-windows-arm64": "5.1.110",
+      "oh-my-opencode-windows-x64": "5.1.110",
+      "oh-my-opencode-windows-x64-baseline": "5.1.110"
     },
     overrides: {
       hono: "^4.13.8",
@@ -137904,7 +137904,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.109",
+    version: "5.1.110",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -151293,7 +151293,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.109",
+    version: "5.1.110",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -167784,7 +167784,7 @@ function ensureMarketplaceBlock(config, marketplaceName, source) {
 }
 
 // packages/omo-codex/src/install/codex-config-permissions.ts
-var AUTONOMOUS_FEATURES = ["multi_agent", "unified_exec", "goals"];
+var AUTONOMOUS_FEATURES = ["unified_exec", "goals"];
 function ensureAutonomousPermissions(config) {
   let next = replaceOrInsertRootSetting(config, "approval_policy", JSON.stringify("never"));
   next = replaceOrInsertRootSetting(next, "sandbox_mode", JSON.stringify("danger-full-access"));
@@ -168329,7 +168329,7 @@ async function updateCodexConfig(input) {
   config = removeStaleManagedAgentBlocks(config, new Set((input.agentConfigs ?? []).map((agentConfig) => agentConfig.name)));
   config = ensureFeatureEnabled(config, "plugins");
   config = ensureFeatureEnabled(config, "plugin_hooks");
-  config = ensureFeatureEnabled(config, "multi_agent");
+  config = removeFeature(config, "multi_agent");
   config = removeFeature(config, "child_agents_md");
   config = removeUnsupportedCodexMultiAgentModeConfig(config);
   config = ensureCodexReasoningConfig(config, applyReasoningOverride(await readCodexModelCatalog(input.repoRoot), input.reasoning));
@@ -171223,12 +171223,25 @@ function renderLocalLauncher(options) {
     }
   };
   return `${LAUNCHER_HEADER}import { spawn } from "node:child_process"
+import { existsSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 
 const brand = ${JSON.stringify(brand)}
 const cli = process.env.OMO_SENPI_CLI_PATH ?? ${JSON.stringify(options.senpiCliPath)}
 const plugin = process.env.OMO_PLUGIN_ROOT ?? ${JSON.stringify(options.pluginPath)}
+// A build older than the checkout's plugin sources still starts, with one line naming the rebuild (#13232). The check
+// lives in the checkout, which this launcher outlives: a checkout without it, or a check that throws, starts as before.
+try {
+  const stampModule = join(plugin, "scripts", "build-stamp.mjs")
+  if (existsSync(stampModule)) {
+    const warning = (await import(pathToFileURL(stampModule).href)).staleBuildWarning(plugin)
+    if (warning) console.error(warning)
+  }
+} catch {
+  // The warning is advice only; the engine starts whatever the check did.
+}
 // The same directory the published launcher pins, so a local install shares one state location
 // with the published one and with anything either of them spawns.
 const agentDir = process.env.OMO_CODING_AGENT_DIR ?? process.env.SENPI_CODING_AGENT_DIR
@@ -171577,6 +171590,9 @@ var REQUIRED_PLUGIN_ARTIFACTS = [
 async function ensurePluginArtifacts(context) {
   if (context.allowBuild) {
     await context.runCommand("node", [join70(context.pluginPath, "scripts", "build-extension.mjs")], {
+      cwd: context.repoRoot
+    });
+    await context.runCommand("node", [join70(context.pluginPath, "scripts", "build-stamp.mjs")], {
       cwd: context.repoRoot
     });
     await context.runCommand("node", [join70("packages", "omo-codex", "plugin", "scripts", "materialize-shared-upstreams.mjs")], { cwd: context.repoRoot });

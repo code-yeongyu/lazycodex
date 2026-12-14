@@ -2,7 +2,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { callDiagnosticsViaDaemon } from "@code-yeongyu/lsp-daemon/client";
-import { collectPostEditDiagnostics } from "@oh-my-opencode/lsp-core/post-edit";
+import { collectPostEditDiagnostics, postEditFreshnessOutcome, } from "@oh-my-opencode/lsp-core/post-edit";
 import { parseLspRequestContext } from "@oh-my-opencode/lsp-core/request-context";
 import { ensureLspDaemonCliEnv } from "./daemon-cli-path.js";
 import { isLspDaemonUnreachableDiagnostics, markLspSessionCompacted, readLspPostEditCache, sessionIdFrom, writeLspPostEditCache, } from "./lsp-session-state.js";
@@ -28,9 +28,9 @@ export async function runLspDiagnosticsText(filePath) {
 }
 function postEditOutcomeFromDaemonResult(result) {
     const text = result.content.map((block) => block.text).join("\n");
-    if (isRecord(result.details) && result.details["errorKind"] === "freshness_timeout") {
-        return { kind: "freshness_timeout", text };
-    }
+    const freshness = postEditFreshnessOutcome(result.details, text);
+    if (freshness)
+        return freshness;
     const availability = availabilityDetails(result.details);
     if (availability === undefined)
         return text;

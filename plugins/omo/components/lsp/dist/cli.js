@@ -1443,6 +1443,13 @@ class WorkspaceDiagnosticsState {
     const waitMs = Math.max(0, readyAt - this.options.timer.now());
     return waitMs === 0 ? { status: "ready", diagnostics: publish.diagnostics } : { status: "wait", waitMs };
   }
+  previousPublish(snapshot) {
+    const publish = snapshot.document.lastPublish;
+    if (!publish)
+      return;
+    const earlier = publish.version === undefined ? publish.documentGenerationAtArrival < snapshot.documentGeneration : publish.version < snapshot.version;
+    return earlier ? publish : undefined;
+  }
   hasEarlierVersionlessCleanPublish(snapshot) {
     const publish = snapshot.document.lastPublish;
     return publish !== undefined && publish.version === undefined && publish.documentGenerationAtArrival < snapshot.documentGeneration && publish.diagnostics.length === 0;
@@ -1822,15 +1829,26 @@ class LspClientDiagnostics extends LspClientConnection {
       }
       if (!pushFallbackOnly)
         continue;
+      const probed = probedDocument?.document === snapshot.document && probedDocument.version === snapshot.version;
       const remainingMs = deadlineAt - this.timerProvider.now();
       if (remainingMs <= 0) {
         if (!this.isDiagnosticPullSupported() && snapshot.publishGeneration === 0) {
           const cached = documents.getPullCache(snapshot);
           return { items: cached === null ? [] : [...cached.diagnostics] };
         }
+        const previous = documents.previousPublish(snapshot);
+        if (!this.isDiagnosticPullSupported() && !probed && previous) {
+          return {
+            items: [...previous.diagnostics],
+            unconfirmed: {
+              kind: "not_republished",
+              message: `The language server did not republish diagnostics for ${absPath} within ${this.diagnosticsFreshnessTimeoutMs}ms. Its last diagnostics may not reflect the current edit.`
+            }
+          };
+        }
         return this.freshnessTimeout(absPath);
       }
-      if (push.status === "missing" && !this.isDiagnosticPullSupported() && this.supportsTypeScriptServerRequests && (probedDocument?.document !== snapshot.document || probedDocument.version !== snapshot.version) && documents.hasEarlierVersionlessCleanPublish(snapshot)) {
+      if (push.status === "missing" && !this.isDiagnosticPullSupported() && this.supportsTypeScriptServerRequests && !probed && documents.hasEarlierVersionlessCleanPublish(snapshot)) {
         probedDocument = snapshot;
         const confirmed = await this.confirmCleanBeforePush(snapshot, deadlineAt, signal);
         signal?.throwIfAborted();
@@ -4630,7 +4648,7 @@ async function aggregateDiagnosticsForDirectory(directory, extension, severity, 
       `No files found with extension "${extension}".`
     ].join(`
 `);
-    return { output, totalDiagnostics: 0, fileFailures: [] };
+    return { output, totalDiagnostics: 0, fileFailures: [], unconfirmedFiles: [] };
   }
   const groups = groupFilesByClient(filesToProcess, extension, {
     ...options.server === undefined ? {} : { server: options.server },
@@ -4642,6 +4660,7 @@ async function aggregateDiagnosticsForDirectory(directory, extension, severity, 
   }
   const manager = options.manager ?? getLspManager();
   const allDiagnostics = [];
+  const unconfirmedFiles = [];
   const fileErrors = [];
   const maxConcurrency = Math.max(1, options.maxConcurrency ?? DIRECTORY_DIAGNOSTICS_MAX_CONCURRENCY);
   for (const group of groups.unserved) {
@@ -4662,6 +4681,8 @@ async function aggregateDiagnosticsForDirectory(directory, extension, severity, 
     checkFile: async (client, file) => {
       try {
         const result = await client.diagnostics(file, options.signal);
+        if (result.unconfirmed)
+          unconfirmedFiles.push({ file, ...result.unconfirmed });
         const filtered = filterDiagnosticsBySeverity(result.items, severity);
         allDiagnostics.push(...filtered.map((diagnostic) => ({ filePath: file, diagnostic })));
       } catch (e) {
@@ -4678,6 +4699,11 @@ async function aggregateDiagnosticsForDirectory(directory, extension, severity, 
     `Files with errors: ${fileErrors.length}`,
     `Total diagnostics: ${allDiagnostics.length}`
   ];
+  if (unconfirmedFiles.length > 0) {
+    lines.push("", "Unconfirmed diagnostics:");
+    for (const { message } of unconfirmedFiles)
+      lines.push(`  ${message}`);
+  }
   if (fileErrors.length > 0) {
     lines.push("", "File processing errors:");
     for (const { file, error } of fileErrors) {
@@ -4693,8 +4719,13 @@ async function aggregateDiagnosticsForDirectory(directory, extension, severity, 
       lines.push("", `... (${allDiagnostics.length - DEFAULT_MAX_DIAGNOSTICS} more diagnostics not shown)`);
     }
   }
-  return { output: lines.join(`
-`), totalDiagnostics: allDiagnostics.length, fileFailures: fileErrors };
+  return {
+    output: lines.join(`
+`),
+    totalDiagnostics: allDiagnostics.length,
+    fileFailures: fileErrors,
+    unconfirmedFiles
+  };
 }
 var SKIP_DIRECTORIES2 = new Set(["node_modules", ".git", "dist", "build", ".next", "out"]);
 var MAX_SCAN_ENTRIES = 500;
@@ -5225,7 +5256,8 @@ async function executeLspDiagnostics(params, signal, bunOptions = {}) {
         diagnostics: [],
         totalDiagnostics: output.totalDiagnostics,
         truncated: false,
-        fileFailures: [...output.fileFailures]
+        fileFailures: [...output.fileFailures],
+        ...output.unconfirmedFiles.length ? { unconfirmedFiles: output.unconfirmedFiles } : {}
       };
       return text(output.output, details);
     }
@@ -5248,18 +5280,21 @@ async function executeLspDiagnostics(params, signal, bunOptions = {}) {
     const total = diagnostics.length;
     const truncated = total > DEFAULT_MAX_DIAGNOSTICS;
     const limited = truncated ? diagnostics.slice(0, DEFAULT_MAX_DIAGNOSTICS) : diagnostics;
-    const output = total === 0 ? "No diagnostics found" : [
+    const found = total === 0 ? "No diagnostics found" : [
       ...truncated ? [`Found ${total} diagnostics (showing first ${DEFAULT_MAX_DIAGNOSTICS}):`] : [],
       ...limited.map(formatDiagnostic)
     ].join(`
 `);
+    const output = result.unconfirmed === undefined ? found : `${result.unconfirmed.message}
+${found}`;
     const details = {
       filePath,
       severity,
       mode: "file",
       diagnostics: diagnostics.map((diagnostic) => ({ file: absPath, diagnostic })),
       totalDiagnostics: total,
-      truncated
+      truncated,
+      ...result.unconfirmed === undefined ? {} : { unconfirmed: result.unconfirmed.message }
     };
     return text(output, details);
   } catch (error) {
@@ -6655,6 +6690,16 @@ function notInstalledGuidance(filePath, outcome, state, locateFile) {
 import { extname as extname2 } from "node:path";
 var DEFAULT_MAX_CONCURRENCY = 4;
 var CLEAN_DIAGNOSTICS_TEXT = "No diagnostics found";
+function postEditFreshnessOutcome(details, text) {
+  if (typeof details !== "object" || details === null)
+    return;
+  if ("errorKind" in details && details.errorKind === "freshness_timeout")
+    return { kind: "freshness_timeout", text };
+  if ("unconfirmed" in details && typeof details.unconfirmed === "string" && "totalDiagnostics" in details && typeof details.totalDiagnostics === "number") {
+    return { kind: "unconfirmed", text, totalDiagnostics: details.totalDiagnostics };
+  }
+  return;
+}
 function createPostEditNotConfiguredCache() {
   return { notConfiguredExtensions: new Set, notInstalledServers: new Set };
 }
@@ -6758,6 +6803,9 @@ function classifyDiagnostics(outcome) {
   if (typeof outcome !== "string") {
     if (outcome.kind === "freshness_timeout")
       return { kind: "guidance", text: outcome.text };
+    if (outcome.kind === "unconfirmed") {
+      return outcome.totalDiagnostics === 0 ? { kind: "guidance", text: outcome.text } : { kind: "block", diagnostics: outcome.text };
+    }
     return { kind: "not_configured", extension: outcome.extension };
   }
   const diagnostics = outcome;
@@ -7006,9 +7054,9 @@ async function runLspDiagnosticsText(filePath) {
 function postEditOutcomeFromDaemonResult(result) {
   const text = result.content.map((block) => block.text).join(`
 `);
-  if (isRecord12(result.details) && result.details["errorKind"] === "freshness_timeout") {
-    return { kind: "freshness_timeout", text };
-  }
+  const freshness = postEditFreshnessOutcome(result.details, text);
+  if (freshness)
+    return freshness;
   const availability = availabilityDetails2(result.details);
   if (availability === undefined)
     return text;

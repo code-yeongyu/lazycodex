@@ -1256,6 +1256,13 @@ class WorkspaceDiagnosticsState {
     const waitMs = Math.max(0, readyAt - this.options.timer.now());
     return waitMs === 0 ? { status: "ready", diagnostics: publish.diagnostics } : { status: "wait", waitMs };
   }
+  previousPublish(snapshot) {
+    const publish = snapshot.document.lastPublish;
+    if (!publish)
+      return;
+    const earlier = publish.version === undefined ? publish.documentGenerationAtArrival < snapshot.documentGeneration : publish.version < snapshot.version;
+    return earlier ? publish : undefined;
+  }
   hasEarlierVersionlessCleanPublish(snapshot) {
     const publish = snapshot.document.lastPublish;
     return publish !== undefined && publish.version === undefined && publish.documentGenerationAtArrival < snapshot.documentGeneration && publish.diagnostics.length === 0;
@@ -1639,15 +1646,26 @@ class LspClientDiagnostics extends LspClientConnection {
       }
       if (!pushFallbackOnly)
         continue;
+      const probed = probedDocument?.document === snapshot.document && probedDocument.version === snapshot.version;
       const remainingMs = deadlineAt - this.timerProvider.now();
       if (remainingMs <= 0) {
         if (!this.isDiagnosticPullSupported() && snapshot.publishGeneration === 0) {
           const cached = documents.getPullCache(snapshot);
           return { items: cached === null ? [] : [...cached.diagnostics] };
         }
+        const previous = documents.previousPublish(snapshot);
+        if (!this.isDiagnosticPullSupported() && !probed && previous) {
+          return {
+            items: [...previous.diagnostics],
+            unconfirmed: {
+              kind: "not_republished",
+              message: `The language server did not republish diagnostics for ${absPath} within ${this.diagnosticsFreshnessTimeoutMs}ms. Its last diagnostics may not reflect the current edit.`
+            }
+          };
+        }
         return this.freshnessTimeout(absPath);
       }
-      if (push.status === "missing" && !this.isDiagnosticPullSupported() && this.supportsTypeScriptServerRequests && (probedDocument?.document !== snapshot.document || probedDocument.version !== snapshot.version) && documents.hasEarlierVersionlessCleanPublish(snapshot)) {
+      if (push.status === "missing" && !this.isDiagnosticPullSupported() && this.supportsTypeScriptServerRequests && !probed && documents.hasEarlierVersionlessCleanPublish(snapshot)) {
         probedDocument = snapshot;
         const confirmed = await this.confirmCleanBeforePush(snapshot, deadlineAt, signal);
         signal?.throwIfAborted();

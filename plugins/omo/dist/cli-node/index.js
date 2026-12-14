@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.110",
+    version: "5.1.111",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -274,7 +274,7 @@ var init_package = __esm(() => {
     },
     devDependencies: {
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.12",
+      "@code-yeongyu/senpi": "2026.12.13",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -350,18 +350,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.110",
-      "oh-my-opencode-darwin-x64": "5.1.110",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.110",
-      "oh-my-opencode-linux-arm64": "5.1.110",
-      "oh-my-opencode-linux-arm64-musl": "5.1.110",
-      "oh-my-opencode-linux-x64": "5.1.110",
-      "oh-my-opencode-linux-x64-baseline": "5.1.110",
-      "oh-my-opencode-linux-x64-musl": "5.1.110",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.110",
-      "oh-my-opencode-windows-arm64": "5.1.110",
-      "oh-my-opencode-windows-x64": "5.1.110",
-      "oh-my-opencode-windows-x64-baseline": "5.1.110"
+      "oh-my-opencode-darwin-arm64": "5.1.111",
+      "oh-my-opencode-darwin-x64": "5.1.111",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.111",
+      "oh-my-opencode-linux-arm64": "5.1.111",
+      "oh-my-opencode-linux-arm64-musl": "5.1.111",
+      "oh-my-opencode-linux-x64": "5.1.111",
+      "oh-my-opencode-linux-x64-baseline": "5.1.111",
+      "oh-my-opencode-linux-x64-musl": "5.1.111",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.111",
+      "oh-my-opencode-windows-arm64": "5.1.111",
+      "oh-my-opencode-windows-x64": "5.1.111",
+      "oh-my-opencode-windows-x64-baseline": "5.1.111"
     },
     overrides: {
       hono: "^4.13.8",
@@ -137983,7 +137983,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.110",
+    version: "5.1.111",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -141923,6 +141923,14 @@ function bundleCandidates(moduleUrl) {
   const root = dirname43(dirname43(dirname43(fileURLToPath8(moduleUrl))));
   return [join111(root, "bin", "darwin", "omo-keychain"), join111(root, "omo-keychain")];
 }
+function storeCandidates(input) {
+  return [
+    ...input.registered,
+    ...bundleCandidates(input.moduleUrl),
+    ...new URL(input.moduleUrl).pathname.startsWith("/$bunfs/") ? [join111(dirname43(input.execPath), "omo-keychain")] : [],
+    ...machineCandidates(input.home)
+  ];
+}
 function newestFirst(left, right) {
   const a = RELEASE.exec(left);
   const b = RELEASE.exec(right);
@@ -143716,7 +143724,12 @@ async function guardHelperlessRead(service, account, choice = ROW_9B_DEFAULT, pr
 }
 var ROW_9B_DEFAULT = "reinstall-notice", helperAccess = (port) => sharedHelperAccess(() => {
   const { entryCandidates } = keychainProcessState();
-  return resolveHelperAccess([...entryCandidates, ...bundleCandidates(import.meta.url), ...machineCandidates(userHomeDir())], { port });
+  return resolveHelperAccess(storeCandidates({
+    registered: entryCandidates,
+    moduleUrl: import.meta.url,
+    execPath: process.execPath,
+    home: userHomeDir()
+  }), { port });
 }), HelperMissingForOwnedItem, NO_LOGIN_KEYCHAIN = "OmO's own keychain is active; omo does not touch the login keychain.", dedicatedHelperMissing = () => new DedicatedStoreError("OmO's own keychain is active on this Mac, but OmO's keychain helper is missing or failed its signature check. Reinstall omo, then try again. omo never falls back to the login keychain.");
 var init_darwin_backend = __esm(() => {
   init_home_directory();
@@ -151372,7 +151385,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.110",
+    version: "5.1.111",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -151408,7 +151421,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.12"
+      "@code-yeongyu/senpi": "2026.12.13"
     },
     repository: {
       type: "git",
@@ -181060,8 +181073,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.12",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.12",
+    "@code-yeongyu/senpi": "2026.12.13",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.13",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",

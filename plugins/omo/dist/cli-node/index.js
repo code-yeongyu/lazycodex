@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.121",
+    version: "5.1.122",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -273,6 +273,7 @@ var init_package = __esm(() => {
       zod: "^4.6.6"
     },
     devDependencies: {
+      "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.8.1",
       "@code-yeongyu/senpi": "2026.12.14-5",
       "@modelcontextprotocol/sdk": "^1.30.0",
@@ -350,18 +351,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.121",
-      "oh-my-opencode-darwin-x64": "5.1.121",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.121",
-      "oh-my-opencode-linux-arm64": "5.1.121",
-      "oh-my-opencode-linux-arm64-musl": "5.1.121",
-      "oh-my-opencode-linux-x64": "5.1.121",
-      "oh-my-opencode-linux-x64-baseline": "5.1.121",
-      "oh-my-opencode-linux-x64-musl": "5.1.121",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.121",
-      "oh-my-opencode-windows-arm64": "5.1.121",
-      "oh-my-opencode-windows-x64": "5.1.121",
-      "oh-my-opencode-windows-x64-baseline": "5.1.121"
+      "oh-my-opencode-darwin-arm64": "5.1.122",
+      "oh-my-opencode-darwin-x64": "5.1.122",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.122",
+      "oh-my-opencode-linux-arm64": "5.1.122",
+      "oh-my-opencode-linux-arm64-musl": "5.1.122",
+      "oh-my-opencode-linux-x64": "5.1.122",
+      "oh-my-opencode-linux-x64-baseline": "5.1.122",
+      "oh-my-opencode-linux-x64-musl": "5.1.122",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.122",
+      "oh-my-opencode-windows-arm64": "5.1.122",
+      "oh-my-opencode-windows-x64": "5.1.122",
+      "oh-my-opencode-windows-x64-baseline": "5.1.122"
     },
     overrides: {
       hono: "^4.13.8",
@@ -138089,7 +138090,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.121",
+    version: "5.1.122",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -151491,7 +151492,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.121",
+    version: "5.1.122",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -151763,9 +151764,10 @@ var init_result = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/thread/refusal-texts.ts
-var PROVENANCE;
+var GUIDED, PROVENANCE;
 var init_refusal_texts = __esm(() => {
   init_errors5();
+  GUIDED = new WeakMap;
   PROVENANCE = new WeakMap;
 });
 
@@ -162720,18 +162722,6 @@ var init_set_model_lazy = __esm(() => {
   init_refusal_texts();
 });
 
-// packages/omo-senpi/src/components/thread/gateway/hash-args.ts
-var init_hash_args = () => {};
-
-// packages/omo-senpi/src/components/thread/gateway/provenance-resolver.ts
-var init_provenance_resolver = __esm(() => {
-  init_workspace_root();
-});
-// packages/omo-senpi/src/components/thread/remote/client-message-id.ts
-var init_client_message_id = () => {};
-
-// packages/omo-senpi/src/components/thread/gateway/adapter.ts
-var init_adapter = () => {};
 // packages/omo-senpi/src/components/thread/gateway/constants.ts
 var QUEUED_TTL_MS, ROOT_LIFETIME_MS, TARGET_MAX_BYTES, STEER_RESERVE_BYTES, GATEWAY_RECEIPT_RETENTION_MS, DELIVERY_RETENTION_MS, RETENTION_SWEEP_INTERVAL_MS;
 var init_constants6 = __esm(() => {
@@ -162744,6 +162734,18 @@ var init_constants6 = __esm(() => {
   RETENTION_SWEEP_INTERVAL_MS = 60 * 60 * 1000;
 });
 
+// packages/omo-senpi/src/components/thread/gateway/hash-args.ts
+var init_hash_args = () => {};
+
+// packages/omo-senpi/src/components/thread/gateway/provenance-resolver.ts
+var init_provenance_resolver = __esm(() => {
+  init_workspace_root();
+});
+// packages/omo-senpi/src/components/thread/remote/client-message-id.ts
+var init_client_message_id = () => {};
+
+// packages/omo-senpi/src/components/thread/gateway/adapter.ts
+var init_adapter = () => {};
 // packages/omo-senpi/src/components/thread/gateway/provenance.ts
 var init_provenance2 = __esm(() => {
   init_constants6();
@@ -162817,6 +162819,7 @@ var init_sessions = __esm(() => {
   init_port();
   init_errors5();
   init_refusal_texts();
+  init_constants6();
   init_hash_args();
   init_provenance_resolver();
   init_address_book();
@@ -177744,6 +177747,9 @@ function readCurrentTopLevelTask(planPath) {
     return null;
   }
 }
+// packages/boulder-state/src/storage/read-state.ts
+import { existsSync as existsSync40, readFileSync as readFileSync21 } from "node:fs";
+
 // packages/boulder-state/src/storage/path.ts
 import { existsSync as existsSync38 } from "node:fs";
 import { isAbsolute as isAbsolute14, join as join83, relative as relative9, resolve as resolve26 } from "node:path";
@@ -177771,6 +177777,7 @@ function resolveBoulderPlanPath(directory, state) {
 function resolveBoulderPlanPathForWork(directory, work) {
   return resolveBoulderPlanPath(directory, work);
 }
+
 // packages/boulder-state/src/storage/plan-progress.ts
 import { existsSync as existsSync39, readFileSync as readFileSync20, readdirSync as readdirSync9, statSync as statSync6 } from "node:fs";
 function getPlanProgress(planPath) {
@@ -177789,6 +177796,7 @@ function getPlanProgress(planPath) {
     return { total: 0, completed: 0, isComplete: false };
   }
 }
+
 // packages/boulder-state/src/storage/shared.ts
 var RESERVED_KEYS = new Set(["__proto__", "prototype", "constructor"]);
 var SESSION_ID_PREFIX_PATTERN = /^(codex|opencode|senpi):/;
@@ -177856,8 +177864,8 @@ function selectMirrorWork(state) {
   });
   return sorted[0] ?? null;
 }
+
 // packages/boulder-state/src/storage/read-state.ts
-import { existsSync as existsSync40, readFileSync as readFileSync21 } from "node:fs";
 function readBoulderState(directory) {
   const filePath = getBoulderFilePath(directory);
   if (!existsSync40(filePath)) {
@@ -177925,6 +177933,9 @@ function getBoulderWorks(state) {
   }
   return [buildWorkFromMirror(state)];
 }
+
+// packages/boulder-state/src/storage/write-state.ts
+var DISK_FULL_CODES = new Set(["ENOSPC", "EDQUOT"]);
 // packages/boulder-state/src/storage/stale-work.ts
 var DEFAULT_STALE_WORK_THRESHOLD_MS = 6 * 60 * 60 * 1000;
 // packages/omo-opencode/src/features/claude-code-session-state/index.ts

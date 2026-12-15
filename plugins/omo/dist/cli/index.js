@@ -64,7 +64,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.122",
+    version: "5.1.123",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -340,7 +340,7 @@ var init_package = __esm(() => {
       knip: "6.43.0",
       "libsodium-wrappers": "^0.8.4",
       "node-pty": "^1.1.0",
-      omowright: "^0.3.20",
+      omowright: "^0.5.1",
       "oxc-parser": "0.148.0",
       oxlint: "1.89.0",
       picocolors: "^1.1.1",
@@ -350,18 +350,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.122",
-      "oh-my-opencode-darwin-x64": "5.1.122",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.122",
-      "oh-my-opencode-linux-arm64": "5.1.122",
-      "oh-my-opencode-linux-arm64-musl": "5.1.122",
-      "oh-my-opencode-linux-x64": "5.1.122",
-      "oh-my-opencode-linux-x64-baseline": "5.1.122",
-      "oh-my-opencode-linux-x64-musl": "5.1.122",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.122",
-      "oh-my-opencode-windows-arm64": "5.1.122",
-      "oh-my-opencode-windows-x64": "5.1.122",
-      "oh-my-opencode-windows-x64-baseline": "5.1.122"
+      "oh-my-opencode-darwin-arm64": "5.1.123",
+      "oh-my-opencode-darwin-x64": "5.1.123",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.123",
+      "oh-my-opencode-linux-arm64": "5.1.123",
+      "oh-my-opencode-linux-arm64-musl": "5.1.123",
+      "oh-my-opencode-linux-x64": "5.1.123",
+      "oh-my-opencode-linux-x64-baseline": "5.1.123",
+      "oh-my-opencode-linux-x64-musl": "5.1.123",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.123",
+      "oh-my-opencode-windows-arm64": "5.1.123",
+      "oh-my-opencode-windows-x64": "5.1.123",
+      "oh-my-opencode-windows-x64-baseline": "5.1.123"
     },
     overrides: {
       hono: "^4.13.8",
@@ -7785,8 +7785,23 @@ var init_model_requirements = __esm(() => {
 });
 
 // packages/model-core/src/reasoning-level.ts
+function isReasoningLevel(value) {
+  return REASONING_LEVEL_SET.has(value);
+}
 function isReasoningLevelOrAuto(value) {
   return REASONING_LEVEL_OR_AUTO_SET.has(value);
+}
+function normalizeReasoning(input) {
+  const normalized = input.trim().toLowerCase();
+  if (!normalized)
+    return {};
+  if (normalized === "none")
+    return { level: "off" };
+  if (normalized === REASONING_AUTO)
+    return { level: REASONING_AUTO };
+  if (isReasoningLevel(normalized))
+    return { level: normalized };
+  return { passthrough: normalized };
 }
 function clampReasoningLevel(value, allowed) {
   const ladder = REASONING_LEVELS;
@@ -7852,6 +7867,27 @@ function parseVariantFromModelID(rawModelID, options) {
     }
   }
   return { modelID: trimmedModelID };
+}
+function parseModelString(model) {
+  if (typeof model !== "string")
+    return;
+  const trimmedModel = model.trim();
+  if (!trimmedModel)
+    return;
+  const separatorIndex = trimmedModel.indexOf("/");
+  if (separatorIndex === -1) {
+    return;
+  }
+  const providerID = trimmedModel.slice(0, separatorIndex).trim();
+  const rawModelID = trimmedModel.slice(separatorIndex + 1).trim();
+  if (!providerID || !rawModelID) {
+    return;
+  }
+  const parsedModel = parseVariantFromModelID(rawModelID, { allowMaxSuffix: true });
+  if (!parsedModel.modelID) {
+    return;
+  }
+  return parsedModel.variant ? { providerID, modelID: parsedModel.modelID, variant: parsedModel.variant } : { providerID, modelID: parsedModel.modelID };
 }
 var init_model_string_parser = __esm(() => {
   init_reasoning_level();
@@ -7971,6 +8007,10 @@ var init_model_capability_aliases = __esm(() => {
 });
 
 // packages/model-core/src/model-normalization.ts
+function normalizeModel(model) {
+  const trimmed = model?.trim();
+  return trimmed || undefined;
+}
 function normalizeModelID(modelID) {
   return modelID.replace(/\.(\d+)/g, "-$1");
 }
@@ -8261,6 +8301,119 @@ var init_model_settings_compatibility = __esm(() => {
   init_reasoning_level();
 });
 
+// packages/model-core/src/model-availability.ts
+function normalizeModelName(name) {
+  return name.toLowerCase().replace(/claude-(opus|sonnet|haiku)-(\d+)[.-](\d+)/g, "claude-$1-$2.$3").replace(/kimi-k2[.-](\d+)/g, "kimi-k2.$1").replace(/\b(glm|gpt)-(\d+)[.-](\d+)/g, "$1-$2.$3");
+}
+function modelIdOf(model) {
+  return model.split("/").slice(1).join("/");
+}
+function closestMatch(matches, providers) {
+  const providerRank = (model) => providers === undefined || providers.length === 0 ? 0 : providers.indexOf(model.split("/")[0] ?? "");
+  return matches.reduce((best, current) => {
+    const rankDelta = providerRank(current) - providerRank(best);
+    if (rankDelta !== 0)
+      return rankDelta < 0 ? current : best;
+    return modelIdOf(current).length < modelIdOf(best).length ? current : best;
+  });
+}
+function fuzzyMatchModel(target, available, providers) {
+  if (available.size === 0) {
+    return null;
+  }
+  const targetNormalized = normalizeModelName(target);
+  let candidates = Array.from(available);
+  if (providers && providers.length > 0) {
+    const providerSet = new Set(providers);
+    candidates = candidates.filter((model) => {
+      const [provider] = model.split("/");
+      return providerSet.has(provider);
+    });
+  }
+  if (candidates.length === 0) {
+    return null;
+  }
+  const matches = candidates.filter((model) => normalizeModelName(model).includes(targetNormalized));
+  if (matches.length === 0) {
+    return null;
+  }
+  const exactMatch = matches.find((model) => normalizeModelName(model) === targetNormalized);
+  if (exactMatch) {
+    return exactMatch;
+  }
+  const exactModelIdMatches = matches.filter((model) => normalizeModelName(modelIdOf(model)) === targetNormalized);
+  if (exactModelIdMatches.length > 0) {
+    return closestMatch(exactModelIdMatches, providers);
+  }
+  return closestMatch(matches, providers);
+}
+
+// packages/model-core/src/model-family-matchers.ts
+function bareModelId(model) {
+  return model.slice(model.lastIndexOf("/") + 1).toLowerCase();
+}
+function familyVersion(pattern, model) {
+  const match = pattern.exec(bareModelId(model));
+  if (match === null)
+    return;
+  return [Number(match[1]), Number(match[2] ?? 0)];
+}
+function compareVersions(left, right) {
+  return left[0] - right[0] || left[1] - right[1];
+}
+function familyOfLatestModel(model) {
+  const family = FAMILY_BY_LATEST_ID.get(bareModelId(model));
+  return family !== undefined && FAMILY_PATTERNS[family] !== undefined ? family : undefined;
+}
+function newestFamilyModelOnProvider(rungModel, provider, available) {
+  const family = familyOfLatestModel(rungModel);
+  const pattern = family === undefined ? undefined : FAMILY_PATTERNS[family];
+  const floor = pattern === undefined ? undefined : familyVersion(pattern, rungModel);
+  if (pattern === undefined || floor === undefined)
+    return null;
+  let newest;
+  for (const model of available) {
+    if (!model.startsWith(`${provider}/`))
+      continue;
+    const version = familyVersion(pattern, model.slice(provider.length + 1));
+    if (version === undefined || compareVersions(version, floor) < 0)
+      continue;
+    if (newest === undefined || compareVersions(version, newest.version) > 0)
+      newest = { model, version };
+  }
+  return newest?.model ?? null;
+}
+function matchFallbackRungOnProvider(rungModel, provider, available, candidateModelIds, fuzzyMatch = fuzzyMatchModel) {
+  const newest = newestFamilyModelOnProvider(rungModel, provider, available);
+  if (newest !== null)
+    return newest;
+  for (const modelId of candidateModelIds) {
+    const match = fuzzyMatch(`${provider}/${modelId}`, available, [provider]);
+    if (match !== null)
+      return match;
+  }
+  return null;
+}
+var FAMILY_PATTERNS, FAMILY_BY_LATEST_ID;
+var init_model_family_matchers = __esm(() => {
+  init_latest_models();
+  FAMILY_PATTERNS = {
+    claudeOpus: /^claude-opus-(\d{1,2})(?:[.-](\d{1,2}))?$/,
+    claudeSonnet: /^claude-sonnet-(\d{1,2})(?:[.-](\d{1,2}))?$/,
+    claudeHaiku: /^claude-haiku-(\d{1,2})(?:[.-](\d{1,2}))?$/,
+    claudeFable: /^claude-fable-(\d{1,2})(?:[.-](\d{1,2}))?$/,
+    gptAstra: /^gpt-(\d{1,2})(?:\.(\d{1,2}))?-astra$/,
+    gptSol: /^gpt-(\d{1,2})(?:\.(\d{1,2}))?-sol$/,
+    gptSolFast: /^gpt-(\d{1,2})(?:\.(\d{1,2}))?-sol-fast$/,
+    gptLunaFast: /^gpt-(\d{1,2})(?:\.(\d{1,2}))?-luna-fast$/,
+    glm: /^glm-(\d{1,2})(?:\.(\d{1,2}))?$/,
+    glmFlash: /^glm-(\d{1,2})(?:\.(\d{1,2}))?-flash$/,
+    kimi: /^(?:kimi-)?k(\d{1,2})(?:\.(\d{1,2}))?-pro$/,
+    geminiPro: /^gemini-(\d{1,2})(?:\.(\d{1,2}))?-argon$/
+  };
+  FAMILY_BY_LATEST_ID = new Map(Object.entries(LATEST_MODEL_BY_FAMILY).map(([family, id]) => [id, family]));
+});
+
 // packages/model-core/src/provider-model-id-transform.ts
 function inferSubProvider(model) {
   if (model.startsWith("claude-"))
@@ -8322,6 +8475,9 @@ function transformModelForProviderUsingAnthropicBehavior(provider, model) {
   }
   return model;
 }
+function transformModelForProvider(provider, model) {
+  return transformModelForProviderUsingAnthropicBehavior(provider, model);
+}
 function transformModelForProviderDisplay(provider, model) {
   return transformModelForProviderUsingAnthropicBehavior(provider, model);
 }
@@ -8333,6 +8489,9 @@ var init_provider_model_id_transform = __esm(() => {
 });
 
 // packages/model-core/src/model-resolver.ts
+function resolveModel(input) {
+  return normalizeModel(input.userModel) ?? normalizeModel(input.inheritedModel) ?? input.systemDefault;
+}
 function normalizeFallbackModels(models) {
   if (!models)
     return;
@@ -8340,10 +8499,126 @@ function normalizeFallbackModels(models) {
     return [models];
   return models;
 }
-var init_model_resolver = () => {};
+function flattenToFallbackModelStrings(models) {
+  if (!models)
+    return;
+  return models.map((entry) => {
+    if (typeof entry === "string")
+      return entry;
+    const variant = entry.variant;
+    if (variant) {
+      const model = entry.model.replace(/\([^()]+\)\s*$/, "").replace(/\s+([a-z][a-z0-9_-]*)\s*$/i, (match, suffix) => {
+        const normalized = String(suffix).toLowerCase();
+        return isReasoningLevel(normalized) ? "" : match;
+      }).trim();
+      return `${model}(${variant})`;
+    }
+    return entry.model;
+  });
+}
+var init_model_resolver = __esm(() => {
+  init_reasoning_level();
+});
 
 // packages/model-core/src/fallback-chain-from-models.ts
-var init_fallback_chain_from_models = () => {};
+function parseVariantFromModel(rawModel) {
+  const parsed = splitReasoningSuffix(rawModel);
+  if (parsed.level) {
+    return { modelID: parsed.base, variant: parsed.level };
+  }
+  if (typeof rawModel !== "string") {
+    return { modelID: "" };
+  }
+  const trimmedModel = rawModel.trim();
+  if (!trimmedModel) {
+    return { modelID: "" };
+  }
+  const parenthesizedVariant = trimmedModel.match(/^(.*)\(([^()]+)\)\s*$/);
+  if (parenthesizedVariant) {
+    const modelID = parenthesizedVariant[1]?.trim() ?? "";
+    const variant = parenthesizedVariant[2]?.trim();
+    return variant ? { modelID, variant } : { modelID };
+  }
+  const spaceVariant = trimmedModel.match(/^(.*\S)\s+([a-z][a-z0-9_-]*)$/i);
+  if (spaceVariant) {
+    const modelID = spaceVariant[1]?.trim() ?? "";
+    const variant = spaceVariant[2]?.trim().toLowerCase();
+    if (variant) {
+      return { modelID, variant };
+    }
+  }
+  return { modelID: trimmedModel };
+}
+function parseFallbackModelEntry(model, contextProviderID, defaultProviderID = "opencode") {
+  if (typeof model !== "string")
+    return;
+  const trimmed = model.trim();
+  if (!trimmed)
+    return;
+  const parts = trimmed.split("/");
+  const providerID = parts.length >= 2 ? parts[0].trim() : contextProviderID?.trim() || defaultProviderID;
+  const rawModelID = parts.length >= 2 ? parts.slice(1).join("/").trim() : trimmed;
+  if (!providerID || !rawModelID)
+    return;
+  const parsed = parseVariantFromModel(rawModelID);
+  if (!parsed.modelID)
+    return;
+  return {
+    providers: [providerID],
+    model: parsed.modelID,
+    variant: parsed.variant
+  };
+}
+function parseFallbackModelObjectEntry(obj, contextProviderID, defaultProviderID = "opencode") {
+  const base = parseFallbackModelEntry(obj.model, contextProviderID, defaultProviderID);
+  if (!base)
+    return;
+  return {
+    ...base,
+    variant: obj.variant ?? base.variant,
+    reasoning: obj.reasoning,
+    reasoningEffort: obj.reasoningEffort,
+    temperature: obj.temperature,
+    top_p: obj.top_p,
+    maxTokens: obj.maxTokens,
+    thinking: obj.thinking
+  };
+}
+function findMostSpecificFallbackEntry(providerID, modelID, chain) {
+  const resolved = `${providerID}/${modelID}`.toLowerCase();
+  const matches = [];
+  for (const entry of chain) {
+    for (const p of entry.providers) {
+      const candidate = `${p}/${entry.model}`.toLowerCase();
+      if (resolved.startsWith(candidate)) {
+        matches.push({ entry, matchLen: candidate.length });
+        break;
+      }
+    }
+  }
+  if (matches.length === 0)
+    return;
+  matches.sort((a, b) => b.matchLen - a.matchLen);
+  return matches[0].entry;
+}
+function buildFallbackChainFromModels(fallbackModels, contextProviderID, defaultProviderID = "opencode") {
+  const normalized = normalizeFallbackModels(fallbackModels);
+  if (!normalized || normalized.length === 0)
+    return;
+  const parsed = normalized.map((entry) => {
+    if (typeof entry === "string") {
+      return parseFallbackModelEntry(entry, contextProviderID, defaultProviderID);
+    }
+    return parseFallbackModelObjectEntry(entry, contextProviderID, defaultProviderID);
+  }).filter((entry) => entry !== undefined);
+  if (parsed.length === 0)
+    return;
+  return parsed;
+}
+var init_fallback_chain_from_models = __esm(() => {
+  init_model_resolver();
+  init_reasoning_level();
+});
 
 // packages/model-core/src/runtime-fallback-auto-retry-signal.ts
 var init_runtime_fallback_auto_retry_signal = () => {};
@@ -9375,6 +9650,7 @@ var MODELS_DEV_SOURCE_URL = "https://models.dev/api.json";
 // packages/model-core/src/index.ts
 var init_src2 = __esm(() => {
   init_model_resolver();
+  init_model_family_matchers();
   init_provider_model_id_transform();
   init_model_requirements();
   init_latest_models();
@@ -9597,7 +9873,9 @@ var init_model_requirements2 = __esm(() => {
 });
 
 // packages/omo-opencode/src/shared/provider-model-id-transform.ts
-var init_provider_model_id_transform2 = () => {};
+var init_provider_model_id_transform2 = __esm(() => {
+  init_src2();
+});
 
 // packages/omo-opencode/src/tools/delegate-task/google-categories.ts
 var VISUAL_CATEGORY_PROMPT_APPEND = `<Category_Context>
@@ -9922,8 +10200,26 @@ var init_openai_categories = __esm(() => {
 function buildCategoryRecord(selector) {
   return Object.fromEntries(BUILTIN_CATEGORIES.map((definition) => [definition.name, selector(definition)]));
 }
+function builtinCategoryGateModels(categoryName, requirementGateModel) {
+  if (requirementGateModel !== undefined)
+    return [requirementGateModel];
+  return BUILTIN_CATEGORY_REQUIRES_MODEL[categoryName] ?? [];
+}
+function categoryGateServedModels(categoryName, availableModels) {
+  const requirement = CATEGORY_MODEL_REQUIREMENTS[categoryName];
+  const gateModels = builtinCategoryGateModels(categoryName, requirement?.requiresModel);
+  if (gateModels.length === 0)
+    return;
+  const chainProviders = requirement?.fallbackChain.flatMap((rung) => rung.providers) ?? [];
+  return new Set(gateModels.flatMap((gateModel) => chainProviders.flatMap((provider) => [
+    `${provider}/${gateModel}`,
+    `${provider}/${transformModelForProvider(provider, gateModel)}`,
+    newestFamilyModelOnProvider(gateModel, provider, availableModels)
+  ].filter((id) => id !== null && availableModels.has(id)))));
+}
 var BUILTIN_CATEGORIES, DEFAULT_CATEGORIES, CATEGORY_PROMPT_APPENDS, CATEGORY_DESCRIPTIONS, CATEGORY_CALLER_GUIDANCE, CATEGORY_PROMPT_APPEND_RESOLVERS, BUILTIN_CATEGORY_REQUIRES_MODEL;
 var init_builtin_categories = __esm(() => {
+  init_src2();
   init_model_requirements2();
   init_provider_model_id_transform2();
   init_google_categories();
@@ -10200,7 +10496,7 @@ function parseVersion(version) {
   const cleaned = version.replace(/^v/, "").split("-")[0];
   return cleaned.split(".").map((n) => parseInt(n, 10) || 0);
 }
-function compareVersions(a, b) {
+function compareVersions2(a, b) {
   const partsA = parseVersion(a);
   const partsB = parseVersion(b);
   const maxLen = Math.max(partsA.length, partsB.length);
@@ -10281,7 +10577,7 @@ function isOpenCodeVersionAtLeast(version) {
   const current = getOpenCodeVersion();
   if (!current)
     return true;
-  return compareVersions(current, version) >= 0;
+  return compareVersions2(current, version) >= 0;
 }
 var OPENCODE_SQLITE_VERSION = "1.1.53", NOT_CACHED, cachedVersion, defaultDeps;
 var init_opencode_version = __esm(() => {
@@ -112375,7 +112671,44 @@ var init_model_capabilities2 = __esm(() => {
 });
 
 // packages/omo-opencode/src/shared/agent-variant.ts
+function lowerReasoningForModel(reasoning, model) {
+  if (reasoning === undefined)
+    return {};
+  const normalized = normalizeReasoning(reasoning);
+  if (normalized.passthrough) {
+    return { variant: normalized.passthrough };
+  }
+  if (!normalized.level)
+    return {};
+  const capabilities = getModelCapabilities2(model);
+  if (capabilities.variants?.includes(normalized.level)) {
+    return { variant: normalized.level };
+  }
+  if (normalized.level === "auto")
+    return {};
+  return {
+    reasoningEffort: normalized.level === "off" ? "none" : normalized.level
+  };
+}
+function findAgentOverride(config, agentName) {
+  const stripped = stripInvisibleAgentCharacters(agentName);
+  const agentOverrides = config.agents;
+  return agentOverrides ? agentOverrides[stripped] ?? Object.entries(agentOverrides).find(([key]) => key.toLowerCase() === stripped.toLowerCase())?.[1] : undefined;
+}
+function getCategoryConfig(config, categoryName) {
+  return categoryName ? config.categories?.[categoryName] : undefined;
+}
+function resolveAgentVariant(config, agentName) {
+  if (!agentName)
+    return;
+  const agentOverride = findAgentOverride(config, agentName);
+  if (!agentOverride)
+    return;
+  const categoryConfig = getCategoryConfig(config, agentOverride.category);
+  return agentOverride.reasoning ?? categoryConfig?.reasoning ?? agentOverride.variant ?? categoryConfig?.variant;
+}
 var init_agent_variant = __esm(() => {
+  init_src2();
   init_agent_display_names();
   init_model_capabilities2();
   init_model_requirements2();
@@ -112420,7 +112753,9 @@ var init_model_resolver2 = __esm(() => {
 });
 
 // packages/omo-opencode/src/shared/model-normalization.ts
-var init_model_normalization = () => {};
+var init_model_normalization = __esm(() => {
+  init_src2();
+});
 
 // packages/omo-opencode/src/shared/model-resolution-pipeline.ts
 var init_model_resolution_pipeline = __esm(() => {
@@ -112428,6 +112763,56 @@ var init_model_resolution_pipeline = __esm(() => {
 });
 
 // packages/omo-opencode/src/shared/model-availability.ts
+function normalizeModelName2(name) {
+  return name.toLowerCase().replace(/claude-(opus|sonnet|haiku)-(\d+)[.-](\d+)/g, "claude-$1-$2.$3").replace(/kimi-k2[.-](\d+)/g, "kimi-k2.$1").replace(/\b(glm|gpt)-(\d+)[.-](\d+)/g, "$1-$2.$3");
+}
+function fuzzyMatchModel2(target, available, providers) {
+  log2("[fuzzyMatchModel] called", { target, availableCount: available.size, providers });
+  if (available.size === 0) {
+    log2("[fuzzyMatchModel] empty available set");
+    return null;
+  }
+  const targetNormalized = normalizeModelName2(target);
+  let candidates = Array.from(available);
+  if (providers && providers.length > 0) {
+    const providerSet = new Set(providers);
+    candidates = candidates.filter((model) => {
+      const [provider] = model.split("/");
+      return providerSet.has(provider);
+    });
+    log2("[fuzzyMatchModel] filtered by providers", {
+      candidateCount: candidates.length,
+      candidates: candidates.slice(0, 10)
+    });
+  }
+  if (candidates.length === 0) {
+    log2("[fuzzyMatchModel] no candidates after filter");
+    return null;
+  }
+  const matches = candidates.filter((model) => normalizeModelName2(model).includes(targetNormalized));
+  log2("[fuzzyMatchModel] substring matches", { targetNormalized, matchCount: matches.length, matches });
+  if (matches.length === 0) {
+    log2("[fuzzyMatchModel] WARNING: no match found", { target, availableCount: available.size, providers });
+    return null;
+  }
+  const exactMatch = matches.find((model) => normalizeModelName2(model) === targetNormalized);
+  if (exactMatch) {
+    log2("[fuzzyMatchModel] exact match found", { exactMatch });
+    return exactMatch;
+  }
+  const exactModelIdMatches = matches.filter((model) => {
+    const modelId = model.split("/").slice(1).join("/");
+    return normalizeModelName2(modelId) === targetNormalized;
+  });
+  if (exactModelIdMatches.length > 0) {
+    const result = exactModelIdMatches.reduce((shortest, current) => current.length < shortest.length ? current : shortest);
+    log2("[fuzzyMatchModel] exact model ID match found", { result, candidateCount: exactModelIdMatches.length });
+    return result;
+  }
+  const result = matches.reduce((shortest, current) => current.length < shortest.length ? current : shortest);
+  log2("[fuzzyMatchModel] shortest match", { result });
+  return result;
+}
 var init_model_availability = __esm(() => {
   init_logger2();
   init_data_path();
@@ -112488,7 +112873,52 @@ var init_model_capabilities_cache = __esm(() => {
 var init_model_settings_compatibility2 = () => {};
 
 // packages/omo-opencode/src/shared/fallback-model-availability.ts
+function resolveFirstAvailableFallback(fallbackChain, availableModels) {
+  for (const entry of fallbackChain) {
+    for (const provider of entry.providers) {
+      const matchedModel = newestFamilyModelOnProvider(entry.model, provider, availableModels) ?? fuzzyMatchModel2(entry.model, availableModels, [provider]);
+      log2("[resolveFirstAvailableFallback] attempt", {
+        provider,
+        requestedModel: entry.model,
+        resolvedModel: matchedModel
+      });
+      if (matchedModel !== null) {
+        log2("[resolveFirstAvailableFallback] resolved", {
+          provider,
+          requestedModel: entry.model,
+          resolvedModel: matchedModel
+        });
+        return { provider, model: matchedModel };
+      }
+    }
+  }
+  log2("[resolveFirstAvailableFallback] WARNING: no fallback model resolved", {
+    chain: fallbackChain.map((entry) => ({
+      model: entry.model,
+      providers: entry.providers
+    })),
+    availableCount: availableModels.size
+  });
+  return null;
+}
+function isAnyFallbackModelAvailable(fallbackChain, availableModels) {
+  if (resolveFirstAvailableFallback(fallbackChain, availableModels) !== null) {
+    return true;
+  }
+  const connectedProviders = readConnectedProvidersCache();
+  if (connectedProviders) {
+    const connectedSet = new Set(connectedProviders);
+    for (const entry of fallbackChain) {
+      if (entry.providers.some((p) => connectedSet.has(p))) {
+        log2("[isAnyFallbackModelAvailable] WARNING: No fuzzy match found for any model in fallback chain, but provider is connected. Agent may fail at runtime.", { chain: fallbackChain.map((entryItem) => entryItem.model), availableCount: availableModels.size });
+        return true;
+      }
+    }
+  }
+  return false;
+}
 var init_fallback_model_availability = __esm(() => {
+  init_src2();
   init_connected_providers_cache();
   init_logger2();
   init_model_availability();
@@ -121672,10 +122102,10 @@ var init_zod = __esm(() => {
 });
 
 // packages/omo-config-core/src/schema/reasoning-vocabulary.ts
-function isReasoningLevel(value) {
+function isReasoningLevel2(value) {
   return REASONING_LEVEL_SET2.has(value);
 }
-function normalizeReasoning(input) {
+function normalizeReasoning2(input) {
   const normalized = input.trim().toLowerCase();
   if (!normalized)
     return {};
@@ -121683,7 +122113,7 @@ function normalizeReasoning(input) {
     return { level: "off" };
   if (normalized === REASONING_AUTO2)
     return { level: REASONING_AUTO2 };
-  if (isReasoningLevel(normalized))
+  if (isReasoningLevel2(normalized))
     return { level: normalized };
   return { passthrough: normalized };
 }
@@ -121736,7 +122166,7 @@ function isRecord4(value) {
 function canonicalReasoning(value) {
   if (typeof value !== "string")
     return;
-  const normalized = normalizeReasoning(value);
+  const normalized = normalizeReasoning2(value);
   return normalized.level ?? normalized.passthrough;
 }
 function canonicalModelString(model) {
@@ -121750,7 +122180,7 @@ function canonicalModelString(model) {
   const token = (parenthesized?.[2] ?? spaced?.[2])?.trim();
   if (base === undefined || token === undefined)
     return trimmed;
-  const normalized = normalizeReasoning(token);
+  const normalized = normalizeReasoning2(token);
   return normalized.level === undefined ? trimmed : `${base}:${normalized.level}`;
 }
 function normalizeLegacyModelFields(entry) {
@@ -124104,7 +124534,28 @@ function resolveModelReferences(view) {
 var init_model_reference_resolution = () => {};
 
 // packages/omo-config-core/src/models/models-distribution.ts
-var init_models_distribution = () => {};
+function createModelDistributor() {
+  const cursors = new Map;
+  return (target, models, distribution) => {
+    if (distribution !== "round_robin" || models.length === 0)
+      return models;
+    const seen = new Set;
+    const unique = models.filter((entry) => {
+      const model = typeof entry === "string" ? entry : entry.model;
+      const key = splitReasoningSuffix2(model, { allowMaxSuffix: true }).base.replace(/\([^()]+\)\s*$/, "").replace(/\s+[a-z][a-z0-9_-]*$/i, "").trim();
+      if (seen.has(key))
+        return false;
+      seen.add(key);
+      return true;
+    });
+    const start = (cursors.get(target) ?? 0) % unique.length;
+    cursors.set(target, (start + 1) % unique.length);
+    return [...unique.slice(start), ...unique.slice(0, start)];
+  };
+}
+var init_models_distribution = __esm(() => {
+  init_reasoning_vocabulary();
+});
 
 // packages/omo-config-core/src/models/index.ts
 var init_models = __esm(() => {
@@ -125441,7 +125892,9 @@ var init_legacy_workspace_migration = __esm(() => {
   init_logger2();
 });
 // packages/omo-opencode/src/shared/model-string-parser.ts
-var init_model_string_parser2 = () => {};
+var init_model_string_parser2 = __esm(() => {
+  init_src2();
+});
 
 // packages/omo-opencode/src/shared/replace-tool-args.ts
 var init_replace_tool_args = () => {};
@@ -125725,7 +126178,7 @@ function parseVersion2(version) {
   }
   return parts;
 }
-function compareVersions2(a, b) {
+function compareVersions3(a, b) {
   const partsA = parseVersion2(a);
   const partsB = parseVersion2(b);
   const maxLen = Math.max(partsA.length, partsB.length);
@@ -125750,7 +126203,7 @@ function checkVersionCompatibility(currentVersion, newVersion) {
   const cleanCurrent = currentVersion.replace(/^v/, "");
   const cleanNew = newVersion.replace(/^v/, "");
   try {
-    const comparison = compareVersions2(cleanNew, cleanCurrent);
+    const comparison = compareVersions3(cleanNew, cleanCurrent);
     if (comparison < 0) {
       return {
         canUpgrade: false,
@@ -138011,7 +138464,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.122",
+    version: "5.1.123",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -139267,6 +139720,224 @@ var init_hook = __esm(() => {
 var init_auto_update_checker = __esm(() => {
   init_hook();
   init_cache();
+});
+
+// packages/delegate-core/src/model-selection.ts
+function modelIDForProvider(provider, model) {
+  const prefix = `${provider}/`;
+  return model.startsWith(prefix) ? model.slice(prefix.length) : model;
+}
+function isExplicitHighModel(model) {
+  return /(?:^|\/)[^/]+-high$/.test(model);
+}
+function getExplicitHighBaseModel(model) {
+  return isExplicitHighModel(model) ? model.replace(/-high$/, "") : null;
+}
+function parseUserFallbackModel(fallbackModel) {
+  const normalizedFallback = normalizeModel(fallbackModel);
+  if (!normalizedFallback) {
+    return;
+  }
+  const parsedFullModel = parseModelString(normalizedFallback);
+  if (parsedFullModel) {
+    return {
+      baseModel: `${parsedFullModel.providerID}/${parsedFullModel.modelID}`,
+      providerHint: [parsedFullModel.providerID],
+      variant: parsedFullModel.variant
+    };
+  }
+  const parsedModel = parseVariantFromModelID(normalizedFallback);
+  if (!parsedModel.modelID) {
+    return;
+  }
+  return {
+    baseModel: parsedModel.modelID,
+    variant: parsedModel.variant
+  };
+}
+function resolveModelForDelegateTask(input, deps) {
+  const userModel = normalizeModel(input.userModel);
+  if (userModel) {
+    const parsed = parseUserFallbackModel(userModel);
+    const userResult = parsed?.variant ? { model: parsed.baseModel, variant: parsed.variant } : { model: userModel };
+    const userFallbackModels = input.userFallbackModels;
+    if (input.availableModels.size > 0 && userFallbackModels && userFallbackModels.length > 0) {
+      const providerHint = parsed?.providerHint;
+      const primaryMatch = fuzzyMatchModel(userResult.model, new Set(input.availableModels), providerHint);
+      if (!primaryMatch) {
+        for (const fallbackModel of userFallbackModels) {
+          const parsedFallback = parseUserFallbackModel(fallbackModel);
+          if (!parsedFallback)
+            continue;
+          const fbMatch = fuzzyMatchModel(parsedFallback.baseModel, new Set(input.availableModels), parsedFallback.providerHint);
+          if (fbMatch) {
+            deps.log?.("[resolveModelForDelegateTask] user primary model unreachable; promoting user fallback_models entry", {
+              userPrimary: userResult.model,
+              selectedFallback: fbMatch
+            });
+            return {
+              model: fbMatch,
+              variant: parsedFallback.variant,
+              matchedFallback: true
+            };
+          }
+        }
+      }
+    }
+    return userResult;
+  }
+  const connectedProviders = input.availableModels.size === 0 ? deps.connectedProviders : null;
+  if (input.availableModels.size === 0 && connectedProviders === null && !deps.hasProviderModelsCache && !deps.hasConnectedProvidersCache) {
+    return { skipped: true };
+  }
+  const categoryDefault = normalizeModel(input.categoryDefaultModel);
+  const explicitHighBaseModel = categoryDefault ? getExplicitHighBaseModel(categoryDefault) : null;
+  const explicitHighModel = explicitHighBaseModel ? categoryDefault : undefined;
+  if (categoryDefault) {
+    if (input.isUserConfiguredCategoryModel) {
+      deps.log?.("[resolveModelForDelegateTask] using user-configured category model (bypass validation)", {
+        categoryDefaultModel: categoryDefault
+      });
+      const parsed = parseUserFallbackModel(categoryDefault);
+      if (parsed?.variant) {
+        return { model: parsed.baseModel, variant: parsed.variant };
+      }
+      return { model: categoryDefault };
+    }
+    if (input.availableModels.size === 0) {
+      const categoryProvider = categoryDefault.includes("/") ? categoryDefault.split("/")[0] : undefined;
+      if (!connectedProviders || !categoryProvider || connectedProviders.includes(categoryProvider)) {
+        return { model: categoryDefault };
+      }
+      deps.log?.("[resolveModelForDelegateTask] skipping disconnected category default on cold cache", {
+        categoryDefault,
+        connectedProviders
+      });
+    }
+    const parts = categoryDefault.split("/");
+    const providerHint = parts.length >= 2 && parts[0] ? [parts[0]] : undefined;
+    const familyMatch = providerHint ? newestFamilyModelOnProvider(categoryDefault, providerHint[0], input.availableModels) : null;
+    const match = familyMatch ?? fuzzyMatchModel(categoryDefault, new Set(input.availableModels), providerHint);
+    if (match) {
+      if (isExplicitHighModel(categoryDefault) && match !== categoryDefault) {
+        return { model: categoryDefault };
+      }
+      return { model: match };
+    }
+  }
+  const userFallbackModels = input.userFallbackModels;
+  if (userFallbackModels && userFallbackModels.length > 0) {
+    if (input.availableModels.size === 0) {
+      for (const fallbackModel of userFallbackModels) {
+        const parsedFallback = parseUserFallbackModel(fallbackModel);
+        if (!parsedFallback)
+          continue;
+        if (connectedProviders && parsedFallback.providerHint && !parsedFallback.providerHint.some((provider) => connectedProviders.includes(provider))) {
+          continue;
+        }
+        return { model: parsedFallback.baseModel, variant: parsedFallback.variant, matchedFallback: true };
+      }
+    } else {
+      for (const fallbackModel of userFallbackModels) {
+        const parsedFallback = parseUserFallbackModel(fallbackModel);
+        if (!parsedFallback)
+          continue;
+        const match = fuzzyMatchModel(parsedFallback.baseModel, new Set(input.availableModels), parsedFallback.providerHint);
+        if (match) {
+          return { model: match, variant: parsedFallback.variant, matchedFallback: true };
+        }
+      }
+    }
+  }
+  const fallbackChain = input.fallbackChain;
+  if (fallbackChain && fallbackChain.length > 0) {
+    if (input.availableModels.size === 0) {
+      if (connectedProviders) {
+        const connectedSet = new Set(connectedProviders);
+        for (const entry of fallbackChain) {
+          for (const provider of entry.providers) {
+            if (connectedSet.has(provider)) {
+              const transformedModelId = transformModelForProvider(provider, modelIDForProvider(provider, entry.model));
+              deps.log?.("[resolveModelForDelegateTask] fallback chain resolved via connected provider", {
+                provider,
+                model: entry.model
+              });
+              return {
+                model: `${provider}/${transformedModelId}`,
+                variant: entry.variant,
+                fallbackEntry: entry,
+                matchedFallback: true
+              };
+            }
+          }
+        }
+        deps.log?.("[resolveModelForDelegateTask] no connected provider found in fallback chain");
+      } else {
+        const first = fallbackChain[0];
+        const provider = first?.providers?.[0];
+        if (first && provider) {
+          const transformedModelId = transformModelForProvider(provider, first.model);
+          return {
+            model: `${provider}/${transformedModelId}`,
+            variant: first.variant,
+            fallbackEntry: first,
+            matchedFallback: true
+          };
+        }
+      }
+    } else {
+      for (const [entryIndex, entry] of fallbackChain.entries()) {
+        for (const provider of entry.providers) {
+          const entryModelId = modelIDForProvider(provider, entry.model);
+          const transformedModelId = transformModelForProvider(provider, entryModelId);
+          const candidateIds = transformedModelId === entryModelId ? [entryModelId] : [transformedModelId, entryModelId];
+          const available = new Set(input.availableModels);
+          const match = input.literalRungs === true ? candidateIds.map((modelId) => fuzzyMatchModel(`${provider}/${modelId}`, available, [provider])).find((candidate) => candidate !== null) ?? null : matchFallbackRungOnProvider(entry.model, provider, available, candidateIds);
+          if (match) {
+            if (explicitHighModel && entry.variant === "high" && match === explicitHighBaseModel) {
+              return { model: explicitHighModel, fallbackEntry: entry, matchedFallback: true };
+            }
+            return { model: match, variant: entry.variant, fallbackEntry: entry, matchedFallback: true };
+          }
+        }
+        if (input.allowUnlistedProviders !== true)
+          continue;
+        const laterRungProviders = new Set(fallbackChain.slice(entryIndex + 1).filter((candidate) => candidate.model === entry.model).flatMap((candidate) => candidate.providers));
+        const crossProviderCandidates = new Set([...input.availableModels].filter((model) => {
+          const [provider] = model.split("/");
+          return provider !== undefined && !laterRungProviders.has(provider);
+        }));
+        const crossProviderMatch = fuzzyMatchModel(entry.model, crossProviderCandidates);
+        if (crossProviderMatch) {
+          if (explicitHighModel && entry.variant === "high" && crossProviderMatch === explicitHighBaseModel) {
+            return { model: explicitHighModel, fallbackEntry: entry, matchedFallback: true };
+          }
+          return { model: crossProviderMatch, variant: entry.variant, fallbackEntry: entry, matchedFallback: true };
+        }
+      }
+    }
+  }
+  const systemDefaultModel = normalizeModel(input.systemDefaultModel);
+  if (systemDefaultModel) {
+    return { model: systemDefaultModel };
+  }
+  return;
+}
+var init_model_selection = __esm(() => {
+  init_src2();
+});
+
+// packages/delegate-core/src/retry-patterns.ts
+var init_retry_patterns = () => {};
+
+// packages/delegate-core/src/retry-guidance.ts
+var init_retry_guidance = () => {};
+
+// packages/delegate-core/src/index.ts
+var init_src6 = __esm(() => {
+  init_model_selection();
+  init_retry_guidance();
+  init_retry_patterns();
 });
 
 // node_modules/.bun/graceful-fs@4.2.11/node_modules/graceful-fs/polyfills.js
@@ -150827,7 +151498,7 @@ var SEMVER2, compareIdentifier = (a, b) => {
   if (numericA !== numericB)
     return numericA ? -1 : 1;
   return a < b ? -1 : a > b ? 1 : 0;
-}, compareVersions4 = (a, b) => {
+}, compareVersions5 = (a, b) => {
   const left = SEMVER2.exec(a);
   const right = SEMVER2.exec(b);
   if (left === null || right === null)
@@ -150902,7 +151573,7 @@ var init_state_dir = __esm(() => {
 
 // packages/device-service-core/src/engine-endpoint.ts
 async function engineEndpointOf(client, device) {
-  const asksPrimary = compareVersions4(client.welcome.service_version, ENDPOINT_PRIMARY_MIN_SERVICE_VERSION) >= 0;
+  const asksPrimary = compareVersions5(client.welcome.service_version, ENDPOINT_PRIMARY_MIN_SERVICE_VERSION) >= 0;
   const listed = await client.request("session.endpoints", asksPrimary ? { device, primary: true } : { device });
   if (listed.primary !== undefined)
     return listed.primary;
@@ -150914,7 +151585,7 @@ async function engineEndpointOf(client, device) {
   return only;
 }
 async function engineEndpointsOf(client, device) {
-  const asksPrimary = compareVersions4(client.welcome.service_version, ENDPOINT_PRIMARY_MIN_SERVICE_VERSION) >= 0;
+  const asksPrimary = compareVersions5(client.welcome.service_version, ENDPOINT_PRIMARY_MIN_SERVICE_VERSION) >= 0;
   const listed = await client.request("session.endpoints", asksPrimary ? { device, primary: true } : { device });
   return { keys: listed.endpoints, ...listed.primary === undefined ? {} : { primary: listed.primary } };
 }
@@ -151098,7 +151769,7 @@ async function connectDeviceService(options) {
     }
   };
 }
-var ENDPOINT_COMMAND_WAIT_MS = 120000, LISTING_ROUND_WAIT_MS = 35000, UPDATE_IN_FLIGHT_MAX_MS, UPDATE_IN_FLIGHT, ADOPT_ACCOUNT_MIN_SERVICE_VERSION = "0.1.3", acceptsAdoptAccount = (serviceVersion) => compareVersions4(serviceVersion, ADOPT_ACCOUNT_MIN_SERVICE_VERSION) >= 0, WAKE_MARK_MIN_SERVICE_VERSION = "0.1.31", LOCATE_SINGLE_MIN_SERVICE_VERSION = "0.1.13", SIGN_IN_REASON_MIN_SERVICE_VERSION = "0.1.31", serviceAtLeast = (serviceVersion, minimum) => minimum !== null && compareVersions4(serviceVersion, minimum) >= 0;
+var ENDPOINT_COMMAND_WAIT_MS = 120000, LISTING_ROUND_WAIT_MS = 35000, UPDATE_IN_FLIGHT_MAX_MS, UPDATE_IN_FLIGHT, ADOPT_ACCOUNT_MIN_SERVICE_VERSION = "0.1.3", acceptsAdoptAccount = (serviceVersion) => compareVersions5(serviceVersion, ADOPT_ACCOUNT_MIN_SERVICE_VERSION) >= 0, WAKE_MARK_MIN_SERVICE_VERSION = "0.1.31", LOCATE_SINGLE_MIN_SERVICE_VERSION = "0.1.13", SIGN_IN_REASON_MIN_SERVICE_VERSION = "0.1.31", serviceAtLeast = (serviceVersion, minimum) => minimum !== null && compareVersions5(serviceVersion, minimum) >= 0;
 var init_device_service2 = __esm(() => {
   init_access2();
   init_client5();
@@ -151395,7 +152066,7 @@ var init_registrant = __esm(() => {
 });
 
 // packages/device-service-core/src/index.ts
-var init_src6 = __esm(() => {
+var init_src7 = __esm(() => {
   init_delivery_consumer();
   init_account_state();
   init_bootstrap();
@@ -151413,7 +152084,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.122",
+    version: "5.1.123",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -151536,7 +152207,7 @@ function cliDeviceServiceHandoff(options) {
 }
 var isRecord20 = (value) => typeof value === "object" && value !== null;
 var init_device_service_handoff = __esm(() => {
-  init_src6();
+  init_src7();
   init_hand_device_keys();
   init_local_only();
   init_package3();
@@ -163068,7 +163739,7 @@ var init_agent_dir = () => {};
 
 // packages/omo-native/remote-cold-wake.ts
 var init_remote_cold_wake = __esm(() => {
-  init_src6();
+  init_src7();
 });
 
 // packages/omo-native/remote-exit.ts
@@ -163079,7 +163750,7 @@ var init_remote_render = () => {};
 
 // packages/omo-native/remote-bootstrap.ts
 var init_remote_bootstrap = __esm(() => {
-  init_src6();
+  init_src7();
   init_package3();
   init_remote_cold_wake();
   init_remote_exit();
@@ -165581,7 +166252,7 @@ function getUnsupportedOpenCodeVersionMessage(openCodeVersion) {
   if (!openCodeVersion) {
     return null;
   }
-  if (compareVersions(openCodeVersion, MIN_OPENCODE_VERSION) >= 0) {
+  if (compareVersions2(openCodeVersion, MIN_OPENCODE_VERSION) >= 0) {
     return null;
   }
   return `Detected OpenCode ${openCodeVersion}, but ${MIN_OPENCODE_VERSION}+ is required. Update OpenCode, then rerun the installer.`;
@@ -179366,7 +180037,7 @@ async function getOpenCodeVersion3(binaryPath, platform = process.platform) {
     return null;
   }
 }
-function compareVersions3(current, minimum) {
+function compareVersions4(current, minimum) {
   const parseVersion = (version) => version.replace(/^v/, "").split("-")[0].split(".").map((part) => Number.parseInt(part, 10) || 0);
   const currentParts = parseVersion(current);
   const minimumParts = parseVersion(minimum);
@@ -179639,7 +180310,7 @@ var runtime5 = globalThis;
 var defaultDeps5 = {
   findOpenCodeBinary,
   getOpenCodeVersion: getOpenCodeVersion3,
-  compareVersions: compareVersions3,
+  compareVersions: compareVersions4,
   getPluginInfo,
   getLoadedPluginVersion,
   getLatestPluginVersion,
@@ -179847,32 +180518,444 @@ function loadAvailableModelsFromCache() {
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution.ts
 init_model_requirements2();
 init_model_capabilities2();
+init_agent_variant();
+
+// packages/omo-opencode/src/tools/delegate-task/category-resolver.ts
+init_src4();
+
+// packages/omo-opencode/src/shared/merge-categories.ts
+init_constants();
+function mergeCategories(userCategories) {
+  const merged = userCategories ? { ...DEFAULT_CATEGORIES, ...userCategories } : { ...DEFAULT_CATEGORIES };
+  return Object.fromEntries(Object.entries(merged).filter(([, config]) => !config.disable));
+}
+
+// packages/omo-opencode/src/tools/delegate-task/sisyphus-junior-agent.ts
+init_agent_display_names();
+var SISYPHUS_JUNIOR_AGENT = getAgentDisplayName("sisyphus-junior");
+
+// packages/omo-opencode/src/tools/delegate-task/categories.ts
+init_constants();
+init_model_resolver2();
+init_model_availability();
+init_model_normalization();
+init_model_string_parser2();
+init_model_requirements2();
+init_fallback_model_availability();
+init_logger2();
+function resolveAvailableModelEntry(entry, availableModels) {
+  const configuredModel = typeof entry === "string" ? entry : entry.model;
+  const parsedModel = parseModelString(configuredModel);
+  if (!parsedModel)
+    return null;
+  const fullModel = `${parsedModel.providerID}/${parsedModel.modelID}`;
+  const matchedModel = fuzzyMatchModel2(fullModel, availableModels, [parsedModel.providerID]);
+  if (!matchedModel)
+    return null;
+  if (typeof entry === "string") {
+    return parsedModel.variant ? `${matchedModel}(${parsedModel.variant})` : matchedModel;
+  }
+  return {
+    ...entry,
+    model: matchedModel,
+    variant: entry.variant ?? parsedModel.variant
+  };
+}
+function resolveCategoryConfig(categoryName, options) {
+  const {
+    userCategories,
+    inheritedModel: _inheritedModel,
+    systemDefaultModel,
+    availableModels,
+    modelOverride
+  } = options;
+  const defaultConfig = DEFAULT_CATEGORIES[categoryName];
+  const configuredUserConfig = userCategories?.[categoryName];
+  const hasExplicitUserConfig = configuredUserConfig !== undefined;
+  if (configuredUserConfig?.disable) {
+    return null;
+  }
+  let userConfig = configuredUserConfig;
+  if (configuredUserConfig?.models && availableModels && availableModels.size > 0) {
+    const models = configuredUserConfig.models.map((entry) => resolveAvailableModelEntry(entry, availableModels)).filter((entry) => entry !== null);
+    if (models.length === 0)
+      return null;
+    userConfig = { ...configuredUserConfig, models };
+  }
+  const categoryReq = CATEGORY_MODEL_REQUIREMENTS[categoryName];
+  const hasUserModelChoice = modelOverride !== undefined || configuredUserConfig?.model !== undefined || configuredUserConfig?.models !== undefined || configuredUserConfig?.fallback_models !== undefined;
+  const servedGateModels = availableModels ? categoryGateServedModels(categoryName, availableModels) : undefined;
+  if (servedGateModels?.size === 0 && !hasUserModelChoice) {
+    log2(`[resolveCategoryConfig] Category ${categoryName} has no provider serving its exact gate model`);
+    return null;
+  }
+  if (categoryReq?.requiresAnyModel && availableModels && !hasExplicitUserConfig && modelOverride === undefined && !isAnyFallbackModelAvailable(categoryReq.fallbackChain, availableModels)) {
+    log2(`[resolveCategoryConfig] Category ${categoryName} has no available model in its fallback chain`);
+    return null;
+  }
+  const defaultPromptAppend = CATEGORY_PROMPT_APPENDS[categoryName] ?? "";
+  if (!defaultConfig && !userConfig) {
+    return null;
+  }
+  const model = resolveModel({
+    userModel: userConfig?.model,
+    inheritedModel: defaultConfig?.model,
+    systemDefault: systemDefaultModel
+  });
+  const isUserConfiguredModel = normalizeModel(userConfig?.model) !== undefined || userConfig?.models !== undefined;
+  const config = {
+    ...defaultConfig,
+    ...userConfig,
+    model,
+    variant: userConfig?.variant ?? (isUserConfiguredModel ? undefined : defaultConfig?.variant)
+  };
+  let promptAppend = defaultPromptAppend;
+  if (userConfig?.prompt_append) {
+    promptAppend = defaultPromptAppend ? defaultPromptAppend + `
+
+` + userConfig.prompt_append : userConfig.prompt_append;
+  }
+  return { config, promptAppend, model, isUserConfiguredModel };
+}
+
+// packages/omo-opencode/src/tools/delegate-task/category-resolver.ts
+init_constants();
+
+// packages/omo-opencode/src/tools/delegate-task/category-resolution-result.ts
+function categoryResolutionError(error) {
+  return {
+    agentToUse: "",
+    categoryModel: undefined,
+    categoryPromptAppend: undefined,
+    maxPromptTokens: undefined,
+    modelInfo: undefined,
+    actualModel: undefined,
+    isUnstableAgent: false,
+    error
+  };
+}
+
+// packages/omo-opencode/src/tools/delegate-task/category-prompt-append.ts
+init_constants();
+function resolveCategoryPromptAppendForModel(categoryName, actualModel, staticPromptAppend, userPromptAppend) {
+  const dynamicResolver = CATEGORY_PROMPT_APPEND_RESOLVERS[categoryName];
+  if (!dynamicResolver) {
+    return staticPromptAppend || undefined;
+  }
+  const dynamicBase = dynamicResolver(actualModel);
+  if (!userPromptAppend) {
+    return dynamicBase || undefined;
+  }
+  return dynamicBase ? `${dynamicBase}
+
+${userPromptAppend}` : userPromptAppend;
+}
+
+// packages/omo-opencode/src/tools/delegate-task/category-resolver.ts
+init_model_string_parser2();
+init_model_requirements2();
+init_model_resolver2();
+
+// packages/omo-opencode/src/shared/fallback-chain-from-models.ts
+init_src2();
+
+// packages/omo-opencode/src/tools/delegate-task/available-models.ts
+init_logger2();
+init_record_type_guard();
+init_connected_providers_cache();
+function hasModelList(client) {
+  return "model" in client && isRecord(client.model) && typeof client.model.list === "function";
+}
+function isModelRow(value) {
+  return isRecord(value) && typeof value.provider === "string" && typeof value.id === "string";
+}
+function extractModelRows(result) {
+  const rows = Array.isArray(result) ? result : isRecord(result) && Array.isArray(result.data) ? result.data : [];
+  return rows.filter(isModelRow);
+}
+function addFromProviderModels(out, providerID, models) {
+  if (!models)
+    return;
+  for (const item of models) {
+    const modelID = typeof item === "string" ? item : item?.id;
+    if (!modelID)
+      continue;
+    out.add(`${providerID}/${modelID}`);
+  }
+}
+async function getAvailableModelsForDelegateTask(client) {
+  const providerModelsCache = readProviderModelsCache();
+  if (providerModelsCache?.models) {
+    const connected = new Set(providerModelsCache.connected);
+    const out = new Set;
+    for (const [providerID, models] of Object.entries(providerModelsCache.models)) {
+      if (!connected.has(providerID))
+        continue;
+      addFromProviderModels(out, providerID, models);
+    }
+    return out;
+  }
+  const connectedProviders = readConnectedProvidersCache();
+  if (!connectedProviders || connectedProviders.length === 0) {
+    return new Set;
+  }
+  if (!client || !hasModelList(client)) {
+    return new Set;
+  }
+  try {
+    const result = await client.model.list();
+    const rows = extractModelRows(result);
+    const connected = new Set(connectedProviders);
+    const out = new Set;
+    for (const row of rows) {
+      if (!connected.has(row.provider))
+        continue;
+      out.add(`${row.provider}/${row.id}`);
+    }
+    return out;
+  } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    log2("[delegate-task] client.model.list failed", { error: errorMessage });
+    return new Set;
+  }
+}
+
+// packages/omo-opencode/src/tools/delegate-task/model-selection.ts
+init_src6();
+init_connected_providers_cache();
+init_logger2();
+function resolveModelForDelegateTask2(input) {
+  const connectedProviders = input.availableModels.size === 0 ? readConnectedProvidersCache() : null;
+  return resolveModelForDelegateTask(input, {
+    connectedProviders,
+    hasProviderModelsCache: hasProviderModelsCache(),
+    hasConnectedProvidersCache: hasConnectedProvidersCache(),
+    log: log2
+  });
+}
+
+// packages/omo-opencode/src/tools/delegate-task/delegated-model-config.ts
+function applyCategoryParams(base, config) {
+  if (!config) {
+    return base;
+  }
+  return {
+    ...base,
+    ...config.reasoning !== undefined ? { reasoning: config.reasoning } : config.reasoningEffort !== undefined ? { reasoningEffort: config.reasoningEffort } : {},
+    ...config.temperature !== undefined ? { temperature: config.temperature } : {},
+    ...config.top_p !== undefined ? { top_p: config.top_p } : {},
+    ...config.maxTokens !== undefined ? { maxTokens: config.maxTokens } : {},
+    ...config.thinking !== undefined ? { thinking: config.thinking } : {},
+    ...config.tools !== undefined ? { tools: config.tools } : {}
+  };
+}
+
+// packages/omo-opencode/src/tools/delegate-task/fallback-entry-settings.ts
+function applyFallbackEntrySettings(input) {
+  const { categoryModel, effectiveEntry, variantOverride } = input;
+  return {
+    ...categoryModel,
+    variant: variantOverride ?? effectiveEntry.variant ?? categoryModel.variant,
+    reasoning: effectiveEntry.reasoning ?? categoryModel.reasoning,
+    reasoningEffort: effectiveEntry.reasoning === undefined && categoryModel.reasoning === undefined ? effectiveEntry.reasoningEffort ?? categoryModel.reasoningEffort : categoryModel.reasoningEffort,
+    temperature: effectiveEntry.temperature ?? categoryModel.temperature,
+    top_p: effectiveEntry.top_p ?? categoryModel.top_p,
+    maxTokens: effectiveEntry.maxTokens ?? categoryModel.maxTokens,
+    thinking: effectiveEntry.thinking ?? categoryModel.thinking
+  };
+}
+
+// packages/omo-opencode/src/tools/delegate-task/category-resolver.ts
+init_agent_variant();
+
+// packages/omo-opencode/src/tools/delegate-task/models-distribution.ts
+init_src4();
+var distributeTaskModels = createModelDistributor();
+
+// packages/omo-opencode/src/tools/delegate-task/category-resolver.ts
+function getConfiguredModel(entry) {
+  return typeof entry === "string" ? entry : entry?.model;
+}
+async function resolveCategoryExecution(args, executorCtx, inheritedModel, systemDefaultModel) {
+  const { client, sisyphusJuniorModel } = executorCtx;
+  let userCategories = executorCtx.userCategories;
+  const enabledCategories = mergeCategories(userCategories);
+  const requestedCategoryName = args.category;
+  const categoryName = enabledCategories[requestedCategoryName] !== undefined ? requestedCategoryName : canonicalCategoryName(requestedCategoryName);
+  const categoryExists = enabledCategories[categoryName] !== undefined;
+  if (!categoryExists) {
+    const allCategoryNames = Object.keys(enabledCategories).join(", ");
+    return categoryResolutionError(`Unknown category: "${categoryName}". Available: ${allCategoryNames}`);
+  }
+  const configuredCategory = userCategories?.[categoryName];
+  if (configuredCategory?.models_distribution === "round_robin" && configuredCategory.models?.length) {
+    userCategories = {
+      ...userCategories,
+      [categoryName]: {
+        ...configuredCategory,
+        models: [...distributeTaskModels(`category:${categoryName}`, configuredCategory.models, "round_robin")]
+      }
+    };
+  }
+  const availableModels = await getAvailableModelsForDelegateTask(client);
+  const resolved = resolveCategoryConfig(categoryName, {
+    userCategories,
+    inheritedModel,
+    systemDefaultModel,
+    availableModels,
+    modelOverride: sisyphusJuniorModel
+  });
+  if (!resolved) {
+    const requirement = CATEGORY_MODEL_REQUIREMENTS[categoryName];
+    const requiredModels = builtinCategoryGateModels(categoryName, requirement?.requiresModel);
+    const requiredModel = requiredModels.length > 0 ? requiredModels.join('" or "') : undefined;
+    const allCategoryNames = Object.keys(enabledCategories).join(", ");
+    const configuredModels = userCategories?.[categoryName]?.models;
+    if (configuredModels && availableModels.size > 0) {
+      const configuredChain = configuredModels.map((entry) => getConfiguredModel(entry)).join(" -> ");
+      return categoryResolutionError(`Configured model chain is unavailable for category "${categoryName}": ${configuredChain}`);
+    }
+    if (categoryExists && requiredModel) {
+      return categoryResolutionError(`Category "${categoryName}" requires model "${requiredModel}" which is not available.
+
+To use this category:
+1. Connect a provider with this model: ${requiredModel}
+2. Or configure an alternative model in your .omo/omo.jsonc for this category
+
+Available categories: ${allCategoryNames}`);
+    }
+    if (categoryExists && requirement?.requiresAnyModel && userCategories?.[categoryName] === undefined) {
+      const chainModels = [...new Set(requirement.fallbackChain.map((entry) => entry.model))].join(", ");
+      return categoryResolutionError(`Category "${categoryName}" has no available model: none of its fallback-chain models (${chainModels}) is available.
+
+To use this category:
+1. Connect a provider that serves one of: ${chainModels}
+2. Or configure a model for this category in your .omo/omo.jsonc
+
+Available categories: ${allCategoryNames}`);
+    }
+    return categoryResolutionError(`Unknown category: "${categoryName}". Available: ${allCategoryNames}`);
+  }
+  const requirement = CATEGORY_MODEL_REQUIREMENTS[args.category];
+  const hasCanonicalModels = resolved.config.models !== undefined;
+  const canonicalPrimaryEntry = resolved.config.models?.[0];
+  const configuredPrimaryModel = getConfiguredModel(canonicalPrimaryEntry);
+  const categoryResolvedModel = hasCanonicalModels ? configuredPrimaryModel : resolved.model;
+  const normalizedConfiguredFallbackModels = normalizeFallbackModels(hasCanonicalModels ? resolved.config.models?.slice(1) : resolved.config.fallback_models);
+  let actualModel;
+  let modelInfo;
+  let categoryModel;
+  let isModelResolutionSkipped = false;
+  let fallbackEntry;
+  let matchedFallback = false;
+  const overrideModel = sisyphusJuniorModel;
+  const explicitCategoryModel = hasCanonicalModels ? configuredPrimaryModel : userCategories?.[args.category]?.model;
+  if (!requirement) {
+    actualModel = explicitCategoryModel ?? overrideModel ?? categoryResolvedModel;
+    if (actualModel) {
+      modelInfo = explicitCategoryModel || overrideModel ? { model: actualModel, type: "user-defined", source: "override" } : { model: actualModel, type: "system-default", source: "system-default" };
+      const parsedModel = parseModelString(actualModel);
+      const variantToUse = userCategories?.[args.category]?.variant ?? resolved.config.variant;
+      categoryModel = parsedModel ? applyCategoryParams({ ...parsedModel, variant: variantToUse ?? parsedModel.variant }, resolved.config) : undefined;
+    }
+  } else {
+    const builtinOnlyModels = explicitCategoryModel === undefined && overrideModel === undefined && (normalizedConfiguredFallbackModels?.length ?? 0) === 0 ? categoryGateServedModels(categoryName, availableModels) : undefined;
+    const resolution = resolveModelForDelegateTask2({
+      userModel: explicitCategoryModel ?? overrideModel,
+      userFallbackModels: flattenToFallbackModelStrings(normalizedConfiguredFallbackModels),
+      categoryDefaultModel: categoryResolvedModel,
+      isUserConfiguredCategoryModel: hasCanonicalModels ? configuredPrimaryModel !== undefined : resolved.isUserConfiguredModel,
+      fallbackChain: requirement.fallbackChain,
+      availableModels: builtinOnlyModels ?? availableModels,
+      systemDefaultModel
+    });
+    if (resolution && "skipped" in resolution) {
+      isModelResolutionSkipped = true;
+      const userModelOverride = explicitCategoryModel ?? overrideModel;
+      if (userModelOverride) {
+        actualModel = userModelOverride;
+        const parsedModel = parseModelString(userModelOverride);
+        const variantToUse = userCategories?.[args.category]?.variant ?? resolved.config.variant;
+        categoryModel = parsedModel ? applyCategoryParams({ ...parsedModel, variant: variantToUse ?? parsedModel.variant }, resolved.config) : undefined;
+        modelInfo = { model: userModelOverride, type: "user-defined", source: "override" };
+      }
+    } else if (resolution) {
+      const {
+        model: resolvedModel,
+        variant: resolvedVariant,
+        fallbackEntry: resolvedFallbackEntry,
+        matchedFallback: resolvedMatchedFallback
+      } = resolution;
+      fallbackEntry = resolvedFallbackEntry;
+      matchedFallback = resolvedMatchedFallback === true;
+      actualModel = resolvedModel;
+      if (!parseModelString(actualModel)) {
+        return categoryResolutionError(`Invalid model format "${actualModel}". Expected "provider/model" format (e.g., "anthropic/claude-sonnet-4-6").`);
+      }
+      const type = explicitCategoryModel || overrideModel ? "user-defined" : systemDefaultModel && actualModel === systemDefaultModel ? "system-default" : "category-default";
+      const source = type === "user-defined" ? "override" : type === "system-default" ? "system-default" : "category-default";
+      modelInfo = { model: actualModel, type, source };
+      const parsedModel = parseModelString(actualModel);
+      const variantToUse = userCategories?.[args.category]?.variant ?? resolvedVariant ?? resolved.config.variant;
+      categoryModel = parsedModel ? applyCategoryParams({ ...parsedModel, variant: variantToUse ?? parsedModel.variant }, resolved.config) : undefined;
+    }
+  }
+  if (!categoryModel && actualModel) {
+    const parsedModel = parseModelString(actualModel);
+    categoryModel = parsedModel ?? undefined;
+  }
+  const categoryPromptAppend = resolveCategoryPromptAppendForModel(args.category, actualModel, resolved.promptAppend, userCategories?.[args.category]?.prompt_append);
+  if (!categoryModel && !actualModel && !isModelResolutionSkipped) {
+    const categoryNames = Object.keys(enabledCategories);
+    return categoryResolutionError(`Model not configured for category "${args.category}".
+
+Configure in one of:
+1. OpenCode: Set "model" in opencode.json
+2. Oh-My-OpenCode: Set category model in .omo/omo.jsonc
+3. Provider: Connect a provider with available models
+
+Current category: ${args.category}
+Available categories: ${categoryNames.join(", ")}`);
+  }
+  const resolvedModel = actualModel?.toLowerCase();
+  const isUnstableAgent = resolved.config.is_unstable_agent ?? (resolvedModel ? resolvedModel.includes("gemini") || resolvedModel.includes("minimax") : false);
+  const defaultProviderID = categoryModel?.providerID ?? parseModelString(actualModel ?? "")?.providerID ?? "opencode";
+  const configuredFallbackChain = buildFallbackChainFromModels(normalizedConfiguredFallbackModels, defaultProviderID);
+  const canonicalModelChain = hasCanonicalModels ? buildFallbackChainFromModels(resolved.config.models, defaultProviderID) : undefined;
+  const effectiveEntry = categoryModel ? hasCanonicalModels ? canonicalModelChain ? findMostSpecificFallbackEntry(categoryModel.providerID, categoryModel.modelID, canonicalModelChain) : undefined : matchedFallback ? fallbackEntry ?? (configuredFallbackChain ? findMostSpecificFallbackEntry(categoryModel.providerID, categoryModel.modelID, configuredFallbackChain) : undefined) : undefined : undefined;
+  if (categoryModel && effectiveEntry) {
+    categoryModel = applyFallbackEntrySettings({
+      categoryModel,
+      effectiveEntry,
+      variantOverride: userCategories?.[args.category]?.variant
+    });
+  }
+  if (categoryModel) {
+    if (categoryModel.reasoning !== undefined) {
+      categoryModel = {
+        ...categoryModel,
+        variant: lowerReasoningForModel(categoryModel.reasoning, categoryModel).variant
+      };
+    } else if (effectiveEntry && (hasCanonicalModels || resolved.isUserConfiguredModel)) {
+      categoryModel = { ...categoryModel, variant: effectiveEntry.variant };
+    }
+  }
+  return {
+    agentToUse: SISYPHUS_JUNIOR_AGENT,
+    categoryModel,
+    categoryPromptAppend,
+    maxPromptTokens: resolved.config.max_prompt_tokens,
+    modelInfo,
+    actualModel,
+    isUnstableAgent,
+    fallbackChain: configuredFallbackChain ?? (isModelResolutionSkipped || explicitCategoryModel || overrideModel ? undefined : requirement?.fallbackChain)
+  };
+}
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-config.ts
-function modelConfig(config) {
-  const agents = Object.fromEntries(Object.entries(config.agents ?? {}).flatMap(([name, agent]) => {
-    if (!agent || typeof agent !== "object")
-      return [];
-    const entry = {
-      ...agent.model === undefined ? {} : { model: agent.model },
-      ...agent.variant === undefined ? {} : { variant: agent.variant },
-      ...agent.category === undefined ? {} : { category: agent.category }
-    };
-    return Object.keys(entry).length === 0 ? [] : [[name, entry]];
-  }));
-  const categories = Object.fromEntries(Object.entries(config.categories ?? {}).flatMap(([name, category]) => {
-    if (!category || typeof category !== "object")
-      return [];
-    const entry = {
-      ...category.model === undefined ? {} : { model: category.model },
-      ...category.variant === undefined ? {} : { variant: category.variant }
-    };
-    return Object.keys(entry).length === 0 ? [] : [[name, entry]];
-  }));
-  return { agents, categories };
-}
 function loadOmoConfig2() {
-  return modelConfig(validatePluginConfig(process.cwd()).config);
+  const { agents, categories } = validatePluginConfig(process.cwd()).config;
+  return { agents, categories };
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-details.ts
@@ -179883,34 +180966,8 @@ import { join as join96 } from "path";
 function formatModelWithVariant(model, variant) {
   return variant ? `${model} (${variant})` : model;
 }
-function getAgentOverride(agentName, config) {
-  const agentOverrides = config.agents;
-  if (!agentOverrides)
-    return;
-  return agentOverrides[agentName] ?? Object.entries(agentOverrides).find(([key]) => key.toLowerCase() === agentName.toLowerCase())?.[1];
-}
-function getEffectiveVariant(agentName, requirement, config) {
-  const agentOverride = getAgentOverride(agentName, config);
-  if (agentOverride?.variant) {
-    return agentOverride.variant;
-  }
-  const categoryName = agentOverride?.category;
-  if (categoryName) {
-    const categoryVariant = config.categories?.[categoryName]?.variant;
-    if (categoryVariant) {
-      return categoryVariant;
-    }
-  }
-  const firstEntry = requirement.fallbackChain[0];
-  return firstEntry?.variant ?? requirement.variant;
-}
-function getCategoryEffectiveVariant(categoryName, requirement, config) {
-  const categoryVariant = config.categories?.[categoryName]?.variant;
-  if (categoryVariant) {
-    return categoryVariant;
-  }
-  const firstEntry = requirement.fallbackChain[0];
-  return firstEntry?.variant ?? requirement.variant;
+function getBuiltinVariant(requirement) {
+  return requirement.fallbackChain[0]?.variant ?? requirement.variant;
 }
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-details.ts
@@ -179938,14 +180995,23 @@ function buildModelResolutionDetails(options) {
   details.push("Agents:");
   for (const agent of options.info.agents) {
     const marker = agent.userOverride ? "\u25CF" : "\u25CB";
-    const display = formatModelWithVariant(agent.effectiveModel, getEffectiveVariant(agent.name, agent.requirement, options.config));
+    const display = formatModelWithVariant(agent.effectiveModel, agent.userVariant ?? getBuiltinVariant(agent.requirement));
     details.push(`  ${marker} ${agent.name}: ${display} [capabilities: ${formatCapabilityResolutionLabel(agent.capabilityDiagnostics?.resolutionMode)}]`);
   }
   details.push("");
   details.push("Categories:");
   for (const category of options.info.categories) {
+    if (category.disabled) {
+      details.push(`  - ${category.name}: disabled`);
+      continue;
+    }
+    if (category.runtimeError) {
+      details.push(`  \u2717 ${category.name}: ${category.runtimeError.split(`
+`)[0]}`);
+      continue;
+    }
     const marker = category.userOverride ? "\u25CF" : "\u25CB";
-    const display = formatModelWithVariant(category.effectiveModel, getCategoryEffectiveVariant(category.name, category.requirement, options.config));
+    const display = formatModelWithVariant(category.effectiveModel, category.userVariant ?? (category.userOverride ? undefined : getBuiltinVariant(category.requirement)));
     details.push(`  ${marker} ${category.name}: ${display} [capabilities: ${formatCapabilityResolutionLabel(category.capabilityDiagnostics?.resolutionMode)}]`);
   }
   details.push("");
@@ -180002,10 +181068,10 @@ function attachCapabilityDiagnostics(entry) {
     }).diagnostics
   };
 }
-function getModelResolutionInfoWithOverrides(config) {
+function getModelResolutionInfoWithOverrides(config, runtimeCategories = new Map) {
   const agents = Object.entries(AGENT_MODEL_REQUIREMENTS).map(([name, requirement]) => {
     const userOverride = config.agents?.[name]?.model;
-    const userVariant = config.agents?.[name]?.variant;
+    const userVariant = resolveAgentVariant(config, name);
     return attachCapabilityDiagnostics({
       name,
       requirement,
@@ -180016,14 +181082,26 @@ function getModelResolutionInfoWithOverrides(config) {
     });
   });
   const categories = Object.entries(CATEGORY_MODEL_REQUIREMENTS).map(([name, requirement]) => {
-    const userOverride = config.categories?.[name]?.model;
-    const userVariant = config.categories?.[name]?.variant;
+    const category = config.categories?.[name];
+    const runtime = runtimeCategories.get(name);
+    if (category?.disable || runtime?.error) {
+      return {
+        name,
+        requirement,
+        disabled: category?.disable,
+        runtimeError: runtime?.error,
+        effectiveModel: "",
+        effectiveResolution: runtime?.error ?? "Disabled"
+      };
+    }
+    const userOverride = runtime ? runtime.modelInfo?.type === "user-defined" ? runtime.actualModel : undefined : category?.model;
+    const userVariant = runtime ? runtime.categoryModel?.reasoning ?? runtime.categoryModel?.variant : category?.variant;
     return attachCapabilityDiagnostics({
       name,
       requirement,
       userOverride,
       userVariant,
-      effectiveModel: getEffectiveModel(requirement, userOverride),
+      effectiveModel: runtime?.actualModel ?? getEffectiveModel(requirement, userOverride),
       effectiveResolution: buildEffectiveResolution(requirement, userOverride)
     });
   });
@@ -180049,8 +181127,16 @@ function collectCapabilityResolutionIssues(info) {
   return issues;
 }
 async function checkModels() {
-  const config = loadOmoConfig2() ?? {};
-  const info = getModelResolutionInfoWithOverrides(config);
+  const config = loadOmoConfig2();
+  const runtimeCategories = new Map;
+  for (const category of Object.keys(CATEGORY_MODEL_REQUIREMENTS)) {
+    const override = config.categories?.[category];
+    if (!override || override.disable)
+      continue;
+    const result = await resolveCategoryExecution({ category }, { userCategories: config.categories, sisyphusJuniorModel: config.agents?.["sisyphus-junior"]?.model }, undefined, undefined);
+    runtimeCategories.set(category, result);
+  }
+  const info = getModelResolutionInfoWithOverrides(config, runtimeCategories);
   const available = loadAvailableModelsFromCache();
   const issues = [];
   if (!available.cacheExists) {
@@ -180063,12 +181149,22 @@ async function checkModels() {
     });
   }
   issues.push(...collectCapabilityResolutionIssues(info));
+  for (const category of info.categories) {
+    if (!category.runtimeError)
+      continue;
+    issues.push({
+      title: `Cannot resolve category: ${category.name}`,
+      description: category.runtimeError,
+      severity: "warning",
+      affects: [category.name]
+    });
+  }
   const overrideCount = info.agents.filter((agent) => Boolean(agent.userOverride)).length + info.categories.filter((category) => Boolean(category.userOverride)).length;
   return {
     name: CHECK_NAMES[CHECK_IDS.MODELS],
     status: issues.length > 0 ? "warn" : "pass",
     message: `${info.agents.length} agents, ${info.categories.length} categories, ${overrideCount} override${overrideCount === 1 ? "" : "s"}`,
-    details: buildModelResolutionDetails({ info, available, config }),
+    details: buildModelResolutionDetails({ info, available }),
     issues
   };
 }

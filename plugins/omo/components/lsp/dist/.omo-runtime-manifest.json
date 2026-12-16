@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "5.1.129",
-  "inputDigest": "sha256:c8d352d455c68bac1d7ca4d944d0a412b07943e218b9fef73c1746365e6edaf9",
+  "version": "5.1.130",
+  "inputDigest": "sha256:50f6b071a143dc6efea9291db03a4bff9a070bfbe9c3ebe2d9bf00bea4eaa897",
   "outputs": [
     {
       "path": "cli.d.ts",
@@ -9,7 +9,7 @@
     },
     {
       "path": "cli.js",
-      "sha256": "3484acae3a0da7d3d668209430742c53353bdbd3e50b9379c8a28e129add9ae0"
+      "sha256": "cdbc2d5b003268c262d779f39c6e8801516979ef6671eac45023863878a5f82f"
     },
     {
       "path": "codex-hook-cli.d.ts",

@@ -64,7 +64,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.129",
+    version: "5.1.130",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -269,12 +269,12 @@ var init_package = __esm(() => {
       "@opentui/solid": "^0.9.9",
       "detect-libc": "^2.1.2",
       "solid-js": "^1.9.20",
-      zod: "^4.6.6"
+      zod: "4.6.7"
     },
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.14-5",
+      "@code-yeongyu/senpi": "2026.12.15-5",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -322,7 +322,7 @@ var init_package = __esm(() => {
       "@oh-my-opencode/utils": "workspace:*",
       "@opencode-ai/plugin": "1.18.31",
       "@opencode-ai/sdk": "1.18.31",
-      "@opencode/plugin": "2.0.32",
+      "@opencode/plugin": "2.5.1",
       "@opentui/core": "^0.9.9",
       "@opentui/keymap": "^0.9.9",
       "@types/js-yaml": "^4.0.9",
@@ -346,24 +346,29 @@ var init_package = __esm(() => {
       picocolors: "^1.1.1",
       picomatch: "^4.0.7",
       "posthog-node": "^5.52.4",
-      "puppeteer-core": "^25.11.0",
+      "puppeteer-core": "^25.19.0",
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.129",
-      "oh-my-opencode-darwin-x64": "5.1.129",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.129",
-      "oh-my-opencode-linux-arm64": "5.1.129",
-      "oh-my-opencode-linux-arm64-musl": "5.1.129",
-      "oh-my-opencode-linux-x64": "5.1.129",
-      "oh-my-opencode-linux-x64-baseline": "5.1.129",
-      "oh-my-opencode-linux-x64-musl": "5.1.129",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.129",
-      "oh-my-opencode-windows-arm64": "5.1.129",
-      "oh-my-opencode-windows-x64": "5.1.129",
-      "oh-my-opencode-windows-x64-baseline": "5.1.129"
+      "oh-my-opencode-darwin-arm64": "5.1.130",
+      "oh-my-opencode-darwin-x64": "5.1.130",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.130",
+      "oh-my-opencode-linux-arm64": "5.1.130",
+      "oh-my-opencode-linux-arm64-musl": "5.1.130",
+      "oh-my-opencode-linux-x64": "5.1.130",
+      "oh-my-opencode-linux-x64-baseline": "5.1.130",
+      "oh-my-opencode-linux-x64-musl": "5.1.130",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.130",
+      "oh-my-opencode-windows-arm64": "5.1.130",
+      "oh-my-opencode-windows-x64": "5.1.130",
+      "oh-my-opencode-windows-x64-baseline": "5.1.130"
     },
     overrides: {
+      "cross-spawn": "7.1.2",
+      "node-gyp": "13.2.0",
+      tar: "8.1.8",
+      toml: "5.0.1",
+      zod: "4.6.7",
       hono: "^4.13.8",
       "@hono/node-server": "2.1.1",
       "express-rate-limit": "^8.7.0",
@@ -372,6 +377,9 @@ var init_package = __esm(() => {
       qs: "^6.16.0",
       "ip-address": "^10.7.2",
       "@types/node": "26.6.2"
+    },
+    patchedDependencies: {
+      "pacote@21.5.1": "patches/pacote@21.5.1.patch"
     },
     trustedDependencies: []
   };
@@ -7622,7 +7630,6 @@ var init_category_model_requirements = __esm(() => {
   CATEGORY_MODEL_REQUIREMENTS = {
     "visual-engineering": {
       fallbackChain: [
-        { providers: ["google", "google-vertex", "opencode"], model: LATEST_MODEL_BY_FAMILY.geminiPro, variant: "low" },
         {
           providers: ["anthropic", "anthropic-api", "github-copilot", "opencode"],
           model: LATEST_MODEL_BY_FAMILY.claudeFable,
@@ -9990,7 +9997,7 @@ var init_google_categories = __esm(() => {
   GOOGLE_CATEGORIES = [
     {
       name: "visual-engineering",
-      config: { model: `google/${LATEST_MODEL_BY_FAMILY.geminiPro}`, variant: "low" },
+      config: { model: `anthropic/${LATEST_MODEL_BY_FAMILY.claudeFable}`, variant: "max" },
       description: "Visual design, UI/UX, frontend, styling, animation, and design systems",
       promptAppend: VISUAL_CATEGORY_PROMPT_APPEND
     },
@@ -114972,11 +114979,15 @@ var require_path_key = __commonJS(function(exports, module) {
   module.exports.default = pathKey;
 });
 
-// node_modules/.bun/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/resolveCommand.js
+// node_modules/.bun/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/resolveCommand.js
 var require_resolveCommand = __commonJS(function(exports, module) {
   var path = __require("path");
   var which = require_which();
   var getPathKey = require_path_key();
+  function getPathExt(env) {
+    const key = Object.keys(env).find((name) => name.toUpperCase() === "PATHEXT");
+    return key ? env[key] : undefined;
+  }
   function resolveCommandAttempt(parsed, withoutPathExt) {
     const env = parsed.options.env || process.env;
     const cwd = process.cwd();
@@ -114991,7 +115002,7 @@ var require_resolveCommand = __commonJS(function(exports, module) {
     try {
       resolved = which.sync(parsed.command, {
         path: env[getPathKey({ env })],
-        pathExt: withoutPathExt ? path.delimiter : undefined
+        pathExt: withoutPathExt ? path.delimiter : getPathExt(env)
       });
     } catch (e) {} finally {
       if (shouldSwitchCwd) {
@@ -115009,26 +115020,59 @@ var require_resolveCommand = __commonJS(function(exports, module) {
   module.exports = resolveCommand;
 });
 
-// node_modules/.bun/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/escape.js
+// node_modules/.bun/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/escape.js
 var require_escape = __commonJS(function(exports, module) {
-  var metaCharsRegExp = /([()\][%!^"`<>&|;, *?])/g;
+  var metaCharsRegExp = /([()\][!^"`<>&|;, *?])/g;
+  var lineBreakRegExp = /[\r\n]/;
+  function assertNoLineBreaks(arg) {
+    if (lineBreakRegExp.test(arg)) {
+      throw new TypeError("The command and its arguments cannot contain line breaks when executed through cmd.exe");
+    }
+  }
+  function escapePercent(arg) {
+    return arg.replace(/%/g, "%%cd:~,%");
+  }
+  function quoteArgument(arg, escapedQuote) {
+    let quoted = '"';
+    let backslashes = 0;
+    for (const char of arg) {
+      if (char === "\\") {
+        backslashes += 1;
+        continue;
+      }
+      if (char === '"') {
+        quoted += "\\".repeat(backslashes * 2) + escapedQuote;
+      } else {
+        quoted += "\\".repeat(backslashes) + char;
+      }
+      backslashes = 0;
+    }
+    return `${quoted}${"\\".repeat(backslashes * 2)}"`;
+  }
   function escapeCommand(arg) {
-    arg = arg.replace(metaCharsRegExp, "^$1");
+    assertNoLineBreaks(arg);
+    return `"${escapePercent(arg)}"`;
+  }
+  function escapeArgument(arg) {
+    arg = `${arg}`;
+    assertNoLineBreaks(arg);
+    arg = quoteArgument(arg, "\\\"");
+    arg = escapePercent(arg.replace(metaCharsRegExp, "^$1"));
     return arg;
   }
-  function escapeArgument(arg, doubleEscapeMetaChars) {
+  function escapeBatchCommand(arg) {
+    assertNoLineBreaks(arg);
+    return `"${escapePercent(arg)}"`;
+  }
+  function escapeBatchArgument(arg) {
     arg = `${arg}`;
-    arg = arg.replace(/(?=(\\+?)?)\1"/g, "$1$1\\\"");
-    arg = arg.replace(/(?=(\\+?)?)\1$/, "$1$1");
-    arg = `"${arg}"`;
-    arg = arg.replace(metaCharsRegExp, "^$1");
-    if (doubleEscapeMetaChars) {
-      arg = arg.replace(metaCharsRegExp, "^$1");
-    }
-    return arg;
+    assertNoLineBreaks(arg);
+    return escapePercent(quoteArgument(arg, '""'));
   }
   exports.command = escapeCommand;
   exports.argument = escapeArgument;
+  exports.batchCommand = escapeBatchCommand;
+  exports.batchArgument = escapeBatchArgument;
 });
 
 // node_modules/.bun/shebang-regex@3.0.0/node_modules/shebang-regex/index.js
@@ -115053,7 +115097,7 @@ var require_shebang_command = __commonJS(function(exports, module) {
   };
 });
 
-// node_modules/.bun/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/readShebang.js
+// node_modules/.bun/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/readShebang.js
 var require_readShebang = __commonJS(function(exports, module) {
   var fs = __require("fs");
   var shebangCommand = require_shebang_command();
@@ -115064,14 +115108,19 @@ var require_readShebang = __commonJS(function(exports, module) {
     try {
       fd = fs.openSync(command, "r");
       fs.readSync(fd, buffer, 0, size, 0);
-      fs.closeSync(fd);
-    } catch (e) {}
+    } catch (e) {} finally {
+      if (fd !== undefined) {
+        try {
+          fs.closeSync(fd);
+        } catch (e) {}
+      }
+    }
     return shebangCommand(buffer.toString());
   }
   module.exports = readShebang;
 });
 
-// node_modules/.bun/cross-spawn@7.0.6/node_modules/cross-spawn/lib/parse.js
+// node_modules/.bun/cross-spawn@7.1.2/node_modules/cross-spawn/lib/parse.js
 var require_parse = __commonJS(function(exports, module) {
   var path = __require("path");
   var resolveCommand = require_resolveCommand();
@@ -115079,7 +115128,8 @@ var require_parse = __commonJS(function(exports, module) {
   var readShebang = require_readShebang();
   var isWin = process.platform === "win32";
   var isExecutableRegExp = /\.(?:com|exe)$/i;
-  var isCmdShimRegExp = /node_modules[\\/].bin[\\/][^\\/]+\.cmd$/i;
+  var isBatchFileRegExp = /\.(?:bat|cmd)$/i;
+  var trailingDotsAndSpacesRegExp = /[.\s]+$/;
   function detectShebang(parsed) {
     parsed.file = resolveCommand(parsed);
     const shebang = parsed.file && readShebang(parsed.file);
@@ -115090,19 +115140,32 @@ var require_parse = __commonJS(function(exports, module) {
     }
     return parsed.file;
   }
+  function isBatchFile(parsed, commandFile) {
+    if (commandFile) {
+      return isBatchFileRegExp.test(commandFile.replace(trailingDotsAndSpacesRegExp, ""));
+    }
+    const command = parsed.command.replace(trailingDotsAndSpacesRegExp, "");
+    const file = command !== parsed.command ? resolveCommand(Object.assign({}, parsed, { command })) : null;
+    return isBatchFileRegExp.test(file || command);
+  }
   function parseNonShell(parsed) {
     if (!isWin) {
       return parsed;
     }
+    parsed.command = parsed.command.replace(/"/g, "");
     const commandFile = detectShebang(parsed);
     const needsShell = !isExecutableRegExp.test(commandFile);
     if (parsed.options.forceShell || needsShell) {
-      const needsDoubleEscapeMetaChars = isCmdShimRegExp.test(commandFile);
       parsed.command = path.normalize(parsed.command);
-      parsed.command = escape.command(parsed.command);
-      parsed.args = parsed.args.map((arg) => escape.argument(arg, needsDoubleEscapeMetaChars));
+      if (isBatchFile(parsed, commandFile)) {
+        parsed.command = escape.batchCommand(commandFile ? path.normalize(commandFile) : parsed.command);
+        parsed.args = parsed.args.map((arg) => escape.batchArgument(arg));
+      } else {
+        parsed.command = escape.command(parsed.command);
+        parsed.args = parsed.args.map((arg) => escape.argument(arg));
+      }
       const shellCommand = [parsed.command].concat(parsed.args).join(" ");
-      parsed.args = ["/d", "/s", "/c", `"${shellCommand}"`];
+      parsed.args = ["/d", "/e:on", "/v:off", "/s", "/c", `"${shellCommand}"`];
       parsed.command = process.env.comspec || "cmd.exe";
       parsed.options.windowsVerbatimArguments = true;
     }
@@ -115130,7 +115193,7 @@ var require_parse = __commonJS(function(exports, module) {
   module.exports = parse;
 });
 
-// node_modules/.bun/cross-spawn@7.0.6/node_modules/cross-spawn/lib/enoent.js
+// node_modules/.bun/cross-spawn@7.1.2/node_modules/cross-spawn/lib/enoent.js
 var require_enoent = __commonJS(function(exports, module) {
   var isWin = process.platform === "win32";
   function notFoundError(original, syscall) {
@@ -115177,7 +115240,7 @@ var require_enoent = __commonJS(function(exports, module) {
   };
 });
 
-// node_modules/.bun/cross-spawn@7.0.6/node_modules/cross-spawn/index.js
+// node_modules/.bun/cross-spawn@7.1.2/node_modules/cross-spawn/index.js
 var require_cross_spawn = __commonJS(function(exports, module) {
   var cp = __require("child_process");
   var parse = require_parse();
@@ -128754,7 +128817,7 @@ function createTelemetryClient(input) {
   const sharedProperties = getSharedProperties(input);
   return {
     enabled: true,
-    trackActive: ({ dayUTC, distinctId, reason }) => {
+    trackActive: ({ dayUTC, distinctId, reason, installHash, idScheme }) => {
       try {
         transport.capture({
           distinctId,
@@ -128763,7 +128826,9 @@ function createTelemetryClient(input) {
             ...sharedProperties,
             $process_person_profile: false,
             day_utc: dayUTC,
-            reason
+            reason,
+            ...installHash === undefined ? {} : { install_hash: installHash },
+            ...idScheme === undefined ? {} : { id_scheme: idScheme }
           }
         });
       } catch (error) {
@@ -138372,12 +138437,102 @@ var init_posthog_transport = __esm(() => {
 // packages/telemetry-core/src/events.ts
 var init_events = () => {};
 
+// packages/telemetry-core/src/device-id.ts
+import { execFileSync as execFileSync3 } from "child_process";
+import { createHash as createHash6 } from "crypto";
+import { readFileSync as readFileSync14 } from "fs";
+function normalizeDeviceId(value, pattern) {
+  const normalized = value.trim().toLowerCase();
+  if (!pattern.test(normalized))
+    return;
+  return /^0+$/.test(normalized.replaceAll("-", "")) ? undefined : normalized;
+}
+function parseDarwinPlatformUuid(ioregOutput) {
+  const match = /"IOPlatformUUID"\s*=\s*"([^"]+)"/.exec(ioregOutput);
+  return match === null ? undefined : normalizeDeviceId(match[1] ?? "", UUID_PATTERN);
+}
+function parseWindowsMachineGuid(regOutput) {
+  const match = /^\s*MachineGuid\s+REG_\w+\s+(\S+)\s*$/im.exec(regOutput);
+  return match === null ? undefined : normalizeDeviceId(match[1] ?? "", UUID_PATTERN);
+}
+function readRawDeviceId(deps) {
+  const platform = deps.platform ?? process.platform;
+  const readFile = deps.readFile ?? osReaders.readFile;
+  const runCommand = deps.runCommand ?? osReaders.runCommand;
+  try {
+    if (platform === "linux") {
+      for (const file of ["/etc/machine-id", "/var/lib/dbus/machine-id"]) {
+        try {
+          const value = normalizeDeviceId(readFile(file), HEX32_PATTERN);
+          if (value !== undefined)
+            return value;
+        } catch {}
+      }
+      return;
+    }
+    if (platform === "darwin")
+      return parseDarwinPlatformUuid(runCommand("/usr/sbin/ioreg", ["-rd1", "-c", "IOPlatformExpertDevice"]));
+    if (platform === "win32") {
+      return parseWindowsMachineGuid(runCommand("reg", ["query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid"]));
+    }
+    return;
+  } catch {
+    return;
+  }
+}
+function readEnvOverride(env) {
+  const raw = env[TELEMETRY_DEVICE_ID_ENV]?.trim().toLowerCase() ?? "";
+  if (raw === "")
+    return { kind: "unset" };
+  if (DISABLE_VALUES.has(raw))
+    return { kind: "off" };
+  const value = normalizeDeviceId(raw, UUID_PATTERN) ?? normalizeDeviceId(raw, HEX32_PATTERN) ?? normalizeDeviceId(raw, HEX64_PATTERN);
+  return value === undefined ? { kind: "unset" } : { kind: "id", value };
+}
+function hashDeviceId(rawId) {
+  return createHash6("sha256").update(DEVICE_HASH_DOMAIN).update(rawId).digest("hex");
+}
+function getTelemetryDeviceHash(deps = {}) {
+  const override = readEnvOverride(deps.env ?? process.env);
+  if (override.kind === "off")
+    return;
+  if (override.kind === "id")
+    return hashDeviceId(override.value);
+  const injected = deps.platform !== undefined || deps.readFile !== undefined || deps.runCommand !== undefined;
+  if (injected) {
+    const raw = readRawDeviceId(deps);
+    return raw === undefined ? undefined : hashDeviceId(raw);
+  }
+  if (cachedDefault === undefined) {
+    const raw = readRawDeviceId(deps);
+    cachedDefault = { value: raw === undefined ? undefined : hashDeviceId(raw) };
+  }
+  return cachedDefault.value;
+}
+var TELEMETRY_DEVICE_ID_ENV = "OMO_TELEMETRY_DEVICE_ID", DEVICE_HASH_DOMAIN = "omo:device:v1\x00", UUID_PATTERN, HEX32_PATTERN, HEX64_PATTERN, DISABLE_VALUES, COMMAND_TIMEOUT_MS = 2000, osReaders, cachedDefault;
+var init_device_id = __esm(() => {
+  UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  HEX32_PATTERN = /^[0-9a-f]{32}$/;
+  HEX64_PATTERN = /^[0-9a-f]{64}$/;
+  DISABLE_VALUES = new Set(["0", "false", "no", "none", "off"]);
+  osReaders = {
+    readFile: (path) => readFileSync14(path, "utf8"),
+    runCommand: (command, args) => execFileSync3(command, [...args], {
+      encoding: "utf8",
+      maxBuffer: 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: COMMAND_TIMEOUT_MS,
+      windowsHide: true
+    })
+  };
+});
+
 // packages/telemetry-core/src/install-id.ts
-import { createHash as createHash6, randomBytes as randomBytes2 } from "crypto";
-import { mkdirSync as mkdirSync12, readFileSync as readFileSync14, writeFileSync as writeFileSync8 } from "fs";
+import { createHash as createHash7, randomBytes as randomBytes2 } from "crypto";
+import { mkdirSync as mkdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync8 } from "fs";
 import { dirname as dirname19, join as join62 } from "path";
 function getTelemetryInstallDistinctId(stateDir) {
-  return createHash6("sha256").update(readOrCreateInstallId(join62(stateDir, TELEMETRY_INSTALL_ID_FILE_NAME))).digest("hex");
+  return createHash7("sha256").update(readOrCreateInstallId(join62(stateDir, TELEMETRY_INSTALL_ID_FILE_NAME))).digest("hex");
 }
 function readOrCreateInstallId(path) {
   const persisted = readInstallId(path);
@@ -138409,7 +138564,7 @@ function readOrCreateInstallId(path) {
 }
 function readInstallId(path) {
   try {
-    const value = readFileSync14(path, "utf8").trim();
+    const value = readFileSync15(path, "utf8").trim();
     return INSTALL_ID_PATTERN.test(value) ? value : undefined;
   } catch {
     return;
@@ -138419,6 +138574,17 @@ var TELEMETRY_INSTALL_ID_FILE_NAME = "install-id", INSTALL_ID_PATTERN, fallbackI
 var init_install_id = __esm(() => {
   INSTALL_ID_PATTERN = /^[0-9a-f]{64}$/;
   fallbackInstallIds = new Map;
+});
+
+// packages/telemetry-core/src/identity.ts
+function getTelemetryIdentity(stateDir, input = {}) {
+  const installHash = getTelemetryInstallDistinctId(stateDir);
+  const deviceHash = getTelemetryDeviceHash({ ...input.deviceId, env: input.env ?? process.env });
+  return deviceHash === undefined ? { distinctId: installHash, installHash, idScheme: "install" } : { distinctId: deviceHash, installHash, idScheme: "device" };
+}
+var init_identity = __esm(() => {
+  init_device_id();
+  init_install_id();
 });
 
 // packages/telemetry-core/src/posthog-client.ts
@@ -138452,6 +138618,8 @@ var init_src5 = __esm(() => {
   init_env();
   init_event_id();
   init_events();
+  init_device_id();
+  init_identity();
   init_install_id();
   init_machine_id();
   init_posthog_client();
@@ -138464,7 +138632,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.129",
+    version: "5.1.130",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -138632,9 +138800,14 @@ function createPostHogClient(source, options = {}) {
       if (!activityState.captureDaily) {
         return;
       }
+      const identity = getTelemetryIdentity(options.stateDir ?? getActivityStateDir(), {
+        env: options.env ?? process.env
+      });
       client.trackActive({
         dayUTC: activityState.dayUTC,
-        distinctId: getTelemetryInstallDistinctId(options.stateDir ?? getActivityStateDir()),
+        distinctId: identity.distinctId,
+        idScheme: identity.idScheme,
+        installHash: identity.installHash,
         reason
       });
     },
@@ -142098,14 +142271,14 @@ var init_accounts_gate = __esm(() => {
 });
 
 // packages/account-core/src/credential-owner.ts
-var identity, credentialOwnerSchema;
+var identity2, credentialOwnerSchema;
 var init_credential_owner = __esm(() => {
   init_zod();
-  identity = string2().regex(/^[A-Za-z0-9_-]{1,128}$/);
+  identity2 = string2().regex(/^[A-Za-z0-9_-]{1,128}$/);
   credentialOwnerSchema = object({
-    accountId: identity,
-    deviceId: identity,
-    familyId: identity,
+    accountId: identity2,
+    deviceId: identity2,
+    familyId: identity2,
     generation: number2().int().positive().safe(),
     ownerHandle: string2().regex(/^[\x21-\x7e]{1,4096}$/)
   });
@@ -142334,13 +142507,13 @@ var init_protocol = __esm(() => {
 });
 
 // packages/account-core/src/device-name.ts
-import { execFileSync as execFileSync4 } from "child_process";
+import { execFileSync as execFileSync5 } from "child_process";
 import { hostname } from "os";
 function machineHost() {
   if (process.platform !== "darwin")
     return hostname();
   try {
-    const local = execFileSync4("/usr/sbin/scutil", ["--get", "LocalHostName"], {
+    const local = execFileSync5("/usr/sbin/scutil", ["--get", "LocalHostName"], {
       encoding: "utf8",
       timeout: 2000,
       killSignal: "SIGKILL",
@@ -142379,8 +142552,8 @@ var init_device_name = __esm(() => {
 });
 
 // packages/account-core/src/account-home.ts
-import { execFileSync as execFileSync5 } from "child_process";
-import { accessSync as accessSync5, constants as constants13, mkdirSync as mkdirSync20, readFileSync as readFileSync43, statSync as statSync8 } from "fs";
+import { execFileSync as execFileSync6 } from "child_process";
+import { accessSync as accessSync5, constants as constants13, mkdirSync as mkdirSync20, readFileSync as readFileSync44, statSync as statSync8 } from "fs";
 import { join as join111, posix as posix13, win32 as win3210 } from "path";
 function userRecordHome(facts) {
   try {
@@ -142462,9 +142635,9 @@ var init_account_home = __esm(() => {
     platform: process.platform,
     uid: process.getuid?.(),
     env: process.env,
-    readFile: (path) => readFileSync43(path, "utf8"),
+    readFile: (path) => readFileSync44(path, "utf8"),
     isFile: (path) => statSync8(path, { throwIfNoEntry: false })?.isFile() ?? false,
-    run: (command, args) => execFileSync5(command, args, {
+    run: (command, args) => execFileSync6(command, args, {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
       timeout: 5000,
@@ -142678,7 +142851,7 @@ var init_location = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/pin.ts
-import { createHash as createHash10 } from "crypto";
+import { createHash as createHash11 } from "crypto";
 import { readdirSync as readdirSync15, rmSync as rmSync9 } from "fs";
 import { chmod as chmod2, copyFile as copyFile4, constants as constants14, mkdir as mkdir10, readFile as readFile34, rename as rename7, rm as rm16, stat as stat9 } from "fs/promises";
 import { tmpdir as tmpdir6 } from "os";
@@ -142705,7 +142878,7 @@ function sweepDeadPinDirs(root = tmpdir6()) {
   return removed;
 }
 async function sourceDigest(source) {
-  return createHash10("sha256").update(await readFile34(source)).digest("hex").slice(0, DIGEST_CHARS);
+  return createHash11("sha256").update(await readFile34(source)).digest("hex").slice(0, DIGEST_CHARS);
 }
 async function defaultPinDir() {
   sweepDeadPinDirs();
@@ -143459,7 +143632,7 @@ function rename9(from, to, admit) {
     ...admit === undefined ? {} : { admit }
   });
 }
-var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile5, cp5, link, lstat18, mkdtemp2, readFile35, readdir17, readlink7, realpath2, rm17, rmdir2, stat11, statfs, unlink3, accessSync6, fsyncSync3, linkSync, lstatSync7, readFileSync44, readdirSync16, realpathSync14, renameSync10, rmSync10, statSync10, unlinkSync10, writeSync, chmod3, chmodSync7;
+var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile5, cp5, link, lstat18, mkdtemp2, readFile35, readdir17, readlink7, realpath2, rm17, rmdir2, stat11, statfs, unlink3, accessSync6, fsyncSync3, linkSync, lstatSync7, readFileSync45, readdirSync16, realpathSync14, renameSync10, rmSync10, statSync10, unlinkSync10, writeSync, chmod3, chmodSync7;
 var init_resilient = __esm(() => {
   init_rename_contention();
   init_write_all();
@@ -143489,7 +143662,7 @@ var init_resilient = __esm(() => {
     fsyncSync: fsyncSync3,
     linkSync,
     lstatSync: lstatSync7,
-    readFileSync: readFileSync44,
+    readFileSync: readFileSync45,
     readdirSync: readdirSync16,
     realpathSync: realpathSync14,
     renameSync: renameSync10,
@@ -144067,7 +144240,7 @@ var init_lock_publish = __esm(() => {
 });
 
 // packages/team-core/src/team-state-store/lock-reclaim.ts
-import { createHash as createHash11 } from "crypto";
+import { createHash as createHash12 } from "crypto";
 import { unlink as unlink5 } from "fs/promises";
 function delay3(ms) {
   return new Promise((resolve) => {
@@ -144075,7 +144248,7 @@ function delay3(ms) {
   });
 }
 function reclaimGuardPath(lockPath, record) {
-  return `${lockPath}.reclaim-${createHash11("sha256").update(record).digest("hex").slice(0, 16)}`;
+  return `${lockPath}.reclaim-${createHash12("sha256").update(record).digest("hex").slice(0, 16)}`;
 }
 async function unlinkWithRetry(path, deps) {
   const wait = deps.delay ?? delay3;
@@ -144742,7 +144915,7 @@ var init_secret_service_lock = __esm(() => {
 
 // packages/account-core/src/credential-lock.ts
 import { AsyncLocalStorage as AsyncLocalStorage3 } from "async_hooks";
-import { createHash as createHash12 } from "crypto";
+import { createHash as createHash13 } from "crypto";
 import { mkdir as mkdir12 } from "fs/promises";
 import { join as join119 } from "path";
 async function takeTurn(lock) {
@@ -144772,7 +144945,7 @@ async function takeTurn(lock) {
   return { release, queue };
 }
 function credentialLockPaths(api, home = accountHome()) {
-  const id = createHash12("sha256").update(serviceOrigin(api)).digest("hex");
+  const id = createHash13("sha256").update(serviceOrigin(api)).digest("hex");
   const directory = lockDirectoryIn(home);
   return {
     directory,
@@ -145066,10 +145239,10 @@ var init_state_file_store = __esm(() => {
 });
 
 // packages/account-core/src/keystore.ts
-import { createHash as createHash13, randomUUID as randomUUID8 } from "crypto";
+import { createHash as createHash14, randomUUID as randomUUID8 } from "crypto";
 import { basename as basename18 } from "path";
 function credentialId(api) {
-  return createHash13("sha256").update(serviceOrigin(api)).digest("hex");
+  return createHash14("sha256").update(serviceOrigin(api)).digest("hex");
 }
 function createCredentialStore(api, options = {}) {
   const store = createSealedStore(api, "omo-cli", credentialSchema, options.secrets, options.platform, options.lockProbe, options.notice, options.wait, (current, value) => {
@@ -145691,9 +145864,9 @@ var init_machine_id2 = __esm(() => {
 });
 
 // packages/account-core/src/machine-digest.ts
-import { createHash as createHash14 } from "crypto";
+import { createHash as createHash15 } from "crypto";
 function machineDigestOf(hardwareId) {
-  return createHash14("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
+  return createHash15("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
 }
 async function readMachineDigest(read = readHardwareId) {
   const id = await read();
@@ -145711,7 +145884,7 @@ var init_machine_digest = __esm(() => {
 });
 
 // packages/account-core/src/machine-reconcile.ts
-import { createHash as createHash15, createPrivateKey as createPrivateKey3, sign } from "crypto";
+import { createHash as createHash16, createPrivateKey as createPrivateKey3, sign } from "crypto";
 import { mkdir as mkdir15, readFile as readFile40, rename as rename13, rm as rm21, writeFile as writeFile20 } from "fs/promises";
 import { dirname as dirname50, join as join122 } from "path";
 function bounded(work, signal) {
@@ -145835,7 +146008,7 @@ async function bindOnce(options, auth, log) {
     log(`omo: could not bind this device to this computer (${describe4(error)}); the next sign-in refresh retries.`);
   }
 }
-var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join122(home, ".omo", "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash15("sha256").update(`${deviceId}
+var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join122(home, ".omo", "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash16("sha256").update(`${deviceId}
 ${digest}`, "utf8").digest("hex");
 var init_machine_reconcile = __esm(() => {
   init_zod();
@@ -146412,7 +146585,7 @@ var init_device_flow = __esm(() => {
 });
 
 // packages/account-core/src/loopback.ts
-import { createHash as createHash16, randomBytes as randomBytes6, timingSafeEqual } from "crypto";
+import { createHash as createHash17, randomBytes as randomBytes6, timingSafeEqual } from "crypto";
 import { createServer as createServer3 } from "http";
 async function authorize(options) {
   const verifier = randomBytes6(32).toString("base64url");
@@ -146456,7 +146629,7 @@ async function authorize(options) {
     const url = new URL(serviceOrigin(options.accounts));
     url.search = new URLSearchParams({
       redirect_uri: `${origin}/callback`,
-      code_challenge: createHash16("sha256").update(verifier).digest("base64url"),
+      code_challenge: createHash17("sha256").update(verifier).digest("base64url"),
       code_challenge_method: "S256",
       state
     }).toString();
@@ -146874,7 +147047,7 @@ import {
   lstatSync as lstatSync8,
   mkdirSync as mkdirSync21,
   openSync as openSync6,
-  readFileSync as readFileSync45,
+  readFileSync as readFileSync46,
   renameSync as renameSync11,
   rmSync as rmSync11,
   writeFileSync as writeFileSync17
@@ -146913,7 +147086,7 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, readToken = (stateDir) => {
   let value;
   try {
-    value = readFileSync45(join124(stateDir, TOKEN_FILE), "utf8");
+    value = readFileSync46(join124(stateDir, TOKEN_FILE), "utf8");
   } catch (error) {
     if (isMissing(error))
       return insecure("the token is missing");
@@ -147940,9 +148113,9 @@ var syncPinDir = (memoryRoot) => join129(memoryRoot, "sync-device");
 var init_pin_dir = () => {};
 
 // packages/memory-core/src/sync/device-retire.ts
-import { createHash as createHash17, randomBytes as randomBytes8 } from "crypto";
+import { createHash as createHash18, randomBytes as randomBytes8 } from "crypto";
 import { join as join130 } from "path";
-var trustAnchorRoot = (pinDir) => join130(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash17("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join130(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
+var trustAnchorRoot = (pinDir) => join130(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash18("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join130(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
   try {
     return (await readdir17(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
   } catch (error) {
@@ -148017,8 +148190,8 @@ var init_spec_proto = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/limits.ts
-import { createHash as createHash18 } from "crypto";
-var LOCAL_INLINE_MAX = 524288, LOCAL_CHUNK_MAX = 262144, LOCAL_JSON_EXPANSION_MAX = 6, LOCAL_BLOB_MAX, MACHINE_UPLOAD_MAX_BYTES = 3840000, MACHINE_UPLOAD_PARTS_MAX, grouped = (n) => n.toLocaleString("en-US"), MACHINE_UPLOAD_LIMIT, encoder2, lineBytes = (value) => encoder2.encode(JSON.stringify(value)).length + 1, sha256Hex = (data) => createHash18("sha256").update(data).digest("hex"), chunkPayload = (data) => {
+import { createHash as createHash19 } from "crypto";
+var LOCAL_INLINE_MAX = 524288, LOCAL_CHUNK_MAX = 262144, LOCAL_JSON_EXPANSION_MAX = 6, LOCAL_BLOB_MAX, MACHINE_UPLOAD_MAX_BYTES = 3840000, MACHINE_UPLOAD_PARTS_MAX, grouped = (n) => n.toLocaleString("en-US"), MACHINE_UPLOAD_LIMIT, encoder2, lineBytes = (value) => encoder2.encode(JSON.stringify(value)).length + 1, sha256Hex = (data) => createHash19("sha256").update(data).digest("hex"), chunkPayload = (data) => {
   const chunks = [];
   for (let off = 0;off < data.length; off += LOCAL_CHUNK_MAX)
     chunks.push({
@@ -150854,7 +151027,7 @@ var init_client_open = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/transport.ts
-import { lstatSync as lstatSync9, readFileSync as readFileSync46, unlinkSync as unlinkSync11 } from "fs";
+import { lstatSync as lstatSync9, readFileSync as readFileSync47, unlinkSync as unlinkSync11 } from "fs";
 import { createConnection as createConnection2, createServer as createServer4 } from "net";
 import { join as join131 } from "path";
 var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
@@ -150889,7 +151062,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
     }
   };
 }, readEndpointPort = (stateDir) => {
-  const parsed = JSON.parse(readFileSync46(join131(stateDir, ENDPOINT_FILE), "utf8"));
+  const parsed = JSON.parse(readFileSync47(join131(stateDir, ENDPOINT_FILE), "utf8"));
   const port = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "port") : undefined;
   if (typeof port !== "number" || !Number.isInteger(port) || port < 1 || port > 65535)
     throw new LocalApiError("insecure_state_dir", "endpoint.json holds no port");
@@ -151033,7 +151206,7 @@ var init_not_sent_error = __esm(() => {
 });
 
 // packages/device-service-core/src/delegated-channel.ts
-import { createHash as createHash19 } from "crypto";
+import { createHash as createHash20 } from "crypto";
 function followDelegatedChannel(device) {
   const replies = new Map;
   const locateds = new Map;
@@ -151109,7 +151282,7 @@ function followDelegatedChannel(device) {
           return;
         blobs.delete(event.id);
         const bytes = Buffer.concat(blob.parts);
-        if (bytes.length !== blob.ref.bytes || createHash19("sha256").update(bytes).digest("hex") !== blob.ref.sha256)
+        if (bytes.length !== blob.ref.bytes || createHash20("sha256").update(bytes).digest("hex") !== blob.ref.sha256)
           return lost("a command event blob failed its length or sha256 check");
         let parsed;
         try {
@@ -151528,7 +151701,7 @@ var init_version2 = __esm(() => {
 });
 
 // packages/device-service-core/src/state-dir.ts
-import { readFileSync as readFileSync47, statSync as statSync11 } from "fs";
+import { readFileSync as readFileSync48, statSync as statSync11 } from "fs";
 import { dirname as dirname55, join as join133, posix as posix17, win32 as win3213 } from "path";
 function defaultStateDir(platform, env, home) {
   if (platform !== "win32")
@@ -151543,7 +151716,7 @@ function envHome(platform, env) {
 }
 function discoveredStateDir(platform, defaultDir) {
   try {
-    const parsed = JSON.parse(readFileSync47(join133(dirname55(defaultDir), LOCATION_FILE), "utf8"));
+    const parsed = JSON.parse(readFileSync48(join133(dirname55(defaultDir), LOCATION_FILE), "utf8"));
     if (typeof parsed !== "object" || parsed === null || !("v" in parsed) || !("state_dir" in parsed))
       return;
     const { v, state_dir: stateDir } = parsed;
@@ -151891,13 +152064,12 @@ var init_pinned_host = __esm(() => {
   init_host();
 });
 
-// packages/device-service-core/src/cold-wake/session-host-unit.ts
-var init_session_host_unit = () => {};
-
 // packages/device-service-core/src/cold-wake/service-table.ts
 var SERVICE_TABLE_ENV = "OMO_RELAYD_SERVICES";
-var init_service_table = __esm(() => {
-  init_session_host_unit();
+
+// packages/device-service-core/src/cold-wake/session-host-unit.ts
+var init_session_host_unit = __esm(() => {
+  init_state_dir();
 });
 
 // packages/device-service-core/src/cold-wake/darwin.ts
@@ -151905,7 +152077,6 @@ var TABLE_KEY;
 var init_darwin = __esm(() => {
   init_host();
   init_pinned_host();
-  init_service_table();
   init_session_host_unit();
   TABLE_KEY = `EnvironmentVariables.${SERVICE_TABLE_ENV}`;
 });
@@ -151914,7 +152085,6 @@ var init_darwin = __esm(() => {
 var init_linux = __esm(() => {
   init_host();
   init_pinned_host();
-  init_service_table();
   init_session_host_unit();
 });
 
@@ -151928,8 +152098,11 @@ var init_legacy_primary_host = __esm(() => {
 var init_readback = __esm(() => {
   init_linux();
   init_pinned_host();
-  init_service_table();
-  init_session_host_unit();
+});
+
+// packages/device-service-core/src/instance-names.ts
+var init_instance_names = __esm(() => {
+  init_state_dir();
 });
 
 // packages/device-service-core/src/cold-wake/installed-unit.ts
@@ -151937,6 +152110,8 @@ var init_installed_unit = () => {};
 
 // packages/device-service-core/src/cold-wake/refresh.ts
 var init_refresh = __esm(() => {
+  init_instance_names();
+  init_state_dir();
   init_darwin();
   init_host();
   init_installed_unit();
@@ -152073,6 +152248,7 @@ var init_src7 = __esm(() => {
   init_hand_device_keys();
   init_cold_wake();
   init_install();
+  init_instance_names();
   init_registrant();
   init_timers();
   init_acquire();
@@ -152084,7 +152260,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.129",
+    version: "5.1.130",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -152120,7 +152296,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.14-5"
+      "@code-yeongyu/senpi": "2026.12.15-5"
     },
     repository: {
       type: "git",
@@ -163056,9 +163232,11 @@ var init_find_session = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/thread/address/refusals.ts
+var SILENT_DEVICES;
 var init_refusals = __esm(() => {
   init_errors5();
   init_refusal_texts();
+  SILENT_DEVICES = new Set(["address.device_unanswered", "address.listing_incomplete"]);
 });
 
 // packages/omo-senpi/src/components/thread/address/device.ts
@@ -172167,7 +172345,7 @@ function installLocalLauncher(options) {
 
 // packages/omo-senpi/src/install/plugin-artifacts.ts
 init_manifest();
-import { createHash as createHash7 } from "crypto";
+import { createHash as createHash8 } from "crypto";
 import { constants as constants9 } from "fs";
 import { access as access3, readFile as readFile30, stat as stat7 } from "fs/promises";
 import { dirname as dirname25, join as join71 } from "path";
@@ -172530,7 +172708,7 @@ async function verifyAstGrepRuntimeIntegrity(pluginPath, platform) {
   }
   let actualSha256;
   try {
-    actualSha256 = createHash7("sha256").update(await readFile30(runtimeEntry)).digest("hex");
+    actualSha256 = createHash8("sha256").update(await readFile30(runtimeEntry)).digest("hex");
   } catch (error) {
     throw astGrepIntegrityError(runtimeEntry, `runtime hash could not be computed: ${messageOf(error)}`);
   }
@@ -172671,7 +172849,7 @@ async function runNativeDevInstaller(options) {
   return runSenpiInstaller(options);
 }
 // packages/omo-opencode/src/cli/install-native/legacy-omo-bin.ts
-import { lstatSync as lstatSync5, readFileSync as readFileSync15, realpathSync as realpathSync9, statSync as statSync5 } from "fs";
+import { lstatSync as lstatSync5, readFileSync as readFileSync16, realpathSync as realpathSync9, statSync as statSync5 } from "fs";
 import { dirname as dirname27, isAbsolute as isAbsolute12, join as join73, posix as posix9, win32 as win325 } from "path";
 var NATIVE_OMO_PACKAGE = "omo-ai";
 var LEGACY_OMO_BIN_PACKAGES = ["oh-my-openagent", "oh-my-opencode", "lazycodex"];
@@ -172786,7 +172964,7 @@ function bunxEntryPaths(binPath) {
   try {
     if (!statSync5(sidecar).isFile())
       return [];
-    contents = readFileSync15(sidecar).toString("utf16le");
+    contents = readFileSync16(sidecar).toString("utf16le");
   } catch {
     return [];
   }
@@ -172845,7 +173023,7 @@ function readShimText(path) {
 }
 function readWholeFile(path) {
   try {
-    return readFileSync15(path, "utf8");
+    return readFileSync16(path, "utf8");
   } catch {
     return null;
   }
@@ -173107,12 +173285,12 @@ async function starGitHubRepositories(platform = "both", runCommand = runGitHubS
 init_provider_availability();
 
 // packages/omo-opencode/src/cli/config-manager/add-tui-plugin-to-tui-config.ts
-import { existsSync as existsSync32, mkdirSync as mkdirSync14, readFileSync as readFileSync17 } from "fs";
+import { existsSync as existsSync32, mkdirSync as mkdirSync14, readFileSync as readFileSync18 } from "fs";
 import { join as join75 } from "path";
 
 // packages/omo-opencode/src/cli/doctor/checks/tui-plugin-config.ts
 init_shared();
-import { existsSync as existsSync31, readFileSync as readFileSync16 } from "fs";
+import { existsSync as existsSync31, readFileSync as readFileSync17 } from "fs";
 import { join as join74 } from "path";
 var TUI_SUBPATH = "tui";
 var TUI_EXPORT_SUBPATH = `./${TUI_SUBPATH}`;
@@ -173139,7 +173317,7 @@ function packageJsonExportsTui(pkgJsonPath) {
   if (!existsSync31(pkgJsonPath))
     return null;
   try {
-    const parsed = JSON.parse(readFileSync16(pkgJsonPath, "utf-8"));
+    const parsed = JSON.parse(readFileSync17(pkgJsonPath, "utf-8"));
     if (parsed.exports === undefined)
       return null;
     if (typeof parsed.exports === "string")
@@ -173181,7 +173359,7 @@ function isOurFilePluginEntry(entry) {
     const pkgJsonPath = fileEntryPackageJsonPath(entry);
     if (!existsSync31(pkgJsonPath))
       return false;
-    const parsed = JSON.parse(readFileSync16(pkgJsonPath, "utf-8"));
+    const parsed = JSON.parse(readFileSync17(pkgJsonPath, "utf-8"));
     return typeof parsed.name === "string" && ACCEPTED_PACKAGE_NAMES.includes(parsed.name);
   } catch (error) {
     log2("[tui-plugin-config] Failed to inspect file plugin package", {
@@ -173234,7 +173412,7 @@ function detectServerPluginRegistration() {
     return { registered: false, configPath: null, entry: null, packageExportsTui: null };
   }
   try {
-    const parsed = parseJsonc(readFileSync16(configPath, "utf-8"));
+    const parsed = parseJsonc(readFileSync17(configPath, "utf-8"));
     const plugins = parsed.plugin ?? [];
     let serverEntry;
     for (const entry of plugins) {
@@ -173272,7 +173450,7 @@ function detectTuiPluginRegistration() {
     };
   }
   try {
-    const parsed = parseJsonc(readFileSync16(tuiJsonPath, "utf-8"));
+    const parsed = parseJsonc(readFileSync17(tuiJsonPath, "utf-8"));
     const plugins = parsed.plugin ?? [];
     return {
       registered: plugins.some(isTuiPluginEntry),
@@ -173424,7 +173602,7 @@ init_shared();
 init_write_file_atomically();
 function readConfig(path) {
   try {
-    const parsed = parseJsonc(readFileSync17(path, "utf-8"));
+    const parsed = parseJsonc(readFileSync18(path, "utf-8"));
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed;
     }
@@ -173515,7 +173693,7 @@ function ensureTuiPluginEntry(opts = {}) {
 // packages/omo-opencode/src/cli/config-manager/refresh-opencode-plugin-sandbox.ts
 init_shared();
 init_config_context();
-import { existsSync as existsSync33, readFileSync as readFileSync18 } from "fs";
+import { existsSync as existsSync33, readFileSync as readFileSync19 } from "fs";
 import { join as join76 } from "path";
 function readPluginEntries(configDir) {
   for (const name of ["opencode.jsonc", "opencode.json"]) {
@@ -173523,7 +173701,7 @@ function readPluginEntries(configDir) {
     if (!existsSync33(configPath))
       continue;
     try {
-      const parsed = parseJsonc(readFileSync18(configPath, "utf-8"));
+      const parsed = parseJsonc(readFileSync19(configPath, "utf-8"));
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
         continue;
       return (parsed.plugin ?? []).filter((entry) => typeof entry === "string");
@@ -176316,7 +176494,7 @@ function getOpenCodeConfigDir2(options) {
   return tauriDir;
 }
 // packages/skills-loader-core/src/shared/project-discovery-dirs.ts
-import { execFileSync as execFileSync3 } from "child_process";
+import { execFileSync as execFileSync4 } from "child_process";
 import { existsSync as existsSync36, realpathSync as realpathSync11 } from "fs";
 import { dirname as dirname28, join as join80, resolve as resolve24, win32 as win327 } from "path";
 var worktreePathCache2 = new Map;
@@ -176363,7 +176541,7 @@ function detectWorktreePath(directory) {
     ancestor = parent;
   }
   try {
-    const worktreePath = execFileSync3("git", ["rev-parse", "--show-toplevel"], {
+    const worktreePath = execFileSync4("git", ["rev-parse", "--show-toplevel"], {
       cwd: resolvedDirectory,
       encoding: "utf-8",
       timeout: 5000,
@@ -178327,20 +178505,20 @@ function buildTaskRef(section, label) {
   };
 }
 // packages/boulder-state/src/top-level-task.ts
-import { existsSync as existsSync37, readFileSync as readFileSync19 } from "fs";
+import { existsSync as existsSync37, readFileSync as readFileSync20 } from "fs";
 function readCurrentTopLevelTask(planPath) {
   if (!existsSync37(planPath)) {
     return null;
   }
   try {
-    const content = readFileSync19(planPath, "utf-8");
+    const content = readFileSync20(planPath, "utf-8");
     return parseCurrentTopLevelTask(content);
   } catch {
     return null;
   }
 }
 // packages/boulder-state/src/storage/read-state.ts
-import { existsSync as existsSync40, readFileSync as readFileSync21 } from "fs";
+import { existsSync as existsSync40, readFileSync as readFileSync22 } from "fs";
 
 // packages/boulder-state/src/storage/path.ts
 import { existsSync as existsSync38 } from "fs";
@@ -178371,13 +178549,13 @@ function resolveBoulderPlanPathForWork(directory, work) {
 }
 
 // packages/boulder-state/src/storage/plan-progress.ts
-import { existsSync as existsSync39, readFileSync as readFileSync20, readdirSync as readdirSync9, statSync as statSync6 } from "fs";
+import { existsSync as existsSync39, readFileSync as readFileSync21, readdirSync as readdirSync9, statSync as statSync6 } from "fs";
 function getPlanProgress(planPath) {
   if (!existsSync39(planPath)) {
     return { total: 0, completed: 0, isComplete: false };
   }
   try {
-    const content = readFileSync20(planPath, "utf-8");
+    const content = readFileSync21(planPath, "utf-8");
     const checklist = parsePlanChecklist(content);
     return {
       total: checklist.total,
@@ -178464,7 +178642,7 @@ function readBoulderState(directory) {
     return null;
   }
   try {
-    const content = readFileSync21(filePath, "utf-8");
+    const content = readFileSync22(filePath, "utf-8");
     const parsed = JSON.parse(content);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length === 0) {
       return null;
@@ -178535,7 +178713,7 @@ init_state();
 // packages/omo-opencode/src/features/run-continuation-state/constants.ts
 var CONTINUATION_MARKER_DIR = ".omo/run-continuation";
 // packages/omo-opencode/src/features/run-continuation-state/storage.ts
-import { existsSync as existsSync41, mkdirSync as mkdirSync15, readFileSync as readFileSync22, rmSync as rmSync7, writeFileSync as writeFileSync10 } from "fs";
+import { existsSync as existsSync41, mkdirSync as mkdirSync15, readFileSync as readFileSync23, rmSync as rmSync7, writeFileSync as writeFileSync10 } from "fs";
 import { join as join84 } from "path";
 function getMarkerPath(directory, sessionID) {
   return join84(directory, CONTINUATION_MARKER_DIR, `${sessionID}.json`);
@@ -178545,7 +178723,7 @@ function readContinuationMarker(directory, sessionID) {
   if (!existsSync41(markerPath))
     return null;
   try {
-    const raw = readFileSync22(markerPath, "utf-8");
+    const raw = readFileSync23(markerPath, "utf-8");
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
       return null;
@@ -178610,7 +178788,7 @@ async function isSessionInBoulderLineage(input) {
 // packages/omo-opencode/src/hooks/atlas/session-last-agent.ts
 init_shared();
 init_compaction_marker();
-import { readFileSync as readFileSync23, readdirSync as readdirSync10 } from "fs";
+import { readFileSync as readFileSync24, readdirSync as readdirSync10 } from "fs";
 import { join as join85 } from "path";
 var defaultSessionLastAgentDeps = {
   getMessageDir,
@@ -178671,7 +178849,7 @@ async function getLastAgentFromSession(sessionID, client, deps = {}) {
   try {
     const messages = readdirSync10(messageDir).filter((fileName) => fileName.endsWith(".json")).map((fileName) => {
       try {
-        const content = readFileSync23(join85(messageDir, fileName), "utf-8");
+        const content = readFileSync24(join85(messageDir, fileName), "utf-8");
         const parsed = JSON.parse(content);
         return {
           fileName,
@@ -178714,7 +178892,7 @@ init_agent_display_names();
 
 // packages/omo-opencode/src/hooks/ralph-loop/storage.ts
 init_frontmatter2();
-import { existsSync as existsSync42, readFileSync as readFileSync24, writeFileSync as writeFileSync11, unlinkSync as unlinkSync6, mkdirSync as mkdirSync16 } from "fs";
+import { existsSync as existsSync42, readFileSync as readFileSync25, writeFileSync as writeFileSync11, unlinkSync as unlinkSync6, mkdirSync as mkdirSync16 } from "fs";
 import { dirname as dirname32, join as join86 } from "path";
 
 // packages/omo-opencode/src/hooks/ralph-loop/constants.ts
@@ -178732,7 +178910,7 @@ function readState(directory, customPath) {
     return null;
   }
   try {
-    const content = readFileSync24(filePath, "utf-8");
+    const content = readFileSync25(filePath, "utf-8");
     const { data, body } = parseFrontmatter(content);
     const active = data.active;
     const iteration = data.iteration;
@@ -179451,9 +179629,12 @@ function createPostHogClient2(source, options = {}) {
       if (!activityState.captureDaily) {
         return;
       }
+      const identity = getTelemetryIdentity(getPostHogActivityStateDir(), { env });
       client.trackActive({
         dayUTC: activityState.dayUTC,
-        distinctId: getTelemetryInstallDistinctId(getPostHogActivityStateDir()),
+        distinctId: identity.distinctId,
+        idScheme: identity.idScheme,
+        installHash: identity.installHash,
         reason
       });
     },
@@ -179859,7 +180040,7 @@ async function getLocalVersion(options = {}) {
   }
 }
 // packages/omo-opencode/src/cli/doctor/checks/system.ts
-import { existsSync as existsSync53, readFileSync as readFileSync34 } from "fs";
+import { existsSync as existsSync53, readFileSync as readFileSync35 } from "fs";
 
 // packages/omo-opencode/src/cli/doctor/checks/system-binary.ts
 init_home_directory();
@@ -180055,7 +180236,7 @@ function compareVersions4(current, minimum) {
 
 // packages/omo-opencode/src/cli/doctor/checks/system-plugin.ts
 init_shared();
-import { existsSync as existsSync51, readFileSync as readFileSync32 } from "fs";
+import { existsSync as existsSync51, readFileSync as readFileSync33 } from "fs";
 function detectConfigPath() {
   const paths = getOpenCodeConfigPaths({ binary: "opencode", version: null });
   if (existsSync51(paths.configJsonc))
@@ -180108,7 +180289,7 @@ function getPluginInfo() {
     };
   }
   try {
-    const content = readFileSync32(configPath, "utf-8");
+    const content = readFileSync33(configPath, "utf-8");
     const parsedConfig = parseJsonc(content);
     const pluginEntry = findPluginEntry2(parsedConfig.plugin ?? []);
     if (!pluginEntry) {
@@ -180151,7 +180332,7 @@ init_file_utils2();
 init_checker();
 init_auto_update_checker();
 init_package_json_locator();
-import { existsSync as existsSync52, readFileSync as readFileSync33, readdirSync as readdirSync12 } from "fs";
+import { existsSync as existsSync52, readFileSync as readFileSync34, readdirSync as readdirSync12 } from "fs";
 import { createRequire } from "module";
 import { join as join94 } from "path";
 import { fileURLToPath as fileURLToPath6 } from "url";
@@ -180182,7 +180363,7 @@ function readPackageJson(filePath) {
   if (!existsSync52(filePath))
     return null;
   try {
-    const content = readFileSync33(filePath, "utf-8");
+    const content = readFileSync34(filePath, "utf-8");
     return parseJsonc(content);
   } catch (error) {
     if (!(error instanceof Error)) {
@@ -180316,7 +180497,7 @@ var defaultDeps5 = {
   getLatestPluginVersion,
   getSuggestedInstallTag,
   configExists: existsSync53,
-  readConfigFile: (path) => readFileSync34(path, "utf-8"),
+  readConfigFile: (path) => readFileSync35(path, "utf-8"),
   parseConfigContent: (content) => parseJsonc(content)
 };
 function isConfigValid(configPath, deps) {
@@ -180456,7 +180637,7 @@ async function checkSystem(deps = defaultDeps5) {
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-cache.ts
 init_home_directory();
 init_shared();
-import { existsSync as existsSync54, readFileSync as readFileSync35 } from "fs";
+import { existsSync as existsSync54, readFileSync as readFileSync36 } from "fs";
 import { join as join95 } from "path";
 function getUserConfigDir2() {
   const xdgConfig = process.env.XDG_CONFIG_HOME;
@@ -180471,7 +180652,7 @@ function loadCustomProviderNames() {
     if (!existsSync54(configPath))
       continue;
     try {
-      const content = readFileSync35(configPath, "utf-8");
+      const content = readFileSync36(configPath, "utf-8");
       const data = parseJsonc(content);
       if (data?.provider && typeof data.provider === "object") {
         return Object.keys(data.provider);
@@ -180495,7 +180676,7 @@ function loadAvailableModelsFromCache() {
     return { providers: [], modelCount: 0, cacheExists: false };
   }
   try {
-    const content = readFileSync35(cacheFile, "utf-8");
+    const content = readFileSync36(cacheFile, "utf-8");
     const data = parseJsonc(content);
     const cacheProviders = Object.keys(data);
     let modelCount = 0;
@@ -181362,7 +181543,7 @@ async function checkBrowserProvider() {
 init_src4();
 init_main();
 init_config_migration();
-import { existsSync as existsSync55, readFileSync as readFileSync36 } from "fs";
+import { existsSync as existsSync55, readFileSync as readFileSync37 } from "fs";
 import { join as join97 } from "path";
 var CANONICAL_REPLACEMENT = new Map([
   ["variant", "reasoning"],
@@ -181433,7 +181614,7 @@ async function checkDeprecatedReasoningKeys() {
     if (!existsSync55(configPath))
       continue;
     scanned.push(configPath);
-    const parsed = parse2(readFileSync36(configPath, "utf-8"));
+    const parsed = parse2(readFileSync37(configPath, "utf-8"));
     issues.push(...collectIssues(configPath, parsed, "", migrateFixSuffix(parsed)));
   }
   return {
@@ -181466,10 +181647,10 @@ function commentCheckerCacheDir(input) {
   return join98(base, input.cacheDirName, "bin");
 }
 // packages/comment-checker-core/src/cached-release.ts
-import { readFileSync as readFileSync37, writeFileSync as writeFileSync14 } from "fs";
+import { readFileSync as readFileSync38, writeFileSync as writeFileSync14 } from "fs";
 import { join as join99 } from "path";
 var COMMENT_CHECKER_VERSION_MARKER = "comment-checker.version";
-function isCachedCommentCheckerCurrent(cacheDir, readFile = (path) => readFileSync37(path, "utf-8")) {
+function isCachedCommentCheckerCurrent(cacheDir, readFile = (path) => readFileSync38(path, "utf-8")) {
   try {
     return readFile(join99(cacheDir, COMMENT_CHECKER_VERSION_MARKER)).trim() === COMMENT_CHECKER_RELEASE_VERSION;
   } catch {
@@ -181756,7 +181937,7 @@ async function getGhCliInfo(dependencies = {}) {
 // packages/omo-opencode/src/mcp/lsp.ts
 init_zod();
 init_opencode_config_dir();
-import { existsSync as existsSync57, readFileSync as readFileSync38 } from "fs";
+import { existsSync as existsSync57, readFileSync as readFileSync39 } from "fs";
 import { delimiter as delimiter3, dirname as dirname39, resolve as resolve28 } from "path";
 import { fileURLToPath as fileURLToPath7 } from "url";
 
@@ -181900,7 +182081,7 @@ function findBootstrapRoot(candidates, pathExists) {
 }
 function readDaemonPackageVersion(root) {
   try {
-    const packageJson = JSON.parse(readFileSync38(resolve28(root, PACKAGE_REL, "package.json"), "utf-8"));
+    const packageJson = JSON.parse(readFileSync39(resolve28(root, PACKAGE_REL, "package.json"), "utf-8"));
     return DaemonPackageSchema.parse(packageJson).version;
   } catch (error) {
     if (!(error instanceof Error))
@@ -181984,7 +182165,7 @@ function getInstalledLspServers(options = {}) {
 // packages/omo-opencode/src/cli/doctor/checks/tools-mcp.ts
 init_home_directory();
 init_shared();
-import { existsSync as existsSync58, readFileSync as readFileSync39 } from "fs";
+import { existsSync as existsSync58, readFileSync as readFileSync40 } from "fs";
 import { join as join103 } from "path";
 var BUILTIN_MCP_SERVERS = ["websearch", "context7", "grep_app", "lsp"];
 function getMcpConfigPaths() {
@@ -182000,7 +182181,7 @@ function loadUserMcpConfig() {
     if (!existsSync58(configPath))
       continue;
     try {
-      const content = readFileSync39(configPath, "utf-8");
+      const content = readFileSync40(configPath, "utf-8");
       const config = parseJsonc(content);
       if (config.mcpServers) {
         Object.assign(servers, config.mcpServers);
@@ -182135,7 +182316,7 @@ async function checkTools() {
 
 // packages/omo-opencode/src/cli/doctor/checks/telemetry.ts
 init_src5();
-import { existsSync as existsSync59, readFileSync as readFileSync40 } from "fs";
+import { existsSync as existsSync59, readFileSync as readFileSync41 } from "fs";
 function isTelemetryState(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -182145,7 +182326,7 @@ function readLastActiveDay(stateFilePath) {
   }
   let parsed;
   try {
-    parsed = JSON.parse(readFileSync40(stateFilePath, "utf-8"));
+    parsed = JSON.parse(readFileSync41(stateFilePath, "utf-8"));
   } catch (error) {
     if (error instanceof Error) {
       return "unreadable";
@@ -182296,8 +182477,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.14-5",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.14-5",
+    "@code-yeongyu/senpi": "2026.12.15-5",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.15-5",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -182322,7 +182503,7 @@ var package_default3 = {
     "@oh-my-opencode/utils": "workspace:*",
     "@opencode-ai/plugin": "1.18.31",
     "@opencode-ai/sdk": "1.18.31",
-    "@opencode/plugin": "2.0.32",
+    "@opencode/plugin": "2.5.1",
     commander: "^15.0.0",
     "jsonc-parser": "^3.3.1",
     picocolors: "^1.1.1",
@@ -183504,13 +183685,13 @@ Doctor failed unexpectedly: ${message}`];
 }
 
 // packages/mcp-client-core/src/mcp-oauth/storage.ts
-import { createHash as createHash8 } from "crypto";
+import { createHash as createHash9 } from "crypto";
 import {
   chmodSync as chmodSync6,
   existsSync as existsSync64,
   mkdirSync as mkdirSync18,
   readdirSync as readdirSync13,
-  readFileSync as readFileSync42,
+  readFileSync as readFileSync43,
   renameSync as renameSync8,
   unlinkSync as unlinkSync9,
   writeFileSync as writeFileSync16
@@ -183543,7 +183724,7 @@ function getOpenCodeCliConfigDir(env = process.env) {
 }
 
 // packages/mcp-client-core/src/mcp-oauth/storage-index.ts
-import { chmodSync as chmodSync5, existsSync as existsSync63, readFileSync as readFileSync41, renameSync as renameSync7, writeFileSync as writeFileSync15 } from "fs";
+import { chmodSync as chmodSync5, existsSync as existsSync63, readFileSync as readFileSync42, renameSync as renameSync7, writeFileSync as writeFileSync15 } from "fs";
 import { join as join108 } from "path";
 var INDEX_FILE_NAME = "index.json";
 function isTokenIndex(value) {
@@ -183559,7 +183740,7 @@ function readTokenIndex(storageDir) {
   if (!existsSync63(indexPath))
     return {};
   try {
-    const parsed = JSON.parse(readFileSync41(indexPath, "utf-8"));
+    const parsed = JSON.parse(readFileSync42(indexPath, "utf-8"));
     return isTokenIndex(parsed) ? parsed : {};
   } catch (readError) {
     if (!(readError instanceof Error))
@@ -183599,7 +183780,7 @@ function getMcpOauthStorageDir() {
   return join109(getOpenCodeCliConfigDir(), STORAGE_DIR_NAME);
 }
 function getMcpOauthServerHash(serverHost, resource) {
-  return createHash8("sha256").update(buildKey(serverHost, resource)).digest("hex").slice(0, 32);
+  return createHash9("sha256").update(buildKey(serverHost, resource)).digest("hex").slice(0, 32);
 }
 function getMcpOauthStoragePath(serverHost, resource) {
   return join109(getMcpOauthStorageDir(), `${getMcpOauthServerHash(serverHost, resource)}.json`);
@@ -183676,7 +183857,7 @@ function readTokenFile(filePath) {
   if (!existsSync64(filePath))
     return null;
   try {
-    const parsed = JSON.parse(readFileSync42(filePath, "utf-8"));
+    const parsed = JSON.parse(readFileSync43(filePath, "utf-8"));
     return isOAuthTokenData(parsed) ? parsed : null;
   } catch (readError) {
     if (!(readError instanceof Error))
@@ -183689,7 +183870,7 @@ function readLegacyStore() {
   if (!existsSync64(filePath))
     return null;
   try {
-    const parsed = JSON.parse(readFileSync42(filePath, "utf-8"));
+    const parsed = JSON.parse(readFileSync43(filePath, "utf-8"));
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
       return null;
     const result = {};
@@ -184295,7 +184476,7 @@ async function startCallbackServer(startPort = DEFAULT_PORT, options = {}) {
 
 // packages/mcp-client-core/src/mcp-oauth/oauth-authorization-flow.ts
 import { spawn as spawn4 } from "child_process";
-import { createHash as createHash9, randomBytes as randomBytes4 } from "crypto";
+import { createHash as createHash10, randomBytes as randomBytes4 } from "crypto";
 class McpOAuthPkceUnsupportedError extends Error {
   issuer;
   constructor(issuer) {
@@ -184313,7 +184494,7 @@ function generateCodeVerifier() {
   return randomBytes4(32).toString("base64url");
 }
 function generateCodeChallenge(verifier) {
-  return createHash9("sha256").update(verifier).digest("base64url");
+  return createHash10("sha256").update(verifier).digest("base64url");
 }
 function buildAuthorizationUrl(authorizationEndpoint, options) {
   const url = new URL(authorizationEndpoint);
@@ -185511,7 +185692,7 @@ async function boulder(options) {
 // packages/omo-opencode/src/cli/codex-ulw-loop.ts
 init_home_directory();
 import { spawn as spawn7 } from "child_process";
-import { existsSync as existsSync69, readFileSync as readFileSync48, realpathSync as realpathSync15 } from "fs";
+import { existsSync as existsSync69, readFileSync as readFileSync49, realpathSync as realpathSync15 } from "fs";
 var ULW_LOOP_DELEGATION_SENTINEL = "OMO_ULW_LOOP_DELEGATED";
 function resolveCodexUlwLoopCommand(input = {}) {
   const env = input.env ?? process.env;
@@ -185560,7 +185741,7 @@ function resolveLegacyLocalOmoBin(env, homeDir, currentExecutablePaths) {
 }
 function isGeneratedRuntimeWrapper(candidate) {
   try {
-    return readFileSync48(candidate, "utf8").includes(RUNTIME_WRAPPER_MARKER);
+    return readFileSync49(candidate, "utf8").includes(RUNTIME_WRAPPER_MARKER);
   } catch (error) {
     if (error instanceof Error)
       return false;

@@ -5781,6 +5781,7 @@ function parseBunLintJson(stdout) {
 
 // ../lsp-core/src/lsp/bun-project-checks.ts
 import { spawn as spawn2 } from "node:child_process";
+import { createHash as createHash2 } from "node:crypto";
 import { existsSync as existsSync14, mkdtempSync, readFileSync as readFileSync8, rmSync as rmSync2, statSync as statSync6, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir as homedir2, tmpdir } from "node:os";
 import { dirname as dirname14, join as join9, resolve as resolve13 } from "node:path";
@@ -5788,6 +5789,7 @@ var BUN_LOCKFILES = ["bun.lock", "bun.lockb", "bunfig.toml"];
 var RUNNABLE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".cts", ".cjs", ".js", ".mjs", ".mts"];
 var BIN_SUFFIXES = process.platform === "win32" ? [".exe", ".bunx", ".cmd", ""] : [""];
 var PROBE_TIMEOUT_MS = 1e4;
+var DIGESTED_BINARY_MAX_BYTES = 1024 * 1024;
 var UNFORMATTED_PROBE = `const a=1
 `;
 var probeCache = new Map;
@@ -5878,7 +5880,9 @@ function nearestPackageJsonDir(start) {
 function binaryIdentity(bunPath) {
   try {
     const stats = statSync6(bunPath);
-    return `${stats.mtimeMs}:${stats.size}`;
+    if (stats.size > DIGESTED_BINARY_MAX_BYTES)
+      return `${stats.mtimeMs}:${stats.size}`;
+    return `${stats.mtimeMs}:${stats.size}:${createHash2("sha256").update(readFileSync8(bunPath)).digest("hex")}`;
   } catch {
     return "missing";
   }
@@ -6904,7 +6908,7 @@ import { dirname as dirname15, isAbsolute as isAbsolute5 } from "node:path";
 import { argv0, execPath } from "node:process";
 
 // src/paths.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 import { createRequire } from "node:module";
 import { homedir as homedir3, tmpdir as tmpdir2, userInfo } from "node:os";
 import * as path from "node:path";
@@ -7056,7 +7060,7 @@ function resolveSocketPath(dir, version, platform) {
   return platform.path.join(platform.tmpdir(), `omo-lsp-${version}-${shortDigest(canonicalVersionDir)}`, "daemon.sock");
 }
 function shortDigest(value) {
-  return createHash2("sha256").update(value).digest("hex").slice(0, 16);
+  return createHash3("sha256").update(value).digest("hex").slice(0, 16);
 }
 
 // src/ensure-daemon.ts

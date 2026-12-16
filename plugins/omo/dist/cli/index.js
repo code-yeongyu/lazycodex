@@ -64,7 +64,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.130",
+    version: "5.1.131",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -350,18 +350,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.130",
-      "oh-my-opencode-darwin-x64": "5.1.130",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.130",
-      "oh-my-opencode-linux-arm64": "5.1.130",
-      "oh-my-opencode-linux-arm64-musl": "5.1.130",
-      "oh-my-opencode-linux-x64": "5.1.130",
-      "oh-my-opencode-linux-x64-baseline": "5.1.130",
-      "oh-my-opencode-linux-x64-musl": "5.1.130",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.130",
-      "oh-my-opencode-windows-arm64": "5.1.130",
-      "oh-my-opencode-windows-x64": "5.1.130",
-      "oh-my-opencode-windows-x64-baseline": "5.1.130"
+      "oh-my-opencode-darwin-arm64": "5.1.131",
+      "oh-my-opencode-darwin-x64": "5.1.131",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.131",
+      "oh-my-opencode-linux-arm64": "5.1.131",
+      "oh-my-opencode-linux-arm64-musl": "5.1.131",
+      "oh-my-opencode-linux-x64": "5.1.131",
+      "oh-my-opencode-linux-x64-baseline": "5.1.131",
+      "oh-my-opencode-linux-x64-musl": "5.1.131",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.131",
+      "oh-my-opencode-windows-arm64": "5.1.131",
+      "oh-my-opencode-windows-x64": "5.1.131",
+      "oh-my-opencode-windows-x64-baseline": "5.1.131"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -138632,7 +138632,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.130",
+    version: "5.1.131",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -143758,8 +143758,51 @@ async function readWin32ProcessCreationFiletime(pid) {
 }
 var PROC_PIDTBSDINFO = 3, PROC_BSDINFO_SIZE = 136, START_TVSEC_OFFSET = 120, procPidInfoLookup = null, PROCESS_QUERY_LIMITED_INFORMATION = 4096, kernel32Lookup = null;
 
-// packages/memory-core/src/git/win32-executable.ts
+// packages/memory-core/src/locks/win32-process-image.ts
 import { win32 as win3211 } from "path";
+async function loadImageApi() {
+  try {
+    const { dlopen, FFIType } = await import("bun:ffi");
+    const { ptr, i32, u32 } = FFIType;
+    return dlopen("kernel32.dll", {
+      OpenProcess: { args: [u32, i32, u32], returns: ptr },
+      QueryFullProcessImageNameW: { args: [ptr, u32, ptr, ptr], returns: i32 },
+      WaitForSingleObject: { args: [ptr, u32], returns: u32 },
+      CloseHandle: { args: [ptr], returns: i32 }
+    }).symbols;
+  } catch {
+    return null;
+  }
+}
+function liveImageName(api, pid) {
+  const handle = api.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION2 | SYNCHRONIZE, 0, pid);
+  if (!handle)
+    return null;
+  try {
+    const path = new Uint16Array(32768);
+    const size = new Uint32Array([path.length]);
+    if (!api.QueryFullProcessImageNameW(handle, 0, path, size))
+      return null;
+    const count = size[0] ?? 0;
+    if (count === 0 || count >= path.length || api.WaitForSingleObject(handle, 0) !== WAIT_TIMEOUT)
+      return null;
+    return win3211.basename(Buffer.from(path.buffer, 0, count * 2).toString("utf16le")) || null;
+  } finally {
+    api.CloseHandle(handle);
+  }
+}
+async function readNativeImageName(pid) {
+  if (!Number.isInteger(pid) || pid <= 0 || pid > 4294967295)
+    return null;
+  imageApi ??= loadImageApi();
+  const api = await imageApi;
+  return api === null ? undefined : liveImageName(api, pid);
+}
+var PROCESS_QUERY_LIMITED_INFORMATION2 = 4096, SYNCHRONIZE = 1048576, WAIT_TIMEOUT = 258, imageApi;
+var init_win32_process_image = () => {};
+
+// packages/memory-core/src/git/win32-executable.ts
+import { win32 as win3212 } from "path";
 function isFullyQualifiedWin32(path) {
   return DRIVE_ABSOLUTE.test(path) || UNC.test(path);
 }
@@ -143770,7 +143813,7 @@ function systemCommand(name, environment = process.env, platform = process.platf
   const systemRoot = Object.entries(environment).find(([key]) => key.toLowerCase() === "systemroot")?.[1]?.trim();
   if (parts === undefined || systemRoot === undefined || !isFullyQualifiedWin32(systemRoot))
     return null;
-  return win3211.join(systemRoot, ...parts);
+  return win3212.join(systemRoot, ...parts);
 }
 var DRIVE_ABSOLUTE, UNC, SYSTEM_TOOLS;
 var init_win32_executable = __esm(() => {
@@ -143838,6 +143881,9 @@ function tasklistImageName(output, pid) {
   return match === null || Number(match[2]) !== pid ? null : match[1];
 }
 async function readWin32ImageName(pid) {
+  const name = await readNativeImageName(pid);
+  if (name !== undefined)
+    return name;
   return tasklistImageName(await execFileText("tasklist.exe", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"]), pid);
 }
 function createProcessStartIdentityReader(read, ownPid) {
@@ -143938,6 +143984,7 @@ function getPidLiveness(pid) {
 var getProcessStartIdentity, LSTART_MONTHS, LSTART_C_RENDERING, MAX_POSIX_ZONE_OFFSET_MS;
 var init_process_identity = __esm(() => {
   init_resilient();
+  init_win32_process_image();
   init_win32_executable();
   getProcessStartIdentity = createProcessStartIdentityReader(readProcessStartIdentity, process.pid);
   LSTART_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -148432,7 +148479,7 @@ var init_vocabulary = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/validate-fields.ts
-import { posix as posix16, win32 as win3212 } from "path";
+import { posix as posix16, win32 as win3213 } from "path";
 var REQUEST_ID_MAX_CHARS = 64, LOCAL_ID_MAX_CHARS = 64, PATH_MAX_CHARS = 4096, LABEL_MAX_CHARS = 256, REASON_MAX_CHARS = 1024, ENTRY_ID_MAX_BYTES = 128, NONCE_CHARS = 43, InvalidMessage, fail = (detail) => {
   throw new InvalidMessage(detail);
 }, assertNever = (value) => {
@@ -148460,7 +148507,7 @@ var REQUEST_ID_MAX_CHARS = 64, LOCAL_ID_MAX_CHARS = 64, PATH_MAX_CHARS = 4096, L
     if (Object.hasOwn(v, name))
       out[name] = v[name];
   return out;
-}, oneOf = (list, v, what) => list.find((item) => item === v) ?? fail(what), text2 = (v, max, what, min = 1) => typeof v === "string" && v.length >= min && v.length <= max && v.isWellFormed() ? v : fail(what), bool = (v, what) => typeof v === "boolean" ? v : fail(what), uint = (v, min, max, what) => typeof v === "number" && Number.isSafeInteger(v) && v >= min && v <= max ? v : fail(what), BASE64URL, localId = (v, what) => typeof v === "string" && v.length >= 1 && v.length <= LOCAL_ID_MAX_CHARS && BASE64URL.test(v) ? v : fail(what), commandId = (v) => typeof v === "string" && v.length === COMMAND_ID_CHARS && BASE64URL.test(v) ? v : fail("command_id"), nonce = (v, what) => typeof v === "string" && v.length === NONCE_CHARS && BASE64URL.test(v) ? v : fail(what), PRINTABLE, requestId = (v) => typeof v === "string" && v.length <= REQUEST_ID_MAX_CHARS && PRINTABLE.test(v) ? v : undefined, SEMVER, semver = (v, what) => typeof v === "string" && v.length <= 64 && SEMVER.test(v) ? v : fail(what), absolutePath = (v, what) => typeof v === "string" && v.length <= PATH_MAX_CHARS && v.isWellFormed() && !v.includes("\x00") && (posix16.isAbsolute(v) || win3212.isAbsolute(v)) ? v : fail(what), entryId = (v, what) => typeof v === "string" && v.length > 0 && v.isWellFormed() && new TextEncoder().encode(v).length <= ENTRY_ID_MAX_BYTES ? v : fail(what), nullable2 = (v, check) => v === null ? null : check(v), SHA256_HEX, sha256Field = (v, what) => typeof v === "string" && SHA256_HEX.test(v) ? v : fail(what), base64Bytes = (v, max, what) => {
+}, oneOf = (list, v, what) => list.find((item) => item === v) ?? fail(what), text2 = (v, max, what, min = 1) => typeof v === "string" && v.length >= min && v.length <= max && v.isWellFormed() ? v : fail(what), bool = (v, what) => typeof v === "boolean" ? v : fail(what), uint = (v, min, max, what) => typeof v === "number" && Number.isSafeInteger(v) && v >= min && v <= max ? v : fail(what), BASE64URL, localId = (v, what) => typeof v === "string" && v.length >= 1 && v.length <= LOCAL_ID_MAX_CHARS && BASE64URL.test(v) ? v : fail(what), commandId = (v) => typeof v === "string" && v.length === COMMAND_ID_CHARS && BASE64URL.test(v) ? v : fail("command_id"), nonce = (v, what) => typeof v === "string" && v.length === NONCE_CHARS && BASE64URL.test(v) ? v : fail(what), PRINTABLE, requestId = (v) => typeof v === "string" && v.length <= REQUEST_ID_MAX_CHARS && PRINTABLE.test(v) ? v : undefined, SEMVER, semver = (v, what) => typeof v === "string" && v.length <= 64 && SEMVER.test(v) ? v : fail(what), absolutePath = (v, what) => typeof v === "string" && v.length <= PATH_MAX_CHARS && v.isWellFormed() && !v.includes("\x00") && (posix16.isAbsolute(v) || win3213.isAbsolute(v)) ? v : fail(what), entryId = (v, what) => typeof v === "string" && v.length > 0 && v.isWellFormed() && new TextEncoder().encode(v).length <= ENTRY_ID_MAX_BYTES ? v : fail(what), nullable2 = (v, check) => v === null ? null : check(v), SHA256_HEX, sha256Field = (v, what) => typeof v === "string" && SHA256_HEX.test(v) ? v : fail(what), base64Bytes = (v, max, what) => {
   if (typeof v !== "string" || v.length === 0 || v.length > 4 * Math.ceil(max / 3))
     return fail(what);
   let bytes;
@@ -151702,7 +151749,7 @@ var init_version2 = __esm(() => {
 
 // packages/device-service-core/src/state-dir.ts
 import { readFileSync as readFileSync48, statSync as statSync11 } from "fs";
-import { dirname as dirname55, join as join133, posix as posix17, win32 as win3213 } from "path";
+import { dirname as dirname55, join as join133, posix as posix17, win32 as win3214 } from "path";
 function defaultStateDir(platform, env, home) {
   if (platform !== "win32")
     return home === undefined ? undefined : join133(home, ".omo", "device-service");
@@ -151739,7 +151786,7 @@ function deviceServiceStateDirIn(platform, env, home) {
     return;
   return discoveredStateDir(platform, defaultDir) ?? defaultDir;
 }
-var DEVICE_SERVICE_STATE_DIR_ENV = "OMO_DEVICE_SERVICE_STATE_DIR", LOCATION_FILE = "device-service.location.json", isAbsoluteOn = (platform, path) => (platform === "win32" ? win3213 : posix17).isAbsolute(path), nonEmpty2 = (value) => value === undefined || value === "" ? undefined : value;
+var DEVICE_SERVICE_STATE_DIR_ENV = "OMO_DEVICE_SERVICE_STATE_DIR", LOCATION_FILE = "device-service.location.json", isAbsoluteOn = (platform, path) => (platform === "win32" ? win3214 : posix17).isAbsolute(path), nonEmpty2 = (value) => value === undefined || value === "" ? undefined : value;
 var init_state_dir = __esm(() => {
   init_home_directory();
 });
@@ -152260,7 +152307,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.130",
+    version: "5.1.131",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {

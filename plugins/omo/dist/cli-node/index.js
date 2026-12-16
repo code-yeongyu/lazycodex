@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.132",
+    version: "5.1.135",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -275,7 +275,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.15-5",
+      "@code-yeongyu/senpi": "2026.12.16-5",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -351,18 +351,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.132",
-      "oh-my-opencode-darwin-x64": "5.1.132",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.132",
-      "oh-my-opencode-linux-arm64": "5.1.132",
-      "oh-my-opencode-linux-arm64-musl": "5.1.132",
-      "oh-my-opencode-linux-x64": "5.1.132",
-      "oh-my-opencode-linux-x64-baseline": "5.1.132",
-      "oh-my-opencode-linux-x64-musl": "5.1.132",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.132",
-      "oh-my-opencode-windows-arm64": "5.1.132",
-      "oh-my-opencode-windows-x64": "5.1.132",
-      "oh-my-opencode-windows-x64-baseline": "5.1.132"
+      "oh-my-opencode-darwin-arm64": "5.1.135",
+      "oh-my-opencode-darwin-x64": "5.1.135",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.135",
+      "oh-my-opencode-linux-arm64": "5.1.135",
+      "oh-my-opencode-linux-arm64-musl": "5.1.135",
+      "oh-my-opencode-linux-x64": "5.1.135",
+      "oh-my-opencode-linux-x64-baseline": "5.1.135",
+      "oh-my-opencode-linux-x64-musl": "5.1.135",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.135",
+      "oh-my-opencode-windows-arm64": "5.1.135",
+      "oh-my-opencode-windows-x64": "5.1.135",
+      "oh-my-opencode-windows-x64-baseline": "5.1.135"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -138711,7 +138711,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.132",
+    version: "5.1.135",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -148754,6 +148754,12 @@ class ListingTracker {
   watch(query_id, settle, onRevision) {
     this.#watches.set(query_id, { ...settle, onRevision, open: undefined, last: undefined });
   }
+  drop(query_id) {
+    this.#watches.delete(query_id);
+  }
+  get size() {
+    return this.#watches.size;
+  }
   failAll(error) {
     for (const watch of this.#watches.values())
       watch.reject(error);
@@ -148776,7 +148782,8 @@ class ListingTracker {
           revision: last?.revision ?? 0,
           rows: last?.rows ?? [],
           incomplete: last?.incomplete ?? [],
-          devices: event.devices
+          devices: event.devices,
+          ...event.unlisted === undefined ? {} : { unlisted: event.unlisted }
         });
       }
       case "sessions.listing_begin":
@@ -148855,6 +148862,31 @@ var SNAPSHOT_OPTIONAL_FIELDS, snapshotFromOf = (v) => {
 var init_validate_snapshot_from = __esm(() => {
   init_validate_fields();
   SNAPSHOT_OPTIONAL_FIELDS = ["from"];
+});
+
+// packages/device-service-core/src/local-api/validate-engine-health.ts
+var STATES, FAILURE_CODE, ENDPOINT_MAX_CHARS = 64, ENGINES_MAX = 1024, COUNT_MAX = 1e6, engineHealthRowOf = (v, at) => {
+  const m = known(v, ["endpoint", "state", "rows", "listed"], ["failure"], at);
+  const failure = m["failure"];
+  return {
+    endpoint: text2(m["endpoint"], ENDPOINT_MAX_CHARS, `${at}.endpoint`),
+    state: oneOf(STATES, m["state"], `${at}.state`),
+    rows: uint(m["rows"], 0, COUNT_MAX, `${at}.rows`),
+    listed: uint(m["listed"], 0, COUNT_MAX, `${at}.listed`),
+    ...failure === undefined ? {} : { failure: failureOf(failure, `${at}.failure`) }
+  };
+}, failureOf = (v, at) => {
+  const m = known(v, ["code", "at_ms"], [], at);
+  const code = m["code"];
+  return {
+    code: typeof code === "string" && FAILURE_CODE.test(code) ? code : fail(`${at}.code`),
+    at_ms: uint(m["at_ms"], 0, Number.MAX_SAFE_INTEGER, `${at}.at_ms`)
+  };
+}, engineHealthRowsOf = (v) => Array.isArray(v) && v.length <= ENGINES_MAX ? v.map((row, i) => engineHealthRowOf(row, `status.engines[${i}]`)) : fail("status.engines");
+var init_validate_engine_health = __esm(() => {
+  init_validate_fields();
+  STATES = ["observed", "degraded"];
+  FAILURE_CODE = /^[A-Za-z_]{1,64}$/;
 });
 
 // packages/device-service-core/src/local-api/protocol-status.ts
@@ -148959,8 +148991,8 @@ var CODE, ATTACH_ID_MAX = 4294967295, MILLIS_MAX, deviceId = (v, what = "device"
     ...blocker === undefined ? {} : { blocker: blockerOf(blocker) }
   };
 }, statusOf = (v) => {
-  const m = known(v, ["state", "since_ms", "device", "origin_configured", "enabled"], ["detail", "policy", "update", "exe"], "status");
-  const { detail, policy, update, exe } = m;
+  const m = known(v, ["state", "since_ms", "device", "origin_configured", "enabled"], ["detail", "policy", "update", "exe", "engines"], "status");
+  const { detail, policy, update, exe, engines } = m;
   return {
     state: oneOf(STATUS_STATES, m["state"], "status.state"),
     since_ms: millis(m["since_ms"], "status.since_ms"),
@@ -148970,7 +149002,8 @@ var CODE, ATTACH_ID_MAX = 4294967295, MILLIS_MAX, deviceId = (v, what = "device"
     enabled: bool(m["enabled"], "status.enabled"),
     ...policy === undefined ? {} : { policy: policyOf(policy) },
     ...update === undefined ? {} : { update: statusUpdateOf(update) },
-    ...exe === undefined ? {} : { exe: absolutePath(exe, "status.exe") }
+    ...exe === undefined ? {} : { exe: absolutePath(exe, "status.exe") },
+    ...engines === undefined ? {} : { engines: engineHealthRowsOf(engines) }
   };
 }, detailOf = (v) => {
   const m = known(v, ["code", "action"], ["sign_in_reason"], "status.detail");
@@ -149056,6 +149089,7 @@ var CODE, ATTACH_ID_MAX = 4294967295, MILLIS_MAX, deviceId = (v, what = "device"
 var init_validate_shapes = __esm(() => {
   init_spec_proto();
   init_validate_snapshot_from();
+  init_validate_engine_health();
   init_validate_fields();
   init_vocabulary();
   init_protocol_status();
@@ -150072,6 +150106,13 @@ var revisionOf = (m) => uint(m["revision"], 1, Number.MAX_SAFE_INTEGER, "revisio
   for (const [device, state] of Object.entries(v))
     out[safeKey2(deviceId(device), "round device")] = oneOf(ROUND_DEVICE_STATES, state, "round device state");
   return out;
+}, unlistedOf = (v) => {
+  if (!isRecord19(v))
+    return fail("round unlisted");
+  const out = {};
+  for (const [device, count] of Object.entries(v))
+    out[safeKey2(deviceId(device), "unlisted device")] = uint(count, 0, Number.MAX_SAFE_INTEGER, "unlisted");
+  return out;
 }, commandStateOf = (v) => {
   const m = eventFields(v, ["command_id", "state", "retryable"], ["reason", "receipt"]);
   const state = oneOf(COMMAND_STATES, m["state"], "command state");
@@ -150137,14 +150178,15 @@ var init_validate_events = __esm(() => {
       status: statusOf(eventFields(v, ["status"])["status"])
     }),
     "sessions.round": (v) => {
-      const m = eventFields(v, ["query_id", "state", "devices"]);
+      const m = eventFields(v, ["query_id", "state", "devices"], ["unlisted"]);
       const state = oneOf(ROUND_STATES, m["state"], "round state");
       return {
         type: "event",
         kind: "sessions.round",
         query_id: queryOf(m),
         state,
-        devices: devicesOf(m["devices"])
+        devices: devicesOf(m["devices"]),
+        ...m["unlisted"] === undefined ? {} : { unlisted: unlistedOf(m["unlisted"]) }
       };
     },
     "sessions.listing_begin": (v) => {
@@ -150270,6 +150312,53 @@ var init_validate_session_wake = __esm(() => {
   };
 });
 
+// packages/device-service-core/src/local-api/validate-read.ts
+var range = (m) => {
+  const before = m["before_entry_id"];
+  const tail = m["tail"];
+  return {
+    ...before === undefined ? {} : { before_entry_id: entryId(before, "before_entry_id") },
+    ...tail === undefined ? {} : { tail: uint(tail, 1, SESSION_READ_TAIL_MAX, "tail") }
+  };
+}, RANGE, READ_REQUEST_VALIDATORS, STORED_READ_DATA;
+var init_validate_read = __esm(() => {
+  init_spec_proto();
+  init_validate_command();
+  init_validate_fields();
+  init_session_ref();
+  init_validate_shapes();
+  RANGE = ["before_entry_id", "tail"];
+  READ_REQUEST_VALIDATORS = {
+    "session.read": (v, id) => {
+      const m = requestFields(v, ["attach"], RANGE);
+      return { id, type: "session.read", attach: localId(m["attach"], "attach"), ...range(m) };
+    },
+    "session.read_stored": (v, id) => {
+      const m = requestFields(v, ["device", "session"], RANGE);
+      const session = m["session"];
+      return {
+        id,
+        type: "session.read_stored",
+        device: deviceId(m["device"], "device"),
+        session: isStreamSessionKey(session) ? session : fail("session"),
+        ...range(m)
+      };
+    }
+  };
+  STORED_READ_DATA = {
+    "session.read_stored": (v) => {
+      const m = known(v, ["entries", "next_before"], [], "data");
+      const entries = m["entries"];
+      if (!Array.isArray(entries) || entries.length > SESSION_READ_TAIL_MAX)
+        return fail("entries");
+      return {
+        entries: entries.map(readEntryOf),
+        next_before: nullable2(m["next_before"], (e) => entryId(e, "next_before"))
+      };
+    }
+  };
+});
+
 // packages/device-service-core/src/local-api/validate-requests.ts
 var ENVIRONMENTS_MAX2 = 1024, LISTING_ROWS, PKCS8_KEY_BYTES = 48, PKCS8_PREFIX, pkcs8 = (v, algorithm, what) => {
   const bytes = base64Bytes(v, PKCS8_KEY_BYTES, what);
@@ -150316,6 +150405,7 @@ var init_validate_requests = __esm(() => {
   init_validate_shapes();
   init_validate_presenter();
   init_validate_deliveries();
+  init_validate_read();
   init_validate_session_wake();
   init_validate_update();
   init_vocabulary();
@@ -150330,21 +150420,26 @@ var init_validate_requests = __esm(() => {
     ...DELEGATED_REQUEST_VALIDATORS,
     ...PRESENTER_REQUEST_VALIDATORS,
     ...DELIVERIES_REQUEST_VALIDATORS,
+    ...READ_REQUEST_VALIDATORS,
     authenticate: (v, id) => {
       const m = requestFields(v, ["client_proof"]);
       return { id, type: "authenticate", client_proof: text2(m["client_proof"], 64, "client_proof") };
     },
     "status.get": (v, id) => {
-      const { exe, sign_in_reason: reason } = requestFields(v, [], ["exe", "sign_in_reason"]);
+      const m = requestFields(v, [], ["exe", "sign_in_reason", "engines"]);
+      const { exe, sign_in_reason: reason, engines } = m;
       if (exe !== undefined && exe !== true)
         return fail("exe");
       if (reason !== undefined && reason !== true)
         return fail("sign_in_reason");
+      if (engines !== undefined && engines !== true)
+        return fail("engines");
       return {
         id,
         type: "status.get",
         ...exe === true ? { exe } : {},
-        ...reason === true ? { sign_in_reason: reason } : {}
+        ...reason === true ? { sign_in_reason: reason } : {},
+        ...engines === true ? { engines } : {}
       };
     },
     "status.subscribe": (v, id) => {
@@ -150417,12 +150512,13 @@ var init_validate_requests = __esm(() => {
       return { id, type: "sessions.events.subscribe" };
     },
     "sessions.list": (v, id) => {
-      const { filter, rows } = requestFields(v, [], ["filter", "rows"]);
+      const { filter, rows, unlisted } = requestFields(v, [], ["filter", "rows", "unlisted"]);
       return {
         id,
         type: "sessions.list",
         ...filter === undefined ? {} : { filter: filterOf(filter) },
-        ...rows === undefined ? {} : { rows: LISTING_ROWS.find((r) => r === rows) ?? fail("rows") }
+        ...rows === undefined ? {} : { rows: LISTING_ROWS.find((r) => r === rows) ?? fail("rows") },
+        ...unlisted === undefined ? {} : { unlisted: unlisted === true ? true : fail("unlisted") }
       };
     },
     "session.attach": (v, id) => {
@@ -150447,18 +150543,6 @@ var init_validate_requests = __esm(() => {
       type: "session.detach",
       attach: localId(requestFields(v, ["attach"])["attach"], "attach")
     }),
-    "session.read": (v, id) => {
-      const m = requestFields(v, ["attach"], ["before_entry_id", "tail"]);
-      const before = m["before_entry_id"];
-      const tail = m["tail"];
-      return {
-        id,
-        type: "session.read",
-        attach: localId(m["attach"], "attach"),
-        ...before === undefined ? {} : { before_entry_id: entryId(before, "before_entry_id") },
-        ...tail === undefined ? {} : { tail: uint(tail, 1, SESSION_READ_TAIL_MAX, "tail") }
-      };
-    },
     "enforcement.report": (v, id) => {
       const m = requestFields(v, ["generation", "data_home", "environments", "complete"]);
       return {
@@ -150561,6 +150645,7 @@ var init_validate = __esm(() => {
   init_validate_fields();
   init_validate_machine();
   init_validate_deliveries();
+  init_validate_read();
   init_validate_session_answer();
   init_validate_delegated();
   init_validate_requests();
@@ -150607,7 +150692,8 @@ var init_validate = __esm(() => {
     "session.endpoints": endpointsData,
     "session.locate": (v) => refOf(v, "session.locate data"),
     ...MACHINE_DATA,
-    ...DELIVERIES_DATA
+    ...DELIVERIES_DATA,
+    ...STORED_READ_DATA
   };
 });
 
@@ -150625,6 +150711,13 @@ class EventAssembler {
   }
   watchRead(query_id, attach, settle) {
     this.#reads.set(query_id, { ...settle, attach, result: undefined, filled: new Map });
+  }
+  drop(query_id) {
+    this.#reads.delete(query_id);
+    this.#listings.drop(query_id);
+  }
+  openQueries() {
+    return { reads: this.#reads.size, listings: this.#listings.size };
   }
   failAll(error) {
     this.#listings.failAll(error);
@@ -150926,6 +151019,9 @@ class ClientConnection {
   oversizedLines() {
     return this.#oversized;
   }
+  pendingRequests() {
+    return this.#pending.size;
+  }
   get endpoint() {
     return this.#transport.endpoint;
   }
@@ -150939,15 +151035,14 @@ class ClientConnection {
     if (this.#ended)
       return Promise.reject(new LocalApiError("closed", "the connection is closed"));
     const id = String(this.#nextId);
-    this.#nextId += 1;
     const message = { id, type, ...params };
     if (lineBytes(message) > LOCAL_INLINE_MAX)
       return Promise.reject(new LocalApiError("protocol_violation", "a request line over LOCAL_INLINE_MAX"));
+    this.#nextId += 1;
     return new Promise((resolve, reject) => {
       const cancel = this.#deadline.timer(() => {
-        if (this.#pending.get(id) === undefined)
+        if (!this.#pending.delete(id))
           return;
-        this.#pending.set(id, EXPIRED);
         reject(new LocalApiError("request_timeout", `the owner did not answer ${type} in time`));
       }, this.#deadline.ms);
       this.#pending.set(id, {
@@ -151001,11 +151096,16 @@ class ClientConnection {
   }
   #settle(message) {
     const id = typeof message === "object" && message !== null ? Reflect.get(message, "id") : undefined;
-    const pending = typeof id === "string" ? this.#pending.get(id) : undefined;
-    if (typeof id !== "string" || pending === undefined)
+    if (typeof id !== "string")
       return this.#violation("a response to no pending request");
+    const pending = this.#pending.get(id);
+    if (pending === undefined)
+      return this.#sent(id) ? undefined : this.#violation("a response to no pending request");
     this.#pending.delete(id);
     pending.settle(message);
+  }
+  #sent(id) {
+    return MINTED_ID.test(id) && Number(id) < this.#nextId;
   }
   #violation(detail) {
     this.#failAll(new LocalApiError("protocol_violation", detail));
@@ -151020,13 +151120,53 @@ class ClientConnection {
     this.#pending.clear();
   }
 }
-var EXPIRED, typeOf = (message) => typeof message === "object" && message !== null ? Reflect.get(message, "type") : undefined;
+var MINTED_ID, typeOf = (message) => typeof message === "object" && message !== null ? Reflect.get(message, "type") : undefined;
 var init_client_connection = __esm(() => {
   init_errors4();
   init_framing();
   init_limits();
   init_validate();
-  EXPIRED = { settle: () => {}, fail: () => {} };
+  MINTED_ID = /^[1-9][0-9]*$/;
+});
+
+// packages/device-service-core/src/local-api/client-query.ts
+var followQuery = (signal, start, drop) => new Promise((resolve, reject) => {
+  const aborted = () => new LocalApiError("aborted", "the caller aborted the query");
+  if (signal?.aborted === true)
+    return reject(aborted());
+  let ended = false;
+  let query;
+  const end = () => {
+    if (ended)
+      return false;
+    ended = true;
+    signal?.removeEventListener("abort", onAbort);
+    return true;
+  };
+  const onAbort = () => {
+    if (!end())
+      return;
+    if (query !== undefined)
+      drop(query);
+    reject(aborted());
+  };
+  signal?.addEventListener("abort", onAbort);
+  start({
+    resolve: (value) => {
+      if (end())
+        resolve(value);
+    },
+    reject: (error) => {
+      if (end())
+        reject(error);
+    }
+  }, (query_id) => {
+    query = query_id;
+    return !ended;
+  });
+});
+var init_client_query = __esm(() => {
+  init_errors4();
 });
 
 // packages/device-service-core/src/local-api/client-open.ts
@@ -151123,19 +151263,27 @@ var HANDSHAKE_TIMEOUT_MS = 1e4, REQUEST_TIMEOUT_MS = 30000, realTimer = (expire,
     },
     command: (attach, rpc, command_id) => sendCommand(connection, { attach }, rpc, command_id),
     commandTo: (target, rpc, command_id, route, mark) => sendCommand(connection, target, rpc, command_id, route, mark),
-    list: (filter, onRevision, rows) => new Promise((resolve, reject) => {
+    list: (filter, onRevision, rows, unlisted, signal) => followQuery(signal, (settle, live) => {
       const params = {
         ...filter === undefined ? {} : { filter },
-        ...rows === undefined ? {} : { rows }
+        ...rows === undefined ? {} : { rows },
+        ...unlisted === undefined ? {} : { unlisted }
       };
-      const watch = (data) => assembler.watchListing(data.query_id, { resolve, reject }, onRevision);
-      connection.request("sessions.list", params, watch).catch(reject);
-    }),
-    read: (attach, options = {}) => new Promise((resolve, reject) => {
-      const watch = (data) => assembler.watchRead(data.query_id, attach, { resolve, reject });
-      connection.request("session.read", { attach, ...options }, watch).catch(reject);
-    }),
+      const watch = (data) => {
+        if (live(data.query_id))
+          assembler.watchListing(data.query_id, settle, onRevision);
+      };
+      connection.request("sessions.list", params, watch).catch(settle.reject);
+    }, (query_id) => assembler.drop(query_id)),
+    read: (attach, { signal, ...options } = {}) => followQuery(signal, (settle, live) => {
+      const watch = (data) => {
+        if (live(data.query_id))
+          assembler.watchRead(data.query_id, attach, settle);
+      };
+      connection.request("session.read", { attach, ...options }, watch).catch(settle.reject);
+    }, (query_id) => assembler.drop(query_id)),
     oversizedLines: () => connection.oversizedLines(),
+    openWork: () => ({ requests: connection.pendingRequests(), ...assembler.openQueries() }),
     close: () => connection.close(),
     closed: connection.closed
   };
@@ -151143,6 +151291,7 @@ var HANDSHAKE_TIMEOUT_MS = 1e4, REQUEST_TIMEOUT_MS = 30000, realTimer = (expire,
 var init_client_open = __esm(() => {
   init_client_assembly();
   init_client_connection();
+  init_client_query();
   init_errors4();
   init_limits();
   init_proof();
@@ -152386,7 +152535,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.132",
+    version: "5.1.135",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -152422,7 +152571,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.15-5"
+      "@code-yeongyu/senpi": "2026.12.16-5"
     },
     repository: {
       type: "git",
@@ -152563,7 +152712,7 @@ var init_errors5 = __esm(() => {
     "unsupported",
     "overloaded",
     "transport_closed",
-    "host_unavailable",
+    "device_unavailable",
     "internal_error",
     "model_not_found",
     "model_ambiguous",
@@ -152824,7 +152973,7 @@ var REMOTE_NOT_SET_UP, UNREACHED;
 var init_address_book = __esm(() => {
   init_ports();
   REMOTE_NOT_SET_UP = new Set(["not_configured", "disabled", "signed_out", "sign_in_required"]);
-  UNREACHED = new Set(["host_unavailable", "device_service_unavailable", "signed_out"]);
+  UNREACHED = new Set(["device_unavailable", "device_service_unavailable", "signed_out"]);
 });
 
 // packages/omo-senpi/src/components/thread/address/account.ts
@@ -182603,8 +182752,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.15-5",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.15-5",
+    "@code-yeongyu/senpi": "2026.12.16-5",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.16-5",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",

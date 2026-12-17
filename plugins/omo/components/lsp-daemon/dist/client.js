@@ -6426,9 +6426,15 @@ function defaultDaemonPlatform() {
     homedir: homedir3,
     tmpdir: tmpdir2,
     getuid: () => typeof process.getuid === "function" ? process.getuid() : undefined,
-    username: () => userInfo().username,
+    username: () => resolveUsername(),
     path
   };
+}
+function resolveUsername(lookup = () => userInfo().username, env = process.env) {
+  const name = lookup();
+  if (name !== "unknown")
+    return name;
+  return env["USERNAME"] || env["USERPROFILE"]?.split(/[\\/]/).pop() || name;
 }
 function resolveSocketPath(dir, version, platform) {
   const canonicalVersionDir = platform.path.resolve(dir);

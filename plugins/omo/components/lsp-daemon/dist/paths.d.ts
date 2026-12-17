@@ -34,3 +34,9 @@ export declare function resolveDaemonVersion(requireFn?: (id: string) => unknown
 export declare function packagedRuntimeDefaults(): DaemonRuntimeDefaults;
 export declare function daemonBaseDir(env?: NodeJS.ProcessEnv, platform?: DaemonPlatform): string;
 export declare function daemonPaths(env?: NodeJS.ProcessEnv, runtimeDefaults?: DaemonRuntimeDefaults, platform?: DaemonPlatform): DaemonPaths;
+/**
+ * The Windows pipe name hashes the username, so every runtime of one user must report the same name.
+ * Bun on Windows can report `os.userInfo().username` as "unknown" where Node reports the account name,
+ * which made a Bun client and a Node client of the same user compute different daemon pipes.
+ */
+export declare function resolveUsername(lookup?: () => string, env?: NodeJS.ProcessEnv): string;

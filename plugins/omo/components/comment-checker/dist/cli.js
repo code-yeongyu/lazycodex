@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
 // components/comment-checker/src/codex-hook.ts
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname as dirname2, join as join2 } from "node:path";
 import { stdin as processStdin, stdout as processStdout } from "node:process";
 
 // ../../utils/src/record-type-guard.ts
@@ -475,6 +477,7 @@ function spawnProcess(command, args, stdin, maxOutputBytes = MAX_PROCESS_OUTPUT_
 }
 
 // components/comment-checker/src/codex-hook.ts
+var COMMENT_CHECKER_MISSING_NOTICE = "[LazyCodex] The comment-checker executable is unavailable, so edits are not being checked for comments. Tell the user once and suggest checking the LazyCodex installation and the npm install-script policy.";
 var DEFAULT_MAX_HOOK_FEEDBACK_CHARS = 8000;
 var CONTEXT_PRESSURE_MAX_HOOK_FEEDBACK_CHARS = 1200;
 var CONTEXT_PRESSURE_MARKERS = [
@@ -495,6 +498,7 @@ async function runCommentCheckerPostToolUse(input, options = {}) {
     return "";
   const runner = options.run ?? runCommentChecker2;
   const warnings = [];
+  let checkerMissing = false;
   for (const request of requests) {
     const context = {
       sessionId: input.session_id,
@@ -502,7 +506,11 @@ async function runCommentCheckerPostToolUse(input, options = {}) {
       ...input.transcript_path === null ? {} : { transcriptPath: input.transcript_path }
     };
     const result = await runner(toHookInput(request, context));
-    if (result.status === "missing" || result.status === "pass")
+    if (result.status === "missing") {
+      checkerMissing = true;
+      continue;
+    }
+    if (result.status === "pass")
       continue;
     if (result.status === "error")
       continue;
@@ -511,8 +519,9 @@ async function runCommentCheckerPostToolUse(input, options = {}) {
       warnings.push({ filePath: request.filePath, message });
     }
   }
-  if (warnings.length === 0)
-    return "";
+  if (warnings.length === 0) {
+    return checkerMissing ? missingCheckerNotice(input.session_id, options.pluginDataRoot) : "";
+  }
   return JSON.stringify({
     decision: "block",
     reason: limitHookText(formatWarnings(warnings), hookFeedbackLimit(input.transcript_path))
@@ -577,6 +586,26 @@ function formatWarnings(warnings) {
 ${warning.message}`).join(`
 
 `);
+}
+function missingCheckerNotice(sessionId, pluginDataRoot) {
+  const markerPath = missingNoticeMarkerPath(sessionId, pluginDataRoot);
+  try {
+    mkdirSync(dirname2(markerPath), { recursive: true });
+    writeFileSync(markerPath, `${new Date().toISOString()}
+`, { flag: "wx" });
+  } catch (error) {
+    if (isRecord(error) && error["code"] === "EEXIST")
+      return "";
+    if (!(error instanceof Error))
+      throw error;
+  }
+  return JSON.stringify({
+    hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: COMMENT_CHECKER_MISSING_NOTICE }
+  });
+}
+function missingNoticeMarkerPath(sessionId, pluginDataRoot) {
+  const root = pluginDataRoot ?? process.env["PLUGIN_DATA"] ?? join2(homedir(), ".codex", "codex-comment-checker");
+  return join2(root, "comment-checker-missing", `${sessionId.replace(/[^A-Za-z0-9._-]/g, "_")}.seen`);
 }
 function normalizeHookText(value) {
   return value.replace(/\r\n/g, `

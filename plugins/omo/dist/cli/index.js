@@ -64,7 +64,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.135",
+    version: "5.1.139",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -274,7 +274,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.16-5",
+      "@code-yeongyu/senpi": "2026.12.16-10",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -350,18 +350,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.135",
-      "oh-my-opencode-darwin-x64": "5.1.135",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.135",
-      "oh-my-opencode-linux-arm64": "5.1.135",
-      "oh-my-opencode-linux-arm64-musl": "5.1.135",
-      "oh-my-opencode-linux-x64": "5.1.135",
-      "oh-my-opencode-linux-x64-baseline": "5.1.135",
-      "oh-my-opencode-linux-x64-musl": "5.1.135",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.135",
-      "oh-my-opencode-windows-arm64": "5.1.135",
-      "oh-my-opencode-windows-x64": "5.1.135",
-      "oh-my-opencode-windows-x64-baseline": "5.1.135"
+      "oh-my-opencode-darwin-arm64": "5.1.139",
+      "oh-my-opencode-darwin-x64": "5.1.139",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.139",
+      "oh-my-opencode-linux-arm64": "5.1.139",
+      "oh-my-opencode-linux-arm64-musl": "5.1.139",
+      "oh-my-opencode-linux-x64": "5.1.139",
+      "oh-my-opencode-linux-x64-baseline": "5.1.139",
+      "oh-my-opencode-linux-x64-musl": "5.1.139",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.139",
+      "oh-my-opencode-windows-arm64": "5.1.139",
+      "oh-my-opencode-windows-x64": "5.1.139",
+      "oh-my-opencode-windows-x64-baseline": "5.1.139"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -138632,7 +138632,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.135",
+    version: "5.1.139",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -142313,6 +142313,8 @@ function refusalGuidance(code, status) {
       return "account_deleted";
     case "machine_exists":
       return "machine_exists";
+    case "terms_not_accepted":
+      return "accept_terms";
     case "entitlement_required":
     case "forbidden":
     case "access_denied":
@@ -142348,6 +142350,8 @@ function refusalMessage(guidance) {
       return "OmO accounts refused this request for your account. Check your account and its devices, then try again.";
     case "machine_exists":
       return "This computer already has an OmO device. Use its existing sign-in, or remove or replace that device on the Devices page of your OmO account, then try again.";
+    case "accept_terms":
+      return "Your OmO account has not accepted the current Terms. Accept them on your OmO account page, then try again.";
   }
 }
 function parseReply(schema, value) {
@@ -142463,7 +142467,8 @@ var init_protocol = __esm(() => {
     "writer_floor_mismatch",
     "service_upgrade_required",
     "refresh_recovery_expired",
-    "machine_exists"
+    "machine_exists",
+    "terms_not_accepted"
   ];
   ApiRefusal = class ApiRefusal extends SignInError {
     status;
@@ -143493,6 +143498,8 @@ function lockedDarwinStore(deps, lease) {
             throw new HelperReadError("dedicated", DEDICATED_NOT_OWNED_MESSAGE);
           throw new HelperItemNotOwned(NOT_OWNED_MESSAGE, { cause: error });
         });
+      else if (removed.error === "store" && dedicatedStoreRefusal(removed) === null)
+        throw new HelperDeleteRefused(removed.status);
       else if (removed.ok !== true)
         throw failed(removed, "remove");
       await helper({ verb: "remove", account: `${deps.account}.staging` });
@@ -143503,7 +143510,7 @@ function lockedDarwinStore(deps, lease) {
     }
   };
 }
-var HelperOldSlotsFull, HelperItemNotOwned, ALL_OLD_SLOTS, OLD_SLOTS_FULL_MESSAGE = 'The macOS keychain holds 8 earlier OmO sign-ins that cannot be removed automatically. Open Keychain Access, delete the items whose account name ends in ".old" or ".old.1" to ".old.7" for OmO, then sign in again.', NOT_OWNED_MESSAGE = 'The OmO sign-in in the macOS keychain (item "omo-cli") is owned by a different program, and macOS does not let this one remove it. Open Keychain Access, delete the "omo-cli" item for OmO, then try again.', DEDICATED_NOT_OWNED_MESSAGE = `The OmO sign-in in OmO's own keychain (item "omo-cli") is owned by a different program, so omo cannot remove it. Run "omo account store disable --discard", then sign in again.`, failed = (reply, verb) => {
+var HelperOldSlotsFull, HelperItemNotOwned, HelperDeleteRefused, ALL_OLD_SLOTS, OLD_SLOTS_FULL_MESSAGE = 'The macOS keychain holds 8 earlier OmO sign-ins that cannot be removed automatically. Open Keychain Access, delete the items whose account name ends in ".old" or ".old.1" to ".old.7" for OmO, then sign in again.', NOT_OWNED_MESSAGE = 'The OmO sign-in in the macOS keychain (item "omo-cli") is owned by a different program, and macOS does not let this one remove it. Open Keychain Access, delete the "omo-cli" item for OmO, then try again.', DEDICATED_NOT_OWNED_MESSAGE = `The OmO sign-in in OmO's own keychain (item "omo-cli") is owned by a different program, so omo cannot remove it. Run "omo account store disable --discard", then sign in again.`, failed = (reply, verb) => {
   const dedicated = dedicatedStoreRefusal(reply);
   if (dedicated !== null)
     return new HelperReadError("dedicated", dedicated);
@@ -143516,6 +143523,13 @@ var init_darwin_store = __esm(() => {
   HelperOldSlotsFull = class HelperOldSlotsFull extends Error {
   };
   HelperItemNotOwned = class HelperItemNotOwned extends Error {
+  };
+  HelperDeleteRefused = class HelperDeleteRefused extends Error {
+    status;
+    constructor(status) {
+      super(`The keychain helper's delete of the sign-in was refused${status === undefined ? "" : ` (${status})`}.`);
+      this.status = status;
+    }
   };
   ALL_OLD_SLOTS = Array.from({ length: OLD_SLOT_COUNT }, (_, slot) => slot);
 });
@@ -143580,6 +143594,8 @@ async function renameWithContentionRetry(from, to, deps) {
       const delay = delays[attempt];
       const code = fsErrorCode(error);
       if (delay === undefined || code === undefined || !CONTENTION_CODES.has(code))
+        throw error;
+      if (deps.published !== undefined && await deps.published())
         throw error;
       await sleep(delay);
     }
@@ -145472,12 +145488,20 @@ ${key.name}`;
     const value = await rawRead(fresh);
     return value === null ? null : parseStored(value);
   };
+  const deleteRefused = (error) => {
+    const status = osStatusOf(error);
+    const code = status === undefined ? "" : ` (${platform === "darwin" ? "OSStatus" : "status"} ${status})`;
+    return new KeychainDeleteRefusedError(platform === "darwin" ? `macOS Keychain refused to remove the OmO sign-in${code}. The keychain is not locked, so unlocking it does not help: open Keychain Access, delete the "${namespace}" item for OmO, then try again.` : `${platformName} refused to remove the OmO sign-in${code}. Remove the "${namespace}" entry with your system's credential manager, then try again.`, status);
+  };
+  const clearFailure = (error) => !isLocked(error) && isRefusal(error) ? deleteRefused(error) : unavailable(error);
   const lockedFailure = (error) => {
     const mapped = asKeystoreError(error, (message) => new KeychainApprovalPendingError(message));
     if (error instanceof HelperOldSlotsFull)
       return new CredentialStoreError(error.message);
     if (error instanceof HelperItemNotOwned)
-      return isLocked(error.cause) ? unavailable(error.cause) : new KeychainItemNotOwnedError(error.message);
+      return isLocked(error.cause) ? unavailable(error.cause) : new KeychainItemNotOwnedError(error.message, osStatusOf(error.cause));
+    if (error instanceof HelperDeleteRefused)
+      return deleteRefused(error);
     if (mapped instanceof KeychainApprovalPendingError || mapped instanceof SignInError)
       return mapped;
     if (mapped instanceof Error && mapped.name === "LockLeaseLostError")
@@ -145515,7 +145539,7 @@ ${key.name}`;
       try {
         await secrets.delete(key);
       } catch (error) {
-        throw unavailable(error);
+        throw clearFailure(error);
       }
       forget(secrets);
     },
@@ -145562,13 +145586,21 @@ ${key.name}`;
     }
   });
 }
-var CredentialStoreError, KeychainLockedError, KeychainItemNotOwnedError, DedicatedStoreError, InvalidCredentialState, CredentialIdentityChanged, KeychainApprovalPendingError, SESSION_READ_WAIT, INTERACTIVE_READ_WAIT, processReads, LOCKED, UNLOCKED_REUSE_MS = 30000, fallbackNoticed = false, stderrNoticeOncePerProcess = (message) => {
+var CredentialStoreError, KeychainLockedError, KeychainDeleteRefusedError, KeychainItemNotOwnedError, DedicatedStoreError, InvalidCredentialState, CredentialIdentityChanged, KeychainApprovalPendingError, SESSION_READ_WAIT, INTERACTIVE_READ_WAIT, processReads, LOCKED, UNLOCKED_REUSE_MS = 30000, fallbackNoticed = false, stderrNoticeOncePerProcess = (message) => {
   if (fallbackNoticed)
     return;
   fallbackNoticed = true;
   process.stderr.write(`${message}
 `);
-}, isLocked = (error) => error instanceof Error && (LOCKED.test(error.message) || LOCKED.test(String(error.code ?? ""))), sameCredentialIdentity = (current, value) => current.device.id === value.device.id && current.signingPrivateKey === value.signingPrivateKey && current.sealingPrivateKey === value.sealingPrivateKey && (value.accountId === undefined || current.accountId === undefined || current.accountId === value.accountId), relateCredentials = (keyring, file) => !sameCredentialIdentity(keyring, file) || keyring.credentialGeneration !== undefined && file.credentialGeneration !== undefined && keyring.credentialGeneration !== file.credentialGeneration ? "other" : Date.parse(keyring.accessTokenExpiresAt) <= Date.parse(file.accessTokenExpiresAt) ? "older" : "newer";
+}, isLocked = (error) => error instanceof Error && (LOCKED.test(error.message) || LOCKED.test(String(error.code ?? ""))), REFUSED, osStatusOf = (error) => {
+  if (!(error instanceof Error))
+    return;
+  const status = error.status;
+  if (typeof status === "number")
+    return status;
+  const found = /\(code: (-?\d+)\)/.exec(error.message) ?? /\((-\d+)\)/.exec(error.message);
+  return found?.[1] === undefined ? undefined : Number(found[1]);
+}, isRefusal = (error) => osStatusOf(error) !== undefined || error instanceof Error && REFUSED.test(String(error.code ?? "")), sameCredentialIdentity = (current, value) => current.device.id === value.device.id && current.signingPrivateKey === value.signingPrivateKey && current.sealingPrivateKey === value.sealingPrivateKey && (value.accountId === undefined || current.accountId === undefined || current.accountId === value.accountId), relateCredentials = (keyring, file) => !sameCredentialIdentity(keyring, file) || keyring.credentialGeneration !== undefined && file.credentialGeneration !== undefined && keyring.credentialGeneration !== file.credentialGeneration ? "other" : Date.parse(keyring.accessTokenExpiresAt) <= Date.parse(file.accessTokenExpiresAt) ? "older" : "newer";
 var init_keystore = __esm(() => {
   init_accounts_gate();
   init_protocol();
@@ -145583,7 +145615,14 @@ var init_keystore = __esm(() => {
   };
   KeychainLockedError = class KeychainLockedError extends CredentialStoreError {
   };
-  KeychainItemNotOwnedError = class KeychainItemNotOwnedError extends CredentialStoreError {
+  KeychainDeleteRefusedError = class KeychainDeleteRefusedError extends CredentialStoreError {
+    osStatus;
+    constructor(message, osStatus) {
+      super(message);
+      this.osStatus = osStatus;
+    }
+  };
+  KeychainItemNotOwnedError = class KeychainItemNotOwnedError extends KeychainDeleteRefusedError {
   };
   DedicatedStoreError = class DedicatedStoreError extends CredentialStoreError {
   };
@@ -145605,6 +145644,7 @@ var init_keystore = __esm(() => {
   };
   processReads = new WeakMap;
   LOCKED = /-25308|errSecInteractionNotAllowed|interaction is not allowed|locked collection/i;
+  REFUSED = /^ERR_SECRETS_(AUTH_FAILED|USER_CANCELED|ACCESS_DENIED|INTERACTION_REQUIRED)$/;
 });
 
 // packages/device-service-core/src/local-only.ts
@@ -145757,11 +145797,184 @@ var init_protocol_request = __esm(() => {
   });
 });
 
+// packages/account-core/src/refresh-attempt.ts
+import { createHash as createHash15, randomBytes as randomBytes6 } from "crypto";
+function proof(origin, token, reading, key = randomBytes6(32).toString("base64url")) {
+  return {
+    origin,
+    refreshTokenHash: refreshTokenHash(token),
+    idempotencyKey: key,
+    firstSend: { ...reading },
+    deadline: reading.wallTimeMs + REFRESH_SEND_BUDGET_MS
+  };
+}
+function newLegacyAttempt(origin, current, reading) {
+  return {
+    ...proof(origin, current.refreshToken, reading),
+    deadline: reading.wallTimeMs + LOOKUP_BUDGET_MS,
+    writerProtocol: 1,
+    state: "sent_unknown",
+    deviceId: current.device.id
+  };
+}
+function eligibleLegacyAttempt(raw, origin, current, reading, operation = "lookup") {
+  const parsed = legacySchema.safeParse(raw);
+  if (!parsed.success || parsed.data.deviceId !== current.device.id)
+    return null;
+  return eligibleProof(parsed.data, origin, current.refreshToken, reading, LOOKUP_BUDGET_MS, operation === "rotate" ? REFRESH_SEND_BUDGET_MS : LOOKUP_BUDGET_MS);
+}
+function eligibleProof(attempt, origin, token, reading, budget = REFRESH_SEND_BUDGET_MS, sendBudget = budget) {
+  const clock = clockSchema.safeParse(reading);
+  if (!clock.success)
+    return null;
+  const current = clock.data;
+  if (attempt.origin !== origin || attempt.refreshTokenHash !== refreshTokenHash(token) || attempt.firstSend.bootId !== current.bootId || attempt.deadline !== attempt.firstSend.wallTimeMs + budget)
+    return null;
+  const wallElapsed = current.wallTimeMs - attempt.firstSend.wallTimeMs;
+  const continuousElapsed = current.continuousTimeMs - attempt.firstSend.continuousTimeMs;
+  if (continuousElapsed < 0)
+    return null;
+  if (Math.max(wallElapsed, continuousElapsed) >= sendBudget)
+    return null;
+  return attempt;
+}
+var REFRESH_SEND_BUDGET_MS, LOOKUP_TIMEOUT_MS = 1e4, LOOKUP_BUDGET_MS, clockSchema, proofSchema, legacySchema, refreshAttemptSchema, refreshTokenHash = (token) => createHash15("sha256").update(token).digest("hex");
+var init_refresh_attempt = __esm(() => {
+  init_zod();
+  init_credential_owner();
+  REFRESH_SEND_BUDGET_MS = 60000 - 30000 - 5000;
+  LOOKUP_BUDGET_MS = 60000 - LOOKUP_TIMEOUT_MS - 5000;
+  clockSchema = object({
+    wallTimeMs: number2().int().nonnegative().safe(),
+    continuousTimeMs: number2().finite().nonnegative(),
+    bootId: string2().min(1)
+  });
+  proofSchema = object({
+    origin: string2().url(),
+    refreshTokenHash: string2().regex(/^[a-f0-9]{64}$/),
+    idempotencyKey: string2().regex(/^[A-Za-z0-9_-]{43}$/),
+    firstSend: clockSchema,
+    deadline: number2().int().nonnegative().safe()
+  });
+  legacySchema = proofSchema.extend({
+    writerProtocol: literal(1),
+    state: literal("sent_unknown"),
+    deviceId: string2().min(1)
+  });
+  refreshAttemptSchema = proofSchema.extend({
+    writerProtocol: literal(2),
+    owner: credentialOwnerSchema,
+    state: _enum(["ready", "sent_unknown", "successor_received_uncommitted", "exhausted"])
+  });
+});
+
+// packages/account-core/src/recovery-clock.ts
+import { readFile as readFile39 } from "fs/promises";
+var readRecoveryClock = async () => {
+  try {
+    switch (process.platform) {
+      case "linux": {
+        const [boot, uptime] = await Promise.all([
+          readFile39("/proc/sys/kernel/random/boot_id", "utf8"),
+          readFile39("/proc/uptime", "utf8")
+        ]);
+        const continuousTimeMs = Number(uptime.trim().split(/\s+/)[0]) * 1000;
+        const bootId = boot.trim();
+        if (!/^[a-f0-9-]{36}$/i.test(bootId) || !Number.isFinite(continuousTimeMs) || continuousTimeMs < 0)
+          return null;
+        return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
+      }
+      case "darwin": {
+        const { dlopen } = await loadBunFfi();
+        const library = dlopen("/usr/lib/libSystem.B.dylib", {
+          mach_continuous_time: { args: [], returns: "u64" },
+          mach_timebase_info: { args: ["buffer"], returns: "int" },
+          sysctlbyname: { args: ["buffer", "buffer", "buffer", "ptr", "u64"], returns: "int" }
+        });
+        try {
+          const timebase = new Uint32Array(2);
+          const boot = new Uint8Array(128);
+          const size = new BigUint64Array([BigInt(boot.byteLength)]);
+          if (library.symbols.mach_timebase_info(timebase) !== 0 || library.symbols.sysctlbyname(Buffer.from("kern.bootsessionuuid\x00"), boot, size, null, 0) !== 0)
+            return null;
+          const numerator = timebase[0];
+          const denominator = timebase[1];
+          if (numerator === undefined || denominator === undefined || numerator === 0 || denominator === 0)
+            return null;
+          const bootId = Buffer.from(boot).toString("utf8").split("\x00")[0] ?? "";
+          if (!/^[a-f0-9-]{36}$/i.test(bootId))
+            return null;
+          const continuousTimeMs = Number(library.symbols.mach_continuous_time()) * numerator / denominator / 1e6;
+          return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
+        } finally {
+          library.close();
+        }
+      }
+      case "win32": {
+        const { dlopen } = await loadBunFfi();
+        const kernel = dlopen("kernel32.dll", { GetTickCount64: { args: [], returns: "u64" } });
+        try {
+          const ntdll = dlopen("ntdll.dll", {
+            NtQuerySystemInformation: { args: ["u32", "buffer", "u32", "buffer"], returns: "i32" }
+          });
+          try {
+            const boot = new Uint8Array(32);
+            const returned = new Uint32Array(1);
+            if (ntdll.symbols.NtQuerySystemInformation(90, boot, boot.byteLength, returned) !== 0 || (returned[0] ?? 0) < 16 || boot.subarray(0, 16).every((byte) => byte === 0))
+              return null;
+            return {
+              wallTimeMs: Date.now(),
+              continuousTimeMs: Number(kernel.symbols.GetTickCount64()),
+              bootId: Buffer.from(boot.subarray(0, 16)).toString("hex")
+            };
+          } finally {
+            ntdll.close();
+          }
+        } finally {
+          kernel.close();
+        }
+      }
+      default:
+        return null;
+    }
+  } catch {
+    return null;
+  }
+};
+var init_recovery_clock = () => {};
+
+// packages/account-core/src/owned-refresh.ts
+var RecoveryPending, terminal, revoked;
+var init_owned_refresh = __esm(() => {
+  init_keystore();
+  init_protocol();
+  init_refresh_attempt();
+  init_recovery_clock();
+  RecoveryPending = class RecoveryPending extends SignInError {
+    deadline;
+    constructor(deadline) {
+      super("The refresh outcome is unknown. Retry only before the recorded recovery deadline.", true);
+      this.deadline = deadline;
+    }
+  };
+  terminal = new Set([
+    "unauthorized",
+    "invalid_grant",
+    "account_deleted",
+    "reauth_required",
+    "device_revoked",
+    "client_upgrade_required",
+    "writer_floor_mismatch",
+    "refresh_recovery_expired"
+  ]);
+  revoked = new Set(["account_deleted", "reauth_required", "device_revoked"]);
+});
+
 // packages/account-core/src/owed-revoke.ts
-import { mkdir as mkdir14, readFile as readFile39, rename as rename12, rm as rm20, writeFile as writeFile19 } from "fs/promises";
+import { mkdir as mkdir14, readFile as readFile40, rename as rename12, rm as rm20, writeFile as writeFile19 } from "fs/promises";
 import { dirname as dirname49, join as join121 } from "path";
 async function readOwed(path) {
-  const text = await readFile39(path, "utf8").catch(() => null);
+  const text = await readFile40(path, "utf8").catch(() => null);
   if (text === null)
     return [];
   try {
@@ -145911,9 +146124,9 @@ var init_machine_id2 = __esm(() => {
 });
 
 // packages/account-core/src/machine-digest.ts
-import { createHash as createHash15 } from "crypto";
+import { createHash as createHash16 } from "crypto";
 function machineDigestOf(hardwareId) {
-  return createHash15("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
+  return createHash16("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
 }
 async function readMachineDigest(read = readHardwareId) {
   const id = await read();
@@ -145931,8 +146144,8 @@ var init_machine_digest = __esm(() => {
 });
 
 // packages/account-core/src/machine-reconcile.ts
-import { createHash as createHash16, createPrivateKey as createPrivateKey3, sign } from "crypto";
-import { mkdir as mkdir15, readFile as readFile40, rename as rename13, rm as rm21, writeFile as writeFile20 } from "fs/promises";
+import { createHash as createHash17, createPrivateKey as createPrivateKey3, sign } from "crypto";
+import { mkdir as mkdir15, readFile as readFile41, rename as rename13, rm as rm21, writeFile as writeFile20 } from "fs/promises";
 import { dirname as dirname50, join as join122 } from "path";
 function bounded(work, signal) {
   if (signal.aborted)
@@ -145944,7 +146157,7 @@ function bounded(work, signal) {
   });
 }
 async function refusedRecently(path, key, nowMs, signal) {
-  const text = await readFile40(path, { encoding: "utf8", signal }).catch(() => null);
+  const text = await readFile41(path, { encoding: "utf8", signal }).catch(() => null);
   if (text === null)
     return false;
   let value;
@@ -146055,7 +146268,7 @@ async function bindOnce(options, auth, log) {
     log(`omo: could not bind this device to this computer (${describe4(error)}); the next sign-in refresh retries.`);
   }
 }
-var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join122(home, ".omo", "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash16("sha256").update(`${deviceId}
+var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join122(home, ".omo", "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash17("sha256").update(`${deviceId}
 ${digest}`, "utf8").digest("hex");
 var init_machine_reconcile = __esm(() => {
   init_zod();
@@ -146076,10 +146289,10 @@ var init_machine_reconcile = __esm(() => {
 });
 
 // packages/account-core/src/signed-out-marker.ts
-import { mkdir as mkdir16, readFile as readFile41, rename as rename14, rm as rm22, writeFile as writeFile21 } from "fs/promises";
+import { mkdir as mkdir16, readFile as readFile42, rename as rename14, rm as rm22, writeFile as writeFile21 } from "fs/promises";
 import { dirname as dirname51, join as join123 } from "path";
 async function readSignedOutMarker(path) {
-  const text = await readFile41(path, "utf8").catch(() => null);
+  const text = await readFile42(path, "utf8").catch(() => null);
   if (text === null)
     return null;
   let value;
@@ -146106,6 +146319,7 @@ var init_signed_out_marker = __esm(() => {
 });
 
 // packages/account-core/src/session.ts
+import { randomBytes as randomBytes7 } from "crypto";
 function createSession(options) {
   const api = serviceOrigin(options.api);
   const log = options.log ?? (() => {
@@ -146146,33 +146360,84 @@ function createSession(options) {
     await beforeKeysDiscarded(discardedOf(account === undefined ? current : { ...current, accountId: account }, cause));
   }
   async function refreshed(current) {
-    if (current.refreshState === "uncertain" || current.refreshAttempt !== undefined) {
-      throw new SessionEnded(`Refresh recovery can no longer be proved safe. ${signInHint("again")}`, false, "refresh_recovery_expired");
-    }
-    if (Date.parse(current.accessTokenExpiresAt) > now() + 30000)
+    const recovering = current.refreshState === "uncertain" || current.refreshAttempt !== undefined;
+    if (!recovering && Date.parse(current.accessTokenExpiresAt) > now() + 30000)
       return current;
+    const expired = () => new SessionEnded(`Refresh recovery can no longer be proved safe. ${signInHint("again")}`, false, "refresh_recovery_expired");
+    const clock = options.recoveryClock ?? readRecoveryClock;
+    const first = await clock();
+    if (first === null)
+      throw expired();
+    const attempt = recovering ? eligibleLegacyAttempt(current.refreshAttempt, api, current, first) : newLegacyAttempt(api, current, first);
+    if (attempt === null)
+      throw expired();
     refuseIfLocalOnly("service-auth/session.ts refresh");
-    await store.write({ ...current, refreshState: "uncertain" });
-    try {
-      const tokens = parseReply(tokenSchema, await request("/v1/session/refresh", jsonRequest({ refreshToken: current.refreshToken })));
-      const successor = { ...current, ...tokens };
-      await store.write(successor);
-      return successor;
-    } catch (error) {
-      if (error instanceof CredentialStoreError)
-        throw error;
-      if (error instanceof ApiRefusal && error.status < 500 && ["unauthorized", "account_deleted", "reauth_required", "invalid_grant", "device_revoked"].includes(error.code)) {
-        await discard(current, "refused");
-        await store.clear();
-        await deviceService?.forget();
-        throw new SessionEnded(error.code === "reauth_required" ? `This session was ended because its refresh token was reused. ${signInHint("again")}` : refusalMessage(refusalGuidance(error.code, error.status)), DEVICE_REVOKING_REFUSALS.has(error.code), error.code);
+    if (!recovering)
+      await store.write({ ...current, refreshState: "uncertain", refreshAttempt: attempt });
+    const init = jsonRequest({ refreshToken: current.refreshToken });
+    const headers = new Headers(init.headers);
+    headers.set("Idempotency-Key", attempt.idempotencyKey);
+    const check = async (operation = "lookup") => {
+      if (!eligibleLegacyAttempt(attempt, api, current, await clock(), operation))
+        throw expired();
+      signal?.throwIfAborted();
+    };
+    const unsupported = async () => {
+      await store.write({ ...current, refreshState: "uncertain", refreshAttempt: { ...attempt, state: "exhausted" } });
+      throw expired();
+    };
+    const lookup = async () => {
+      if (!api.startsWith("https://"))
+        return unsupported();
+      const path = "/v1/session/refresh-recovery";
+      const challenge = randomBytes7(32).toString("base64url");
+      await check();
+      try {
+        const answer = await request(path, { ...jsonRequest({ challenge }), signal: AbortSignal.timeout(3000) });
+        if (typeof answer !== "object" || answer === null || !("origin" in answer) || answer.origin !== api || !("challenge" in answer) || answer.challenge !== challenge || !("recovery" in answer) || answer.recovery !== "lookup-v1")
+          return unsupported();
+        await check();
+        return parseReply(tokenSchema, await request(path, {
+          ...jsonRequest({ predecessor: current.refreshToken }),
+          headers,
+          signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS)
+        }));
+      } catch (error) {
+        if (error instanceof SessionEnded || !(error instanceof SignInError))
+          throw error;
+        if (error instanceof ApiRefusal && error.status === 403 && error.code === "terms_not_accepted")
+          throw error;
+        if (error instanceof ApiRefusal && error.status < 500 && error.status !== 429)
+          return unsupported();
+        await check();
+        throw new RecoveryPending(attempt.deadline);
       }
-      if (error instanceof RequestFailure && error.notSent || error instanceof ApiRefusal && error.status === 429 && error.code === "rate_limited") {
-        await store.write(current);
-        throw error;
+    };
+    const rotate = async () => {
+      await check("rotate");
+      try {
+        return parseReply(tokenSchema, await request("/v1/session/refresh", { ...init, headers }));
+      } catch (error) {
+        if (!(error instanceof SignInError))
+          throw error;
+        if (error instanceof ApiRefusal && error.status < 500 && ["unauthorized", "account_deleted", "reauth_required", "invalid_grant", "device_revoked"].includes(error.code)) {
+          await discard(current, "refused");
+          await store.clear();
+          await deviceService?.forget();
+          throw new SessionEnded(error.code === "reauth_required" ? `This session was ended because its refresh token was reused. ${signInHint("again")}` : refusalMessage(refusalGuidance(error.code, error.status)), DEVICE_REVOKING_REFUSALS.has(error.code), error.code);
+        }
+        if (error instanceof RequestFailure && error.notSent || error instanceof ApiRefusal && error.status === 429 && error.code === "rate_limited" || error instanceof ApiRefusal && error.status === 403 && error.code === "terms_not_accepted") {
+          await store.write(current);
+          throw error;
+        }
+        return lookup();
       }
-      throw new SessionEnded(`The refresh outcome is unknown. Saved credentials and keys were retained. ${signInHint("again")}`, false, "refresh_recovery_expired");
-    }
+    };
+    const tokens = recovering ? await lookup() : await rotate();
+    const { refreshState: _state, refreshAttempt: _attempt, ...credential } = current;
+    const successor = { ...credential, ...tokens };
+    await store.write(successor);
+    return successor;
   }
   async function renewed(read) {
     const outcome = await locked(async (view) => {
@@ -146410,6 +146675,9 @@ var init_session = __esm(() => {
   init_keystore();
   init_protocol();
   init_protocol_request();
+  init_owned_refresh();
+  init_recovery_clock();
+  init_refresh_attempt();
   init_owed_revoke();
   init_machine_reconcile();
   init_signed_out_marker();
@@ -146555,6 +146823,18 @@ async function replaceEarlierDevice(session, options, keys, existing) {
     throw error;
   }
 }
+async function saveOrUnlink(session, credentials) {
+  try {
+    await session.save(credentials);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const unlinked = await session.request(`/v1/devices/${encodeURIComponent(credentials.device.id)}`, {
+      method: "DELETE",
+      headers: syncRequestHeaders(credentials.accessToken)
+    }).then(() => true, () => false);
+    throw new SignInError(unlinked ? `The sign-in could not be stored on this computer (${reason}). The new device was unlinked, so nothing is left linked; fix the credential store and run omo login again.` : `The sign-in could not be stored on this computer (${reason}), and unlinking the new device "${credentials.device.name}" failed. Remove it on the Devices page of your OmO account, then run omo login again.`);
+  }
+}
 async function authorizeDevice(session, options, keys, replace) {
   const minted = parseReply(deviceCodeSchema, await session.request("/v1/device/code", jsonRequest({
     client: { name: options.name, platform: options.platform },
@@ -146586,7 +146866,7 @@ async function authorizeDevice(session, options, keys, replace) {
         ...keys.public,
         ...options.machineDigest === undefined ? {} : { machineDigest: options.machineDigest }
       })));
-      await session.save({ ...grant, ...keys.private });
+      await saveOrUnlink(session, { ...grant, ...keys.private });
       return replacedDeviceId === undefined ? {} : { replacedDeviceId };
     } catch (error) {
       if (!(error instanceof ApiRefusal))
@@ -146632,11 +146912,11 @@ var init_device_flow = __esm(() => {
 });
 
 // packages/account-core/src/loopback.ts
-import { createHash as createHash17, randomBytes as randomBytes6, timingSafeEqual } from "crypto";
+import { createHash as createHash18, randomBytes as randomBytes8, timingSafeEqual } from "crypto";
 import { createServer as createServer3 } from "http";
 async function authorize(options) {
-  const verifier = randomBytes6(32).toString("base64url");
-  const state = randomBytes6(32).toString("base64url");
+  const verifier = randomBytes8(32).toString("base64url");
+  const state = randomBytes8(32).toString("base64url");
   const answer = Promise.withResolvers();
   const abort = () => answer.reject(new SignInError("Browser sign-in cancelled or timed out."));
   let accepted = false;
@@ -146676,7 +146956,7 @@ async function authorize(options) {
     const url = new URL(serviceOrigin(options.accounts));
     url.search = new URLSearchParams({
       redirect_uri: `${origin}/callback`,
-      code_challenge: createHash17("sha256").update(verifier).digest("base64url"),
+      code_challenge: createHash18("sha256").update(verifier).digest("base64url"),
       code_challenge_method: "S256",
       state
     }).toString();
@@ -146848,8 +147128,8 @@ var init_bytes_encoding = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/proof.ts
-import { createHmac as createHmac2, randomBytes as randomBytes7, timingSafeEqual as timingSafeEqual2 } from "crypto";
-var NONCE_BYTES = 32, mintNonce = () => toBase64url(randomBytes7(NONCE_BYTES)), mintId = () => toBase64url(randomBytes7(16)), decodedBytes = (value, bytes, what) => {
+import { createHmac as createHmac2, randomBytes as randomBytes9, timingSafeEqual as timingSafeEqual2 } from "crypto";
+var NONCE_BYTES = 32, mintNonce = () => toBase64url(randomBytes9(NONCE_BYTES)), mintId = () => toBase64url(randomBytes9(16)), decodedBytes = (value, bytes, what) => {
   const violation = () => new LocalApiError("protocol_violation", `${what} is not ${bytes} base64url bytes`);
   let out;
   try {
@@ -146862,7 +147142,7 @@ var NONCE_BYTES = 32, mintNonce = () => toBase64url(randomBytes7(NONCE_BYTES)), 
   if (out.length !== bytes || toBase64url(out) !== value)
     throw violation();
   return out;
-}, proof = (token, label, nonce, endpoint) => toBase64url(createHmac2("sha256", token).update(label).update(decodedBytes(nonce, NONCE_BYTES, "a nonce")).update(endpoint).digest()), serverProof = (token, clientNonce, endpoint) => proof(token, "server", clientNonce, endpoint), clientProof = (token, serverNonce, endpoint) => proof(token, "client", serverNonce, endpoint), proofMatches = (expected, actual) => {
+}, proof2 = (token, label, nonce, endpoint) => toBase64url(createHmac2("sha256", token).update(label).update(decodedBytes(nonce, NONCE_BYTES, "a nonce")).update(endpoint).digest()), serverProof = (token, clientNonce, endpoint) => proof2(token, "server", clientNonce, endpoint), clientProof = (token, serverNonce, endpoint) => proof2(token, "client", serverNonce, endpoint), proofMatches = (expected, actual) => {
   const a = new TextEncoder().encode(expected);
   const b = new TextEncoder().encode(actual);
   return a.length === b.length && timingSafeEqual2(a, b);
@@ -147415,81 +147695,6 @@ var init_owner_only = __esm(() => {
   platformSecure = process.platform === "win32" ? async (path, kind, origin) => windowsSecureFile2(await currentUserSid())(path, kind, origin) : posixSecureFile;
 });
 
-// packages/account-core/src/recovery-clock.ts
-import { readFile as readFile42 } from "fs/promises";
-var readRecoveryClock = async () => {
-  try {
-    switch (process.platform) {
-      case "linux": {
-        const [boot, uptime] = await Promise.all([
-          readFile42("/proc/sys/kernel/random/boot_id", "utf8"),
-          readFile42("/proc/uptime", "utf8")
-        ]);
-        const continuousTimeMs = Number(uptime.trim().split(/\s+/)[0]) * 1000;
-        const bootId = boot.trim();
-        if (!/^[a-f0-9-]{36}$/i.test(bootId) || !Number.isFinite(continuousTimeMs) || continuousTimeMs < 0)
-          return null;
-        return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
-      }
-      case "darwin": {
-        const { dlopen } = await loadBunFfi();
-        const library = dlopen("/usr/lib/libSystem.B.dylib", {
-          mach_continuous_time: { args: [], returns: "u64" },
-          mach_timebase_info: { args: ["buffer"], returns: "int" },
-          sysctlbyname: { args: ["buffer", "buffer", "buffer", "ptr", "u64"], returns: "int" }
-        });
-        try {
-          const timebase = new Uint32Array(2);
-          const boot = new Uint8Array(128);
-          const size = new BigUint64Array([BigInt(boot.byteLength)]);
-          if (library.symbols.mach_timebase_info(timebase) !== 0 || library.symbols.sysctlbyname(Buffer.from("kern.bootsessionuuid\x00"), boot, size, null, 0) !== 0)
-            return null;
-          const numerator = timebase[0];
-          const denominator = timebase[1];
-          if (numerator === undefined || denominator === undefined || numerator === 0 || denominator === 0)
-            return null;
-          const bootId = Buffer.from(boot).toString("utf8").split("\x00")[0] ?? "";
-          if (!/^[a-f0-9-]{36}$/i.test(bootId))
-            return null;
-          const continuousTimeMs = Number(library.symbols.mach_continuous_time()) * numerator / denominator / 1e6;
-          return { wallTimeMs: Date.now(), continuousTimeMs, bootId };
-        } finally {
-          library.close();
-        }
-      }
-      case "win32": {
-        const { dlopen } = await loadBunFfi();
-        const kernel = dlopen("kernel32.dll", { GetTickCount64: { args: [], returns: "u64" } });
-        try {
-          const ntdll = dlopen("ntdll.dll", {
-            NtQuerySystemInformation: { args: ["u32", "buffer", "u32", "buffer"], returns: "i32" }
-          });
-          try {
-            const boot = new Uint8Array(32);
-            const returned = new Uint32Array(1);
-            if (ntdll.symbols.NtQuerySystemInformation(90, boot, boot.byteLength, returned) !== 0 || (returned[0] ?? 0) < 16 || boot.subarray(0, 16).every((byte) => byte === 0))
-              return null;
-            return {
-              wallTimeMs: Date.now(),
-              continuousTimeMs: Number(kernel.symbols.GetTickCount64()),
-              bootId: Buffer.from(boot.subarray(0, 16)).toString("hex")
-            };
-          } finally {
-            ntdll.close();
-          }
-        } finally {
-          kernel.close();
-        }
-      }
-      default:
-        return null;
-    }
-  } catch {
-    return null;
-  }
-};
-var init_recovery_clock = () => {};
-
 // packages/account-core/src/calls/process-scope.ts
 import { readlink as readlink8 } from "fs/promises";
 function bootIdentity() {
@@ -147626,7 +147831,8 @@ async function withCustodyLock(logPath, action, wait = DEFAULT_WAIT, clock) {
   const t = clock?.now ?? Date.now;
   const started = t();
   let holder;
-  let changed = started;
+  let retried = 0;
+  let changed = 0;
   for (;; ) {
     let seen = await readHolder(lockPath);
     let moved = false;
@@ -147640,14 +147846,14 @@ async function withCustodyLock(logPath, action, wait = DEFAULT_WAIT, clock) {
     }
     if (await breakIfBreakable(lockPath, seen))
       continue;
-    const now = t();
     if (moved || seen !== holder) {
       holder = seen;
-      changed = now;
+      changed = retried;
     }
-    if (now - changed >= wait.patienceMs || now - started >= wait.capMs)
+    if (retried - changed >= wait.patienceMs || t() - started >= wait.capMs)
       return;
     await (clock?.sleep ?? delay4)(RETRY_MS);
+    retried += RETRY_MS;
   }
   try {
     return await action();
@@ -148160,9 +148366,9 @@ var syncPinDir = (memoryRoot) => join129(memoryRoot, "sync-device");
 var init_pin_dir = () => {};
 
 // packages/memory-core/src/sync/device-retire.ts
-import { createHash as createHash18, randomBytes as randomBytes8 } from "crypto";
+import { createHash as createHash19, randomBytes as randomBytes10 } from "crypto";
 import { join as join130 } from "path";
-var trustAnchorRoot = (pinDir) => join130(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash18("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join130(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
+var trustAnchorRoot = (pinDir) => join130(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash19("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join130(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
   try {
     return (await readdir17(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
   } catch (error) {
@@ -148173,7 +148379,7 @@ var trustAnchorRoot = (pinDir) => join130(pinDir, "trust-anchor"), trustAnchorKe
 }, retireSyncDevice = async (input) => {
   const dir = trustAnchorDir(input.pinDir, input.account);
   try {
-    await rename9(dir, `${dir}.retired-${Date.now()}-${randomBytes8(4).toString("hex")}`);
+    await rename9(dir, `${dir}.retired-${Date.now()}-${randomBytes10(4).toString("hex")}`);
   } catch (error) {
     if (!(error instanceof Error && ("code" in error) && error.code === "ENOENT"))
       throw error;
@@ -148237,8 +148443,8 @@ var init_spec_proto = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/limits.ts
-import { createHash as createHash19 } from "crypto";
-var LOCAL_INLINE_MAX = 524288, LOCAL_CHUNK_MAX = 262144, LOCAL_JSON_EXPANSION_MAX = 6, LOCAL_BLOB_MAX, MACHINE_UPLOAD_MAX_BYTES = 3840000, MACHINE_UPLOAD_PARTS_MAX, grouped = (n) => n.toLocaleString("en-US"), MACHINE_UPLOAD_LIMIT, encoder2, lineBytes = (value) => encoder2.encode(JSON.stringify(value)).length + 1, sha256Hex = (data) => createHash19("sha256").update(data).digest("hex"), chunkPayload = (data) => {
+import { createHash as createHash20 } from "crypto";
+var LOCAL_INLINE_MAX = 524288, LOCAL_CHUNK_MAX = 262144, LOCAL_JSON_EXPANSION_MAX = 6, LOCAL_BLOB_MAX, MACHINE_UPLOAD_MAX_BYTES = 3840000, MACHINE_UPLOAD_PARTS_MAX, grouped = (n) => n.toLocaleString("en-US"), MACHINE_UPLOAD_LIMIT, encoder2, lineBytes = (value) => encoder2.encode(JSON.stringify(value)).length + 1, sha256Hex = (data) => createHash20("sha256").update(data).digest("hex"), chunkPayload = (data) => {
   const chunks = [];
   for (let off = 0;off < data.length; off += LOCAL_CHUNK_MAX)
     chunks.push({
@@ -151402,7 +151608,7 @@ var init_not_sent_error = __esm(() => {
 });
 
 // packages/device-service-core/src/delegated-channel.ts
-import { createHash as createHash20 } from "crypto";
+import { createHash as createHash21 } from "crypto";
 function followDelegatedChannel(device) {
   const replies = new Map;
   const locateds = new Map;
@@ -151478,7 +151684,7 @@ function followDelegatedChannel(device) {
           return;
         blobs.delete(event.id);
         const bytes = Buffer.concat(blob.parts);
-        if (bytes.length !== blob.ref.bytes || createHash20("sha256").update(bytes).digest("hex") !== blob.ref.sha256)
+        if (bytes.length !== blob.ref.bytes || createHash21("sha256").update(bytes).digest("hex") !== blob.ref.sha256)
           return lost("a command event blob failed its length or sha256 check");
         let parsed;
         try {
@@ -151590,7 +151796,7 @@ var init_unsettled_command = __esm(() => {
 });
 
 // packages/device-service-core/src/remote-attach.ts
-import { randomBytes as randomBytes9 } from "crypto";
+import { randomBytes as randomBytes11 } from "crypto";
 function openAttach(client, device, sessionId, timers = realTimers) {
   const early = [];
   const ATTACH_HISTORY_MAX = 512;
@@ -151702,7 +151908,7 @@ function openAttach(client, device, sessionId, timers = realTimers) {
         if (ended)
           return reject(new Error("the attach has ended"));
         const { waitMs = ATTACH_COMMAND_WAIT_MS, accepts } = options;
-        const commandId = randomBytes9(16).toString("base64url");
+        const commandId = randomBytes11(16).toString("base64url");
         let progress;
         const settle = () => {
           stopState();
@@ -151978,7 +152184,7 @@ var init_protocol2 = __esm(() => {
 
 // packages/device-service-core/src/device-service.ts
 import { join as join134 } from "path";
-import { randomBytes as randomBytes10 } from "crypto";
+import { randomBytes as randomBytes12 } from "crypto";
 function sendToEndpoint(client, device, endpoint, rpc, locate, timers, waitMs) {
   return followDelegatedCommand(client, device, timers, (commandId) => {
     const send = (asked) => client.commandTo({ device, endpoint }, rpc, commandId, asked ? { locate: true } : {});
@@ -151987,7 +152193,7 @@ function sendToEndpoint(client, device, endpoint, rpc, locate, timers, waitMs) {
 }
 function followDelegatedCommand(client, device, timers, send, waitMs = ENDPOINT_COMMAND_WAIT_MS) {
   return new Promise((resolve, reject) => {
-    const commandId = randomBytes10(16).toString("base64url");
+    const commandId = randomBytes12(16).toString("base64url");
     const channel = followDelegatedChannel(device);
     let done = false;
     const settle = () => {
@@ -152194,19 +152400,22 @@ var DEAD_ENDPOINT_CODES, connectFailure = (error) => {
   const code = error instanceof Error && "code" in error ? String(error.code) : "";
   return { cause: DEAD_ENDPOINT_CODES.has(code) ? "dead_endpoint" : "failed", detail };
 }, connectOrNotRunning = async (connect, log) => {
+  const service = await connectOrFailure(connect, log);
+  return "notHanded" in service ? "not_running" : service;
+}, connectOrFailure = async (connect, log) => {
   try {
     return await connect();
   } catch (error) {
     const { cause, detail } = connectFailure(error);
     log?.(`OmO device service: ${cause}, treated as not running (${detail}).`);
-    return "not_running";
+    return { notHanded: cause, detail };
   }
 }, adopted = (status) => status.device !== null && status.state !== "sign_in_required", handDeviceKeys = async (options) => {
   if (!existsSync65(deviceServiceEndpointPath(options.stateDir)))
     return "not_running";
-  const service = await connectOrNotRunning(options.connect, options.log);
-  if (service === "not_running")
-    return "not_running";
+  const service = await connectOrFailure(options.connect, options.log);
+  if ("notHanded" in service)
+    return service;
   try {
     if (options.when === "not_adopted" && adopted(await service.status()))
       return "already_adopted";
@@ -152456,7 +152665,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.135",
+    version: "5.1.139",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -152492,7 +152701,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.16-5"
+      "@code-yeongyu/senpi": "2026.12.16-10"
     },
     repository: {
       type: "git",
@@ -152523,17 +152732,18 @@ function cliDeviceServiceHandoff(options) {
   const report = (what) => (error) => {
     options.log(`OmO device service: ${what} did not complete (${error instanceof Error ? error.message : String(error)}).`);
   };
+  let notHanded;
   return {
     adopt: async (credentials) => {
+      notHanded = undefined;
       if (!existsSync67(deviceServiceEndpointPath(stateDir)))
         return;
       try {
         const account = await accountOf(options.api, credentials, doFetch);
-        await handDeviceKeys({
+        const outcome = await handDeviceKeys({
           stateDir,
           connect,
           when: "always",
-          log: options.log,
           credential: {
             device: { id: credentials.device.id, name: credentials.device.name },
             signingPrivateKey: credentials.signingPrivateKey,
@@ -152541,10 +152751,15 @@ function cliDeviceServiceHandoff(options) {
             account
           }
         });
+        if (typeof outcome === "object")
+          notHanded = notHandedLine(`${NOT_HANDED[outcome.notHanded]} (${outcome.notHanded}: ${outcome.detail})`);
       } catch (error) {
-        report("handing this sign-in to it")(error);
+        notHanded = notHandedLine(error instanceof Error ? error.message : String(error));
       }
+      if (notHanded !== undefined)
+        options.log(notHanded);
     },
+    notHanded: () => notHanded,
     machineDevice: async () => {
       if (!existsSync67(deviceServiceEndpointPath(stateDir)))
         return { kind: "absent" };
@@ -152577,12 +152792,19 @@ function cliDeviceServiceHandoff(options) {
     }
   };
 }
-var isRecord20 = (value) => typeof value === "object" && value !== null;
+var NOT_HANDED, notHandedLine = (reason) => `OmO device service: this sign-in did not reach it, so remote sessions stay signed out on this device: ${reason}. Run \`omo remote enable\`, then start omo once to hand the sign-in over.`, isRecord20 = (value) => typeof value === "object" && value !== null;
 var init_device_service_handoff = __esm(() => {
   init_src7();
   init_hand_device_keys();
   init_local_only();
   init_package3();
+  NOT_HANDED = {
+    dead_endpoint: "the device service is not running",
+    refused: "the device service refused this client",
+    unreadable: "the device service's state files are missing or not readable as you",
+    timed_out: "the device service did not answer in time",
+    failed: "the device service could not be reached"
+  };
 });
 
 // packages/device-service-core/src/wire.ts
@@ -158585,7 +158807,7 @@ var init_list_params = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/thread/contracts/params.ts
-var THREAD_READ_WAIT_MAX_MS = 600000, ThreadReadParams, ThreadSendParams, ThreadRetractParams, ThreadInterruptParams, SelfOrThread, ThreadCloseParams, ThreadHandoffParams, ThreadRenameParams, ThreadSetModelParams, HarnessesParams, DevicesParams, ThreadArchiveParams, threadToolParamSchemas;
+var THREAD_READ_WAIT_MAX_MS = 600000, ThreadReadParams, ThreadSendParams, ThreadRetractParams, ThreadInterruptParams, ThreadRestartParams, SelfOrThread, ThreadCloseParams, ThreadHandoffParams, ThreadRenameParams, ThreadSetModelParams, HarnessesParams, DevicesParams, ThreadArchiveParams, threadToolParamSchemas;
 var init_params = __esm(() => {
   init_build();
   init_fields();
@@ -158646,6 +158868,14 @@ var init_params = __esm(() => {
     thread: ThreadAddress,
     turn_id: Optional(String2({
       description: "Running turn to stop, defaulting to the newest running turn; interrupting an idle thread returns success with interrupted false."
+    })),
+    all_scope: AllScope,
+    idempotency_key: IdempotencyKey
+  });
+  ThreadRestartParams = _Object_({
+    thread: ThreadAddress,
+    interrupt: Optional(Boolean2({
+      description: "Stop a running turn first and restart then; without it a thread mid-turn is refused turn_active (reason busy) and nothing changes."
     })),
     all_scope: AllScope,
     idempotency_key: IdempotencyKey
@@ -158746,6 +158976,7 @@ var init_params = __esm(() => {
     thread_read: ThreadReadParams,
     thread_send: ThreadSendParams,
     thread_interrupt: ThreadInterruptParams,
+    thread_restart: ThreadRestartParams,
     thread_retract: ThreadRetractParams,
     thread_close: ThreadCloseParams,
     thread_handoff: ThreadHandoffParams,
@@ -163257,6 +163488,7 @@ var init_aliases2 = __esm(() => {
     thread_set_reasoning: { ...address, ...thinking },
     thread_rename: { ...address, title: "name" },
     thread_interrupt: address,
+    thread_restart: address,
     thread_close: address,
     thread_archive: address,
     thread_resume: address
@@ -163374,6 +163606,14 @@ var init_close_ladder = __esm(() => {
     "session_not_attached",
     "not_attached"
   ]);
+});
+
+// packages/omo-senpi/src/components/thread/wake/engine-state.ts
+var init_engine_state = () => {};
+
+// packages/omo-senpi/src/components/thread/control/in-use.ts
+var init_in_use = __esm(() => {
+  init_engine_state();
 });
 // packages/omo-senpi/src/components/thread/control/wait-settled.ts
 var IN_PROGRESS, RUN_RECORDS;
@@ -163548,6 +163788,12 @@ var init_metadata = __esm(() => {
       exposure: THREAD_TOOL_EXPOSURE
     },
     {
+      name: "thread_restart",
+      label: "Restart session on installed engine",
+      description: "Restarts another session onto the newest omo engine installed on its device, keeping its id, transcript and held messages, for when tool.thread_list() in an eval cell or a send names engine_outdated; a session mid-turn is refused unless interrupt: true, and one in an interactive terminal is refused naming it" + ROUTE_TO_TASK,
+      exposure: THREAD_TOOL_EXPOSURE
+    },
+    {
       name: "thread_retract",
       label: "Withdraw queued follow-up",
       description: "Withdraws a follow-up sent to another session before its turn starts, by the turn_id its send answered; a turn that already started answers too_late with its status" + ROUTE_TO_TASK,
@@ -163657,6 +163903,7 @@ var init_relay_control = __esm(() => {
   init_remote_ops();
   init_fields();
   init_close_ladder();
+  init_in_use();
   init_refusal_texts();
   init_port();
   init_wait_settled();
@@ -164064,29 +164311,6 @@ var init_trust_pin = __esm(() => {
   init_device_retire();
   init_publication();
   SOURCES = new Set(["pairing", "recovery", "creator"]);
-});
-
-// packages/account-core/src/refresh-attempt.ts
-var REFRESH_SEND_BUDGET_MS, clockSchema, refreshAttemptSchema;
-var init_refresh_attempt = __esm(() => {
-  init_zod();
-  init_credential_owner();
-  REFRESH_SEND_BUDGET_MS = 60000 - 30000 - 5000;
-  clockSchema = object({
-    wallTimeMs: number2().int().nonnegative().safe(),
-    continuousTimeMs: number2().finite().nonnegative(),
-    bootId: string2().min(1)
-  });
-  refreshAttemptSchema = object({
-    writerProtocol: literal(2),
-    origin: string2().url(),
-    owner: credentialOwnerSchema,
-    refreshTokenHash: string2().regex(/^[a-f0-9]{64}$/),
-    idempotencyKey: string2().regex(/^[A-Za-z0-9_-]{43}$/),
-    firstSend: clockSchema,
-    deadline: number2().int().nonnegative().safe(),
-    state: _enum(["ready", "sent_unknown", "successor_received_uncommitted", "exhausted"])
-  });
 });
 
 // packages/account-core/src/calls/show.ts
@@ -182673,8 +182897,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.16-5",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.16-5",
+    "@code-yeongyu/senpi": "2026.12.16-10",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.16-10",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -185583,6 +185807,10 @@ async function run3(action, options, hooks = {}) {
       console.error(AUDIT_UNAVAILABLE_NOTE);
     if (replacedDeviceId !== undefined)
       console.log(`This computer's earlier OmO device (id ${terminalText(replacedDeviceId)}) was signed out.`);
+    if (deviceService?.notHanded?.() !== undefined) {
+      process.exitCode = 1;
+      return;
+    }
     const email = await session.accountEmail().catch(() => {
       return;
     });

@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.145",
+    version: "5.1.146",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -351,18 +351,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.145",
-      "oh-my-opencode-darwin-x64": "5.1.145",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.145",
-      "oh-my-opencode-linux-arm64": "5.1.145",
-      "oh-my-opencode-linux-arm64-musl": "5.1.145",
-      "oh-my-opencode-linux-x64": "5.1.145",
-      "oh-my-opencode-linux-x64-baseline": "5.1.145",
-      "oh-my-opencode-linux-x64-musl": "5.1.145",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.145",
-      "oh-my-opencode-windows-arm64": "5.1.145",
-      "oh-my-opencode-windows-x64": "5.1.145",
-      "oh-my-opencode-windows-x64-baseline": "5.1.145"
+      "oh-my-opencode-darwin-arm64": "5.1.146",
+      "oh-my-opencode-darwin-x64": "5.1.146",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.146",
+      "oh-my-opencode-linux-arm64": "5.1.146",
+      "oh-my-opencode-linux-arm64-musl": "5.1.146",
+      "oh-my-opencode-linux-x64": "5.1.146",
+      "oh-my-opencode-linux-x64-baseline": "5.1.146",
+      "oh-my-opencode-linux-x64-musl": "5.1.146",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.146",
+      "oh-my-opencode-windows-arm64": "5.1.146",
+      "oh-my-opencode-windows-x64": "5.1.146",
+      "oh-my-opencode-windows-x64-baseline": "5.1.146"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -138711,7 +138711,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.145",
+    version: "5.1.146",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -146879,6 +146879,8 @@ import { setTimeout as setTimeout2 } from "node:timers/promises";
 async function loginDevice(session, options) {
   await session.ready();
   const keys = generateDeviceKeys();
+  if (options.minted !== undefined)
+    return authorizeDevice(session, options, keys);
   if (options.replacing !== undefined)
     return replaceEarlierDevice(session, options, keys, options.replacing);
   try {
@@ -146915,7 +146917,7 @@ async function saveOrUnlink(session, credentials) {
   }
 }
 async function authorizeDevice(session, options, keys, replace) {
-  const minted = parseReply(deviceCodeSchema, await session.request("/v1/device/code", jsonRequest({
+  const minted = options.minted ?? parseReply(deviceCodeSchema, await session.request("/v1/device/code", jsonRequest({
     client: { name: options.name, platform: options.platform },
     ...replace === undefined ? {} : { replace }
   })));
@@ -148363,6 +148365,7 @@ async function signIn(deps, request) {
         platform,
         chooseDevice,
         replaceDevice: request.replaceDevice ?? (async () => false),
+        ...request.minted === undefined ? {} : { minted: request.minted },
         ...digest === undefined ? {} : { machineDigest: digest },
         ...deps.now === undefined ? {} : { now: deps.now },
         ...deps.sleep === undefined ? {} : { sleep: deps.sleep },
@@ -152744,7 +152747,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.145",
+    version: "5.1.146",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -159018,6 +159021,9 @@ var init_params = __esm(() => {
       minLength: 1,
       maxLength: 64,
       description: `New account-wide alias for the thread; an alias another thread holds returns alias_taken naming the holder, and the old alias is freed. With no signed-in account it becomes the thread's local name instead (unless name is set) and the result carries alias_scope "local".`
+    })),
+    move_alias: Optional(Boolean2({
+      description: "With alias: take the alias from the thread that holds it now, in one step (no other thread can take it in between). The holder read first must still hold it, else alias_taken names the new holder."
     })),
     all_scope: AllScope,
     idempotency_key: IdempotencyKey

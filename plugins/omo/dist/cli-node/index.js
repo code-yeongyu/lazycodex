@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.148",
+    version: "5.1.149",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -351,18 +351,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.148",
-      "oh-my-opencode-darwin-x64": "5.1.148",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.148",
-      "oh-my-opencode-linux-arm64": "5.1.148",
-      "oh-my-opencode-linux-arm64-musl": "5.1.148",
-      "oh-my-opencode-linux-x64": "5.1.148",
-      "oh-my-opencode-linux-x64-baseline": "5.1.148",
-      "oh-my-opencode-linux-x64-musl": "5.1.148",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.148",
-      "oh-my-opencode-windows-arm64": "5.1.148",
-      "oh-my-opencode-windows-x64": "5.1.148",
-      "oh-my-opencode-windows-x64-baseline": "5.1.148"
+      "oh-my-opencode-darwin-arm64": "5.1.149",
+      "oh-my-opencode-darwin-x64": "5.1.149",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.149",
+      "oh-my-opencode-linux-arm64": "5.1.149",
+      "oh-my-opencode-linux-arm64-musl": "5.1.149",
+      "oh-my-opencode-linux-x64": "5.1.149",
+      "oh-my-opencode-linux-x64-baseline": "5.1.149",
+      "oh-my-opencode-linux-x64-musl": "5.1.149",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.149",
+      "oh-my-opencode-windows-arm64": "5.1.149",
+      "oh-my-opencode-windows-x64": "5.1.149",
+      "oh-my-opencode-windows-x64-baseline": "5.1.149"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -11111,7 +11111,7 @@ var init_connected_providers_cache = __esm(() => {
 var model_capabilities_generated_default;
 var init_model_capabilities_generated = __esm(() => {
   model_capabilities_generated_default = {
-    generatedAt: "2026-12-11T04:27:42.274Z",
+    generatedAt: "2026-12-18T04:22:26.092Z",
     sourceUrl: "https://models.dev/api.json",
     models: {
       "gemini-4-argon": {
@@ -11122,7 +11122,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -11130,7 +11132,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536
+          output: 32768
         }
       },
       "glm-5": {
@@ -11141,8 +11143,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -11150,7 +11151,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 202752,
-          output: 131072
+          output: 16384
         }
       },
       "glm-5.1": {
@@ -11169,7 +11170,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 202752,
-          output: 131072,
+          output: 128000,
           input: 202745
         }
       },
@@ -11181,7 +11182,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -11189,7 +11191,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072,
+          output: 128000,
           input: 229376
         }
       },
@@ -11208,8 +11210,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 131072,
+          context: 200000,
+          output: 128000,
           input: 294912
         }
       },
@@ -11262,8 +11264,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -11279,12 +11280,12 @@ var init_model_capabilities_generated = __esm(() => {
         family: "glmv",
         reasoning: true,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -11303,8 +11304,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -11323,8 +11323,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -11350,7 +11349,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 200000,
+          context: 202752,
           output: 131072
         }
       },
@@ -11369,8 +11368,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 203000,
-          output: 203000
+          context: 202752,
+          output: 131072
         }
       },
       "glm-4.5-air": {
@@ -11388,7 +11387,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 128000,
+          context: 131072,
           output: 98304
         }
       },
@@ -11402,7 +11401,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -11521,8 +11520,6 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "audio",
-            "video",
             "pdf"
           ],
           output: [
@@ -11530,8 +11527,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 65536
+          context: 1e6,
+          output: 65535
         }
       },
       "google/gemini-3-flash-preview": {
@@ -11544,8 +11541,9 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
+            "video",
             "audio",
-            "video"
+            "pdf"
           ],
           output: [
             "text"
@@ -11567,8 +11565,6 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "audio",
-            "video",
             "pdf"
           ],
           output: [
@@ -11577,7 +11573,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536
+          output: 65535
         }
       },
       "google/gemini-3-pro-preview": {
@@ -11623,7 +11619,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536
+          output: 65535
         }
       },
       "mistralai/devstral-2512": {
@@ -11654,7 +11650,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -11674,14 +11671,15 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 200000,
+          context: 1e6,
           output: 30000
         }
       },
@@ -11720,14 +11718,14 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 384000,
+          context: 1048576,
+          output: 393216,
           input: 850000
         }
       },
       "deepseek/deepseek-r1": {
         id: "deepseek/deepseek-r1",
-        family: "deepseek",
+        family: "deepseek-r",
         reasoning: true,
         temperature: true,
         toolCall: true,
@@ -11740,8 +11738,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 384000
+          context: 128000,
+          output: 8192
         }
       },
       "deepseek/deepseek-chat": {
@@ -11759,8 +11757,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 384000
+          context: 163840,
+          output: 16384
         }
       },
       "anthropic/claude-sonnet-4-6": {
@@ -11885,7 +11883,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 8192
+          output: 8000
         }
       },
       "perplexity/sonar-reasoning-pro": {
@@ -11905,7 +11903,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 4096
+          output: 115200
         }
       },
       "openai/gpt-4.1-mini": {
@@ -11916,8 +11914,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -11937,7 +11936,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "pdf"
           ],
           output: [
             "text"
@@ -11945,8 +11945,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 1e5,
-          input: 1e5
+          input: 1e5,
+          output: 1e5
         }
       },
       "openai/gpt-5": {
@@ -11958,7 +11958,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -11966,8 +11967,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/gpt-5.4": {
@@ -11979,7 +11980,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -11987,8 +11989,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          output: 128000,
-          input: 922000
+          input: 922000,
+          output: 128000
         }
       },
       "openai/gpt-5.2": {
@@ -11999,8 +12001,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image"
+            "pdf",
+            "image",
+            "text"
           ],
           output: [
             "text"
@@ -12008,8 +12011,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/gpt-5-mini": {
@@ -12021,7 +12024,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -12041,8 +12045,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "pdf"
           ],
           output: [
             "text"
@@ -12072,8 +12077,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 1e5,
-          input: 200000
+          output: 1e5
         }
       },
       "openai/gpt-4.1": {
@@ -12084,8 +12088,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -12106,7 +12111,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -12114,8 +12120,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 1e5,
-          input: 1e5
+          input: 1e5,
+          output: 1e5
         }
       },
       "qwen3.6-27b": {
@@ -12127,15 +12133,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262000,
-          output: 262000
+          context: 262144,
+          output: 65536
         }
       },
       "qwen/qwen3.6-35b-a3b-fp8": {
@@ -12562,20 +12569,21 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          output: 262144
+          context: 202800,
+          output: 202800
         }
       },
       "google/gemma-4-31b-it": {
-        id: "google/gemma-4-31B-it",
+        id: "google/gemma-4-31b-it",
         family: "gemma",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "video"
           ],
           output: [
             "text"
@@ -12583,12 +12591,12 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 16384,
           input: 1e5
         }
       },
       "zai-org/glm-5.2": {
-        id: "zai-org/GLM-5.2",
+        id: "zai-org/glm-5.2",
         family: "glm",
         reasoning: true,
         temperature: true,
@@ -12602,8 +12610,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1049000,
-          output: 262000
+          context: 262144,
+          output: 131072
         }
       },
       "zai-org/glm-5.1": {
@@ -12644,15 +12652,16 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen3.5-27b": {
-        id: "Qwen/Qwen3.5-27B",
+        id: "qwen/qwen3.5-27b",
         family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -12660,7 +12669,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 81920,
           input: 260096
         }
       },
@@ -12679,21 +12688,22 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          output: 16384,
+          context: 262000,
+          output: 262000,
           input: 262144
         }
       },
       "qwen/qwen3.5-35b-a3b": {
-        id: "Qwen/Qwen3.5-35B-A3B",
+        id: "qwen/qwen3.5-35b-a3b",
         family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -12701,20 +12711,21 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 131072,
           input: 260096
         }
       },
       "qwen/qwen3.6-27b": {
-        id: "Qwen/Qwen3.6-27B",
+        id: "qwen/qwen3.6-27b",
         family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -12722,20 +12733,21 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 81920,
           input: 262144
         }
       },
       "qwen/qwen3.6-35b-a3b": {
-        id: "Qwen/Qwen3.6-35B-A3B",
+        id: "qwen/qwen3.6-35b-a3b",
         family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -12743,12 +12755,12 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 65536,
           input: 262144
         }
       },
       "qwen/qwen3-30b-a3b-instruct-2507": {
-        id: "Qwen/Qwen3-30B-A3B-Instruct-2507",
+        id: "qwen/qwen3-30b-a3b-instruct-2507",
         family: "qwen",
         reasoning: false,
         temperature: true,
@@ -12762,13 +12774,13 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262000,
-          input: 256000,
-          output: 262000
+          context: 262144,
+          output: 16384,
+          input: 256000
         }
       },
       "qwen/qwen3-coder-480b-a35b-instruct": {
-        id: "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+        id: "qwen/qwen3-coder-480b-a35b-instruct",
         family: "qwen-coder",
         reasoning: false,
         temperature: true,
@@ -12782,14 +12794,14 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262000,
-          output: 262000
+          context: 262144,
+          output: 65536
         }
       },
       "qwen/qwen3-235b-a22b-thinking-2507": {
         id: "qwen/qwen3-235b-a22b-thinking-2507",
         family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -12802,8 +12814,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 81920,
-          input: 131072
+          output: 131072
         }
       },
       "minimaxai/minimax-m2.5": {
@@ -12821,9 +12832,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 196000,
-          output: 16000,
-          input: 180000
+          context: 204800,
+          output: 131072
         }
       },
       "minimaxai/minimax-m3": {
@@ -12835,15 +12845,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
-          output: 131000
+          context: 1e6,
+          output: 131072
         }
       },
       "ibm-granite/granite-4.1-8b": {
@@ -12869,7 +12880,7 @@ var init_model_capabilities_generated = __esm(() => {
       "deepseek-ai/deepseek-v3.1": {
         id: "deepseek-ai/DeepSeek-V3.1",
         family: "deepseek",
-        reasoning: true,
+        reasoning: false,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -12920,8 +12931,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 384000
+          context: 1049000,
+          output: 393000
         }
       },
       "openpipe/qwen3-14b-instruct": {
@@ -12944,7 +12955,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "moonshotai/kimi-k2.6": {
-        id: "moonshotai/Kimi-K2.6",
+        id: "moonshotai/kimi-k2.6",
         family: "kimi",
         reasoning: true,
         temperature: true,
@@ -12959,13 +12970,13 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262000,
-          output: 262000,
+          context: 262144,
+          output: 262144,
           input: 256000
         }
       },
       "moonshotai/kimi-k2.5": {
-        id: "moonshotai/Kimi-K2.5",
+        id: "moonshotai/kimi-k2.5",
         family: "kimi",
         reasoning: true,
         temperature: true,
@@ -12980,16 +12991,16 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262000,
-          output: 262000,
+          context: 262144,
+          output: 262144,
           input: 256000
         }
       },
       "moonshotai/kimi-k2.7-code": {
-        id: "moonshotai/Kimi-K2.7-Code",
+        id: "moonshotai/kimi-k2.7-code",
         family: "kimi-code",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -13009,9 +13020,9 @@ var init_model_capabilities_generated = __esm(() => {
       "openai/gpt-oss-20b": {
         id: "openai/gpt-oss-20b",
         family: "gpt-oss",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text"
@@ -13021,8 +13032,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131000,
-          output: 8000,
+          context: 131072,
+          output: 131072,
           input: 131072
         }
       },
@@ -13041,13 +13052,13 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131000,
-          output: 131000,
+          context: 131072,
+          output: 131072,
           input: 128000
         }
       },
       "meta-llama/llama-3.3-70b-instruct": {
-        id: "meta-llama/Llama-3.3-70B-Instruct",
+        id: "meta-llama/llama-3.3-70b-instruct",
         family: "llama",
         reasoning: false,
         temperature: true,
@@ -13061,8 +13072,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 70000,
-          output: 70000,
+          context: 131072,
+          output: 32768,
           input: 131072
         }
       },
@@ -13246,8 +13257,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -13255,8 +13265,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072,
-          input: 991808
+          input: 991808,
+          output: 131072
         }
       },
       "qwen/qwen3.7-max": {
@@ -13324,7 +13334,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "tencent/hy3": {
-        id: "tencent/Hy3",
+        id: "tencent/hy3",
         family: "hy",
         reasoning: true,
         temperature: true,
@@ -13339,8 +13349,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
-          input: 192000
+          input: 192000,
+          output: 262144
         }
       },
       "tencent/hy3-preview": {
@@ -13446,10 +13456,10 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "minimax/minimax-m2.7": {
-        id: "MiniMax/MiniMax-M2.7",
+        id: "minimax/minimax-m2.7",
         family: "minimax-m",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -13460,16 +13470,16 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 204800,
+          context: 196608,
           output: 131072,
           input: 204800
         }
       },
       "minimax/minimax-m3": {
-        id: "MiniMax/MiniMax-M3",
+        id: "minimax/minimax-m3",
         family: "minimax-m",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -13482,8 +13492,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 524288,
+          context: 524288,
+          output: 512000,
           input: 512000
         }
       },
@@ -13496,7 +13506,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13504,8 +13515,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 1e6,
-          input: 1e6
+          input: 1e6,
+          output: 30000
         }
       },
       "x-ai/grok-4.5": {
@@ -13517,7 +13528,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13599,7 +13611,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13620,7 +13633,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13640,7 +13654,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13661,7 +13676,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13688,8 +13704,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 200000,
-          output: 128000,
+          context: 202752,
+          output: 131072,
           input: 200000
         }
       },
@@ -13708,8 +13724,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 200000,
-          output: 128000,
+          context: 202752,
+          output: 131072,
           input: 204800
         }
       },
@@ -13748,8 +13764,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 200000,
-          output: 128000,
+          context: 202752,
+          output: 131072,
           input: 200000
         }
       },
@@ -13768,8 +13784,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 200000,
-          output: 128000,
+          context: 202752,
+          output: 131072,
           input: 202800
         }
       },
@@ -13782,7 +13798,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13798,7 +13815,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "openai/gpt-5.6-sol",
         family: "gpt-sol",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -13824,8 +13841,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -13846,7 +13864,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -13866,8 +13885,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image"
+            "pdf",
+            "image",
+            "text"
           ],
           output: [
             "text"
@@ -13905,7 +13925,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "openai/gpt-5.6-luna",
         family: "gpt-luna",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -13927,7 +13947,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "openai/gpt-5.6-terra",
         family: "gpt-terra",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -14109,8 +14129,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -14118,7 +14137,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 128000
+          output: 64000
         }
       },
       "openai-gpt-5.6-terra": {
@@ -14223,8 +14242,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 64000
+          context: 1048576,
+          output: 65536
         }
       },
       "claude-opus-4-8": {
@@ -14236,8 +14255,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -14307,7 +14325,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 200000,
+          context: 1e6,
           output: 64000
         }
       },
@@ -14379,7 +14397,7 @@ var init_model_capabilities_generated = __esm(() => {
         family: "deepseek-r",
         reasoning: true,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text",
@@ -14390,7 +14408,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 128000,
+          context: 163840,
           output: 32768
         }
       },
@@ -14443,8 +14461,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -14693,9 +14710,9 @@ var init_model_capabilities_generated = __esm(() => {
       "command-a-reasoning-08-2025": {
         id: "command-a-reasoning-08-2025",
         family: "command-a",
-        reasoning: true,
+        reasoning: false,
         temperature: true,
-        toolCall: true,
+        toolCall: false,
         modalities: {
           input: [
             "text"
@@ -14706,8 +14723,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          input: 256000,
-          output: 32000
+          output: 8192,
+          input: 256000
         }
       },
       "command-a-vision-07-2025": {
@@ -14816,7 +14833,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -14837,7 +14854,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -14887,12 +14904,12 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 384000,
+          output: 128000,
           input: 1048576
         }
       },
       "kimi-k2.5": {
-        id: "kimi-k2.5",
+        id: "Kimi-K2.5",
         family: "kimi",
         reasoning: true,
         temperature: false,
@@ -14908,13 +14925,13 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          output: 262144,
+          context: 271360,
+          output: 180224,
           input: 229376
         }
       },
       "minimax-m2.7": {
-        id: "minimax-m2.7",
+        id: "MiniMax-M2.7",
         family: "minimax-m",
         reasoning: true,
         temperature: true,
@@ -14928,8 +14945,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 204800,
-          output: 131072
+          context: 196608,
+          output: 196608
         }
       },
       "qwen3.7-max": {
@@ -14940,8 +14957,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -14960,7 +14976,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -14968,7 +14985,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144
+          output: 128000
         }
       },
       "mimo-v2-pro": {
@@ -15006,8 +15023,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 500000
+          context: 1048576,
+          output: 524288
         }
       },
       "deepseek-v4-pro": {
@@ -15025,8 +15042,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 393216,
+          context: 1e6,
+          output: 128000,
           input: 1048576
         }
       },
@@ -15058,16 +15075,17 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 196000,
-          output: 196000,
-          input: 196608
+          context: 1048576,
+          output: 524288,
+          input: 196601
         }
       },
       "grok-4.5": {
@@ -15087,7 +15105,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 500000,
-          output: 125000,
+          output: 128000,
           input: 372000
         }
       },
@@ -15099,7 +15117,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -15119,7 +15138,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -15127,7 +15148,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 1048576
+          output: 128000
         }
       },
       "mimo-v2.5-pro": {
@@ -15146,7 +15167,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 128000
         }
       },
       "qwen3.6-plus": {
@@ -15159,7 +15180,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -15261,7 +15282,8 @@ var init_model_capabilities_generated = __esm(() => {
             "text",
             "image",
             "video",
-            "audio"
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -15303,15 +15325,14 @@ var init_model_capabilities_generated = __esm(() => {
             "text",
             "image",
             "video",
-            "audio",
-            "pdf"
+            "audio"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
+          context: 1048576,
           output: 65536
         }
       },
@@ -15820,7 +15841,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "xai/grok-4",
         family: "grok",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -15833,7 +15854,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          output: 256000
+          output: 128000
         }
       },
       "xai/grok-4.1-fast-reasoning": {
@@ -16082,7 +16103,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -16112,8 +16134,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 32000,
-          input: 200000
+          output: 32000
         }
       },
       "anthropic/claude-opus-4.5": {
@@ -16147,7 +16168,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -16338,7 +16360,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -16380,7 +16403,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -16495,8 +16519,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "pdf"
           ],
           output: [
             "text"
@@ -16504,8 +16529,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/gpt-image-2": {
@@ -16546,8 +16571,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/gpt-4o": {
@@ -16559,7 +16584,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -16660,7 +16686,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -16668,8 +16695,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          output: 128000,
-          input: 922000
+          input: 922000,
+          output: 128000
         }
       },
       "openai/o3-mini-high": {
@@ -16700,8 +16727,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "pdf"
           ],
           output: [
             "text"
@@ -16842,7 +16870,6 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "pdf",
             "image"
           ],
           output: [
@@ -16851,8 +16878,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 1e5,
-          input: 1e5
+          output: 1e5
         }
       },
       "openai/dall-e-3": {
@@ -16930,8 +16956,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/gpt-3.5-turbo": {
@@ -17002,7 +17028,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -17010,8 +17037,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/gpt-3.5-turbo-raw": {
@@ -17042,9 +17069,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "image",
             "text",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -17053,7 +17079,7 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 400000,
           input: 272000,
-          output: 128000
+          output: 272000
         }
       },
       "openai/o1": {
@@ -17074,8 +17100,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 1e5,
-          input: 200000
+          input: 200000,
+          output: 1e5
         }
       },
       "openai/gpt-5.3-codex": {
@@ -17087,7 +17113,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -17095,8 +17122,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/o1-pro": {
@@ -17169,7 +17196,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -17177,8 +17205,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 128000,
-          input: 272000
+          input: 272000,
+          output: 128000
         }
       },
       "openai/gpt-5-nano": {
@@ -17190,7 +17218,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -17290,7 +17319,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -17337,7 +17367,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 202800,
+          context: 205000,
           output: 131072
         }
       },
@@ -17399,15 +17429,15 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 262144
+          output: 262144,
+          input: 262144
         }
       },
       "novita/glm-4.6": {
         id: "novita/glm-4.6",
         family: "glm",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -17418,8 +17448,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 204800,
-          output: 131072
+          context: 0,
+          output: 0
         }
       },
       "novita/deepseek-v3.2": {
@@ -17456,8 +17486,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 204800,
-          output: 128000
+          context: 205000,
+          output: 131072
         }
       },
       "novita/kimi-k2-thinking": {
@@ -17611,7 +17641,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 524288,
+          output: 262144,
           input: 1040000
         }
       },
@@ -17630,7 +17660,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 205000,
+          context: 202752,
           output: 131072
         }
       },
@@ -17674,15 +17704,16 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "moonshotai/kimi-k3": {
-        id: "moonshotai/Kimi-K3",
+        id: "moonshotai/kimi-k3",
         family: "kimi",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -17690,7 +17721,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 262000,
+          output: 1048576,
           input: 1048576
         }
       },
@@ -17863,8 +17894,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 262144
+          output: 262144,
+          input: 262144
         }
       },
       "nvidia/llama-3.3-nemotron-super-49b-v1.5": {
@@ -17976,7 +18007,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 128000,
+          context: 8192,
           output: 4096
         }
       },
@@ -18456,7 +18487,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 128000,
+          context: 8192,
           output: 8192
         }
       },
@@ -18557,7 +18588,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "baai/bge-m3": {
-        id: "baai/bge-m3",
+        id: "BAAI/bge-m3",
         family: "bge",
         reasoning: false,
         temperature: false,
@@ -18596,7 +18627,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen2.5-coder-32b-instruct": {
-        id: "Qwen/Qwen2.5-Coder-32B-Instruct",
+        id: "qwen/qwen2.5-coder-32b-instruct",
         family: "qwen-coder",
         reasoning: false,
         temperature: true,
@@ -18610,9 +18641,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 32768,
-          input: 32000,
-          output: 8192
+          context: 32000,
+          output: 8192,
+          input: 32000
         }
       },
       "qwen/qwen-image": {
@@ -18635,35 +18666,16 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen3.5-397b-a17b": {
-        id: "Qwen/Qwen3.5-397B-A17B",
+        id: "qwen/qwen3.5-397b-a17b",
         family: "qwen",
-        reasoning: false,
-        temperature: true,
-        toolCall: true,
-        modalities: {
-          input: [
-            "text"
-          ],
-          output: [
-            "text"
-          ]
-        },
-        limit: {
-          context: 262144,
-          output: 262144,
-          input: 262144
-        }
-      },
-      "qwen/qwen3.5-122b-a10b": {
-        id: "Qwen/Qwen3.5-122B-A10B",
-        family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -18671,7 +18683,29 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 81920,
+          input: 262144
+        }
+      },
+      "qwen/qwen3.5-122b-a10b": {
+        id: "qwen/qwen3.5-122b-a10b",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 65536,
           input: 131072
         }
       },
@@ -18691,7 +18725,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 16384,
+          output: 32768,
           input: 262144
         }
       },
@@ -19066,7 +19100,7 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "meta/llama-guard-4-12b": {
         id: "meta/llama-guard-4-12b",
-        family: "llama",
+        family: "llama-guard",
         reasoning: false,
         temperature: true,
         toolCall: false,
@@ -19080,8 +19114,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 128000,
-          output: 16384
+          context: 163840,
+          output: 163840
         }
       },
       "meta/llama-3.2-1b-instruct": {
@@ -19448,7 +19482,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 131072,
+          output: 16384,
           input: 1e5
         }
       },
@@ -19515,7 +19549,7 @@ var init_model_capabilities_generated = __esm(() => {
         family: "qwen",
         reasoning: true,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text"
@@ -19525,14 +19559,15 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 32768
+          context: 65536,
+          output: 65536
         }
       },
       "qwen/qwen2.5-vl-72b-instruct": {
         id: "qwen/qwen2.5-vl-72b-instruct",
         family: "qwen-vl",
         reasoning: false,
+        temperature: true,
         toolCall: false,
         modalities: {
           input: [
@@ -19545,13 +19580,12 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          input: 32000,
-          output: 8192
-        },
-        temperature: true
+          output: 8192,
+          input: 32000
+        }
       },
       "qwen/qwen3-32b": {
-        id: "Qwen/Qwen3-32B",
+        id: "qwen/qwen3-32b",
         family: "qwen",
         reasoning: true,
         temperature: true,
@@ -19565,8 +19599,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131000,
-          output: 131000,
+          context: 40960,
+          output: 16384,
           input: 41000
         }
       },
@@ -19630,7 +19664,7 @@ var init_model_capabilities_generated = __esm(() => {
       "deepseek-ai/deepseek-v3.2": {
         id: "deepseek-ai/DeepSeek-V3.2",
         family: "deepseek",
-        reasoning: true,
+        reasoning: false,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -19682,8 +19716,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          input: 120000,
-          output: 117964
+          output: 117964,
+          input: 120000
         }
       },
       "primeintellect/intellect-3": {
@@ -19763,8 +19797,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          input: 922000,
-          output: 128000
+          output: 128000,
+          input: 922000
         }
       },
       "gemini-3.1-flash-lite-preview": {
@@ -19777,6 +19811,8 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
+            "video",
+            "audio",
             "pdf"
           ],
           output: [
@@ -19806,8 +19842,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          input: 922000,
-          output: 128000
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-5.4": {
@@ -19828,8 +19864,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          input: 922000,
-          output: 128000
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-5.2-codex": {
@@ -19841,8 +19877,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -19863,8 +19898,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -19891,8 +19925,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 163840,
-          output: 65536
+          context: 128000,
+          output: 64000
         }
       },
       "gpt-5.6-luna-fast": {
@@ -19934,7 +19968,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 272000,
+          context: 1050000,
           input: 922000,
           output: 128000
         }
@@ -19992,9 +20026,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
-            "audio",
-            "pdf"
+            "audio"
           ],
           output: [
             "text"
@@ -20044,8 +20076,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          input: 922000,
-          output: 128000
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-5.1-codex-max": {
@@ -20093,15 +20125,19 @@ var init_model_capabilities_generated = __esm(() => {
         id: "deep-research-preview-04-2026",
         family: "gemini-deep-research",
         reasoning: true,
-        temperature: false,
-        toolCall: false,
+        temperature: true,
+        toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
-            "text"
+            "text",
+            "image"
           ]
         },
         limit: {
@@ -20249,7 +20285,11 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -20326,15 +20366,19 @@ var init_model_capabilities_generated = __esm(() => {
         id: "deep-research-max-preview-04-2026",
         family: "gemini-deep-research-max",
         reasoning: true,
-        temperature: false,
-        toolCall: false,
+        temperature: true,
+        toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
-            "text"
+            "text",
+            "image"
           ]
         },
         limit: {
@@ -20393,9 +20437,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
-            "audio",
-            "pdf"
+            "audio"
           ],
           output: [
             "text"
@@ -20503,16 +20545,15 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262000,
-          output: 81920
+          context: 256000,
+          output: 25600
         }
       },
       "gemini-embedding-001": {
@@ -20644,7 +20685,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "gemma-4-31b-it": {
-        id: "Gemma-4-31B-IT",
+        id: "gemma-4-31b-it",
         family: "gemma",
         reasoning: true,
         temperature: true,
@@ -20695,8 +20736,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text",
@@ -20736,8 +20776,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text",
@@ -20827,8 +20866,9 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
+            "audio",
             "video",
-            "audio"
+            "pdf"
           ],
           output: [
             "text"
@@ -20999,7 +21039,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 200000,
+          context: 202752,
           output: 131072
         }
       },
@@ -21737,8 +21777,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          output: 262144
+          context: 128000,
+          output: 32768
         }
       },
       "gemini-2.5-flash-preview-05-20:thinking": {
@@ -21886,7 +21926,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -21894,7 +21934,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 32768
+          output: 65536
         }
       },
       "step-r1-v-mini": {
@@ -22068,7 +22108,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "minimax-m2": {
-        id: "minimax-m2",
+        id: "MiniMax-M2",
         family: "minimax-m",
         reasoning: true,
         temperature: true,
@@ -22082,8 +22122,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 400000,
-          output: 196000
+          context: 204800,
+          output: 131072
         }
       },
       "deepseek-reasoner-cheaper": {
@@ -22286,7 +22326,7 @@ var init_model_capabilities_generated = __esm(() => {
       "minimax-m1": {
         id: "MiniMax-M1",
         family: "minimax-m",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -22299,7 +22339,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 128000
+          output: 80000
         }
       },
       "qwen3.5-flash:thinking": {
@@ -22379,7 +22419,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen3.5-35b-a3b": {
-        id: "qwen3.5-35b-a3b",
+        id: "Qwen3.5-35B-A3B",
         family: "qwen",
         reasoning: true,
         temperature: true,
@@ -22388,7 +22428,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -22757,7 +22797,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -23140,8 +23180,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -23259,8 +23298,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -23701,8 +23739,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -23873,6 +23910,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "venice-uncensored",
         family: "venice",
         reasoning: false,
+        temperature: true,
         toolCall: false,
         modalities: {
           input: [
@@ -23884,8 +23922,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          input: 128000,
-          output: 8192
+          output: 8192,
+          input: 128000
         }
       },
       "jamba-mini-1.7": {
@@ -24098,8 +24136,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -24478,8 +24515,8 @@ var init_model_capabilities_generated = __esm(() => {
       "qwen3-30b-a3b-instruct-2507": {
         id: "qwen3-30b-a3b-instruct-2507",
         family: "qwen",
-        reasoning: true,
-        temperature: false,
+        reasoning: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -24490,8 +24527,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262000,
-          output: 262000
+          context: 262144,
+          output: 16384
         }
       },
       "doubao-seed-1-6-flash-250615": {
@@ -25027,8 +25064,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 50000,
-          input: 128000
+          input: 128000,
+          output: 50000
         }
       },
       "v0-1.5-lg": {
@@ -25287,8 +25324,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -25300,7 +25336,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen3.5-122b-a10b": {
-        id: "qwen3.5-122b-a10b",
+        id: "Qwen3.5-122B-A10B",
         family: "qwen",
         reasoning: true,
         temperature: true,
@@ -25309,7 +25345,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -25335,9 +25371,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 256000,
-          input: 256000,
-          output: 128000
+          context: 128000,
+          input: 128000,
+          output: 32000
         }
       },
       "v0-1.5-md": {
@@ -25490,9 +25526,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 128000,
-          input: 131072,
-          output: 128000
+          context: 131072,
+          output: 4096,
+          input: 131072
         }
       },
       "glm-z1-airx": {
@@ -26406,15 +26442,16 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "google/gemma-4-26b-a4b-it": {
-        id: "google/gemma-4-26B-A4B-it",
+        id: "google/gemma-4-26b-a4b-it",
         family: "gemma",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "video"
           ],
           output: [
             "text"
@@ -26422,7 +26459,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 32768,
           input: 262144
         }
       },
@@ -26457,10 +26494,11 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "audio",
-            "image",
             "text",
-            "video"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -26468,8 +26506,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536,
-          input: 1048576
+          input: 1048576,
+          output: 65536
         }
       },
       "google/gemini-flash-lite-latest": {
@@ -26492,8 +26530,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 1048576,
-          output: 65536
+          output: 65536,
+          input: 1048576
         }
       },
       "google/gemini-flash-1.5": {
@@ -26635,7 +26673,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "zai-org/glm-4.7-flash": {
-        id: "zai-org/GLM-4.7-Flash",
+        id: "zai-org/glm-4.7-flash",
         family: "glm-flash",
         reasoning: true,
         temperature: true,
@@ -26649,7 +26687,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
+          context: 202752,
           output: 128000
         }
       },
@@ -27046,8 +27084,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 32768,
-          input: 32768,
-          output: 8192
+          output: 8192,
+          input: 32768
         }
       },
       "steelskull/l3.3-ms-evalebis-70b": {
@@ -27225,15 +27263,16 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen3.5-9b": {
-        id: "Qwen/Qwen3.5-9B",
+        id: "qwen/qwen3.5-9b",
         family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -27241,7 +27280,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 40960,
           input: 262144
         }
       },
@@ -27261,13 +27300,13 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
+          context: 131072,
           output: 32768,
           input: 131072
         }
       },
       "qwen/qwen3-14b": {
-        id: "Qwen/Qwen3-14B",
+        id: "qwen/qwen3-14b",
         family: "qwen",
         reasoning: true,
         temperature: true,
@@ -27281,8 +27320,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131000,
-          output: 131000,
+          context: 40960,
+          output: 16384,
           input: 41000
         }
       },
@@ -27407,6 +27446,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "qwen/qwen-2.5-72b-instruct",
         family: "qwen",
         reasoning: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -27418,10 +27458,9 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 32768,
-          input: 131072,
-          output: 16384
-        },
-        temperature: true
+          output: 16384,
+          input: 131072
+        }
       },
       "qwen/qwq-32b-preview": {
         id: "qwen/qwq-32b-preview",
@@ -27499,8 +27538,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262000,
-          output: 65536
+          output: 65536,
+          input: 262000
         }
       },
       "qwen/qwen3-coder-next": {
@@ -27832,7 +27871,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "mistralai/mistral-nemo-instruct-2407": {
-        id: "mistralai/mistral-nemo-instruct-2407",
+        id: "mistralai/Mistral-Nemo-Instruct-2407",
         family: "mistral-nemo",
         reasoning: false,
         temperature: true,
@@ -27846,8 +27885,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 8192,
-          output: 4096,
+          context: 131072,
+          output: 65536,
           input: 16384
         }
       },
@@ -28898,7 +28937,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "minimax/minimax-m2.1": {
-        id: "MiniMax/MiniMax-M2.1",
+        id: "minimax/minimax-m2.1",
         family: "minimax-m",
         reasoning: true,
         temperature: true,
@@ -28925,16 +28964,17 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 512000,
-          input: 512000,
-          output: 80000
+          context: 1e6,
+          input: 1e6,
+          output: 524288
         }
       },
       "marinaraspaghetti/nemomix-unleashed-12b": {
@@ -29049,7 +29089,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 163840,
-          output: 65536,
+          output: 64000,
           input: 163000
         }
       },
@@ -29148,8 +29188,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          input: 1e6,
-          output: 65535
+          output: 65535,
+          input: 1e6
         }
       },
       "amazon/nova-pro-v1": {
@@ -29256,6 +29296,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "x-ai/grok-4.20-multi-agent",
         family: "grok",
         reasoning: true,
+        temperature: true,
         toolCall: false,
         modalities: {
           input: [
@@ -29269,15 +29310,15 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 2000000,
-          input: 2000000,
-          output: 30000
-        },
-        temperature: true
+          output: 30000,
+          input: 2000000
+        }
       },
       "x-ai/grok-4.20": {
         id: "x-ai/grok-4.20",
         family: "grok",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -29291,10 +29332,9 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 2000000,
-          input: 2000000,
-          output: 1800000
-        },
-        temperature: true
+          output: 1800000,
+          input: 2000000
+        }
       },
       "x-ai/grok-latest": {
         id: "x-ai/grok-latest",
@@ -29537,8 +29577,7 @@ var init_model_capabilities_generated = __esm(() => {
       "deepseek-ai/deepseek-v3.2-exp": {
         id: "deepseek-ai/DeepSeek-V3.2-Exp",
         family: "deepseek",
-        reasoning: true,
-        temperature: true,
+        reasoning: false,
         toolCall: true,
         modalities: {
           input: [
@@ -29550,9 +29589,10 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 164000,
-          output: 164000,
-          input: 163840
-        }
+          input: 163840,
+          output: 164000
+        },
+        temperature: true
       },
       "deepseek-ai/deepseek-r1-0528": {
         id: "deepseek-ai/DeepSeek-R1-0528",
@@ -29570,7 +29610,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 163840,
-          output: 32768,
+          output: 64000,
           input: 163840
         }
       },
@@ -29688,8 +29728,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          input: 131072,
-          output: 32768
+          output: 32768,
+          input: 131072
         }
       },
       "aion-labs/aion-1.0": {
@@ -30537,7 +30577,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 98304
+          output: 100352
         }
       },
       "moonshotai/kimi-k2.5:thinking": {
@@ -30565,6 +30605,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "openai/gpt-chat-latest",
         family: "gpt",
         reasoning: false,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -30578,10 +30619,9 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          input: 1050000,
-          output: 128000
-        },
-        temperature: false
+          output: 128000,
+          input: 922000
+        }
       },
       "openai/gpt-5.1-2025-11-13": {
         id: "openai/gpt-5.1-2025-11-13",
@@ -30619,8 +30659,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          input: 131072,
-          output: 65536
+          output: 65536,
+          input: 131072
         }
       },
       "openai/o4-mini-high": {
@@ -30661,8 +30701,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1050000,
-          input: 1050000,
+          context: 922000,
+          input: 922000,
           output: 128000
         }
       },
@@ -30865,8 +30905,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 524288,
-          input: 1048576,
-          output: 32768
+          output: 32768,
+          input: 1048576
         }
       },
       "meta-llama/llama-4-scout": {
@@ -30886,8 +30926,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 327680,
-          input: 328000,
-          output: 16384
+          output: 16384,
+          input: 328000
         }
       },
       "meta-llama/llama-3.2-3b-instruct": {
@@ -30906,8 +30946,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          input: 131072,
-          output: 131072
+          output: 131072,
+          input: 131072
         }
       },
       "arcee-ai/trinity-mini": {
@@ -30968,8 +31008,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 131072,
-          input: 229376
+          input: 229376,
+          output: 131072
         }
       },
       "thedrummer/cydonia-24b-v2": {
@@ -31303,8 +31343,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: false,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "pdf"
           ],
           output: [
             "text",
@@ -31324,8 +31365,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: false,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text",
@@ -31469,7 +31511,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 204800,
-          output: 8192
+          output: 131070
         }
       },
       "wanx/wan-v2-6": {
@@ -31668,7 +31710,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen3-vl-30b-a3b-instruct": {
-        id: "Qwen/Qwen3-VL-30B-A3B-Instruct",
+        id: "qwen/qwen3-vl-30b-a3b-instruct",
         family: "qwen-vl",
         reasoning: false,
         temperature: true,
@@ -31683,8 +31725,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262000,
-          output: 262000
+          context: 262144,
+          output: 16384
         }
       },
       "qwen/qwen3-embedding-0.6b": {
@@ -31715,8 +31757,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -31846,15 +31887,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262000,
-          output: 65536
+          context: 262144,
+          output: 16384
         }
       },
       "kimi-k2.5-lightning": {
@@ -31946,7 +31988,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -31972,8 +32014,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 256000,
-          output: 256000
+          context: 262144,
+          output: 65536
         }
       },
       "qwen3-coder-480b-a35b-instruct": {
@@ -32085,7 +32127,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -32104,9 +32146,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "image",
-            "pdf",
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -32114,7 +32155,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 500000,
-          output: 500000
+          output: 32000
         }
       },
       "grok-build-0-1": {
@@ -32152,7 +32193,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 16384,
+          context: 32768,
           output: 16384
         }
       },
@@ -32258,7 +32299,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 16000
+          output: 16384
         }
       },
       "llama-3.1-70b-instruct": {
@@ -32298,7 +32339,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 128000
         }
       },
       "qwen3.6-35b-a3b": {
@@ -32310,8 +32351,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -32319,7 +32359,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 16384,
+          output: 32768,
           input: 200000
         }
       },
@@ -32332,8 +32372,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -32349,7 +32388,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "fugu-ultra",
         family: "fugu-ultra",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -32536,8 +32575,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -32592,24 +32630,25 @@ var init_model_capabilities_generated = __esm(() => {
         id: "ministral-8b-2512",
         family: "ministral",
         reasoning: false,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
-          output: 256000
+          context: 262144,
+          output: 262144
         }
       },
       "qwen3-next-80b-a3b-thinking": {
-        id: "qwen3-next-80b-a3b-thinking",
+        id: "Qwen3-Next-80B-A3B-Thinking",
         family: "qwen",
         reasoning: true,
         temperature: true,
@@ -32623,7 +32662,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
+          context: 262144,
           output: 32768
         }
       },
@@ -32631,40 +32670,42 @@ var init_model_capabilities_generated = __esm(() => {
         id: "ministral-14b-2512",
         family: "ministral",
         reasoning: false,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
-          output: 256000
+          context: 262144,
+          output: 262144
         }
       },
       "ministral-3b-2512": {
         id: "ministral-3b-2512",
         family: "ministral",
         reasoning: false,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
-          output: 256000
+          context: 131072,
+          output: 131072
         }
       },
       "gpt-5.2-chat-latest": {
@@ -32789,24 +32830,27 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "gemini-pro-latest": {
         id: "gemini-pro-latest",
-        family: "gemini-pro",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
-          output: 65536,
-          input: 922000
-        }
+          context: 1048576,
+          input: 922000,
+          output: 65536
+        },
+        family: "gemini-pro"
       },
       "glm-4-32b-0414-128k": {
         id: "glm-4-32b-0414-128k",
@@ -32905,7 +32949,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 16000
+          output: 16384
         }
       },
       "llama-4-scout-17b-instruct": {
@@ -32957,8 +33001,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -32966,7 +33009,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          output: 32768
+          output: 65536
         }
       },
       "llama-3.3-70b-instruct": {
@@ -32984,8 +33027,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131000,
-          output: 131000
+          context: 1e5,
+          output: 16384
         }
       },
       "gpt-3.5-turbo": {
@@ -33035,8 +33078,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -33044,7 +33086,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 128000
+          output: 32000
         }
       },
       "gpt-5-chat-latest": {
@@ -33163,7 +33205,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 2000000,
-          output: 128000,
+          output: 30000,
           input: 128000
         }
       },
@@ -33213,8 +33255,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -33300,8 +33341,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 250000,
-          output: 8192
+          context: 262144,
+          output: 16384
         }
       },
       "qwen3-vl-235b-a22b-instruct": {
@@ -33321,7 +33362,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 8192
+          output: 32768
         }
       },
       "qwen35-397b-a17b": {
@@ -33362,8 +33403,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 400000,
-          output: 272000,
-          input: 272000
+          input: 272000,
+          output: 272000
         }
       },
       "qwen-flash": {
@@ -33374,8 +33415,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -33394,7 +33434,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "pdf"
           ],
           output: [
             "text"
@@ -33402,7 +33443,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          output: 256000
+          output: 8192
         }
       },
       "llama-3.1-nemotron-ultra-253b": {
@@ -33460,7 +33501,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 16384
+          output: 128000
         }
       },
       o1: {
@@ -33594,8 +33635,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 16384
+          context: 262144,
+          output: 262144
         }
       },
       "gpt-5.1": {
@@ -33607,8 +33648,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -33648,15 +33688,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
-          output: 256000
+          context: 262144,
+          output: 262144
         }
       },
       "gpt-4-turbo": {
@@ -33715,15 +33756,15 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 2000000,
-          output: 128000,
+          output: 30000,
           input: 128000
         }
       },
       auto: {
         id: "auto",
         reasoning: false,
-        temperature: false,
-        toolCall: false,
+        temperature: true,
+        toolCall: true,
         modalities: {
           input: [
             "text"
@@ -33733,8 +33774,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 32000,
-          output: 32000
+          context: 262144,
+          output: 64000
         },
         family: "auto"
       },
@@ -33796,7 +33837,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 8192
+          output: 32768
         }
       },
       "gpt-4o-mini-search-preview": {
@@ -33834,8 +33875,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 196000,
-          output: 196000
+          context: 204800,
+          output: 131072
         }
       },
       o3: {
@@ -33847,8 +33888,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -34028,17 +34068,15 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 2000000,
-          output: 30000
+          context: 262000,
+          output: 8192
         }
       },
       "claude-opus-5": {
@@ -34154,8 +34192,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 1e4
+          context: 262144,
+          output: 32768
         }
       },
       "gpt-4o-transcribe": {
@@ -34186,17 +34224,15 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 2000000,
-          output: 30000
+          context: 262000,
+          output: 8192
         }
       },
       "hermes-4-70b": {
@@ -34253,8 +34289,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 272000,
-          output: 16384,
+          context: 0,
+          output: 0,
           input: 0
         }
       },
@@ -34308,15 +34344,14 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262144,
+          context: 256000,
           output: 65536
         }
       },
@@ -34359,8 +34394,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          input: 922000,
-          output: 128000
+          output: 128000,
+          input: 922000
         }
       },
       "mimo-v2-5:free": {
@@ -34436,7 +34471,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -34444,7 +34480,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 65536
+          output: 131072
         }
       },
       "gpt-5-4-mini": {
@@ -34470,7 +34506,7 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "deepseek-v4-flash:free": {
         id: "deepseek-v4-flash:free",
-        family: "deepseek-flash-free",
+        family: "deepseek-flash",
         reasoning: true,
         temperature: true,
         toolCall: true,
@@ -34484,7 +34520,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 384000
+          output: 128000
         }
       },
       "glm-5-2": {
@@ -34503,7 +34539,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 65536
+          output: 131072
         }
       },
       "gemini-2-5-flash-lite": {
@@ -34546,8 +34582,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 131072
+          context: 983616,
+          output: 65536
         }
       },
       "gpt-5-6-terra": {
@@ -34587,7 +34623,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
+          context: 1048576,
           output: 128000
         }
       },
@@ -34609,8 +34645,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          input: 922000,
-          output: 128000
+          output: 128000,
+          input: 922000
         }
       },
       "glm-4-7-flash:free": {
@@ -34751,8 +34787,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          input: 922000,
-          output: 128000
+          output: 128000,
+          input: 922000
         }
       },
       "trinity-large-preview-free": {
@@ -35286,7 +35322,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -36154,7 +36191,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen3-coder-30b-a3b-instruct": {
-        id: "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        id: "qwen/qwen3-coder-30b-a3b-instruct",
         family: "qwen-coder",
         reasoning: false,
         temperature: true,
@@ -36168,8 +36205,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262000,
-          output: 262000,
+          context: 262144,
+          output: 65536,
           input: 128000
         }
       },
@@ -36239,7 +36276,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -36248,7 +36286,7 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 1e6,
           input: 168000,
-          output: 128000
+          output: 64000
         }
       },
       "mai-code-1-flash-picker": {
@@ -36353,8 +36391,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          input: 136000,
-          output: 64000
+          output: 64000,
+          input: 136000
         }
       },
       "claude-opus-4.8": {
@@ -36375,8 +36413,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          input: 168000,
-          output: 128000
+          output: 128000,
+          input: 168000
         }
       },
       "claude-opus-4.6": {
@@ -36619,7 +36657,7 @@ var init_model_capabilities_generated = __esm(() => {
       "qwen3-235b-a22b": {
         id: "qwen3-235b-a22b",
         family: "qwen",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -36632,7 +36670,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 16384
+          output: 32000
         }
       },
       "grok-4.20-multi-agent-beta-0309": {
@@ -36914,7 +36952,7 @@ var init_model_capabilities_generated = __esm(() => {
       "gpt-5.1-chat-latest": {
         id: "gpt-5.1-chat-latest",
         family: "gpt",
-        reasoning: true,
+        reasoning: false,
         temperature: false,
         toolCall: true,
         modalities: {
@@ -37005,7 +37043,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          output: 128000
+          output: 1e4
         }
       },
       "llama-3.3-70b-versatile": {
@@ -37024,7 +37062,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 32768
+          output: 32678
         }
       },
       "mistral-large-2411": {
@@ -37094,7 +37132,6 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "pdf",
             "image"
           ],
           output: [
@@ -37122,7 +37159,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 131072
+          output: 32678
         }
       },
       "claude-4.5-opus": {
@@ -37296,7 +37333,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
+          context: 131072,
           output: 8192
         }
       },
@@ -37731,7 +37768,7 @@ var init_model_capabilities_generated = __esm(() => {
         family: "deepseek",
         reasoning: false,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text"
@@ -37741,8 +37778,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 131072
+          context: 163840,
+          output: 163840
         }
       },
       "gemini-3-5-flash": {
@@ -37755,16 +37792,15 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
             "audio",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1e6,
           output: 65536
         }
       },
@@ -38050,18 +38086,18 @@ var init_model_capabilities_generated = __esm(() => {
         family: "gemma",
         reasoning: false,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 128000,
+          context: 131072,
           output: 8192
         }
       },
@@ -38120,9 +38156,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          input: 262144,
-          output: 262144
+          context: 256000,
+          input: 256000,
+          output: 256000
         }
       },
       "whisper-large-v3": {
@@ -38472,9 +38508,8 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
             "audio",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -38482,7 +38517,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 64000
+          output: 32768
         }
       },
       "agent-standard": {
@@ -39583,20 +39618,21 @@ var init_model_capabilities_generated = __esm(() => {
         id: "mistral-medium-3.5",
         family: "mistral-medium",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
-          output: 256000
+          context: 262144,
+          output: 262144
         }
       },
       "nvidia/nvidia-nemotron-3-ultra-550b-a55b-bf16": {
@@ -39614,8 +39650,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 65536,
-          output: 65536
+          context: 262144,
+          output: 128000
         }
       },
       "nvidia/nvidia-nemotron-3-nano-30b-a3b-bf16": {
@@ -40157,24 +40193,24 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen3-vl-8b-instruct": {
-        id: "Qwen/Qwen3-VL-8B-Instruct",
+        id: "qwen/qwen3-vl-8b-instruct",
         family: "qwen-vl",
         reasoning: false,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image"
+            "image",
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262000,
-          input: 32768,
-          output: 262000
+          context: 262144,
+          output: 32768,
+          input: 32768
         }
       },
       "qwen/qwen3-vl-32b-instruct": {
@@ -40186,7 +40222,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -40206,7 +40243,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -40363,7 +40401,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video"
+            "pdf"
           ],
           output: [
             "text"
@@ -40611,9 +40649,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 204800,
-          output: 8192,
-          input: 200000
+          context: 200000,
+          output: 128000
         }
       },
       "deepseek/deepseek-v3.2-exp": {
@@ -40874,7 +40911,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 202752,
+          context: 200000,
           output: 128000
         }
       },
@@ -41055,7 +41092,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 98304
+          output: 100352
         }
       },
       "openai/gpt-5.5-instant": {
@@ -41143,7 +41180,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "stepfun/step-3.5-flash": {
-        id: "stepfun/Step-3.5-Flash",
+        id: "stepfun/step-3.5-flash",
         family: "step-flash",
         reasoning: true,
         temperature: true,
@@ -41158,8 +41195,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          output: 256000,
-          input: 256000
+          input: 256000,
+          output: 256000
         }
       },
       "stepfun/step-3": {
@@ -41504,8 +41541,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -41632,7 +41668,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "meta-llama/llama-4-maverick-17b-128e-instruct-fp8": {
-        id: "meta-llama/llama-4-maverick-17b-128e-instruct-fp8",
+        id: "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8",
         family: "llama",
         reasoning: false,
         temperature: true,
@@ -41647,8 +41683,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 8192
+          context: 430000,
+          output: 4096
         }
       },
       "meta-llama/meta-llama-3.1-405b-instruct-turbo": {
@@ -41764,8 +41800,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 258048,
-          output: 64000
+          context: 128000,
+          output: 32768
         }
       },
       "glm-4-7-flash": {
@@ -41880,16 +41916,17 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
+          context: 262144,
           input: 256000,
-          output: 256000
+          output: 131072
         }
       },
       "qwen3-7-max": {
@@ -42030,8 +42067,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 229376,
-          output: 64000
+          context: 256000,
+          output: 65536
         }
       },
       "qwen3-5-plus": {
@@ -42093,8 +42130,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 258048,
-          output: 64000
+          context: 256000,
+          output: 16384
         }
       },
       "step-3-5-flash-2603": {
@@ -42126,15 +42163,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 131072,
-          output: 131072
+          context: 262144,
+          output: 104857
         }
       },
       "step-3-5-flash": {
@@ -42563,7 +42601,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 16384
+          output: 32768
         }
       },
       "cohere-embed-v-4-0": {
@@ -43787,8 +43825,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 256000,
-          output: 32768
+          context: 1e6,
+          output: 128000
         }
       },
       "mistral-small-3-2-24b-instruct": {
@@ -43971,7 +44009,51 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "qwen3-vl-235b-a22b": {
         id: "qwen3-vl-235b-a22b",
+        family: "qwen-vl",
         reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 16384
+        }
+      },
+      "gemini-3-5-flash-lite": {
+        id: "gemini-3-5-flash-lite",
+        family: "gemini-flash-lite",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "audio",
+            "video"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 65536
+        }
+      },
+      "qwen3-6-35b-a3b": {
+        id: "qwen3-6-35b-a3b",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -43984,51 +44066,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          output: 32768
-        },
-        family: "qwen-vl",
-        temperature: false
-      },
-      "gemini-3-5-flash-lite": {
-        id: "gemini-3-5-flash-lite",
-        family: "gemini-flash-lite",
-        reasoning: true,
-        temperature: true,
-        toolCall: true,
-        modalities: {
-          input: [
-            "text",
-            "image",
-            "video",
-            "audio",
-            "pdf"
-          ],
-          output: [
-            "text"
-          ]
-        },
-        limit: {
-          context: 1048576,
           output: 65536
-        }
-      },
-      "qwen3-6-35b-a3b": {
-        id: "qwen3-6-35b-a3b",
-        family: "qwen",
-        reasoning: true,
-        temperature: true,
-        toolCall: true,
-        modalities: {
-          input: [
-            "text"
-          ],
-          output: [
-            "text"
-          ]
-        },
-        limit: {
-          context: 131072,
-          output: 16384
         }
       },
       "google-gemma-3-27b-it": {
@@ -44319,7 +44357,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -44527,7 +44566,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 229093,
+          context: 256000,
           output: 65536
         }
       },
@@ -44615,22 +44654,21 @@ var init_model_capabilities_generated = __esm(() => {
         id: "gemini-3-6-flash",
         family: "gemini-flash",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
             "image",
-            "video",
             "audio",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1e6,
           output: 65536
         }
       },
@@ -44670,8 +44708,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 65536,
-          output: 32768
+          context: 524288,
+          output: 524288
         }
       },
       "zai-org-glm-4.7": {
@@ -44887,7 +44925,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 256000,
+          context: 180000,
           output: 16384
         }
       },
@@ -44952,9 +44990,9 @@ var init_model_capabilities_generated = __esm(() => {
       "gemma-3-27b-it": {
         id: "gemma-3-27b-it",
         family: "gemma",
-        reasoning: true,
-        temperature: false,
-        toolCall: false,
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
         modalities: {
           input: [
             "text",
@@ -44965,8 +45003,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131000,
-          output: 110000
+          context: 40000,
+          output: 8192
         }
       },
       "voxtral-small-24b-2507": {
@@ -44993,20 +45031,20 @@ var init_model_capabilities_generated = __esm(() => {
         id: "mistral-small-3.2-24b-instruct-2506",
         family: "mistral-small",
         reasoning: false,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "image",
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 131000,
-          output: 131000
+          context: 128000,
+          output: 32768
         }
       },
       "deepcogito/cogito-v2-1-671b": {
@@ -45157,8 +45195,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 128000
+          context: 128000,
+          output: 127000
         }
       },
       "anthropic-claude-opus-4.8": {
@@ -46437,7 +46475,7 @@ var init_model_capabilities_generated = __esm(() => {
       "qwen3guard-gen-8b": {
         id: "qwen3guard-gen-8b",
         reasoning: false,
-        temperature: false,
+        temperature: true,
         toolCall: false,
         modalities: {
           input: [
@@ -46448,14 +46486,14 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 32000,
-          output: 32000
+          context: 32768,
+          output: 16384
         }
       },
       "qwen3guard-gen-0.6b": {
         id: "qwen3guard-gen-0.6b",
         reasoning: false,
-        temperature: false,
+        temperature: true,
         toolCall: false,
         modalities: {
           input: [
@@ -46466,28 +46504,29 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 32000,
-          output: 32000
+          context: 32768,
+          output: 16384
         }
       },
       "qwen2.5-vl-72b-instruct": {
         id: "qwen2.5-vl-72b-instruct",
         family: "qwen-vl",
         reasoning: false,
-        temperature: false,
-        toolCall: false,
+        temperature: true,
+        toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 32000,
-          output: 32000
+          context: 128000,
+          output: 8192
         }
       },
       "z-code": {
@@ -46574,19 +46613,20 @@ var init_model_capabilities_generated = __esm(() => {
       "mistralai/mistral-small-3.2-24b-instruct-2506": {
         id: "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
         family: "mistral-small",
-        reasoning: true,
+        reasoning: false,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 32000,
+          context: 32768,
           output: 8192
         }
       },
@@ -47362,16 +47402,15 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262144,
-          output: 65536
+          context: 262128,
+          output: 131056
         }
       },
       "grok-imagine-video": {
@@ -47441,7 +47480,7 @@ var init_model_capabilities_generated = __esm(() => {
         family: "grok",
         reasoning: true,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text",
@@ -47886,8 +47925,8 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
             "audio",
+            "video",
             "pdf"
           ],
           output: [
@@ -47897,7 +47936,7 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 262144,
           input: 229376,
-          output: 128000
+          output: 131072
         }
       },
       "doubao-seed-2-0-lite-260428": {
@@ -47910,8 +47949,8 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
             "audio",
+            "video",
             "pdf"
           ],
           output: [
@@ -47921,7 +47960,7 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 262144,
           input: 229376,
-          output: 128000
+          output: 131072
         }
       },
       "claude-sonnet-4-6-think": {
@@ -48716,7 +48755,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 204800,
-          output: 8192
+          output: 128000
         }
       },
       "deepseek/deepseek-reasoner": {
@@ -49488,11 +49527,14 @@ var init_model_capabilities_generated = __esm(() => {
         id: "moonshotai/kimi-k2.7-code-highspeed",
         family: "kimi-code",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "pdf",
+            "video"
           ],
           output: [
             "text"
@@ -49500,7 +49542,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 262144,
+          output: 32768,
           input: 262144
         }
       },
@@ -52674,8 +52716,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: false,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "pdf"
           ],
           output: [
             "text",
@@ -52969,7 +53012,6 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 256000,
-          input: 245760,
           output: 65536
         }
       },
@@ -53337,7 +53379,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
+          context: 128000,
           output: 16384,
           input: 128000
         }
@@ -53410,8 +53452,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: false,
         modalities: {
           input: [
-            "image",
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -53911,8 +53953,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 2000000,
-          output: 200000
+          context: 200000,
+          output: 65536
         }
       },
       "openrouter/owl-alpha": {
@@ -53967,33 +54009,33 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 200000,
-          output: 8000,
-          input: 200000
+          input: 200000,
+          output: 32768
         }
       },
       "openrouter/auto": {
         id: "openrouter/auto",
+        family: "auto",
         reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
             "audio",
+            "image",
             "pdf",
+            "text",
             "video"
           ],
           output: [
-            "text",
-            "image"
+            "image",
+            "text"
           ]
         },
         limit: {
           context: 2000000,
-          output: 2000000
-        },
-        family: "auto"
+          output: 32768
+        }
       },
       "writer/palmyra-x5": {
         id: "writer/palmyra-x5",
@@ -54262,7 +54304,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "audio"
+            "audio",
+            "pdf"
           ],
           output: [
             "text",
@@ -54323,7 +54366,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "audio"
+            "audio",
+            "pdf"
           ],
           output: [
             "text",
@@ -54929,15 +54973,17 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 128000,
-          output: 16384
+          context: 262144,
+          output: 262144
         }
       },
       "mistral/mistral-large-2411": {
@@ -55099,7 +55145,7 @@ var init_model_capabilities_generated = __esm(() => {
       "mistral/mistral-large-latest": {
         id: "mistral/mistral-large-latest",
         family: "mistral-large",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -55112,7 +55158,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
+          context: 1048576,
           output: 262144
         }
       },
@@ -55170,8 +55216,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 131072
+          context: 983616,
+          output: 65536
         }
       },
       "alibaba/qwen3.6-plus": {
@@ -55495,6 +55541,7 @@ var init_model_capabilities_generated = __esm(() => {
       "speakleash/bielik-11b-v3.0-instruct": {
         id: "speakleash/Bielik-11B-v3.0-Instruct",
         reasoning: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -55506,10 +55553,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 32000,
-          input: 32768,
           output: 32000
-        },
-        temperature: true
+        }
       },
       "speakleash/bielik-11b-v2.6-instruct": {
         id: "speakleash/Bielik-11B-v2.6-Instruct",
@@ -55799,44 +55844,42 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "qwen3-vl-30b-a3b": {
         id: "qwen3-vl-30b-a3b",
-        reasoning: false,
-        temperature: true,
-        toolCall: true,
-        modalities: {
-          input: [
-            "text",
-            "image",
-            "pdf"
-          ],
-          output: [
-            "text"
-          ]
-        },
-        limit: {
-          context: 262144,
-          output: 32768
-        },
-        family: "qwen-vl"
-      },
-      "qwen3-14b": {
-        id: "qwen3-14b",
+        family: "qwen-vl",
         reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 40960,
+          context: 131072,
           output: 32768
+        }
+      },
+      "qwen3-14b": {
+        id: "qwen3-14b",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
         },
-        family: "qwen"
+        limit: {
+          context: 16384,
+          output: 16384
+        }
       },
       "qwen2-5-32b-instruct": {
         id: "qwen2-5-32b-instruct",
@@ -56035,8 +56078,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 34096,
-          output: 4096
+          context: 38192,
+          output: 8192
         }
       },
       "qwen3-livetranslate-flash-realtime": {
@@ -57080,7 +57123,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "image",
-            "text"
+            "text",
+            "pdf"
           ],
           output: [
             "text",
@@ -57162,7 +57206,8 @@ var init_model_capabilities_generated = __esm(() => {
             "text",
             "image",
             "video",
-            "audio"
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -57183,7 +57228,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "image",
-            "text"
+            "text",
+            "pdf"
           ],
           output: [
             "text",
@@ -57222,8 +57268,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "image",
             "text",
-            "image"
+            "pdf"
           ],
           output: [
             "text",
@@ -57231,7 +57278,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
+          context: 65536,
           output: 32768
         }
       },
@@ -59016,7 +59063,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 163840,
-          output: 81920
+          output: 16384
         }
       },
       "amazon/nova-2-lite": {
@@ -59137,8 +59184,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 131072
+          context: 983616,
+          output: 65536
         }
       },
       "alibaba/wan-v2.6-t2v": {
@@ -60057,7 +60104,7 @@ var init_model_capabilities_generated = __esm(() => {
       "openai/gpt-realtime-2": {
         id: "openai/gpt-realtime-2",
         family: "gpt-realtime",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -60383,8 +60430,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 32768,
-          output: 4096
+          context: 131072,
+          output: 32768
         }
       },
       "qwen-math-turbo": {
@@ -60433,15 +60480,14 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 163840,
+          context: 128000,
           output: 32768
         }
       },
@@ -61579,8 +61625,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          input: 131072,
-          output: 32768
+          output: 32768,
+          input: 131072
         }
       },
       "aion-labs/aion-3.0": {
@@ -61599,8 +61645,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          input: 131072,
-          output: 32768
+          output: 32768,
+          input: 131072
         }
       },
       "~anthropic/claude-fable-latest": {
@@ -61632,8 +61678,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -61653,8 +61700,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -61674,8 +61722,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -61944,14 +61993,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 65536,
+          context: 262144,
           output: 65536
         }
       },
@@ -63502,16 +63553,15 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262144,
-          output: 32768
+          context: 262128,
+          output: 16384
         }
       },
       "zai-glm-4.7": {
@@ -64498,16 +64548,17 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 372000,
-          input: 922000,
-          output: 128000
+          context: 1050000,
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-4o-2024-08-06": {
@@ -64519,8 +64570,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -64715,23 +64765,22 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "mixtral-8x7b-instruct-v0.1": {
-        id: "mixtral-8x7B-instruct-v0.1",
+        id: "mixtral-8x7b-instruct-v0.1",
         family: "mixtral",
-        reasoning: true,
+        reasoning: false,
         temperature: true,
         toolCall: false,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 32000,
-          output: 4096
+          context: 32768,
+          output: 32768
         }
       },
       "claude-opus4-8": {
@@ -65573,8 +65622,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 500000,
-          output: 128000,
-          input: 372000
+          output: 128000
         }
       },
       "xai/grok-4.6": {
@@ -65605,7 +65653,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -65646,7 +65695,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -65814,17 +65864,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
-          output: 32768,
-          input: 294912
+          context: 1e6,
+          output: 128000,
+          input: 1048576
         }
       },
       "zai/glm-5.3-flash": {
@@ -65858,8 +65907,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "audio"
+            "image"
           ],
           output: [
             "text"
@@ -65867,7 +65915,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 128000
         }
       },
       "xiaomi/mimo-v2.6-flash": {
@@ -65889,8 +65937,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072,
-          input: 1048576
+          input: 1048576,
+          output: 131072
         }
       },
       "claude-haiku-5-5": {
@@ -65901,7 +65949,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -66089,8 +66138,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -66178,7 +66226,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 1048576
+          output: 384000
         }
       },
       "@cf/qwen/qwen3.8-27b": {
@@ -66399,7 +66447,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 384000
+          output: 393216
         }
       },
       "~deepseek/deepseek-flash-latest:tee": {
@@ -66457,7 +66505,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 943718
+          output: 384000
         }
       },
       "~gemini-flash-latest": {
@@ -66535,7 +66583,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -66612,7 +66662,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536
+          output: 943718
         }
       },
       "~gpt-astra-latest": {
@@ -66625,7 +66675,8 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "pdf",
+            "audio"
           ],
           output: [
             "text"
@@ -66784,8 +66835,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 943718
+          context: 770000,
+          output: 693000
         }
       },
       "~openai/gpt-astra-latest": {
@@ -66798,7 +66849,8 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "pdf",
             "image",
-            "text"
+            "text",
+            "audio"
           ],
           output: [
             "text"
@@ -66890,7 +66942,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 943718
         }
       },
       "~z-ai/glm-flash-latest:tee": {
@@ -68382,6 +68434,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "aion-labs/aion-3.5",
         family: "aion",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -68393,15 +68446,15 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 32768
-        },
-        temperature: true
+          output: 32768,
+          input: 262144
+        }
       },
       "aion-labs/aion-3.5-mini": {
         id: "aion-labs/aion-3.5-mini",
         family: "aion",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -68413,10 +68466,9 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 32768
-        },
-        temperature: true
+          output: 32768,
+          input: 262144
+        }
       },
       "aisingapore/gemma-sea-lion-v4-27b-it": {
         id: "aisingapore/gemma-sea-lion-v4-27b-it",
@@ -68458,7 +68510,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "aleph-alpha/kolibri-1": {
-        id: "aleph-alpha/kolibri-1",
+        id: "Aleph-Alpha/Kolibri-1",
         family: "kolibri",
         reasoning: true,
         temperature: true,
@@ -68472,8 +68524,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 943718,
+          context: 262144,
+          output: 262144,
           input: 1048576
         }
       },
@@ -68647,7 +68699,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
+          context: 1048576,
           output: 131072
         }
       },
@@ -68829,14 +68881,14 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 32768,
+          context: 32000,
           output: 8192
         }
       },
       "alibaba/qwen-plus": {
         id: "alibaba/qwen-plus",
         family: "qwen-plus",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -68848,8 +68900,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 32000
+          context: 131000,
+          output: 16384
         }
       },
       "alibaba/qwen-plus-latest": {
@@ -69031,8 +69083,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 983616,
-          output: 131072
+          context: 262144,
+          output: 52429
         }
       },
       "alibaba/qwen3.8-27b": {
@@ -69052,7 +69104,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 983616,
+          context: 262144,
           output: 131072
         }
       },
@@ -69073,7 +69125,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 983616,
+          context: 1e6,
           output: 131072
         }
       },
@@ -69201,8 +69253,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 991808,
-          output: 131072
+          context: 1e6,
+          output: 262144,
+          input: 991808
         }
       },
       "alibaba/qwen4-max": {
@@ -69223,8 +69276,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 983616,
-          output: 131072
+          context: 1e6,
+          output: 262144,
+          input: 991808
         }
       },
       "alibaba/wan-v3.0-video": {
@@ -69368,10 +69422,10 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "amazon-fmr/ergo": {
-        id: "amazon-fmr/ergo",
+        id: "Amazon-FMR/Ergo",
         family: "ergo",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -69420,7 +69474,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1048568,
           output: 131072,
           input: 1e6
         }
@@ -69755,7 +69809,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -69776,7 +69831,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -70032,7 +70088,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -73276,6 +73333,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "baidu/ernie-5.5-flash-preview",
         family: "ernie",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -73287,15 +73345,15 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1024000,
-          input: 1024000,
-          output: 921600
-        },
-        temperature: true
+          output: 921600,
+          input: 1024000
+        }
       },
       "baidu/ernie-light-dt-1.0-intl": {
         id: "baidu/ernie-light-dt-1.0-intl",
         family: "ernie",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -73307,10 +73365,9 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1024000,
-          input: 1024000,
-          output: 131072
-        },
-        temperature: true
+          output: 131072,
+          input: 1024000
+        }
       },
       "baidu/glm-5.1": {
         id: "baidu/glm-5.1",
@@ -73641,7 +73698,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "beam-1.0-501b-a23b": {
-        id: "beam-1.0-501b-a23b",
+        id: "Beam-1.0-501B-A23B",
         family: "beam",
         reasoning: true,
         temperature: true,
@@ -73958,8 +74015,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 262144
+          output: 262144,
+          input: 262144
         }
       },
       "bytedance-seed/seed-2.0-code": {
@@ -73967,21 +74024,20 @@ var init_model_capabilities_generated = __esm(() => {
         family: "seed-code",
         reasoning: true,
         temperature: true,
-        toolCall: true,
+        toolCall: false,
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262144,
-          input: 262144,
-          output: 131072
+          context: 62000,
+          input: 62000,
+          output: 32000
         }
       },
       "bytedance-seed/ui-tars-1.5-7b": {
@@ -74640,7 +74696,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -74648,7 +74705,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 393216
+          output: 943718
         }
       },
       "canopywave/glm-5.2": {
@@ -74861,7 +74918,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -74902,8 +74960,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -75676,7 +75733,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -77915,7 +77973,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 1048576
+          output: 393216
         }
       },
       "deepseek-ai/deepseek-v4.1-flash-1017": {
@@ -77934,8 +77992,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 1048576
+          context: 1e6,
+          output: 384000
         }
       },
       "deepseek-ai/deepseek-v4.1-flash-1017-abliterated": {
@@ -78037,10 +78095,10 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "deepseek-ai/deepseek-v4.1-flash-fast": {
-        id: "deepseek-ai/DeepSeek-V4.1-Flash-Fast",
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-fast",
         family: "deepseek-flash",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -78053,7 +78111,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 393216
         }
       },
       "deepseek-ai/deepseek-v4.1-flash-maas": {
@@ -78123,15 +78181,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
-          output: 393216
+          context: 1e6,
+          output: 384000
         }
       },
       "deepseek-flash-1017": {
@@ -78248,8 +78307,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 384000
+          context: 1e6,
+          output: 262144
         }
       },
       "deepseek-v4-1-flash-1017": {
@@ -78268,8 +78327,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 384000
+          context: 1048576,
+          output: 128000
         }
       },
       "deepseek-v4-1-flash-1017-ultrafast": {
@@ -78319,16 +78378,18 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 384000
+          context: 1048576,
+          output: 393216,
+          input: 1048576
         }
       },
       "deepseek-v4-1-flash-261017": {
@@ -78340,16 +78401,18 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 384000
+          context: 1048576,
+          output: 393216,
+          input: 1048576
         }
       },
       "deepseek-v4-1-flash-economy-261017": {
@@ -78361,16 +78424,18 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 384000
+          context: 1048576,
+          output: 393216,
+          input: 1048576
         }
       },
       "deepseek-v4-1-flash-fast": {
@@ -78413,22 +78478,21 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "deepseek-v4-flash-0423": {
-        id: "deepseek-v4-flash-0423",
+        id: "DeepSeek-V4-Flash-0423",
         family: "deepseek-flash",
         reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
+          context: 1048576,
           output: 384000
         }
       },
@@ -78453,7 +78517,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "deepseek-v4-flash-0731-fast": {
-        id: "deepseek-v4-flash-0731-fast",
+        id: "DeepSeek-V4-Flash-0731-Fast",
         family: "deepseek-flash",
         reasoning: true,
         temperature: true,
@@ -78467,7 +78531,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
+          context: 1048576,
           output: 384000
         }
       },
@@ -78543,9 +78607,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 384000
+          context: 1048576,
+          output: 393216,
+          input: 1048576
         }
       },
       "deepseek-v4-flash-vision-exp": {
@@ -78565,7 +78629,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 262144
+          output: 384000
         }
       },
       "deepseek-v4-flash:web": {
@@ -78678,9 +78742,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 384000
+          context: 1048576,
+          output: 393216,
+          input: 1048576
         }
       },
       "deepseek-v4-pro:0813": {
@@ -78729,7 +78793,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -78737,8 +78802,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536,
-          input: 983040
+          output: 393216,
+          input: 1048576
         }
       },
       "deepseek-v4.1-flash-1017": {
@@ -78757,8 +78822,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 384000,
+          context: 1048576,
+          output: 128000,
           input: 983040
         }
       },
@@ -78966,16 +79031,17 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 384000
+          context: 1048576,
+          output: 393216,
+          input: 1048576
         }
       },
       "deepseek-v4.1-flash-fast": {
@@ -79100,7 +79166,7 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "deepseek-v4.1-flash-ultra-fast": {
         id: "deepseek-v4.1-flash-ultra-fast",
-        family: "deepseek-flash",
+        family: "deepseek-flash-ultra-fast",
         reasoning: true,
         temperature: true,
         toolCall: true,
@@ -79120,13 +79186,14 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "deepseek-v4.1-flash-uncensored": {
         id: "deepseek-v4.1-flash-uncensored",
-        family: "deepseek-flash",
+        family: "deepseek",
         reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -79134,7 +79201,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536
+          output: 1048576
         }
       },
       "deepseek-v4.1-flash-value": {
@@ -79273,8 +79340,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          input: 1048576,
-          output: 384000
+          output: 384000,
+          input: 1048576
         }
       },
       "deepseek/deepseek-v4-flash-0423:thinking": {
@@ -79396,14 +79463,12 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "deepseek/deepseek-v4-flash-latest": {
         id: "deepseek/deepseek-v4-flash-latest",
-        family: "deepseek",
+        family: "deepseek-flash",
         reasoning: true,
-        temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image"
+            "text"
           ],
           output: [
             "text"
@@ -79411,9 +79476,10 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 393216,
-          input: 1048576
-        }
+          input: 1048576,
+          output: 384000
+        },
+        temperature: true
       },
       "deepseek/deepseek-v4-flash-vision-exp": {
         id: "deepseek/deepseek-v4-flash-vision-exp",
@@ -79550,7 +79616,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072,
+          output: 384000,
           input: 1048576
         }
       },
@@ -79611,7 +79677,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072,
+          output: 384000,
           input: 1048576
         }
       },
@@ -80486,8 +80552,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -80495,7 +80560,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 256000
+          output: 131072
         }
       },
       "elorian/glimpse": {
@@ -80537,7 +80602,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 1048576
+          output: 131072
         }
       },
       "entrim/deepseek-v4.1-flash-1017": {
@@ -81481,7 +81546,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 393216
+          output: 943718
         }
       },
       "flexai/ergo-1.0": {
@@ -81710,7 +81775,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "fugu-max",
         family: "fugu-max",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -81723,7 +81788,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072
+          output: 1e6
         }
       },
       "fugu-ultra-v1-0": {
@@ -82016,22 +82081,21 @@ var init_model_capabilities_generated = __esm(() => {
         id: "gemini-3-7-flash",
         family: "gemini-flash",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
             "image",
-            "video",
             "audio",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1e6,
           output: 65536
         }
       },
@@ -82045,16 +82109,15 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
             "audio",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1e6,
           output: 65536
         }
       },
@@ -82179,7 +82242,6 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
             "audio",
             "pdf"
           ],
@@ -82223,7 +82285,11 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -82231,8 +82297,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536,
-          input: 936000
+          output: 65536
         }
       },
       "gemini-3.8-flash@eu": {
@@ -82314,8 +82379,6 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
-            "audio",
             "pdf"
           ],
           output: [
@@ -82323,7 +82386,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1e6,
           output: 65536
         }
       },
@@ -82360,8 +82423,6 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
-            "audio",
             "pdf"
           ],
           output: [
@@ -82429,8 +82490,6 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
-            "audio",
             "pdf"
           ],
           output: [
@@ -82514,13 +82573,11 @@ var init_model_capabilities_generated = __esm(() => {
         family: "nano-banana",
         reasoning: true,
         temperature: false,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
             "text",
-            "image",
-            "video",
-            "pdf"
+            "image"
           ],
           output: [
             "text",
@@ -82528,7 +82585,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
+          context: 65536,
           output: 32768
         }
       },
@@ -82565,8 +82622,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "audio",
-            "video"
+            "audio"
           ],
           output: [
             "text"
@@ -82673,8 +82729,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "audio",
-            "video"
+            "audio"
           ],
           output: [
             "text"
@@ -82682,7 +82737,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536
+          output: 32768
         }
       },
       "gemini/gemini-4-hydrogen": {
@@ -82695,8 +82750,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "audio",
-            "video"
+            "audio"
           ],
           output: [
             "text"
@@ -82717,8 +82771,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "audio",
-            "video"
+            "audio"
           ],
           output: [
             "text"
@@ -82757,17 +82810,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 131072,
-          input: 131072,
-          output: 32768
+          context: 32768,
+          input: 32768,
+          output: 29491
         }
       },
       "gemma-4-12b-it-semancer": {
@@ -83728,9 +83780,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 131072
+          context: 1048576,
+          output: 131072,
+          input: 1048576
         }
       },
       "glm-5-3": {
@@ -83748,7 +83800,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1e6,
           output: 131072
         }
       },
@@ -83760,16 +83812,17 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "image",
             "text",
-            "video"
+            "image",
+            "video",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
+          context: 1048576,
           output: 131072
         }
       },
@@ -83791,9 +83844,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          input: 1048576,
-          output: 131072
+          context: 1048576,
+          output: 131072,
+          input: 1048576
         }
       },
       "glm-5-3-flash-uncensored": {
@@ -83823,14 +83876,15 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
+          context: 1048576,
           output: 131072
         }
       },
@@ -84266,7 +84320,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "glm-5.3-flash-uncensored",
         family: "glm-flash",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -84277,7 +84331,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
+          context: 128000,
           output: 32768
         }
       },
@@ -84356,8 +84410,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -84365,7 +84418,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072
+          output: 128000
         }
       },
       "glm-5.3-flashx-legal": {
@@ -84377,8 +84430,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -84386,7 +84438,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072
+          output: 128000
         }
       },
       "glm-5.3-flex": {
@@ -84512,7 +84564,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -84520,7 +84573,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 128000,
+          output: 131072,
           input: 1048576
         }
       },
@@ -84811,7 +84864,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "global.openai.gpt-5.6-luna",
         family: "gpt-luna",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -84832,7 +84885,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "global.openai.gpt-5.6-sol",
         family: "gpt-sol",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -84853,7 +84906,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "global.openai.gpt-5.6-terra",
         family: "gpt-terra",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -84895,7 +84948,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "global.openai.gpt-6-luna",
         family: "gpt-luna",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -84916,7 +84969,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "global.openai.gpt-6-sol",
         family: "gpt-sol",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -84958,7 +85011,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "global.openai.gpt-6.1-terra",
         family: "gpt-terra",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -85800,7 +85853,8 @@ var init_model_capabilities_generated = __esm(() => {
             "text",
             "image",
             "video",
-            "audio"
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -85823,7 +85877,8 @@ var init_model_capabilities_generated = __esm(() => {
             "text",
             "image",
             "video",
-            "audio"
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -85876,7 +85931,7 @@ var init_model_capabilities_generated = __esm(() => {
       "google/gemini-3.8-live": {
         id: "google/gemini-3.8-live",
         family: "gemini-live",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -85897,7 +85952,7 @@ var init_model_capabilities_generated = __esm(() => {
       "google/gemini-3.8-live-extended-thinking": {
         id: "google/gemini-3.8-live-extended-thinking",
         family: "gemini-live",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -85923,10 +85978,11 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "audio",
-            "image",
             "text",
-            "video"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -85946,10 +86002,11 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "audio",
-            "image",
             "text",
-            "video"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -85969,10 +86026,11 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "audio",
-            "image",
             "text",
-            "video"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -85992,10 +86050,11 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "audio",
-            "image",
             "text",
-            "video"
+            "image",
+            "video",
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
@@ -86038,7 +86097,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "image",
-            "text"
+            "text",
+            "pdf"
           ],
           output: [
             "text",
@@ -86059,7 +86119,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "image",
-            "text"
+            "text",
+            "pdf"
           ],
           output: [
             "text",
@@ -86068,7 +86129,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 65536
+          output: 65536,
+          input: 65536
         }
       },
       "google/gemini-omni-1.1-flash": {
@@ -86081,7 +86143,8 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video"
+            "video",
+            "pdf"
           ],
           output: [
             "text",
@@ -86103,11 +86166,12 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video"
+            "video",
+            "pdf"
           ],
           output: [
-            "text",
-            "video"
+            "video",
+            "text"
           ]
         },
         limit: {
@@ -86889,9 +86953,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -86911,9 +86973,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -86933,9 +86993,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -86955,18 +87013,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 920000,
-          input: 922000,
-          output: 128000
+          context: 1050000,
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-6-astra": {
@@ -86977,7 +87033,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -87028,9 +87086,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 922000,
-          input: 922000,
-          output: 128000
+          context: 1050000,
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-6-astra@us": {
@@ -87063,7 +87121,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -87237,7 +87297,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -87288,9 +87350,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 922000,
-          input: 922000,
-          output: 128000
+          context: 1050000,
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-6.1-sol@eu": {
@@ -87486,9 +87548,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 922000,
-          input: 922000,
-          output: 128000
+          context: 1050000,
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-6.2-astra@eu": {
@@ -87596,9 +87658,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 922000,
-          input: 922000,
-          output: 128000
+          context: 1050000,
+          output: 128000,
+          input: 922000
         }
       },
       "gpt-6.2-sol@eu": {
@@ -87853,11 +87915,10 @@ var init_model_capabilities_generated = __esm(() => {
         family: "gpt-oss-safeguard",
         reasoning: true,
         temperature: true,
-        toolCall: false,
+        toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -87865,7 +87926,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 16384
+          output: 128000
         }
       },
       "gpt-sol-latest": {
@@ -88185,9 +88246,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "image",
-            "pdf",
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -88195,7 +88255,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 500000,
-          output: 500000
+          output: 200000
         }
       },
       "grok-4-7": {
@@ -88206,9 +88266,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "image",
-            "pdf",
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -88216,7 +88275,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 500000,
-          output: 500000
+          output: 200000
         }
       },
       "grok-4.2-beta": {
@@ -88249,7 +88308,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -88269,8 +88329,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -88278,7 +88337,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 500000,
-          output: 125000,
+          output: 500000,
           input: 372000
         }
       },
@@ -88952,7 +89011,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "hy4-preview": {
-        id: "hy4-preview",
+        id: "Hy4-preview",
         family: "hy",
         reasoning: true,
         temperature: true,
@@ -88968,7 +89027,7 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 1048576,
           input: 983040,
-          output: 65536
+          output: 131072
         }
       },
       "hyperresearch/ousia-1": {
@@ -89061,7 +89120,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
+          context: 1048576,
+          input: 917504,
           output: 131072
         }
       },
@@ -89189,7 +89249,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "in.openai.gpt-5.6-luna",
         family: "gpt-luna",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -89210,7 +89270,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "in.openai.gpt-5.6-terra",
         family: "gpt-terra",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -89342,8 +89402,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 32768,
+          context: 256000,
+          output: 32000,
           input: 262144
         }
       },
@@ -89423,8 +89483,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 32768
+          output: 32768,
+          input: 262144
         }
       },
       "inclusionai/ling-3.2-flash": {
@@ -89443,9 +89503,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
+          context: 262144,
           output: 32768,
-          input: 1048576
+          input: 262144
         }
       },
       "inclusionai/lingsante-3.1-air-vl": {
@@ -89802,8 +89862,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          output: 131072
+          context: 1040000,
+          output: 943718
         }
       },
       "inference.net/ergo-1.0": {
@@ -89937,16 +89997,15 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
-          output: 65536
+          context: 524288,
+          output: 131072
         }
       },
       "inkling-2-small": {
@@ -89965,8 +90024,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 524288,
-          output: 262144
+          context: 1048576,
+          output: 128000
         }
       },
       "inkling-2-small-free": {
@@ -90297,8 +90356,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 262144
+          context: 1e6,
+          output: 131072
         }
       },
       "kimi-k3-1-pro-261024": {
@@ -90340,8 +90399,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 1048576
+          context: 1e6,
+          output: 131072
         }
       },
       "kimi-k3-fast": {
@@ -90414,7 +90473,8 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
@@ -90698,8 +90758,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -90846,7 +90905,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "kolibri-1",
         family: "kolibri",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -90858,7 +90917,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 81920
+          output: 262144
         }
       },
       "kolibri-1-tl5": {
@@ -90997,7 +91056,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "ling-3.0-flash-vl": {
-        id: "ling-3.0-flash-vl",
+        id: "Ling-3.0-flash-VL",
         family: "ling-flash",
         reasoning: true,
         temperature: true,
@@ -91005,15 +91064,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 131072,
-          output: 131072
+          context: 262144,
+          output: 32768
         }
       },
       "ling-3.0-tiny": {
@@ -91121,7 +91181,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -91167,8 +91227,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          input: 128000,
-          output: 8192
+          output: 8192,
+          input: 128000
         }
       },
       "liquid/lfm-3-1.7b": {
@@ -91734,7 +91794,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1049000,
+          context: 1048576,
           output: 131072
         }
       },
@@ -91952,7 +92012,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 1048576
+          output: 131072
         }
       },
       "meta-models/muse-spark-open-816b-a42b": {
@@ -91991,7 +92051,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 128000
+          output: 4000
         }
       },
       "meta.llama-4-maverick-17b-128e-instruct-fp8": {
@@ -92011,7 +92071,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 512000,
-          output: 16384
+          output: 4000
         }
       },
       "meta.llama-4-scout-17b-16e-instruct": {
@@ -92031,7 +92091,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 192000,
-          output: 16384
+          output: 4000
         }
       },
       "meta/llama-4-scout-17b-16e-instruct-maas": {
@@ -92111,7 +92171,9 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video",
+            "pdf",
+            "audio"
           ],
           output: [
             "text"
@@ -92119,7 +92181,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 1048576,
+          output: 524288,
           input: 1048576
         }
       },
@@ -92155,7 +92217,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -92163,7 +92226,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 16384,
+          output: 131072,
           input: 131072
         }
       },
@@ -92214,13 +92277,15 @@ var init_model_capabilities_generated = __esm(() => {
         id: "meta/muse-spark-1.2-contributor",
         family: "muse-spark",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
             "image",
             "video",
-            "pdf"
+            "pdf",
+            "audio"
           ],
           output: [
             "text"
@@ -92228,10 +92293,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 943718,
-          input: 1e6
-        },
-        temperature: true
+          output: 131072
+        }
       },
       "meta/muse-spark-1.3": {
         id: "meta/muse-spark-1.3",
@@ -92290,6 +92353,7 @@ var init_model_capabilities_generated = __esm(() => {
             "text",
             "image",
             "video",
+            "pdf",
             "audio"
           ],
           output: [
@@ -92322,8 +92386,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 1048576,
-          output: 131072
+          output: 131072,
+          input: 1048576
         }
       },
       "meta/muse-wonder-1.0": {
@@ -92662,8 +92726,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -92671,7 +92734,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 128000
         }
       },
       "mimo-v2.6-pro-flex": {
@@ -93045,7 +93108,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -93053,7 +93116,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 524288
+          output: 131072
         }
       },
       "minimax-m3.1-flash": {
@@ -93072,8 +93135,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 500000
+          context: 1e6,
+          output: 128000
         }
       },
       "minimax-m3.1-flash-free": {
@@ -93169,7 +93232,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -93210,7 +93274,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -93270,7 +93335,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -93278,28 +93344,29 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536,
+          output: 524288,
           input: 1048576
         }
       },
       "minimax/minimax-m4": {
-        id: "MiniMax/MiniMax-M4",
+        id: "minimax/minimax-m4",
         family: "minimax-m",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
-          output: 262144,
+          context: 1e6,
+          output: 524288,
           input: 1e6
         }
       },
@@ -93319,8 +93386,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 524288
+          context: 1e6,
+          output: 131072
         }
       },
       "ministral-14b": {
@@ -93493,16 +93560,15 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 470000,
-          output: 262144
+          context: 1048576,
+          output: 128000
         }
       },
       "mistral-large-4-0": {
@@ -93548,9 +93614,9 @@ var init_model_capabilities_generated = __esm(() => {
       "mistral-medium-3-5": {
         id: "mistral-medium-3-5",
         family: "mistral-medium",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
-        toolCall: true,
+        toolCall: false,
         modalities: {
           input: [
             "text",
@@ -93561,8 +93627,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          output: 262144
+          context: 128000,
+          output: 4096
         }
       },
       "mistral-medium-latest@eu": {
@@ -93850,7 +93916,7 @@ var init_model_capabilities_generated = __esm(() => {
       "mistral/mistral-large-4": {
         id: "mistral/mistral-large-4",
         family: "mistral-large",
-        reasoning: false,
+        reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -93863,7 +93929,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
+          context: 524288,
           output: 262144
         }
       },
@@ -94466,8 +94532,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 1048576,
+          context: 770000,
+          output: 770000,
           input: 1048576
         }
       },
@@ -94475,13 +94541,12 @@ var init_model_capabilities_generated = __esm(() => {
         id: "moonshotai/kimi-k3.1-pro-highspeed",
         family: "kimi-pro",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -95045,7 +95110,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 524288
+          output: 128000
         }
       },
       "muse-ember-1-0": {
@@ -95077,9 +95142,10 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "pdf",
-            "text"
+            "video",
+            "audio"
           ],
           output: [
             "text"
@@ -95120,10 +95186,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video",
-            "pdf",
-            "audio"
+            "image"
           ],
           output: [
             "text"
@@ -95131,7 +95194,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 524288
+          output: 131072
         }
       },
       "muse-ember-1.1": {
@@ -95144,7 +95207,9 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video",
+            "pdf",
+            "audio"
           ],
           output: [
             "text"
@@ -95194,7 +95259,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 32768
+          output: 131072
         }
       },
       "muse-glimmer-30b-tr": {
@@ -95225,10 +95290,10 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "image",
-            "pdf",
             "text",
-            "video"
+            "image",
+            "video",
+            "audio"
           ],
           output: [
             "text"
@@ -95269,10 +95334,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "image",
-            "pdf",
             "text",
-            "video"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -95280,7 +95344,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 128000
         }
       },
       "muse-spark-1-3-contributor": {
@@ -95323,7 +95387,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 128000
         }
       },
       "muse-spark-1.2-contributor": {
@@ -95381,7 +95445,6 @@ var init_model_capabilities_generated = __esm(() => {
             "text",
             "image",
             "video",
-            "pdf",
             "audio"
           ],
           output: [
@@ -95456,7 +95519,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 1048576
         }
       },
       "muse-spark-open-fp4": {
@@ -95483,12 +95546,14 @@ var init_model_capabilities_generated = __esm(() => {
         id: "muse-wonder",
         family: "muse-wonder",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
             "image",
-            "pdf"
+            "audio",
+            "video"
           ],
           output: [
             "text"
@@ -95497,8 +95562,7 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 1048576,
           output: 131072
-        },
-        temperature: true
+        }
       },
       "muse-wonder-1-0": {
         id: "muse-wonder-1-0",
@@ -95531,9 +95595,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "video",
-            "pdf",
-            "audio"
+            "pdf"
           ],
           output: [
             "text"
@@ -95541,7 +95603,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 131072
+          output: 128000
         }
       },
       "mythomax-l2-13b": {
@@ -95687,8 +95749,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 20480
+          context: 262144,
+          output: 65536
         }
       },
       "nemotron-3-nano-omni-30b-a3b-reasoning-free": {
@@ -95755,21 +95817,20 @@ var init_model_capabilities_generated = __esm(() => {
         id: "nemotron-3-ultra-nvfp4",
         family: "nemotron-ultra",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
-          output: 65536
-        },
-        temperature: true
+          context: 262144,
+          output: 262144
+        }
       },
       "nemotron-3.5-content-safety": {
         id: "nemotron-3.5-content-safety",
@@ -95807,7 +95868,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 262144
+          output: 65536
         }
       },
       "nemotron-3.5-lightning-free": {
@@ -95831,7 +95892,7 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "nemotron-3.5-super-vl": {
         id: "nemotron-3.5-super-vl",
-        family: "nemotron-super",
+        family: "nemotron",
         reasoning: true,
         temperature: true,
         toolCall: true,
@@ -95845,8 +95906,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1e6,
-          output: 500000
+          context: 262144,
+          output: 262144
         }
       },
       "nemotron-3.5-super-vl-free": {
@@ -96180,27 +96241,6 @@ var init_model_capabilities_generated = __esm(() => {
         id: "nova-2-lite",
         family: "nova-lite",
         reasoning: true,
-        temperature: false,
-        toolCall: true,
-        modalities: {
-          input: [
-            "text",
-            "image",
-            "pdf"
-          ],
-          output: [
-            "text"
-          ]
-        },
-        limit: {
-          context: 1e6,
-          output: 65535
-        }
-      },
-      "nova-lite": {
-        id: "nova-lite",
-        family: "nova-lite",
-        reasoning: false,
         temperature: true,
         toolCall: true,
         modalities: {
@@ -96214,8 +96254,30 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
+          context: 1e6,
+          output: 64000
+        }
+      },
+      "nova-lite": {
+        id: "nova-lite",
+        family: "nova-lite",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
           context: 300000,
-          output: 5000
+          output: 1e4
         }
       },
       "nova-lite-v1": {
@@ -96247,8 +96309,7 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "pdf"
+            "text"
           ],
           output: [
             "text"
@@ -96256,7 +96317,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 5000
+          output: 1e4
         }
       },
       "nova-micro-v1": {
@@ -96289,6 +96350,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
+            "video",
             "pdf"
           ],
           output: [
@@ -96297,7 +96359,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 300000,
-          output: 5000
+          output: 1e4
         }
       },
       "novita/deepseek-v4-flash-0731": {
@@ -96809,7 +96871,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
+          context: 131072,
           output: 32768
         }
       },
@@ -96909,8 +96971,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 131072,
-          output: 32768,
-          input: 131072
+          input: 131072,
+          output: 32768
         }
       },
       "nvidia/nemotron-3.5-lightning": {
@@ -97242,8 +97304,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 65536,
-          output: 65536
+          context: 262144,
+          output: 32768
         }
       },
       "nvidia/nvidia-nemotron-3.5-lightning-30b-a3b-bf16:peft:262144": {
@@ -97315,15 +97377,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 65536,
-          output: 65536
+          context: 1048576,
+          output: 8192
         }
       },
       "nvidia/nvidia-nemotron-3.5-super-vl-120b-a12b-bf16:peft:262144": {
@@ -98602,7 +98665,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "openai/gpt-6-luna",
         family: "gpt-luna",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -98616,8 +98679,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          output: 128000,
-          input: 922000
+          input: 922000,
+          output: 128000
         }
       },
       "openai/gpt-6-luna-fast": {
@@ -98668,7 +98731,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "openai/gpt-6-sol",
         family: "gpt-sol",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -98782,8 +98845,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -98799,12 +98863,13 @@ var init_model_capabilities_generated = __esm(() => {
         id: "openai/gpt-6.1-terra",
         family: "gpt-terra",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -98868,8 +98933,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -98933,8 +98999,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
+            "text",
             "image",
-            "text"
+            "pdf"
           ],
           output: [
             "text"
@@ -99006,8 +99073,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1050000,
-          input: 1050000,
+          context: 922000,
+          input: 922000,
           output: 128000
         }
       },
@@ -99179,16 +99246,15 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1050000,
-          input: 1050000,
+          context: 922000,
+          input: 922000,
           output: 128000
         }
       },
@@ -99837,7 +99903,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "ornith-ai/ornith-1.5-35b-a3b": {
-        id: "ornith-ai/ornith-1.5-35b-a3b",
+        id: "ornith-ai/Ornith-1.5-35B-A3B",
         family: "ornith",
         reasoning: true,
         temperature: true,
@@ -99853,8 +99919,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 32768,
-          input: 262144
+          output: 32768
         }
       },
       "ornith-ai/ornith-1.5-35b-a3b:thinking": {
@@ -100014,14 +100079,15 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 1048576,
-          output: 131072
+          output: 131072,
+          input: 1048576
         }
       },
       "particle/particle-1": {
         id: "particle/particle-1",
         family: "particle",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -100035,12 +100101,10 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 1048576,
           output: 1048576
-        },
-        temperature: true
+        }
       },
       "perceptron/perceptron-mk1.5": {
         id: "perceptron/perceptron-mk1.5",
-        family: "perceptron-mk",
         reasoning: true,
         temperature: true,
         toolCall: true,
@@ -100059,7 +100123,8 @@ var init_model_capabilities_generated = __esm(() => {
           context: 36864,
           output: 8192,
           input: 36864
-        }
+        },
+        family: "perceptron-mk"
       },
       "perplexity/deepseek-v4-pro-0813": {
         id: "perplexity/deepseek-v4-pro-0813",
@@ -100200,14 +100265,13 @@ var init_model_capabilities_generated = __esm(() => {
       "pixtral-large-2502": {
         id: "pixtral-large-2502",
         family: "pixtral-large",
-        reasoning: true,
-        temperature: false,
+        reasoning: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image",
-            "pdf"
+            "image"
           ],
           output: [
             "text"
@@ -100215,7 +100279,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 128000,
-          output: 128000
+          output: 8192
         }
       },
       "pokee-isaac": {
@@ -100451,6 +100515,7 @@ var init_model_capabilities_generated = __esm(() => {
       "prism-ml/ternary-bonsai-2-27b": {
         id: "prism-ml/ternary-bonsai-2-27b",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -100463,14 +100528,14 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 32768
-        },
-        temperature: true
+          output: 32768,
+          input: 262144
+        }
       },
       "prism-ml/ternary-bonsai-2-9b": {
         id: "prism-ml/ternary-bonsai-2-9b",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -100483,10 +100548,9 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          input: 262144,
-          output: 65536
-        },
-        temperature: true
+          output: 65536,
+          input: 262144
+        }
       },
       "publicai/apertus-70b-instruct": {
         id: "publicai/apertus-70b-instruct",
@@ -100708,8 +100772,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 131072,
-          output: 40960
+          context: 262128,
+          output: 131072
         }
       },
       "qwen-3.8-27b-flex": {
@@ -100935,15 +100999,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262144,
-          output: 65536
+          context: 256000,
+          output: 32768
         }
       },
       "qwen/qwen3.5-122b-a10b-fp8": {
@@ -101237,20 +101302,22 @@ var init_model_capabilities_generated = __esm(() => {
         family: "qwen-omni-flash",
         reasoning: false,
         temperature: true,
-        toolCall: true,
+        toolCall: false,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "audio",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
-          input: 49152,
-          output: 32768
+          context: 49152,
+          output: 16384,
+          input: 49152
         }
       },
       "qwen/qwen3.5-omni-plus": {
@@ -101258,20 +101325,22 @@ var init_model_capabilities_generated = __esm(() => {
         family: "qwen-omni",
         reasoning: false,
         temperature: true,
-        toolCall: true,
+        toolCall: false,
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "audio",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 256000,
-          input: 983616,
-          output: 32768
+          context: 983616,
+          output: 65536,
+          input: 983616
         }
       },
       "qwen/qwen3.5-plus:thinking": {
@@ -101444,7 +101513,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen/qwen3.8-2.4t-a95b": {
-        id: "Qwen/Qwen3.8-2.4T-A95B",
+        id: "qwen/qwen3.8-2.4t-a95b",
         family: "qwen",
         reasoning: true,
         temperature: true,
@@ -101458,12 +101527,12 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1049000,
-          output: 131000
+          context: 1e6,
+          output: 131072
         }
       },
       "qwen/qwen3.8-27b": {
-        id: "qwen/qwen3.8-27b",
+        id: "Qwen/Qwen3.8-27B",
         family: "qwen",
         reasoning: true,
         temperature: true,
@@ -101917,14 +101986,15 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262144,
+          context: 1e6,
           output: 131072
         }
       },
@@ -101937,8 +102007,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -101946,8 +102015,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072,
-          input: 991000
+          output: 128000,
+          input: 1e6
         }
       },
       "qwen/qwen3.8-max-0902": {
@@ -101968,8 +102037,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072,
-          input: 991808
+          input: 991808,
+          output: 131072
         }
       },
       "qwen/qwen3.8-max-prime": {
@@ -102032,8 +102101,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 991000,
-          input: 991000,
+          context: 1e6,
+          input: 1e6,
           output: 131072
         }
       },
@@ -102077,7 +102146,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
+          context: 500000,
           output: 65536,
           input: 1048576
         }
@@ -102219,7 +102288,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 393216,
+          output: 131072,
           input: 1e6
         }
       },
@@ -102517,14 +102586,16 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1e6,
+          context: 983616,
           output: 131072
         }
       },
@@ -102770,22 +102841,20 @@ var init_model_capabilities_generated = __esm(() => {
       "qwen3.5-2b": {
         id: "qwen3.5-2b",
         family: "qwen",
-        reasoning: true,
+        reasoning: false,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
-            "text",
-            "image",
-            "video"
+            "text"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 262144,
-          output: 81920
+          context: 32768,
+          output: 8192
         }
       },
       "qwen3.5-397b": {
@@ -102980,7 +103049,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -102988,8 +103057,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072,
-          input: 991808
+          input: 991808,
+          output: 128000
         }
       },
       "qwen3.7-max-2026-06-08": {
@@ -103026,8 +103095,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
-          output: 262144
+          context: 1e6,
+          output: 128000
         }
       },
       "qwen3.8-2.4t-a95b@eu": {
@@ -103066,8 +103135,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 120000,
-          output: 120000,
+          context: 1e6,
+          output: 128000,
           input: 936000
         }
       },
@@ -103119,15 +103188,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1048576,
-          output: 131072
+          context: 1e6,
+          output: 128000
         }
       },
       "qwen3.8-flash-free": {
@@ -103152,7 +103222,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "qwen3.8-flash-next": {
-        id: "Qwen3.8-Flash-Next",
+        id: "qwen3.8-flash-next",
         family: "qwen-flash",
         reasoning: true,
         temperature: true,
@@ -103160,7 +103230,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -103201,7 +103272,9 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video",
+            "pdf"
           ],
           output: [
             "text"
@@ -103265,7 +103338,9 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "audio",
+            "video"
           ],
           output: [
             "text"
@@ -103312,8 +103387,8 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          output: 65536,
+          context: 1e6,
+          output: 256000,
           input: 991808
         }
       },
@@ -103348,7 +103423,7 @@ var init_model_capabilities_generated = __esm(() => {
           input: [
             "text",
             "image",
-            "pdf"
+            "video"
           ],
           output: [
             "text"
@@ -103356,7 +103431,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 131072
+          output: 128000
         }
       },
       "qwen4-max-free": {
@@ -103516,7 +103591,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "reflection/beam-1.0": {
-        id: "reflection/Beam-1.0",
+        id: "reflection/beam-1.0",
         family: "beam",
         reasoning: true,
         temperature: true,
@@ -103531,8 +103606,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 1048576,
-          output: 131072
+          output: 131072,
+          input: 1048576
         }
       },
       "reflection/beam-1.0-501b-a23b": {
@@ -103558,6 +103633,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "reflection/beam-contributor",
         family: "beam",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -103570,8 +103646,7 @@ var init_model_capabilities_generated = __esm(() => {
         limit: {
           context: 1048576,
           output: 131072
-        },
-        temperature: true
+        }
       },
       "regolo/apertus-70b": {
         id: "regolo/apertus-70b",
@@ -103896,7 +103971,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "ricursiveai/ripple-65b-preview",
         reasoning: true,
         temperature: true,
-        toolCall: true,
+        toolCall: false,
         modalities: {
           input: [
             "text"
@@ -103906,9 +103981,9 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
-          input: 16384,
-          output: 131072
+          context: 131072,
+          output: 131072,
+          input: 16384
         }
       },
       "rosedale-1": {
@@ -104167,13 +104242,12 @@ var init_model_capabilities_generated = __esm(() => {
       "runware/deepseek-v4.1-flash-latest": {
         id: "runware/deepseek-v4.1-flash-latest",
         family: "deepseek",
-        reasoning: true,
+        reasoning: false,
         temperature: true,
-        toolCall: true,
+        toolCall: false,
         modalities: {
           input: [
-            "text",
-            "image"
+            "text"
           ],
           output: [
             "text"
@@ -104738,7 +104812,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1050000,
-          output: 393216
+          output: 393200
         }
       },
       "scx-ai-gp/glm-5.2": {
@@ -105086,15 +105160,14 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "seed-2-0-code-preview-260328": {
         id: "seed-2-0-code-preview-260328",
-        family: "seed-code",
+        family: "seed",
         reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -105102,7 +105175,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 131072
+          output: 262144
         }
       },
       "seed-2-0-lite": {
@@ -105129,16 +105202,14 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "seed-2-0-lite-260428": {
         id: "seed-2-0-lite-260428",
-        family: "seed-lite",
+        family: "seed",
         reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image",
-            "audio",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -105146,8 +105217,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 131072,
-          input: 229376
+          input: 229376,
+          output: 262144
         }
       },
       "seed-2-0-mini": {
@@ -105174,16 +105245,14 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "seed-2-0-mini-260428": {
         id: "seed-2-0-mini-260428",
-        family: "seed-mini",
+        family: "seed",
         reasoning: true,
         temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image",
-            "audio",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -105191,8 +105260,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 131072,
-          input: 229376
+          input: 229376,
+          output: 262144
         }
       },
       "seed-2-0-pro": {
@@ -105218,15 +105287,14 @@ var init_model_capabilities_generated = __esm(() => {
       },
       "seed-2-0-pro-260328": {
         id: "seed-2-0-pro-260328",
-        family: "seed-pro",
+        family: "seed",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -105234,8 +105302,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 262144,
-          output: 131072,
-          input: 229376
+          input: 229376,
+          output: 262144
         }
       },
       "seed-2.0-code": {
@@ -105247,8 +105315,7 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image",
-            "video"
+            "image"
           ],
           output: [
             "text"
@@ -106018,7 +106085,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 1048576,
+          input: 1e6,
           output: 65536
         }
       },
@@ -106039,8 +106106,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1e6,
-          output: 1e6,
-          input: 1048576
+          input: 1048576,
+          output: 1e6
         }
       },
       "subconscious/deepseek-v4.1-flash-marathon": {
@@ -107146,7 +107213,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 983040,
+          input: 1048576,
           output: 65536
         }
       },
@@ -107166,8 +107233,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1024000,
-          output: 64000,
-          input: 983040
+          input: 983040,
+          output: 64000
         }
       },
       "tencent/kimi-k2.6": {
@@ -108616,8 +108683,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 524288,
-          input: 524288,
-          output: 131072
+          output: 131072,
+          input: 524288
         }
       },
       "upstage/solar-mini-4-5:thinking": {
@@ -108644,6 +108711,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "upstage/solar-pro-4-contributor",
         family: "solar-pro",
         reasoning: true,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -108655,10 +108723,9 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 524288,
-          input: 524288,
-          output: 131072
-        },
-        temperature: true
+          output: 131072,
+          input: 524288
+        }
       },
       "upstage/solar-pro-4-contributor:thinking": {
         id: "upstage/solar-pro-4-contributor:thinking",
@@ -109045,7 +109112,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-5.4",
         family: "gpt",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -109065,7 +109132,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-5.5",
         family: "gpt",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -109085,7 +109152,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-5.6-luna",
         family: "gpt-luna",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -109106,7 +109173,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-5.6-sol",
         family: "gpt-sol",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -109127,7 +109194,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-5.6-terra",
         family: "gpt-terra",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -109169,7 +109236,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-6-luna",
         family: "gpt-luna",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -109190,7 +109257,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-6-sol",
         family: "gpt-sol",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -109232,7 +109299,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "us.openai.gpt-6.1-terra",
         family: "gpt-terra",
         reasoning: true,
-        temperature: true,
+        temperature: false,
         toolCall: true,
         modalities: {
           input: [
@@ -110057,19 +110124,20 @@ var init_model_capabilities_generated = __esm(() => {
         id: "voxtral-small-2507",
         family: "voxtral-small",
         reasoning: false,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
             "text",
-            "audio"
+            "audio",
+            "pdf"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 32000,
+          context: 32768,
           output: 32000
         }
       },
@@ -110344,7 +110412,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -110365,7 +110434,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "pdf"
           ],
           output: [
             "text"
@@ -110849,7 +110919,7 @@ var init_model_capabilities_generated = __esm(() => {
         id: "xiaomi/mimo-v2.6-pro-ultraspeed",
         family: "mimo-pro",
         reasoning: true,
-        temperature: false,
+        temperature: true,
         toolCall: true,
         modalities: {
           input: [
@@ -110869,7 +110939,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "xiaomimimo/mimo-v2.6-flash": {
-        id: "xiaomimimo/mimo-v2.6-flash",
+        id: "XiaomiMiMo/MiMo-V2.6-Flash",
         family: "mimo-flash",
         reasoning: true,
         temperature: true,
@@ -110930,7 +111000,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "xiaomimimo/mimo-v2.6-pro": {
-        id: "xiaomimimo/mimo-v2.6-pro",
+        id: "XiaomiMiMo/MiMo-V2.6-Pro",
         family: "mimo-pro",
         reasoning: true,
         temperature: true,
@@ -111454,7 +111524,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -111462,7 +111533,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 65536,
+          output: 131072,
           input: 1048576
         }
       },
@@ -111647,8 +111718,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 1048576,
-          output: 131072
+          output: 131072,
+          input: 1048576
         }
       },
       "z-ai/glm-5.3-free": {
@@ -111737,7 +111808,8 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -111745,8 +111817,8 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          input: 1048576,
-          output: 131072
+          output: 131072,
+          input: 1048576
         }
       },
       "z-ai/glm-5.4:thinking": {
@@ -111778,7 +111850,9 @@ var init_model_capabilities_generated = __esm(() => {
         toolCall: true,
         modalities: {
           input: [
-            "text"
+            "text",
+            "image",
+            "video"
           ],
           output: [
             "text"
@@ -111884,7 +111958,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 262144,
+          context: 1e6,
           output: 131072
         }
       },
@@ -111905,7 +111979,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 262144
+          output: 131072
         }
       },
       "zai-org/glm-5.3-flash": {
@@ -111917,15 +111991,16 @@ var init_model_capabilities_generated = __esm(() => {
         modalities: {
           input: [
             "text",
-            "image"
+            "image",
+            "video"
           ],
           output: [
             "text"
           ]
         },
         limit: {
-          context: 1049000,
-          output: 262000
+          context: 1e6,
+          output: 131072
         }
       },
       "zai-org/glm-5.3-flash-ultra": {
@@ -112025,7 +112100,7 @@ var init_model_capabilities_generated = __esm(() => {
         },
         limit: {
           context: 1048576,
-          output: 262144
+          output: 131072
         }
       },
       "zai/glm-4-32b-0414-128k": {
@@ -112487,7 +112562,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "zhipu/glm-5.2": {
-        id: "ZHIPU/GLM-5.2",
+        id: "zhipu/glm-5.2",
         family: "glm",
         reasoning: true,
         temperature: true,
@@ -112506,7 +112581,7 @@ var init_model_capabilities_generated = __esm(() => {
         }
       },
       "zhipu/glm-5.3": {
-        id: "ZHIPU/GLM-5.3",
+        id: "zhipu/glm-5.3",
         family: "glm",
         reasoning: true,
         temperature: true,
@@ -112520,7 +112595,7 @@ var init_model_capabilities_generated = __esm(() => {
           ]
         },
         limit: {
-          context: 1048576,
+          context: 1024000,
           output: 131072
         }
       },
@@ -112655,6 +112730,3007 @@ var init_model_capabilities_generated = __esm(() => {
           context: 1050000,
           input: 922000,
           output: 128000
+        }
+      },
+      "@cf/deepseek-ai/deepseek-v4.1-flash-1214": {
+        id: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "~gemini-carbon-latest": {
+        id: "~gemini-carbon-latest",
+        family: "gemini",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "~gemini-hydrogen-latest": {
+        id: "~gemini-hydrogen-latest",
+        family: "gemini",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "~gemini-neon-latest": {
+        id: "~gemini-neon-latest",
+        family: "gemini",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "~kimi-pro-latest": {
+        id: "~kimi-pro-latest",
+        family: "kimi-pro",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "~recursive/flint-latest:free": {
+        id: "~recursive/flint-latest:free",
+        family: "flint",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 235929
+        }
+      },
+      "~z-ai/glm-latest:free": {
+        id: "~z-ai/glm-latest:free",
+        family: "glm",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 943718
+        }
+      },
+      "abliteration-abliterated-model-large-flash-v2": {
+        id: "abliteration-abliterated-model-large-flash-v2",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 131072
+        }
+      },
+      "accounts/fireworks/models/deepseek-v4p1-flash-1214": {
+        id: "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "accounts/fireworks/models/minimax-m4": {
+        id: "accounts/fireworks/models/minimax-m4",
+        family: "minimax-m",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex": {
+        id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot": {
+        id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-spot": {
+        id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-spot",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast": {
+        id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us": {
+        id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot": {
+        id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "alibaba/deepseek-v4.1-flash-1214": {
+        id: "alibaba/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 393216
+        }
+      },
+      "amazon-ergo": {
+        id: "amazon-ergo",
+        family: "ergo",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 131072
+        }
+      },
+      "auto/google/gemini-2.5-flash-lite": {
+        id: "auto/google/gemini-2.5-flash-lite",
+        family: "gemini-flash-lite",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "audio",
+            "video",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-3-flash-preview": {
+        id: "auto/google/gemini-3-flash-preview",
+        family: "gemini-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-3.1-pro-preview": {
+        id: "auto/google/gemini-3.1-pro-preview",
+        family: "gemini-pro",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-3.5-flash-lite": {
+        id: "auto/google/gemini-3.5-flash-lite",
+        family: "gemini-flash-lite",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-3.6-flash": {
+        id: "auto/google/gemini-3.6-flash",
+        family: "gemini-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-3.8-flash": {
+        id: "auto/google/gemini-3.8-flash",
+        family: "gemini-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-4-carbon": {
+        id: "auto/google/gemini-4-carbon",
+        family: "gemini",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-4-hydrogen": {
+        id: "auto/google/gemini-4-hydrogen",
+        family: "gemini",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "auto/google/gemini-4-neon": {
+        id: "auto/google/gemini-4-neon",
+        family: "gemini",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "aws-bedrock/mistral-large-2512": {
+        id: "aws-bedrock/mistral-large-2512",
+        family: "mistral-large",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 32768
+        }
+      },
+      "bytedance-seed-2-0-code": {
+        id: "bytedance-seed-2-0-code",
+        family: "seed-code",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 128000
+        }
+      },
+      "canopywave/deepseek-v4.1-flash-1214": {
+        id: "canopywave/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 943718
+        }
+      },
+      "cloudflare/deepseek-v4.1-flash-1214": {
+        id: "cloudflare/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "cloudflare/inkling-2-small": {
+        id: "cloudflare/inkling-2-small",
+        family: "inkling-small",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "coherelabs/c4ai-command-a-03-2025": {
+        id: "CohereLabs/c4ai-command-a-03-2025",
+        family: "command-a",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 256000,
+          output: 8192
+        }
+      },
+      "coherelabs/c4ai-command-r-08-2024": {
+        id: "CohereLabs/c4ai-command-r-08-2024",
+        family: "command-r",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 4000
+        }
+      },
+      "coherelabs/c4ai-command-r-plus-08-2024": {
+        id: "CohereLabs/c4ai-command-r-plus-08-2024",
+        family: "command-r-plus",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 4000
+        }
+      },
+      "coherelabs/c4ai-command-r7b-12-2024": {
+        id: "CohereLabs/c4ai-command-r7b-12-2024",
+        family: "command-r",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 4000
+        }
+      },
+      "command-a-plus": {
+        id: "command-a-plus",
+        family: "command-a-plus",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 64000
+        }
+      },
+      "corvex-ai/deepseek-v4.1-flash-1017": {
+        id: "corvex-ai/deepseek-v4.1-flash-1017",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "databricks-deepseek-v4-1-flash-1017-fast": {
+        id: "databricks-deepseek-v4-1-flash-1017-fast",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 384000
+        }
+      },
+      "databricks-glm-5-4": {
+        id: "databricks-glm-5-4",
+        family: "glm",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "databricks-kimi-k3-1-pro-fast": {
+        id: "databricks-kimi-k3-1-pro-fast",
+        family: "kimi-pro",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "databricks-qwen3-next-80b-a3b-instruct": {
+        id: "databricks-qwen3-next-80b-a3b-instruct",
+        family: "qwen",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 1e4
+        }
+      },
+      "databricks-qwen35-122b-a10b": {
+        id: "databricks-qwen35-122b-a10b",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 25000
+        }
+      },
+      "dealignai/deepseek-v4.1-flash-1214-uncensored": {
+        id: "dealignai/deepseek-v4.1-flash-1214-uncensored",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          input: 262144,
+          output: 128000
+        }
+      },
+      "dealignai/deepseek-v4.1-flash-1214-uncensored-tee": {
+        id: "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-TEE",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "dealignai/deepseek-v4.1-flash-1214-uncensored:thinking": {
+        id: "dealignai/deepseek-v4.1-flash-1214-uncensored:thinking",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          input: 262144,
+          output: 128000
+        }
+      },
+      "deepinfra/deepseek-v4.1-flash-1214": {
+        id: "deepinfra/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "deepinfra/inkling-2-small": {
+        id: "deepinfra/inkling-2-small",
+        family: "inkling-small",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "deepinfra/ling-3.2-flash": {
+        id: "deepinfra/ling-3.2-flash",
+        family: "ling-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "deepinfra/nemotron-3.5-super-vl": {
+        id: "deepinfra/nemotron-3.5-super-vl",
+        family: "nemotron",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "deepseek-4-1-flash-1214": {
+        id: "deepseek-4-1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 131072
+        }
+      },
+      "deepseek-ai/deepseek-v4.1-flash-1017:peft:262144:serving": {
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144:serving",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "deepseek-ai/deepseek-v4.1-flash-1214": {
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "deepseek-ai/deepseek-v4.1-flash-1214-abliterated": {
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-1214-abliterated",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "deepseek-ai/deepseek-v4.1-flash-1214-fast": {
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-1214-Fast",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "deepseek-ai/deepseek-v4.1-flash-1214-spot": {
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "deepseek-ai/deepseek-v4.1-flash-1214-tee": {
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-1214-TEE",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "deepseek-ai/deepseek-v4.1-flash-1214:peft:262144": {
+        id: "deepseek-ai/DeepSeek-V4.1-Flash-1214:peft:262144",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "deepseek-v4-1-flash-1214": {
+        id: "deepseek-v4-1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 262144
+        }
+      },
+      "deepseek-v4-1-flash-1214-fast": {
+        id: "deepseek-v4-1-flash-1214-fast",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 384000
+        }
+      },
+      "deepseek-v4-1-flash-261214": {
+        id: "deepseek-v4-1-flash-261214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 393216
+        }
+      },
+      "deepseek-v4-1-flash-economy-261214": {
+        id: "deepseek-v4-1-flash-economy-261214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 393216
+        }
+      },
+      "deepseek-v4.1-flash-1214": {
+        id: "deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 262144,
+          input: 1048576
+        }
+      },
+      "deepseek-v4.1-flash-1214-abliterated": {
+        id: "deepseek-v4.1-flash-1214-abliterated",
+        family: "deepseek",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "deepseek-v4.1-flash-1214@eu": {
+        id: "deepseek-v4.1-flash-1214@eu",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 64000
+        }
+      },
+      "deepseek-v4.1-flash:1214": {
+        id: "deepseek-v4.1-flash:1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "deepseek/deepseek-v4.1-flash-1214": {
+        id: "deepseek/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216,
+          input: 1048576
+        }
+      },
+      "deepseek/deepseek-v4.1-flash-1214-abliterated": {
+        id: "deepseek/deepseek-v4.1-flash-1214-abliterated",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 131072
+        }
+      },
+      "deepseek/deepseek-v4.1-flash-1214-free": {
+        id: "deepseek/deepseek-v4.1-flash-1214-free",
+        family: "deepseek-flash-free",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 384000
+        }
+      },
+      "deepseek/deepseek-v4.1-flash-1214-uncensored": {
+        id: "deepseek/deepseek-v4.1-flash-1214-uncensored",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 256000
+        }
+      },
+      "deepseek/deepseek-v4.1-flash-1214-uncensored:thinking": {
+        id: "deepseek/deepseek-v4.1-flash-1214-uncensored:thinking",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 256000
+        }
+      },
+      "deepseek/deepseek-v4.1-flash-1214:thinking": {
+        id: "deepseek/deepseek-v4.1-flash-1214:thinking",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 393216
+        }
+      },
+      "deepseekv4.1-flash-1214": {
+        id: "deepseekv4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 384000
+        }
+      },
+      "doubao-seed-2-2-turbo-261215": {
+        id: "doubao-seed-2-2-turbo-261215",
+        family: "seed-turbo",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "audio",
+            "video",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "ernie-5.5-flash-preview": {
+        id: "ernie-5.5-flash-preview",
+        family: "ernie",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "fireworks/inkling-2-small": {
+        id: "fireworks/inkling-2-small",
+        family: "inkling-small",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "flexai/deepseek-v4.1-flash-1214": {
+        id: "flexai/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 943718
+        }
+      },
+      "fugu-max-v2-0": {
+        id: "fugu-max-v2-0",
+        family: "fugu-max",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 131072
+        }
+      },
+      "fugu-max-v2.0": {
+        id: "fugu-max-v2.0",
+        family: "fugu-max",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 1e6
+        }
+      },
+      "glm-5.2-fast-preview": {
+        id: "glm-5.2-fast-preview",
+        family: "glm",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 131072
+        }
+      },
+      "glm-5.2:web": {
+        id: "glm-5.2:web",
+        family: "glm",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 200000,
+          output: 131072
+        }
+      },
+      "global.openai.gpt-6.3-astra": {
+        id: "global.openai.gpt-6.3-astra",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          input: 922000,
+          output: 128000
+        }
+      },
+      "google/lyria-4": {
+        id: "google/lyria-4",
+        family: "lyria",
+        reasoning: false,
+        temperature: true,
+        toolCall: false,
+        modalities: {
+          input: [
+            "text",
+            "audio"
+          ],
+          output: [
+            "text",
+            "audio"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 65536
+        }
+      },
+      "gpt-6-3-astra": {
+        id: "gpt-6-3-astra",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf",
+            "audio"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          input: 922000,
+          output: 128000
+        }
+      },
+      "gpt-6-luna-healthcare": {
+        id: "gpt-6-luna-healthcare",
+        family: "gpt-luna",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          output: 128000,
+          input: 922000
+        }
+      },
+      "gpt-6.1-terra-healthcare": {
+        id: "gpt-6.1-terra-healthcare",
+        family: "gpt-terra",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          output: 128000,
+          input: 922000
+        }
+      },
+      "gpt-6.3-astra-healthcare": {
+        id: "gpt-6.3-astra-healthcare",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf",
+            "audio"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          output: 128000,
+          input: 922000
+        }
+      },
+      "gpt-6.3-astra@eu": {
+        id: "gpt-6.3-astra@eu",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf",
+            "audio"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          input: 922000,
+          output: 128000
+        }
+      },
+      "gpt-image-2.5-flare-c": {
+        id: "gpt-image-2.5-flare-c",
+        family: "gpt-image",
+        reasoning: false,
+        temperature: false,
+        toolCall: false,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "image"
+          ]
+        },
+        limit: {
+          context: 0,
+          output: 0
+        }
+      },
+      "gpt-image-2.5-sunburst-c": {
+        id: "gpt-image-2.5-sunburst-c",
+        family: "gpt-image",
+        reasoning: false,
+        temperature: false,
+        toolCall: false,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "image"
+          ]
+        },
+        limit: {
+          context: 0,
+          output: 0
+        }
+      },
+      "heabsy/qwen4-35b-a3b-unc-fast": {
+        id: "heabsy/qwen4-35b-a3b-unc-fast",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 131072
+        }
+      },
+      "hf:amazon-fmr/ergo": {
+        id: "hf:Amazon-FMR/Ergo",
+        family: "ergo",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 524288,
+          output: 65536
+        }
+      },
+      "in.anthropic.claude-haiku-5-5": {
+        id: "in.anthropic.claude-haiku-5-5",
+        family: "claude-haiku",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 128000
+        }
+      },
+      "inference.net/deepseek-v4.1-flash-1214": {
+        id: "inference.net/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1040000,
+          output: 943718
+        }
+      },
+      "juice/juice-1": {
+        id: "juice/juice-1",
+        family: "juice",
+        reasoning: false,
+        temperature: false,
+        toolCall: false,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 32000,
+          output: 32000
+        }
+      },
+      "kimi-k3-1-pro-abliterated": {
+        id: "kimi-k3-1-pro-abliterated",
+        family: "kimi-pro",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "lyber/deepseek-v4.1-flash-1214-abliterated": {
+        id: "lyber/deepseek-v4.1-flash-1214-abliterated",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 262144
+        }
+      },
+      "lyber/deepseek-v4.1-flash-1214-abliterated:thinking": {
+        id: "lyber/deepseek-v4.1-flash-1214-abliterated:thinking",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 262144
+        }
+      },
+      "minimax-m4-highspeed": {
+        id: "minimax-m4-highspeed",
+        family: "minimax-m",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 262144
+        }
+      },
+      "minimax/minimax-m4-highspeed": {
+        id: "minimax/minimax-m4-highspeed",
+        family: "minimax-m",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          input: 1e6,
+          output: 262144
+        }
+      },
+      "mistral-large-3": {
+        id: "mistral-large-3",
+        family: "mistral-large",
+        reasoning: false,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 4096
+        }
+      },
+      "mistral-large-4-latest": {
+        id: "mistral-large-4-latest",
+        family: "mistral-large",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 128000,
+          output: 4096
+        }
+      },
+      "mistral/glm-5.4": {
+        id: "mistral/glm-5.4",
+        family: "glm",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 131072
+        }
+      },
+      "mistral/mistral-5-flash": {
+        id: "mistral/mistral-5-flash",
+        family: "mistral",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "mistral/mistral-5-nano": {
+        id: "mistral/mistral-5-nano",
+        family: "mistral",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "pdf"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "mistralai/mistral-5-flash": {
+        id: "mistralai/mistral-5-flash",
+        family: "mistral-flash",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "mistralai/mistral-5-nano": {
+        id: "mistralai/mistral-5-nano",
+        family: "mistral-nano",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 262144
+        }
+      },
+      "morph-dsv41flash-1214": {
+        id: "morph-dsv41flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "morph/deepseek-v4.1-flash-1214-abliterated": {
+        id: "morph/deepseek-v4.1-flash-1214-abliterated",
+        family: "deepseek",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "nemotron-3-5-lightning:free": {
+        id: "nemotron-3-5-lightning:free",
+        family: "nemotron-lightning-free",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "nemotron-3-nano-omni-30b-a3b-reasoning:free": {
+        id: "nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        family: "nemotron-nano-free",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 256000,
+          output: 65536
+        }
+      },
+      "oathbreaker-qwen4-35b-a3b": {
+        id: "oathbreaker-qwen4-35b-a3b",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 65536,
+          output: 24576
+        }
+      },
+      "obliteratus-kimi-k3-1-pro": {
+        id: "obliteratus-kimi-k3-1-pro",
+        family: "kimi-pro",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 131072
+        }
+      },
+      "obliteratus/kimi-k3.1-pro-obliterated": {
+        id: "obliteratus/kimi-k3.1-pro-obliterated",
+        family: "kimi-pro",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          input: 1e6,
+          output: 131072
+        }
+      },
+      "openai-gpt-6.3-astra": {
+        id: "openai-gpt-6.3-astra",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          input: 922000,
+          output: 128000
+        }
+      },
+      "openai-gpt-63-astra": {
+        id: "openai-gpt-63-astra",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          input: 922000,
+          output: 128000
+        }
+      },
+      "openai.gpt-6.3-astra": {
+        id: "openai.gpt-6.3-astra",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          input: 922000,
+          output: 128000
+        }
+      },
+      "openuncensored/deepseek-v4.1-flash-1214-uncensored": {
+        id: "openuncensored/deepseek-v4.1-flash-1214-uncensored",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 131072
+        }
+      },
+      "openuncensored/deepseek-v4.1-flash-1214-uncensored:thinking": {
+        id: "openuncensored/deepseek-v4.1-flash-1214-uncensored:thinking",
+        family: "deepseek",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 131072
+        }
+      },
+      "orca/orcacyber-flash-1214": {
+        id: "orca/orcacyber-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048064,
+          input: 1048064,
+          output: 393216
+        }
+      },
+      "perplexity/hydra-1-flash": {
+        id: "perplexity/hydra-1-flash",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 32768
+        }
+      },
+      "quiverai/arrow-2.5": {
+        id: "quiverai/arrow-2.5",
+        family: "arrow",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 131072,
+          output: 65536
+        },
+        temperature: true
+      },
+      "quiverai/arrow-2.5-telos": {
+        id: "quiverai/arrow-2.5-telos",
+        family: "arrow",
+        reasoning: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 131072,
+          output: 125000
+        },
+        temperature: true
+      },
+      "qwen/qwen3.8-27b:peft:262144:serving": {
+        id: "Qwen/Qwen3.8-27B:peft:262144:serving",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "qwen/qwen4-35b-a3b:peft:262144:serving": {
+        id: "Qwen/Qwen4-35B-A3B:peft:262144:serving",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "qwen38-27b": {
+        id: "qwen38-27b",
+        family: "qwen",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "reka-ai/inkling-2-small": {
+        id: "reka-ai/inkling-2-small",
+        family: "inkling-small",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 131072
+        }
+      },
+      "runware/deepseek-v4.1-flash-1214": {
+        id: "runware/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: false,
+        temperature: true,
+        toolCall: false,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "scaledown/toolcall-fast:free": {
+        id: "scaledown/toolcall-fast:free",
+        reasoning: false,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e5,
+          output: 90000
+        }
+      },
+      "scx-ai-gp/deepseek-v4.1-flash-1214": {
+        id: "scx-ai-gp/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          output: 393200
+        }
+      },
+      "sensenova-6.9-flash": {
+        id: "sensenova-6.9-flash",
+        family: "sensenova-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "tee/deepseek-v4.1-flash-1214": {
+        id: "TEE/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 393216
+        }
+      },
+      "tee/deepseek-v4.1-flash-1214:thinking": {
+        id: "TEE/deepseek-v4.1-flash-1214:thinking",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          input: 1048576,
+          output: 393216
+        }
+      },
+      "thinkingmachines/inkling-2-mini-base": {
+        id: "thinkingmachines/Inkling-2-Mini-Base",
+        family: "inkling-mini-base",
+        reasoning: false,
+        temperature: true,
+        toolCall: false,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 524288,
+          output: 65536
+        }
+      },
+      "thinkingmachines/inkling-2-mini-base:peft:262144": {
+        id: "thinkingmachines/Inkling-2-Mini-Base:peft:262144",
+        family: "inkling-mini-base",
+        reasoning: false,
+        temperature: true,
+        toolCall: false,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 524288,
+          output: 65536
+        }
+      },
+      "thinkingmachines/inkling-2-mini:peft:262144:serving": {
+        id: "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+        family: "inkling-mini",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 65536
+        }
+      },
+      "thinkingmachines/inkling-2-small:peft:262144:serving": {
+        id: "thinkingmachines/Inkling-2-Small:peft:262144:serving",
+        family: "inkling-small",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "together-ai/deepseek-v4.1-flash-1214": {
+        id: "together-ai/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "together-ai/inkling-2-small": {
+        id: "together-ai/inkling-2-small",
+        family: "inkling-small",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 1048576
+        }
+      },
+      "together-ai/nemotron-3.5-super-vl": {
+        id: "together-ai/nemotron-3.5-super-vl",
+        family: "nemotron",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "umans-ergo": {
+        id: "umans-ergo",
+        family: "ergo",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 131071
+        }
+      },
+      "upstage/solar-mini-4-5-free": {
+        id: "upstage/solar-mini-4-5-free",
+        family: "solar-mini",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 524288,
+          output: 131072
+        }
+      },
+      "us.openai.gpt-6.3-astra": {
+        id: "us.openai.gpt-6.3-astra",
+        family: "gpt-astra",
+        reasoning: true,
+        temperature: false,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1050000,
+          input: 922000,
+          output: 128000
+        }
+      },
+      "vanchin/deepseek-v4.1-flash-1214": {
+        id: "vanchin/deepseek-v4.1-flash-1214",
+        family: "deepseek-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text",
+            "image"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 393216
+        }
+      },
+      "z-ai/glm-5.3:free": {
+        id: "z-ai/glm-5.3:free",
+        family: "glm",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1048576,
+          output: 131072
+        }
+      },
+      "zai-org/glm-5.3-flash:peft:262144:serving": {
+        id: "zai-org/GLM-5.3-Flash:peft:262144:serving",
+        family: "glm-flash",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "zai-org/glm-5.3:peft:262144:serving": {
+        id: "zai-org/GLM-5.3:peft:262144:serving",
+        family: "glm",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 262144,
+          output: 262144
+        }
+      },
+      "zhipuai/glm-5.2": {
+        id: "ZhipuAI/GLM-5.2",
+        family: "glm",
+        reasoning: true,
+        temperature: true,
+        toolCall: true,
+        modalities: {
+          input: [
+            "text"
+          ],
+          output: [
+            "text"
+          ]
+        },
+        limit: {
+          context: 1e6,
+          output: 131072
         }
       }
     }
@@ -138711,7 +141787,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.148",
+    version: "5.1.149",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -152747,7 +155823,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.148",
+    version: "5.1.149",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {

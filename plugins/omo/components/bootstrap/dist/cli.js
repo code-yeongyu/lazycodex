@@ -222,9 +222,15 @@ import { readFile as readFile3 } from "node:fs/promises";
 
 // ../../utils/src/home-directory.ts
 import { homedir as homedir2 } from "node:os";
+import * as nodePath from "node:path";
 function userHomeDir(env = process.env, platform = process.platform) {
   const fromEnv = platform === "win32" ? env["USERPROFILE"] : env["HOME"];
   return fromEnv ? fromEnv : homedir2();
+}
+var OMO_HOME_ENV = "OMO_HOME";
+function omoHomeDir(env = process.env, home = userHomeDir(env), paths = nodePath) {
+  const configured = env[OMO_HOME_ENV]?.trim();
+  return configured ? paths.resolve(configured) : paths.join(home, ".omo");
 }
 
 // components/bootstrap/src/environment.ts
@@ -543,7 +549,7 @@ function omoRuntimeCandidates(options) {
   const codexHome = nonEmptyValue(options.env["CODEX_HOME"]);
   if (codexHome !== null)
     paths.push(join4(codexHome, "runtime", "ast-grep", slug, binaryName));
-  paths.push(join4(options.homeDir, ".omo", "runtime", "ast-grep", slug, binaryName));
+  paths.push(join4(omoHomeDir(options.env, options.homeDir), "runtime", "ast-grep", slug, binaryName));
   return paths.map((path) => candidate("omo-runtime", path));
 }
 function skillBinCandidates(options) {
@@ -9401,11 +9407,17 @@ function resolveHomeDir(env = process.env) {
   const homeDir = env.HOME ?? env.USERPROFILE ?? process.cwd();
   return homeDir.startsWith("/") ? posix.resolve(homeDir) : toPosixPath(resolve4(homeDir));
 }
+function resolveOmoHomeDir(env = process.env) {
+  const configured = env["OMO_HOME"]?.trim();
+  if (!configured)
+    return join9(resolveHomeDir(env), ".omo");
+  return configured.startsWith("/") ? posix.resolve(configured) : toPosixPath(resolve4(configured));
+}
 function resolveUserOmoConfigDirectory(env = process.env) {
   const agentDir = explicitAgentDir(env);
   if (agentDir !== undefined && resolveAgentDirOnly({ env, agentDir }))
     return agentDir;
-  return join9(resolveHomeDir(env), ".omo");
+  return resolveOmoHomeDir(env);
 }
 function detectUserOmoJsonPath(env, fileSystem) {
   const configDir = resolveUserOmoConfigDirectory(env);
@@ -11459,7 +11471,7 @@ async function readGeneratedFileHead(path, homeDir = userHomeDir()) {
 async function isNativeInstallTarget(path, homeDir) {
   let record;
   try {
-    record = JSON.parse(await readFile11(join18(homeDir, ".omo", "install.json"), "utf8"));
+    record = JSON.parse(await readFile11(join18(omoHomeDir(process.env, homeDir), "install.json"), "utf8"));
   } catch {
     return false;
   }

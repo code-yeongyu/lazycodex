@@ -6401,6 +6401,9 @@ function daemonBaseDir(env = process.env, platform = defaultDaemonPlatform()) {
       throw new InvalidDaemonDirectoryError(override);
     return platform.path.resolve(override);
   }
+  const omoHome = env["OMO_HOME"]?.trim();
+  if (omoHome)
+    return platform.path.resolve(omoHome, "lsp-daemon");
   return platform.path.resolve(platform.path.join(platform.homedir(), ".omo", "lsp-daemon"));
 }
 function daemonPaths(env = process.env, runtimeDefaults = packagedRuntimeDefaults(), platform = defaultDaemonPlatform()) {

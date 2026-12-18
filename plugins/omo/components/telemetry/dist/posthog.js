@@ -18297,11 +18297,17 @@ function resolveHomeDir(env = process.env) {
   const homeDir = env.HOME ?? env.USERPROFILE ?? process.cwd();
   return homeDir.startsWith("/") ? posix2.resolve(homeDir) : toPosixPath(resolve2(homeDir));
 }
+function resolveOmoHomeDir(env = process.env) {
+  const configured = env["OMO_HOME"]?.trim();
+  if (!configured)
+    return join6(resolveHomeDir(env), ".omo");
+  return configured.startsWith("/") ? posix2.resolve(configured) : toPosixPath(resolve2(configured));
+}
 function resolveUserOmoConfigDirectory(env = process.env) {
   const agentDir = explicitAgentDir(env);
   if (agentDir !== undefined && resolveAgentDirOnly({ env, agentDir }))
     return agentDir;
-  return join6(resolveHomeDir(env), ".omo");
+  return resolveOmoHomeDir(env);
 }
 function detectUserOmoJsonPath(env, fileSystem) {
   const configDir = resolveUserOmoConfigDirectory(env);
@@ -18618,10 +18624,11 @@ function loadOmoConfig(options = {}) {
 
 // ../../../../omo-config-core/src/loader/telemetry-switch.ts
 import { userInfo as userInfo2 } from "node:os";
-import { join as join7 } from "node:path";
+import { join as join7, resolve as resolve3 } from "node:path";
 function isTelemetrySwitchedOffInUserConfig(env = process.env, fileSystem = DEFAULT_READ_FILE_SYSTEM) {
   try {
-    const directory = join7(env.HOME ?? env.USERPROFILE ?? userInfo2().homedir, ".omo");
+    const omoHome = env["OMO_HOME"]?.trim();
+    const directory = omoHome ? resolve3(omoHome) : join7(env.HOME ?? env.USERPROFILE ?? userInfo2().homedir, ".omo");
     const jsoncPath = join7(directory, "omo.jsonc");
     const path = fileSystem.existsSync(jsoncPath) ? jsoncPath : join7(directory, "omo.json");
     if (!fileSystem.existsSync(path))

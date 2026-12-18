@@ -2477,13 +2477,19 @@ function loadedRuleFromContent(candidate, content, diagnostics) {
 
 // ../../utils/src/home-directory.ts
 import { homedir } from "node:os";
+import * as nodePath from "node:path";
 function userHomeDir(env = process.env, platform = process.platform) {
   const fromEnv = platform === "win32" ? env["USERPROFILE"] : env["HOME"];
   return fromEnv ? fromEnv : homedir();
 }
+var OMO_HOME_ENV = "OMO_HOME";
+function omoHomeDir(env = process.env, home = userHomeDir(env), paths = nodePath) {
+  const configured = env[OMO_HOME_ENV]?.trim();
+  return configured ? paths.resolve(configured) : paths.join(home, ".omo");
+}
 
 // ../../rules-engine/src/engine/finder.ts
-import { join as join4, resolve as resolve6 } from "node:path";
+import { join as join5, resolve as resolve6 } from "node:path";
 
 // ../../rules-engine/src/engine/finder-cache.ts
 import { existsSync as existsSync2, realpathSync as realpathSync3, statSync as statSync2 } from "node:fs";
@@ -2645,7 +2651,10 @@ function resolveRealPath2(filePath) {
 }
 
 // ../../rules-engine/src/engine/finder-paths.ts
-import { dirname as dirname3, posix, relative as relative2, resolve as resolve4 } from "node:path";
+import { dirname as dirname3, join as join3, posix, relative as relative2, resolve as resolve4 } from "node:path";
+function userHomeRuleDirectory(homeDirectory, ruleSubdir) {
+  return ruleSubdir === ".omo/rules" ? join3(omoHomeDir(process.env, homeDirectory), "rules") : join3(homeDirectory, ruleSubdir);
+}
 function getWalkDirectories(projectRoot, targetFile) {
   if (targetFile === null) {
     return [{ directory: projectRoot, distance: 0 }];
@@ -2722,7 +2731,7 @@ function toUserHomeSingleFileSource(ruleFile) {
 
 // ../../rules-engine/src/engine/plugin-root.ts
 import { statSync as statSync3 } from "node:fs";
-import { join as join3, resolve as resolve5 } from "node:path";
+import { join as join4, resolve as resolve5 } from "node:path";
 import { fileURLToPath } from "node:url";
 function resolvePluginRulesRoot(pluginRoot, moduleUrl = import.meta.url) {
   const configuredRoot = pluginRoot ?? process.env["PLUGIN_ROOT"];
@@ -2732,7 +2741,7 @@ function resolvePluginRulesRoot(pluginRoot, moduleUrl = import.meta.url) {
   return fileURLToPath(new URL("../../..", moduleUrl));
 }
 function resolveRulesComponentRoot(pluginRoot) {
-  const componentRoot = join3(pluginRoot, "components", "rules");
+  const componentRoot = join4(pluginRoot, "components", "rules");
   return isDirectory(componentRoot) ? componentRoot : pluginRoot;
 }
 function isDirectory(path) {
@@ -2777,7 +2786,7 @@ function findPluginBundledCandidates(options = {}) {
     return [];
   }
   const pluginRoot = resolvePluginRulesRoot(options.pluginRoot);
-  const ruleDirectory = join4(pluginRoot, BUNDLED_RULE_SUBDIR);
+  const ruleDirectory = join5(pluginRoot, BUNDLED_RULE_SUBDIR);
   const platform = options.platform ?? process.platform;
   const candidates = [];
   for (const scannedFile of scanRuleFilesCached(ruleDirectory, options.cache)) {
@@ -2820,7 +2829,7 @@ function findProjectCandidates(projectRoot, targetFile, disabledSources, cache) 
       if (disabledSources.has(source)) {
         continue;
       }
-      const ruleDirectory = join4(walkDirectory.directory, parentDirectory, subDirectory);
+      const ruleDirectory = join5(walkDirectory.directory, parentDirectory, subDirectory);
       for (const scannedFile of scanRuleFilesCached(ruleDirectory, cache)) {
         candidates.push({
           path: scannedFile.path,
@@ -2840,7 +2849,7 @@ function findProjectCandidates(projectRoot, targetFile, disabledSources, cache) 
       if (disabledSources.has(source)) {
         continue;
       }
-      const filePath = join4(walkDirectory.directory, ruleFile);
+      const filePath = join5(walkDirectory.directory, ruleFile);
       const fileInfo = singleFileInfoCached(filePath, cache);
       if (fileInfo === null) {
         continue;
@@ -2865,7 +2874,7 @@ function findUserHomeCandidates(homeDirectory, disabledSources, cache) {
     if (disabledSources.has(source)) {
       continue;
     }
-    const ruleDirectory = join4(homeDirectory, ruleSubdir);
+    const ruleDirectory = userHomeRuleDirectory(homeDirectory, ruleSubdir);
     for (const scannedFile of scanRuleFilesCached(ruleDirectory, cache)) {
       candidates.push({
         path: scannedFile.path,
@@ -2883,7 +2892,7 @@ function findUserHomeCandidates(homeDirectory, disabledSources, cache) {
     if (disabledSources.has(source)) {
       continue;
     }
-    const filePath = join4(homeDirectory, ruleFile);
+    const filePath = join5(homeDirectory, ruleFile);
     const fileInfo = singleFileInfoCached(filePath, cache);
     if (fileInfo === null) {
       continue;
@@ -3252,7 +3261,7 @@ function emptyLoadResult(state) {
 }
 // ../../rules-engine/src/engine/project-root.ts
 import { existsSync as existsSync3, statSync as statSync4 } from "node:fs";
-import { dirname as dirname4, join as join5, resolve as resolve7 } from "node:path";
+import { dirname as dirname4, join as join6, resolve as resolve7 } from "node:path";
 function findProjectRoot(startPath, markers = PROJECT_MARKERS) {
   const resolvedStartPath = resolve7(startPath);
   if (!existsSync3(resolvedStartPath)) {
@@ -3263,7 +3272,7 @@ function findProjectRoot(startPath, markers = PROJECT_MARKERS) {
   const filesystemRoot = resolve7("/");
   while (true) {
     for (const marker of markers) {
-      if (existsSync3(join5(currentDirectory, marker))) {
+      if (existsSync3(join6(currentDirectory, marker))) {
         return currentDirectory;
       }
     }
@@ -3566,7 +3575,7 @@ function limitAdditionalContext(additionalContext) {
 // components/rules/src/persistent-cache.ts
 import { mkdirSync as mkdirSync2, readFileSync as readFileSync2, rmSync as rmSync2, writeFileSync } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { dirname as dirname6, join as join6 } from "node:path";
+import { dirname as dirname6, join as join7 } from "node:path";
 
 // components/rules/src/post-compact-state.ts
 function postCompactKindState(kinds) {
@@ -3716,8 +3725,8 @@ function completePostCompactRecovery(cachePath, kind) {
   });
 }
 function sessionCachePath(sessionId, pluginDataRoot) {
-  const root = pluginDataRoot ?? process.env["PLUGIN_DATA"] ?? join6(homedir2(), ".codex", "codex-rules");
-  return join6(root, "sessions", `${safePathSegment(sessionId)}.json`);
+  const root = pluginDataRoot ?? process.env["PLUGIN_DATA"] ?? join7(homedir2(), ".codex", "codex-rules");
+  return join7(root, "sessions", `${safePathSegment(sessionId)}.json`);
 }
 function readSessionState(cachePath) {
   try {

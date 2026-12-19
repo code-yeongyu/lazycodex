@@ -65,7 +65,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.161",
+    version: "5.1.162",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -275,7 +275,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.19-8",
+      "@code-yeongyu/senpi": "2026.12.19-10",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -326,7 +326,6 @@ var init_package = __esm(() => {
       "@opencode/plugin": "2.5.1",
       "@opentui/core": "^0.9.9",
       "@opentui/keymap": "^0.9.9",
-      "@types/js-yaml": "^4.0.9",
       "@types/node": "26.6.2",
       "@types/picomatch": "^4.0.3",
       "@typescript/native-preview": "7.0.0-dev.20260707.2",
@@ -351,18 +350,18 @@ var init_package = __esm(() => {
       typescript: "^7.0.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.161",
-      "oh-my-opencode-darwin-x64": "5.1.161",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.161",
-      "oh-my-opencode-linux-arm64": "5.1.161",
-      "oh-my-opencode-linux-arm64-musl": "5.1.161",
-      "oh-my-opencode-linux-x64": "5.1.161",
-      "oh-my-opencode-linux-x64-baseline": "5.1.161",
-      "oh-my-opencode-linux-x64-musl": "5.1.161",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.161",
-      "oh-my-opencode-windows-arm64": "5.1.161",
-      "oh-my-opencode-windows-x64": "5.1.161",
-      "oh-my-opencode-windows-x64-baseline": "5.1.161"
+      "oh-my-opencode-darwin-arm64": "5.1.162",
+      "oh-my-opencode-darwin-x64": "5.1.162",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.162",
+      "oh-my-opencode-linux-arm64": "5.1.162",
+      "oh-my-opencode-linux-arm64-musl": "5.1.162",
+      "oh-my-opencode-linux-x64": "5.1.162",
+      "oh-my-opencode-linux-x64-baseline": "5.1.162",
+      "oh-my-opencode-linux-x64-musl": "5.1.162",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.162",
+      "oh-my-opencode-windows-arm64": "5.1.162",
+      "oh-my-opencode-windows-x64": "5.1.162",
+      "oh-my-opencode-windows-x64-baseline": "5.1.162"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -138727,7 +138726,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.161",
+    version: "5.1.162",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -148612,6 +148611,40 @@ var init_limits = __esm(() => {
   encoder2 = new TextEncoder;
 });
 
+// packages/device-service-core/src/local-api/approval-families.ts
+var HAND_LINK_FAMILIES, HAND_LINK_MODES;
+var init_approval_families = __esm(() => {
+  HAND_LINK_FAMILIES = [
+    "shell",
+    "eval",
+    "write",
+    "ui_control",
+    "threads",
+    "agents",
+    "mcp",
+    "network",
+    "other"
+  ];
+  HAND_LINK_MODES = ["deny", "prompt", "allow"];
+});
+
+// packages/device-service-core/src/local-api/vocabulary-listing.ts
+var LISTING_SOURCES, SESSION_ROW_STATES, FILTER_KEYS, LISTING_ARCHIVED, LOCAL_FILTER_KEYS, LISTING_SETTLED_BY_KINDS;
+var init_vocabulary_listing = __esm(() => {
+  LISTING_SOURCES = ["live", "cache"];
+  SESSION_ROW_STATES = ["running", "idle", "ended"];
+  FILTER_KEYS = ["device", "project", "state"];
+  LISTING_ARCHIVED = ["include", "only"];
+  LOCAL_FILTER_KEYS = [...FILTER_KEYS, "archived"];
+  LISTING_SETTLED_BY_KINDS = [
+    "user",
+    "agent",
+    "pr-merged",
+    "pr-closed",
+    "inactivity"
+  ];
+});
+
 // packages/device-service-core/src/local-api/policy.ts
 var POLICY_STATES, THIS_DEVICE_STATES, POLICY_WAITING_STATES, POLICY_WAIT_REASONS;
 var init_policy = __esm(() => {
@@ -148635,9 +148668,11 @@ var init_policy = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/vocabulary.ts
-var LOCAL_API_VERSION = 1, STATUS_STATES, STATUS_UPDATE_PHASES, CAPABILITIES, OPTIONAL_CAPABILITIES, REFUSED_REASONS, ROUND_STATES, ROUND_DEVICE_STATES, LISTING_SOURCES, SESSION_ROW_STATES, FILTER_KEYS, LISTING_SETTLED_BY_KINDS, BLOB_OF, BLOB_ABORT_REASONS, UPLOAD_ABORT_REASONS, DETACH_REASONS, UPDATE_NOTICE_PHASES, UPDATE_POLICIES, ATTACH_PENDING_REASONS, COMMAND_ID_CHARS = 22, COMMAND_STATES, COMMAND_UNCERTAIN_REASONS, COMMAND_REFUSAL_REASONS, RETRYABLE_STATES, ERROR_CODES, ALIAS_INCOMPLETE_REASONS, PATH_REFUSAL_PROBLEMS, MACHINE_OP_STATES, MACHINE_STATES, MACHINE_LOOKUP_STATES, MACHINE_BLOB_ABORT_REASONS, CHANNEL_CLOSED_REASONS;
+var LOCAL_API_VERSION = 1, STATUS_STATES, STATUS_UPDATE_PHASES, CAPABILITIES, OPTIONAL_CAPABILITIES, REFUSED_REASONS, ROUND_STATES, ROUND_DEVICE_STATES, BLOB_OF, BLOB_ABORT_REASONS, UPLOAD_ABORT_REASONS, DETACH_REASONS, UPDATE_NOTICE_PHASES, UPDATE_POLICIES, ATTACH_PENDING_REASONS, COMMAND_ID_CHARS = 22, COMMAND_STATES, COMMAND_UNCERTAIN_REASONS, COMMAND_REFUSAL_REASONS, RETRYABLE_STATES, ERROR_CODES, ALIAS_INCOMPLETE_REASONS, PATH_REFUSAL_PROBLEMS, MACHINE_OP_STATES, MACHINE_STATES, MACHINE_LOOKUP_STATES, MACHINE_BLOB_ABORT_REASONS, CHANNEL_CLOSED_REASONS;
 var init_vocabulary = __esm(() => {
   init_policy();
+  init_approval_families();
+  init_vocabulary_listing();
   STATUS_STATES = [
     "not_configured",
     "disabled",
@@ -148667,16 +148702,6 @@ var init_vocabulary = __esm(() => {
     "cursor_echo",
     "timed_out",
     "skipped"
-  ];
-  LISTING_SOURCES = ["live", "cache"];
-  SESSION_ROW_STATES = ["running", "idle", "ended"];
-  FILTER_KEYS = ["device", "project", "state"];
-  LISTING_SETTLED_BY_KINDS = [
-    "user",
-    "agent",
-    "pr-merged",
-    "pr-closed",
-    "inactivity"
   ];
   BLOB_OF = ["state", "record", "entry"];
   BLOB_ABORT_REASONS = [
@@ -150628,21 +150653,85 @@ var init_validate_session_wake = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/validate-hosted-attachment.ts
-var SESSION_MAX_CHARS = 256, HOSTED_ATTACHMENT_VALIDATORS, hostedAttachmentState = (v) => ({
+var SESSION_MAX_CHARS = 256, consentedFamilies = (v, attached) => {
+  if (!attached)
+    return fail("allow: only an attach carries consented families");
+  if (!Array.isArray(v) || v.length === 0 || v.length > HAND_LINK_FAMILIES.length)
+    return fail("allow: a non-empty list of hand_link families");
+  const families = v.map((family) => oneOf(HAND_LINK_FAMILIES, family, "allow"));
+  return new Set(families).size === families.length ? families : fail("allow: a family repeats");
+}, HOSTED_ATTACHMENT_VALIDATORS, hostedAttachmentState = (v) => ({
   attached: bool(known(v, ["attached"], [], "data")["attached"], "attached")
-});
+}), HOSTED_SESSIONS_MAX = 256, hostedSessionsState = (v) => {
+  const sessions = known(v, ["sessions"], [], "data")["sessions"];
+  if (!Array.isArray(sessions) || sessions.length > HOSTED_SESSIONS_MAX)
+    return fail("sessions");
+  return {
+    sessions: sessions.map((row) => {
+      const m = known(row, ["session", "created_ms", "attached", "linked"], [], "sessions[]");
+      return {
+        session: text2(m["session"], SESSION_MAX_CHARS, "session"),
+        created_ms: uint(m["created_ms"], 0, Number.MAX_SAFE_INTEGER, "created_ms"),
+        attached: bool(m["attached"], "attached"),
+        linked: bool(m["linked"], "linked")
+      };
+    })
+  };
+};
 var init_validate_hosted_attachment = __esm(() => {
+  init_approval_families();
   init_validate_command();
   init_validate_fields();
   HOSTED_ATTACHMENT_VALIDATORS = {
+    "hosted.sessions": (v, id) => {
+      requestFields(v, []);
+      return { id, type: "hosted.sessions" };
+    },
     "hosted.attachment": (v, id) => {
-      const m = requestFields(v, ["session", "attached"]);
+      const m = requestFields(v, ["session", "attached"], ["allow"]);
+      const attached = bool(m["attached"], "attached");
       return {
         id,
         type: "hosted.attachment",
         session: text2(m["session"], SESSION_MAX_CHARS, "session"),
-        attached: bool(m["attached"], "attached")
+        attached,
+        ...m["allow"] === undefined ? {} : { allow: consentedFamilies(m["allow"], attached) }
       };
+    }
+  };
+});
+
+// packages/device-service-core/src/local-api/validate-hand-link-approvals.ts
+var modeOf = (v, family) => oneOf(HAND_LINK_MODES, v, family), familiesIn = (m) => HAND_LINK_FAMILIES.filter((family) => Object.hasOwn(m, family)), partialModes = (v) => {
+  const m = exactly(v, [], HAND_LINK_FAMILIES, "modes");
+  const named = familiesIn(m);
+  if (named.length === 0)
+    return fail("modes");
+  return Object.fromEntries(named.map((family) => [family, modeOf(m[family], family)]));
+}, everyMode = (v, what) => {
+  const m = known(v, HAND_LINK_FAMILIES, [], what);
+  return Object.fromEntries(HAND_LINK_FAMILIES.map((family) => [family, modeOf(m[family], family)]));
+}, HAND_LINK_APPROVALS_VALIDATORS, handLinkApprovalsState = (v) => {
+  const m = known(v, ["modes", "effective", "changedAt"], [], "data");
+  const changedAt = m["changedAt"];
+  return {
+    modes: everyMode(m["modes"], "modes"),
+    effective: everyMode(m["effective"], "effective"),
+    changedAt: typeof changedAt === "string" ? changedAt : fail("changedAt")
+  };
+};
+var init_validate_hand_link_approvals = __esm(() => {
+  init_validate_command();
+  init_validate_fields();
+  init_approval_families();
+  HAND_LINK_APPROVALS_VALIDATORS = {
+    "control.hand_link.approvals.get": (v, id) => {
+      requestFields(v, []);
+      return { id, type: "control.hand_link.approvals.get" };
+    },
+    "control.hand_link.approvals.set": (v, id) => {
+      const modes = partialModes(requestFields(v, ["modes"])["modes"]);
+      return { id, type: "control.hand_link.approvals.set", modes };
     }
   };
 });
@@ -150696,11 +150785,12 @@ var init_validate_read = __esm(() => {
 
 // packages/device-service-core/src/local-api/validate-listing.ts
 var LISTING_ROWS, filterOf = (v) => {
-  const { device, project, state } = exactly(v, [], FILTER_KEYS, "filter");
+  const { device, project, state, archived } = exactly(v, [], LOCAL_FILTER_KEYS, "filter");
   return {
     ...device === undefined ? {} : { device: deviceId(device, "filter.device") },
     ...project === undefined ? {} : { project: text2(project, SESSION_PROJECT_MAX_CHARS, "filter.project") },
-    ...state === undefined ? {} : { state: SESSION_ROW_STATES.find((s) => s === state) ?? fail("filter.state") }
+    ...state === undefined ? {} : { state: SESSION_ROW_STATES.find((s) => s === state) ?? fail("filter.state") },
+    ...archived === undefined ? {} : { archived: LISTING_ARCHIVED.find((a) => a === archived) ?? fail("filter.archived") }
   };
 }, LISTING_REQUEST_VALIDATORS;
 var init_validate_listing = __esm(() => {
@@ -150783,6 +150873,7 @@ var init_validate_requests = __esm(() => {
   init_validate_listing();
   init_validate_session_wake();
   init_validate_hosted_attachment();
+  init_validate_hand_link_approvals();
   init_validate_update();
   PKCS8_PREFIX = {
     ed25519: "302e020100300506032b657004220420",
@@ -150838,6 +150929,7 @@ var init_validate_requests = __esm(() => {
       return { id, type: "control.remote_commands.set", enabled };
     },
     ...SESSION_WAKE_VALIDATORS,
+    ...HOSTED_ATTACHMENT_VALIDATORS,
     "control.hand_link.get": (v, id) => {
       bare2(v);
       return { id, type: "control.hand_link.get" };
@@ -150846,7 +150938,7 @@ var init_validate_requests = __esm(() => {
       const allowed = bool(requestFields(v, ["allowed"])["allowed"], "allowed");
       return { id, type: "control.hand_link.set", allowed };
     },
-    ...HOSTED_ATTACHMENT_VALIDATORS,
+    ...HAND_LINK_APPROVALS_VALIDATORS,
     "service.set_enabled": (v, id) => {
       const enabled = bool(requestFields(v, ["enabled"])["enabled"], "enabled");
       return { id, type: "service.set_enabled", enabled };
@@ -150997,6 +151089,7 @@ var init_validate = __esm(() => {
   init_validate_control();
   init_validate_session_wake();
   init_validate_hosted_attachment();
+  init_validate_hand_link_approvals();
   init_validate_fields();
   init_validate_machine();
   init_validate_deliveries();
@@ -151044,9 +151137,12 @@ var init_validate = __esm(() => {
     "control.remote_commands.set": remoteCommandsState,
     "control.session_wake.get": sessionWakeState,
     "control.session_wake.set": sessionWakeState,
+    "hosted.attachment": hostedAttachmentState,
+    "hosted.sessions": hostedSessionsState,
     "control.hand_link.get": handLinkState,
     "control.hand_link.set": handLinkState,
-    "hosted.attachment": hostedAttachmentState,
+    "control.hand_link.approvals.get": handLinkApprovalsState,
+    "control.hand_link.approvals.set": handLinkApprovalsState,
     "session.endpoints": endpointsData,
     "session.locate": (v) => refOf(v, "session.locate data"),
     ...MACHINE_DATA,
@@ -151340,6 +151436,7 @@ class ClientConnection {
   #transport;
   #onEvent;
   #pending = new Map;
+  #expired = new Set;
   closed;
   #first;
   #resolveFirst;
@@ -151401,6 +151498,7 @@ class ClientConnection {
       const cancel = this.#deadline.timer(() => {
         if (!this.#pending.delete(id))
           return;
+        this.#holdExpired(id);
         reject(new LocalApiError("request_timeout", `the owner did not answer ${type} in time`));
       }, this.#deadline.ms);
       this.#pending.set(id, {
@@ -151463,7 +151561,16 @@ class ClientConnection {
     pending.settle(message);
   }
   #sent(id) {
+    if (this.#deadline.expiredHoldMs !== undefined)
+      return this.#expired.has(id);
     return MINTED_ID.test(id) && Number(id) < this.#nextId;
+  }
+  #holdExpired(id) {
+    const holdMs = this.#deadline.expiredHoldMs;
+    if (holdMs === undefined)
+      return;
+    this.#expired.add(id);
+    this.#deadline.timer(() => this.#expired.delete(id), holdMs);
   }
   #violation(detail) {
     this.#failAll(new LocalApiError("protocol_violation", detail));
@@ -151606,7 +151713,8 @@ var HANDSHAKE_TIMEOUT_MS = 1e4, REQUEST_TIMEOUT_MS = 30000, realTimer = (expire,
   });
   const connection = new ClientConnection(transport, (event) => assembler.accept(event), {
     timer: options.requestTimer ?? realTimer,
-    ms: REQUEST_TIMEOUT_MS
+    ms: options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS,
+    ...options.expiredIdHoldMs === undefined ? {} : { expiredHoldMs: options.expiredIdHoldMs }
   });
   connection.closed.then(() => assembler.failAll(new LocalApiError("closed", "the connection closed")));
   const welcome = await handshake(connection, options);
@@ -151724,7 +151832,9 @@ var connectLocalApi = async (options) => {
     client: options.client,
     readToken: options.readToken ?? (() => readToken(options.stateDir)),
     ...options.handshakeTimer === undefined ? {} : { handshakeTimer: options.handshakeTimer },
-    ...options.requestTimer === undefined ? {} : { requestTimer: options.requestTimer }
+    ...options.requestTimer === undefined ? {} : { requestTimer: options.requestTimer },
+    ...options.requestTimeoutMs === undefined ? {} : { requestTimeoutMs: options.requestTimeoutMs },
+    ...options.expiredIdHoldMs === undefined ? {} : { expiredIdHoldMs: options.expiredIdHoldMs }
   });
 };
 var init_client5 = __esm(() => {
@@ -152908,7 +153018,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.161",
+    version: "5.1.162",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -152944,7 +153054,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.19-8"
+      "@code-yeongyu/senpi": "2026.12.19-10"
     },
     repository: {
       type: "git",
@@ -172842,8 +172952,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.19-8",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.19-8",
+    "@code-yeongyu/senpi": "2026.12.19-10",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.19-10",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",

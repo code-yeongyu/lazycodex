@@ -52,25 +52,13 @@ test.describe("site SEO + metadata", () => {
   test("has OpenGraph and Twitter card tags", async ({ page }) => {
     await page.goto("/")
 
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-      "content",
-      /LazyCodex/,
-    )
-    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
-      "content",
-      /Codex/,
-    )
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /LazyCodex/)
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /Codex/)
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website")
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
-      "content",
-      "https://lazycodex.ai",
-    )
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://lazycodex.ai")
     await expect(page.locator('meta[property="og:image"]')).toHaveCount(1)
 
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
-      "content",
-      "summary_large_image",
-    )
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
     await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(1)
   })
 

@@ -36,9 +36,7 @@ test.describe("docs page — structure", () => {
     await page.goto("/docs")
     const nav = page.getByRole("navigation")
     for (const section of DOC_SECTIONS) {
-      const entry = nav
-        .getByRole("link", { name: section.title })
-        .or(nav.getByRole("button", { name: section.title }))
+      const entry = nav.getByRole("link", { name: section.title }).or(nav.getByRole("button", { name: section.title }))
       await expect(entry.first()).toBeVisible()
     }
   })
@@ -47,9 +45,7 @@ test.describe("docs page — structure", () => {
     await page.goto("/docs")
     await expect(page.getByText("npx lazycodex-ai install", { exact: false }).first()).toBeVisible()
     await expect(
-      page
-        .getByText("npx lazycodex-ai install --no-tui --codex-autonomous", { exact: false })
-        .first(),
+      page.getByText("npx lazycodex-ai install --no-tui --codex-autonomous", { exact: false }).first(),
     ).toBeVisible()
     await expect(
       page
@@ -114,10 +110,9 @@ test.describe("docs page — no-JS SSR", () => {
         await expect(node).toBeVisible()
         await expect(node).toContainText(section.title)
         const prose = (await node.textContent()) ?? ""
-        expect(
-          prose.length,
-          `#${section.id} must server-render prose beyond its title`,
-        ).toBeGreaterThan(section.title.length)
+        expect(prose.length, `#${section.id} must server-render prose beyond its title`).toBeGreaterThan(
+          section.title.length,
+        )
       }
     } finally {
       await context.close()

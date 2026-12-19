@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next"
 import type { JSX, ReactNode } from "react"
 import "./globals.css"
 
-
 const SITE_URL = "https://lazycodex.ai"
 const SITE_NAME = "LazyCodex"
 const TAGLINE = "Codex agent harness for complex codebases"
@@ -103,18 +102,11 @@ const jsonLd = {
   },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  readonly children: ReactNode
-}): JSX.Element {
+export default function RootLayout({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
     <html lang="en">
       <body className="min-h-[100dvh] font-sans antialiased">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
       </body>
     </html>

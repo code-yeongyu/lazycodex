@@ -17,19 +17,13 @@ test.describe("home page — content", () => {
   test("renders the wordmark, hero copy, and footer", async ({ page }) => {
     await page.goto("/")
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark }),
-    ).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark })).toBeVisible()
 
     await expect(page.getByText(SITE_CONFIG.eyebrow, { exact: true })).toBeVisible()
 
     await expect(page.getByText(SITE_CONFIG.heroLineA, { exact: false }).first()).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.heroLineB.slot, { exact: false }).first(),
-    ).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.heroLineB.keyword, { exact: false }).first(),
-    ).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.heroLineB.slot, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.heroLineB.keyword, { exact: false }).first()).toBeVisible()
 
     await expect(page.getByText("lazycodex.ai", { exact: false }).first()).toBeVisible()
   })

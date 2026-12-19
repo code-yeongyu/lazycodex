@@ -15,9 +15,7 @@ test.describe("landing page — hero", () => {
   test("has exactly one h1 reading the wordmark", async ({ page }) => {
     await page.goto("/")
     await expect(page.locator("h1")).toHaveCount(1)
-    await expect(
-      page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark }),
-    ).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark })).toBeVisible()
   })
 
   test("shows the eyebrow and both hero lines", async ({ page }) => {
@@ -25,24 +23,16 @@ test.describe("landing page — hero", () => {
     await expect(page.getByText(SITE_CONFIG.eyebrow, { exact: true })).toBeVisible()
     await expect(page.getByText(SITE_CONFIG.heroLineA, { exact: false }).first()).toBeVisible()
     // Tagline may be split across inline spans — assert the distinctive parts.
-    await expect(
-      page.getByText(SITE_CONFIG.heroLineB.prefix, { exact: false }).first(),
-    ).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.heroLineB.slot, { exact: false }).first(),
-    ).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.heroLineB.keyword, { exact: false }).first(),
-    ).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.heroLineB.prefix, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.heroLineB.slot, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.heroLineB.keyword, { exact: false }).first()).toBeVisible()
   })
 })
 
 test.describe("landing page — install + commands", () => {
   test("shows the install command and a copy button", async ({ page }) => {
     await page.goto("/")
-    await expect(
-      page.getByText(SITE_CONFIG.installCommand, { exact: false }).first(),
-    ).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.installCommand, { exact: false }).first()).toBeVisible()
     await expect(page.getByText("npx lazycodex-ai install", { exact: false }).first()).toBeVisible()
     await expect(page.getByText(SITE_CONFIG.installEquivalent, { exact: false }).first()).toBeVisible()
     await expect(page.getByRole("button", { name: /copy/i }).first()).toBeVisible()
@@ -119,9 +109,7 @@ test.describe("landing page — links + footer", () => {
 
   test("links to OmO and shows lazycodex.ai", async ({ page }) => {
     await page.goto("/")
-    await expect(
-      page.locator(`a[href="${SITE_CONFIG.omoUrl}"]`).first(),
-    ).toBeVisible()
+    await expect(page.locator(`a[href="${SITE_CONFIG.omoUrl}"]`).first()).toBeVisible()
     await expect(page.getByText("lazycodex.ai", { exact: false }).first()).toBeVisible()
   })
 })

@@ -25,10 +25,7 @@ const RESEARCH = ULW_DEMO_SCENES[0]
 const CHECKPOINT = ULW_DEMO_SCENES[7]
 
 function activeSession(page: Page) {
-  return page
-    .locator("#ulw-demo")
-    .getByRole("navigation", { name: "Sessions" })
-    .locator('[aria-current="true"]')
+  return page.locator("#ulw-demo").getByRole("navigation", { name: "Sessions" }).locator('[aria-current="true"]')
 }
 
 test.describe("ulw demo — chat replay @happy", () => {
@@ -54,9 +51,7 @@ test.describe("ulw demo — chat replay @happy", () => {
     const entries = demo.locator(".ulw-entry")
     const before = await entries.count()
     expect(before).toBeGreaterThan(0)
-    await expect
-      .poll(async () => entries.count(), { timeout: 12_000 })
-      .toBeGreaterThan(before)
+    await expect.poll(async () => entries.count(), { timeout: 12_000 }).toBeGreaterThan(before)
     await expect(page.getByText(RESEARCH.title, { exact: true })).toBeVisible()
     await expect(demo.locator(".ulw-app-user")).toContainText(SESSION_TITLE)
 
@@ -88,9 +83,7 @@ test.describe("ulw demo — chat replay @happy", () => {
 
     // … and loops: the transcript resets to the opening state.
     const entries = demo.locator(".ulw-entry")
-    await expect
-      .poll(async () => entries.count(), { timeout: 20_000 })
-      .toBeLessThan(10)
+    await expect.poll(async () => entries.count(), { timeout: 20_000 }).toBeLessThan(10)
     await expect(demo.locator(".ulw-app-user")).toContainText(SESSION_TITLE)
   })
 })
@@ -134,9 +127,7 @@ test.describe("ulw demo — reduced motion + mobile @edge", () => {
     // The replay keeps appending; dynamic entries must not overflow.
     const entries = demo.locator(".ulw-entry")
     const before = await entries.count()
-    await expect
-      .poll(async () => entries.count(), { timeout: 12_000 })
-      .toBeGreaterThan(before)
+    await expect.poll(async () => entries.count(), { timeout: 12_000 }).toBeGreaterThan(before)
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

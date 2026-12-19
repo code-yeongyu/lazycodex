@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect, type BrowserType } from "@playwright/test"
 import lighthouse from "lighthouse"
 import type { SharedFlagsSettings } from "lighthouse/types/lhr/settings.js"
 import { writeFileSync, mkdirSync } from "node:fs"
@@ -76,12 +76,10 @@ async function prewarmServer(url: string): Promise<void> {
   }
 }
 
-type ChromiumModule = import("@playwright/test").BrowserType
-
 async function lighthouseOnce(
   url: string,
   settings: SharedFlagsSettings,
-  chromium: ChromiumModule,
+  chromium: BrowserType,
 ): Promise<LighthouseResult | undefined> {
   const cdpPort = await findFreePort()
   // Per frontend-perfectionist skill tenet #1: launch REAL Chrome stable
@@ -122,7 +120,7 @@ async function runLighthouse(
   formFactor: "mobile" | "desktop",
   reportName: string,
   url: string,
-  chromium: ChromiumModule,
+  chromium: BrowserType,
 ): Promise<void> {
   await prewarmServer(url)
 
@@ -216,7 +214,6 @@ async function runLighthouse(
 test.describe.configure({ mode: "serial" })
 
 test.describe("@lighthouse — Lighthouse 100/100/100/100 (Playwright Chrome + CDP)", () => {
-
   test("mobile preset hits 100 in every category", async ({ baseURL, playwright }) => {
     test.setTimeout(240_000)
     if (!baseURL) throw new Error("Playwright baseURL fixture is undefined")

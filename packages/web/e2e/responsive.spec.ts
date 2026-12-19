@@ -61,9 +61,7 @@ for (const viewport of VIEWPORTS) {
       }
 
       // Hero keyword visible (replaces the old single-line tagline check).
-      await expect(
-        page.getByText(SITE_CONFIG.heroLineB.keyword, { exact: false }).first(),
-      ).toBeVisible()
+      await expect(page.getByText(SITE_CONFIG.heroLineB.keyword, { exact: false }).first()).toBeVisible()
 
       // Command card names visible.
       for (const command of COMMANDS) {
@@ -83,9 +81,7 @@ test("@responsive iPhone-13 device profile (Playwright preset)", async ({ browse
   const page = await context.newPage()
   try {
     await page.goto("/", { waitUntil: "networkidle" })
-    await expect(
-      page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark }),
-    ).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark })).toBeVisible()
     const overflowed = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     )
@@ -100,9 +96,7 @@ test("@responsive iPad-Pro device profile (Playwright preset)", async ({ browser
   const page = await context.newPage()
   try {
     await page.goto("/", { waitUntil: "networkidle" })
-    await expect(
-      page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark }),
-    ).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: SITE_CONFIG.wordmark })).toBeVisible()
     const overflowed = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     )

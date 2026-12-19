@@ -1,10 +1,5 @@
 import type { JSX } from "react"
-import {
-  MarketingContainer,
-  MarketingMain,
-  PageShell,
-  SkipLink,
-} from "../components/design-system/layout"
+import { MarketingContainer, MarketingMain, PageShell, SkipLink } from "../components/design-system/layout"
 import { CommandCards } from "../components/site/command-cards"
 import { DocsCta } from "../components/site/docs-cta"
 import { FeatureWorkflowsSection } from "../components/site/feature-workflows-section"

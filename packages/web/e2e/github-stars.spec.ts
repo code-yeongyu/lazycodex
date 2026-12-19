@@ -1,11 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { expect, test } from "@playwright/test"
-import {
-  fetchGitHubStars,
-  parseGitHubStarsPayload,
-  parseShieldsStarsPayload,
-} from "../lib/github-stars"
+import { fetchGitHubStars, parseGitHubStarsPayload, parseShieldsStarsPayload } from "../lib/github-stars"
 import { FALLBACK_GITHUB_STARS, formatStarsCount } from "../lib/github-stars-format"
 
 function restoreEnvVar(name: string, value: string | undefined): void {

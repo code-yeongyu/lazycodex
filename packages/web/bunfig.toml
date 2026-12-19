@@ -1,0 +1,11 @@
+[lint.rules]
+"typescript/no-unused-vars" = ["error", { varsIgnorePattern = "^$", args = "all" }]
+"typescript/consistent-type-imports" = "error"
+"typescript/no-explicit-any" = "error"
+"prefer-const" = "error"
+"no-var" = "error"
+"no-console" = ["warn", { allow = ["warn", "error"] }]
+
+[fmt]
+semi = false
+printWidth = 120

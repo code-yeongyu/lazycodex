@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 import { SITE_CONFIG } from "../lib/site-config"
 
 /**
@@ -9,7 +9,7 @@ import { SITE_CONFIG } from "../lib/site-config"
  * workflows → team mode → ulw-research → Hephaestus.
  */
 
-async function topOf(page: import("@playwright/test").Page, text: string): Promise<number> {
+async function topOf(page: Page, text: string): Promise<number> {
   return page
     .getByText(text, { exact: false })
     .first()
@@ -19,18 +19,10 @@ async function topOf(page: import("@playwright/test").Page, text: string): Promi
 test.describe("team mode section", () => {
   test("renders the grounded team mode copy", async ({ page }) => {
     await page.goto("/")
-    await expect(
-      page.getByRole("heading", { name: SITE_CONFIG.teamMode.title }),
-    ).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.teamMode.compositionRule, { exact: false }).first(),
-    ).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.teamMode.whenTitle, { exact: false }).first(),
-    ).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.teamMode.threadNote, { exact: false }).first(),
-    ).toBeVisible()
+    await expect(page.getByRole("heading", { name: SITE_CONFIG.teamMode.title })).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.teamMode.compositionRule, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.teamMode.whenTitle, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.teamMode.threadNote, { exact: false }).first()).toBeVisible()
     for (const member of SITE_CONFIG.teamMode.memberThreads) {
       await expect(page.getByText(member.name, { exact: false }).first()).toBeVisible()
     }
@@ -40,15 +32,9 @@ test.describe("team mode section", () => {
 test.describe("ulw-research section", () => {
   test("renders the grounded ulw-research copy", async ({ page }) => {
     await page.goto("/")
-    await expect(
-      page.getByRole("heading", { name: SITE_CONFIG.ulwResearch.title }),
-    ).toBeVisible()
-    await expect(
-      page.getByText(SITE_CONFIG.ulwResearch.body, { exact: false }).first(),
-    ).toBeVisible()
-    await expect(
-      page.getByText("Activates only on an explicit demand", { exact: false }).first(),
-    ).toBeVisible()
+    await expect(page.getByRole("heading", { name: SITE_CONFIG.ulwResearch.title })).toBeVisible()
+    await expect(page.getByText(SITE_CONFIG.ulwResearch.body, { exact: false }).first()).toBeVisible()
+    await expect(page.getByText("Activates only on an explicit demand", { exact: false }).first()).toBeVisible()
   })
 })
 
@@ -56,13 +42,9 @@ test.describe("information architecture", () => {
   test("keeps the planned section order", async ({ page }) => {
     await page.goto("/")
 
-    const hero = await page
-      .locator("h1")
-      .evaluate((node) => node.getBoundingClientRect().top + window.scrollY)
+    const hero = await page.locator("h1").evaluate((node) => node.getBoundingClientRect().top + window.scrollY)
     const install = await topOf(page, SITE_CONFIG.installCommand)
-    const demo = await page
-      .locator("#ulw-demo")
-      .evaluate((node) => node.getBoundingClientRect().top + window.scrollY)
+    const demo = await page.locator("#ulw-demo").evaluate((node) => node.getBoundingClientRect().top + window.scrollY)
     const commands = await topOf(page, '$ulw-loop "task"')
     const workflows = await topOf(page, SITE_CONFIG.featureWorkflows.title)
     const teamMode = await topOf(page, SITE_CONFIG.teamMode.title)
@@ -86,9 +68,7 @@ test.describe("information architecture", () => {
     const badge = page.locator('img[src*="badge-ultrawork"]')
     await badge.scrollIntoViewIfNeeded()
     await expect(badge).toBeVisible()
-    const badgeTop = await badge.evaluate(
-      (node) => node.getBoundingClientRect().top + window.scrollY,
-    )
+    const badgeTop = await badge.evaluate((node) => node.getBoundingClientRect().top + window.scrollY)
     expect(hephaestus).toBeLessThan(badgeTop)
 
     await page.screenshot({

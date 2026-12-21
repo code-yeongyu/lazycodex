@@ -78,7 +78,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.175",
+    version: "5.1.176",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -362,18 +362,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.175",
-      "oh-my-opencode-darwin-x64": "5.1.175",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.175",
-      "oh-my-opencode-linux-arm64": "5.1.175",
-      "oh-my-opencode-linux-arm64-musl": "5.1.175",
-      "oh-my-opencode-linux-x64": "5.1.175",
-      "oh-my-opencode-linux-x64-baseline": "5.1.175",
-      "oh-my-opencode-linux-x64-musl": "5.1.175",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.175",
-      "oh-my-opencode-windows-arm64": "5.1.175",
-      "oh-my-opencode-windows-x64": "5.1.175",
-      "oh-my-opencode-windows-x64-baseline": "5.1.175"
+      "oh-my-opencode-darwin-arm64": "5.1.176",
+      "oh-my-opencode-darwin-x64": "5.1.176",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.176",
+      "oh-my-opencode-linux-arm64": "5.1.176",
+      "oh-my-opencode-linux-arm64-musl": "5.1.176",
+      "oh-my-opencode-linux-x64": "5.1.176",
+      "oh-my-opencode-linux-x64-baseline": "5.1.176",
+      "oh-my-opencode-linux-x64-musl": "5.1.176",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.176",
+      "oh-my-opencode-windows-arm64": "5.1.176",
+      "oh-my-opencode-windows-x64": "5.1.176",
+      "oh-my-opencode-windows-x64-baseline": "5.1.176"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -144771,7 +144771,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.175",
+    version: "5.1.176",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -177406,7 +177406,7 @@ var init_custody_lock = __esm(() => {
 });
 
 // packages/account-core/src/calls/custody-owner-only.ts
-import { lstat as lstat21, readFile as readFile44, realpath as realpath4, rm as rm25, writeFile as writeFile23 } from "node:fs/promises";
+import { lstat as lstat21, open as open8, readFile as readFile44, realpath as realpath4, rm as rm25, writeFile as writeFile23 } from "node:fs/promises";
 import { userInfo as userInfo4 } from "node:os";
 import { basename as basename19, dirname as dirname54, join as join125 } from "node:path";
 function custodyOwnerOnly(options) {
@@ -177434,42 +177434,56 @@ function custodyOwnerOnly(options) {
     const age = now() - Date.parse(marker.at);
     return marker.dir === await identityOf(dir) && marker.account.toLowerCase() === account().toLowerCase() && age >= 0 && age < OWNER_ONLY_MARKER_MAX_AGE_MS;
   };
-  return {
-    async ensure(dir, file) {
-      if (await current(dir))
+  const runEnsure = async (dir, file) => {
+    if (await current(dir))
+      return;
+    if (await fresh(dir, OWNER_ONLY_FAILED, OWNER_ONLY_FAILED_MAX_AGE_MS))
+      return warnOnce(dir);
+    if (await identityOf(file) === undefined)
+      await ensureFileExists(file);
+    const entries = [{ path: dir, kind: "dir" }];
+    if (await identityOf(file) !== undefined)
+      entries.push({ path: file, kind: "file" });
+    try {
+      const verified = await options.pass(entries);
+      const id = await identityOf(dir);
+      if (id === undefined)
         return;
-      if (await fresh(dir, OWNER_ONLY_FAILED, OWNER_ONLY_FAILED_MAX_AGE_MS))
-        return warnOnce(dir);
-      const entries = [{ path: dir, kind: "dir" }];
-      if (await identityOf(file) !== undefined)
-        entries.push({ path: file, kind: "file" });
-      try {
-        const verified = await options.pass(entries);
-        const id = await identityOf(dir);
-        if (id === undefined)
-          return;
-        const marker = {
-          dir: id,
-          sid: verified.sid,
-          account: verified.account,
-          at: new Date(now()).toISOString()
-        };
-        await writeFile23(join125(dir, OWNER_ONLY_MARKER), `${JSON.stringify(marker)}
+      const marker = {
+        dir: id,
+        sid: verified.sid,
+        account: verified.account,
+        at: new Date(now()).toISOString()
+      };
+      await writeFile23(join125(dir, OWNER_ONLY_MARKER), `${JSON.stringify(marker)}
 `, { mode: 384 });
-        await rm25(join125(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+      await rm25(join125(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+        return;
+      });
+    } catch {
+      const id = await identityOf(dir);
+      if (id !== undefined) {
+        const failure = { dir: id, sid: "", account: account(), at: new Date(now()).toISOString() };
+        await writeFile23(join125(dir, OWNER_ONLY_FAILED), `${JSON.stringify(failure)}
+`, { mode: 384 }).catch(() => {
           return;
         });
-      } catch {
-        const id = await identityOf(dir);
-        if (id !== undefined) {
-          const failure = { dir: id, sid: "", account: account(), at: new Date(now()).toISOString() };
-          await writeFile23(join125(dir, OWNER_ONLY_FAILED), `${JSON.stringify(failure)}
-`, { mode: 384 }).catch(() => {
-            return;
-          });
-        }
-        warnOnce(dir);
       }
+      warnOnce(dir);
+    }
+  };
+  return {
+    async ensure(dir, file) {
+      const key = `${process.platform === "win32" ? dir.toLowerCase() : dir}\x00${account().toLowerCase()}`;
+      const existing = inFlight.get(key);
+      if (existing !== undefined)
+        return existing;
+      const pending = runEnsure(dir, file).finally(() => {
+        if (inFlight.get(key) === pending)
+          inFlight.delete(key);
+      });
+      inFlight.set(key, pending);
+      return pending;
     },
     async forget(dir) {
       await rm25(join125(dir, OWNER_ONLY_MARKER), { force: true }).catch(() => {
@@ -177512,16 +177526,46 @@ var OWNER_ONLY_MARKER = ".owner-only", OWNER_ONLY_MARKER_MAX_AGE_MS, OWNER_ONLY_
   } catch {
     return;
   }
-}, windowsAccount = () => `${process.env["USERDOMAIN"] ?? ""}\\${userInfo4().username}`, warned;
+}, windowsAccount = () => `${process.env["USERDOMAIN"] ?? ""}\\${userInfo4().username}`, warned, inFlight, ensureFileExists = async (path) => {
+  try {
+    const handle = await open8(path, "wx", 384);
+    await handle.close();
+  } catch {}
+};
 var init_custody_owner_only = __esm(() => {
   OWNER_ONLY_MARKER_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
   OWNER_ONLY_FAILED_MAX_AGE_MS = 24 * 60 * 60 * 1000;
   warned = new Set;
+  inFlight = new Map;
 });
 
 // packages/account-core/src/calls/custody-recovery.ts
 import { randomUUID as randomUUID14 } from "node:crypto";
-import { appendFile as appendFile2, readFile as readFile45, rename as rename15, writeFile as writeFile24 } from "node:fs/promises";
+import { appendFile as appendFile2, readFile as readFile45, rename as rename15, unlink as unlink7, writeFile as writeFile24 } from "node:fs/promises";
+import { setTimeout as delay5 } from "node:timers/promises";
+async function retryOnWindowsSharing(operation) {
+  for (let attempt = 0;; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      const pause = WINDOWS_SHARING_RETRY_MS[attempt];
+      const code = errorCode3(error);
+      if (process.platform !== "win32" || pause === undefined || code === undefined || !WINDOWS_SHARING_CODES.has(code)) {
+        throw error;
+      }
+      await delay5(pause);
+    }
+  }
+}
+async function readLog(path) {
+  try {
+    return await retryOnWindowsSharing(() => readFile45(path, "utf8"));
+  } catch (error) {
+    if (errorCode3(error) === "ENOENT")
+      return "";
+    throw error;
+  }
+}
 function parse6(line) {
   try {
     const value = JSON.parse(line);
@@ -177550,16 +177594,23 @@ async function interruption(record, now, own) {
   return record.starter_scope === undefined ? "starter_legacy_unverified" : undefined;
 }
 async function recoverCustodyLog(path, now) {
-  const text = await readFile45(path, "utf8").catch(() => "");
+  const text = await readLog(path);
   const lines = text.split(`
 `).filter(Boolean);
   const closed = new Set(lines.map(parse6).filter((record) => record?.phase === "terminal").map((record) => record?.operation_id ?? ""));
   const kept = lines.filter((line) => !expired(parse6(line), now, closed));
   if (kept.length !== lines.length) {
-    const staging = `${path}.${process.pid}.tmp`;
+    const staging = `${path}.${process.pid}.${randomUUID14()}.tmp`;
     await writeFile24(staging, kept.map((line) => `${line}
 `).join(""), { mode: 384 });
-    await rename15(staging, path);
+    try {
+      await retryOnWindowsSharing(() => rename15(staging, path));
+    } catch (error) {
+      await unlink7(staging).catch(() => {
+        return;
+      });
+      throw error;
+    }
   }
   const records = kept.map(parse6).filter((record) => record !== undefined);
   const ended = new Set(records.filter((record) => record.phase === "terminal").map((record) => record.operation_id));
@@ -177588,7 +177639,11 @@ async function recoverCustodyLog(path, now) {
     await appendFile2(path, closings.map((record) => `${JSON.stringify(record)}
 `).join(""));
 }
-var RETENTION_MS, OPERATION_DEADLINE_MS, expired = (record, now, closed) => {
+var RETENTION_MS, OPERATION_DEADLINE_MS, WINDOWS_SHARING_CODES, WINDOWS_SHARING_RETRY_MS, errorCode3 = (error) => {
+  if (typeof error !== "object" || error === null || !("code" in error))
+    return;
+  return typeof error.code === "string" ? error.code : undefined;
+}, expired = (record, now, closed) => {
   const at = record === undefined ? Number.NaN : Date.parse(record.at);
   return record !== undefined && closed.has(record.operation_id) && Number.isFinite(at) && now - at >= RETENTION_MS;
 };
@@ -177596,6 +177651,8 @@ var init_custody_recovery = __esm(() => {
   init_process_scope();
   RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
   OPERATION_DEADLINE_MS = 60 * 60 * 1000;
+  WINDOWS_SHARING_CODES = new Set(["EPERM", "EACCES", "EBUSY"]);
+  WINDOWS_SHARING_RETRY_MS = [5, 10, 20, 40, 80, 150, 250, 450, 500];
 });
 
 // packages/account-core/src/calls/custody-log.ts
@@ -177613,13 +177670,11 @@ function custodyLog(options) {
   const protect = async () => {
     if (guard === undefined)
       return;
-    await appendFile3(path, "", { mode: 384 }).catch(() => {
-      return;
-    });
     await guard.ensure(dir, path);
   };
-  const attempt = async (line) => {
-    await protect();
+  const attempt = async (line, ensureProtected) => {
+    if (ensureProtected)
+      await protect();
     const written = await withCustodyLock(path, async () => {
       await appendFile3(path, line, { mode: 384 });
       await chmod4(path, 384);
@@ -177627,18 +177682,18 @@ function custodyLog(options) {
     }, wait, options.clock);
     return written === true;
   };
-  const append = async (record) => {
+  const append = async (record, ensureProtected = true) => {
     const line = `${JSON.stringify({ id: randomUUID15(), at: new Date(now()).toISOString(), ...record })}
 `;
     try {
       await mkdir17(dir, { recursive: true, mode: 448 });
-      return await attempt(line);
+      return await attempt(line, ensureProtected);
     } catch {
       if (guard === undefined)
         return false;
       try {
         await guard.forget(dir);
-        return await attempt(line);
+        return await attempt(line, true);
       } catch {
         return false;
       }
@@ -177653,23 +177708,30 @@ function custodyLog(options) {
   const recover = () => withCustodyLock(path, () => recoverCustodyLog(path, now()), NO_WAIT).catch(() => {
     return;
   });
+  const prepare = async () => {
+    await mkdir17(dir, { recursive: true, mode: 448 }).catch(() => {
+      return;
+    });
+    await protect();
+    await recover();
+  };
   return {
     async begin(capability) {
-      await recover();
+      await prepare();
       const base = open(capability);
       const [starter_start, starter_scope] = await Promise.all([
         processStart(process.pid).catch(() => null),
         processScope().catch(() => null)
       ]);
-      const recorded = await append({ ...base, phase: "started", pid: process.pid, starter_start, starter_scope });
+      const recorded = await append({ ...base, phase: "started", pid: process.pid, starter_start, starter_scope }, false);
       return {
         recorded,
         end: (outcome, code) => append({ ...base, phase: "terminal", outcome, ...code === undefined ? {} : { code } })
       };
     },
     async refused(capability, code) {
-      await recover();
-      return append({ ...open(capability), phase: "terminal", outcome: "refused", code });
+      await prepare();
+      return append({ ...open(capability), phase: "terminal", outcome: "refused", code }, false);
     }
   };
 }
@@ -182406,7 +182468,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.175",
+    version: "5.1.176",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {

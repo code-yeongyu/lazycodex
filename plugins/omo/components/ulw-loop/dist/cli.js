@@ -4517,7 +4517,6 @@ var LAZYCODEX_SPAWN_ROLES = new Set([
   "lazycodex-worker-high",
   "lazycodex-worker-low",
   "lazycodex-worker-medium",
-  "librarian",
   "metis",
   "momus",
   "plan"

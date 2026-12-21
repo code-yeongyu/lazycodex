@@ -3611,7 +3611,7 @@ function postCompactRecoveringKinds(state) {
 // components/rules/src/session-state-lock.ts
 import { mkdirSync, rmSync } from "node:fs";
 import { dirname as dirname5 } from "node:path";
-var SESSION_STATE_LOCK_CONTENDED = Symbol("session-state-lock-contended");
+var SESSION_STATE_LOCK_CONTENDED = /* @__PURE__ */ Symbol("session-state-lock-contended");
 var LOCK_RETRY_COUNT = 20;
 var LOCK_RETRY_DELAY_MS = 5;
 var LOCK_SLEEP_VIEW = new Int32Array(new SharedArrayBuffer(4));

@@ -4,13 +4,15 @@
 import { argv, stderr } from "node:process";
 
 // src/ownership.ts
-import { randomUUID } from "node:crypto";
-import { existsSync, lstatSync as lstatSync2, readFileSync as readFileSync3, statSync, unlinkSync as unlinkSync3 } from "node:fs";
+import { randomUUID as randomUUID2 } from "node:crypto";
+import { existsSync, lstatSync as lstatSync2, readFileSync as readFileSync3, statSync as statSync2, unlinkSync as unlinkSync3 } from "node:fs";
 import { dirname as dirname3 } from "node:path";
 
 // src/lock.ts
-import { closeSync, mkdirSync, openSync, readFileSync, unlinkSync, writeSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { closeSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { dirname } from "node:path";
+var STALE_LOCK_GRACE_MS = 5000;
 function isProcessAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0)
     return false;
@@ -23,7 +25,17 @@ function isProcessAlive(pid) {
     throw error;
   }
 }
+function readLockRecord(lockPath) {
+  try {
+    return parseLockRecord(readFileSync(lockPath, "utf8"));
+  } catch {
+    return null;
+  }
+}
 function readLockPid(lockPath) {
+  const record = readLockRecord(lockPath);
+  if (record)
+    return record.pid;
   try {
     const pid = Number.parseInt(readFileSync(lockPath, "utf8").trim(), 10);
     return Number.isInteger(pid) ? pid : null;
@@ -31,36 +43,182 @@ function readLockPid(lockPath) {
     return null;
   }
 }
-function tryAcquireLock(lockPath, ownerPid = process.pid) {
+function tryAcquireLock(lockPath, ownerPid = process.pid, dependencies = {}) {
   mkdirSync(dirname(lockPath), { recursive: true });
+  const guard = acquireMutationGuard(lockPath, dependencies);
+  if (!guard)
+    return null;
+  try {
+    for (let attempt = 0;attempt < 2; attempt += 1) {
+      const handle = writeLockFile(lockPath, ownerPid, dependencies);
+      if (handle)
+        return handle;
+      if (!reapStaleLock(lockPath, dependencies))
+        return null;
+    }
+    return null;
+  } finally {
+    guard.release();
+  }
+}
+function acquireMutationGuard(lockPath, dependencies) {
+  const guardPath = lockPath + ".mutation";
   for (let attempt = 0;attempt < 2; attempt += 1) {
-    const handle = writeLockFile(lockPath, ownerPid);
-    if (handle)
-      return handle;
-    if (!reapStaleLock(lockPath))
-      return null;
+    const record = { pid: process.pid, nonce: randomUUID(), createdAt: (dependencies.now ?? Date.now)() };
+    try {
+      const fd = openSync(guardPath, "wx", 384);
+      try {
+        writeSync(fd, JSON.stringify(record) + `
+`);
+      } finally {
+        closeSync(fd);
+      }
+      return { release: () => unlinkQuietly(guardPath) };
+    } catch (error) {
+      if (errorCode(error) !== "EEXIST")
+        throw error;
+      const snapshot = readLockSnapshot(guardPath);
+      if (!snapshot)
+        return null;
+      if (snapshot.pid === null && (dependencies.now ?? Date.now)() - snapshot.mtimeMs < STALE_LOCK_GRACE_MS)
+        return null;
+      if (snapshot.pid !== null && isProcessAlive(snapshot.pid))
+        return null;
+      if (!removePathMatching(guardPath, snapshot, undefined))
+        return null;
+    }
   }
   return null;
 }
-function writeLockFile(lockPath, ownerPid) {
+function writeLockFile(lockPath, ownerPid, dependencies) {
+  const nonce = randomUUID();
+  const temporaryPath = lockPath + "." + process.pid + "." + nonce + ".tmp";
+  const record = { pid: ownerPid, nonce, createdAt: (dependencies.now ?? Date.now)() };
   try {
-    const fd = openSync(lockPath, "wx", 384);
-    writeSync(fd, `${ownerPid}
+    const fd = openSync(temporaryPath, "wx", 384);
+    try {
+      writeSync(fd, JSON.stringify(record) + `
 `);
-    closeSync(fd);
-    return { release: () => unlinkQuietly(lockPath) };
+    } finally {
+      closeSync(fd);
+    }
+    dependencies.beforeWrite?.(lockPath);
+    linkSync(temporaryPath, lockPath);
+    unlinkSync(temporaryPath);
+    const snapshot = readLockSnapshot(lockPath);
+    if (!snapshot || snapshot.record?.nonce !== nonce) {
+      unlinkQuietly(lockPath);
+      return null;
+    }
+    return { release: () => releaseLock(lockPath, snapshot.identity, nonce, dependencies) };
   } catch (error) {
     if (errorCode(error) === "EEXIST")
       return null;
     throw error;
+  } finally {
+    unlinkQuietly(temporaryPath);
   }
 }
-function reapStaleLock(lockPath) {
-  const pid = readLockPid(lockPath);
-  if (pid !== null && isProcessAlive(pid))
+function reapStaleLock(lockPath, dependencies) {
+  const snapshot = readLockSnapshot(lockPath);
+  if (!snapshot)
+    return true;
+  if (snapshot.pid === null && (dependencies.now ?? Date.now)() - snapshot.mtimeMs < STALE_LOCK_GRACE_MS)
     return false;
-  unlinkQuietly(lockPath);
-  return true;
+  if (snapshot.pid !== null && isProcessAlive(snapshot.pid))
+    return false;
+  return removePathMatching(lockPath, snapshot, undefined, dependencies.afterReapRename);
+}
+function releaseLock(lockPath, identity, nonce, dependencies) {
+  const guard = acquireMutationGuard(lockPath, dependencies);
+  if (!guard)
+    return;
+  try {
+    const snapshot = readLockSnapshot(lockPath);
+    if (!snapshot || !sameIdentity(snapshot.identity, identity) || snapshot.record?.nonce !== nonce)
+      return;
+    removePathMatching(lockPath, snapshot, nonce);
+  } finally {
+    guard.release();
+  }
+}
+function removePathMatching(path, expected, nonce, afterRename) {
+  const tombstone = path + "." + process.pid + "." + randomUUID() + ".releasing";
+  try {
+    renameSync(path, tombstone);
+  } catch (error) {
+    if (errorCode(error) === "ENOENT")
+      return true;
+    throw error;
+  }
+  afterRename?.(path);
+  try {
+    const current = readLockSnapshot(tombstone);
+    const matches = current !== null && sameIdentity(current.identity, expected.identity) && current.content === expected.content && (nonce === undefined || current.record?.nonce === nonce);
+    if (matches) {
+      unlinkSync(tombstone);
+      return true;
+    }
+    if (!exists(path))
+      restoreTombstone(tombstone, path);
+    else
+      unlinkQuietly(tombstone);
+    return false;
+  } catch (error) {
+    if (errorCode(error) === "ENOENT")
+      return true;
+    throw error;
+  }
+}
+function restoreTombstone(tombstone, path) {
+  try {
+    linkSync(tombstone, path);
+  } catch (error) {
+    if (errorCode(error) !== "EEXIST")
+      throw error;
+  } finally {
+    unlinkQuietly(tombstone);
+  }
+}
+function readLockSnapshot(lockPath) {
+  try {
+    const stat = statSync(lockPath);
+    const content = readFileSync(lockPath, "utf8");
+    const record = parseLockRecord(content);
+    return { identity: { dev: stat.dev, ino: stat.ino }, content, record, pid: record?.pid ?? parseLegacyPid(content), mtimeMs: stat.mtimeMs };
+  } catch {
+    return null;
+  }
+}
+function parseLockRecord(content) {
+  try {
+    const value = JSON.parse(content);
+    if (!value || typeof value !== "object" || !isRecord(value))
+      return null;
+    if (typeof value["pid"] !== "number" || !Number.isInteger(value["pid"]) || typeof value["nonce"] !== "string" || typeof value["createdAt"] !== "number")
+      return null;
+    return { pid: value["pid"], nonce: value["nonce"], createdAt: value["createdAt"] };
+  } catch {
+    return null;
+  }
+}
+function parseLegacyPid(content) {
+  const pid = Number.parseInt(content.trim(), 10);
+  return Number.isInteger(pid) ? pid : null;
+}
+function isRecord(value) {
+  return Object.getPrototypeOf(value) === Object.prototype;
+}
+function sameIdentity(left, right) {
+  return left.dev === right.dev && left.ino === right.ino;
+}
+function exists(path) {
+  try {
+    statSync(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 function unlinkQuietly(path) {
   try {
@@ -348,7 +506,7 @@ function endpointIdentity(endpointPath) {
   if (process.platform === "win32")
     return { kind: "windows", path: endpointPath };
   try {
-    const stats = statSync(endpointPath);
+    const stats = statSync2(endpointPath);
     return { kind: "unix", path: endpointPath, dev: stats.dev, ino: stats.ino };
   } catch (error) {
     if (error instanceof Error)
@@ -408,7 +566,7 @@ function cleanupDeadOwner(paths, owner) {
 function newOwner(paths) {
   return {
     pid: process.pid,
-    nonce: randomUUID(),
+    nonce: randomUUID2(),
     startedAt: new Date().toISOString(),
     endpoint: endpointIdentity(paths.socket)
   };
@@ -756,12 +914,12 @@ function createIdleTimer(idleTimeoutMs, log, onTimeout) {
   };
 }
 // ../lsp-core/src/lsp/client-wrapper.ts
-import { existsSync as existsSync12, realpathSync as realpathSync7, statSync as statSync5 } from "node:fs";
+import { existsSync as existsSync12, realpathSync as realpathSync7, statSync as statSync6 } from "node:fs";
 import { basename as basename3, dirname as dirname12, join as join6, resolve as resolve10 } from "node:path";
 
 // ../lsp-core/src/request-context.ts
 import { AsyncLocalStorage } from "node:async_hooks";
-import { existsSync as existsSync2, realpathSync, statSync as statSync2 } from "node:fs";
+import { existsSync as existsSync2, realpathSync, statSync as statSync3 } from "node:fs";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname as dirname4, isAbsolute, join, relative, resolve } from "node:path";
 
@@ -810,7 +968,7 @@ function createStandaloneMcpRequestContext(input = {}) {
   });
 }
 function parseLspRequestContext(value) {
-  if (!isRecord(value)) {
+  if (!isRecord2(value)) {
     throw new LspRequestContextParseError("invalid_context", "LSP request context must be an object.");
   }
   rejectUnknownFields(value, CONTEXT_FIELDS, "context");
@@ -849,7 +1007,7 @@ function translateHomeConfigEnv(value, home, fallback) {
 }
 function canonicalCwd(cwd) {
   const resolved = resolve(cwd);
-  if (!existsSync2(resolved) || !statSync2(resolved).isDirectory()) {
+  if (!existsSync2(resolved) || !statSync3(resolved).isDirectory()) {
     throw new LspRequestContextParseError("invalid_cwd", `LSP request cwd must be an existing directory: ${cwd}`);
   }
   return realpathSync(resolved);
@@ -873,7 +1031,7 @@ function canonicalizeExistingOrNearestAncestor(path) {
   }
 }
 function capabilitiesField(value) {
-  if (!isRecord(value)) {
+  if (!isRecord2(value)) {
     throw new LspRequestContextParseError("invalid_capabilities", "LSP request capabilities must be an object.");
   }
   rejectUnknownFields(value, CAPABILITY_FIELDS, "capabilities");
@@ -917,7 +1075,7 @@ function rejectUnknownFields(value, allowed, scope) {
     throw new LspRequestContextParseError("unknown_field", `Unknown LSP request ${scope} field: ${unknown.join(", ")}`);
   }
 }
-function isRecord(value) {
+function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function errorCode3(error) {
@@ -1040,7 +1198,7 @@ var CLIENT_SETTINGS = { json: { validate: { enable: true } } };
 function workspaceFoldersFor(root) {
   return [{ uri: pathToFileURL(root).href, name: "workspace" }];
 }
-function isRecord2(value) {
+function isRecord3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function resolveConfigurationSection(settings, section) {
@@ -1048,17 +1206,17 @@ function resolveConfigurationSection(settings, section) {
     return settings;
   let current = settings;
   for (const key of section.split(".")) {
-    if (!isRecord2(current) || !Object.hasOwn(current, key))
+    if (!isRecord3(current) || !Object.hasOwn(current, key))
       return null;
     current = current[key];
   }
   return current ?? null;
 }
 function configurationItems(params) {
-  return isRecord2(params) && Array.isArray(params["items"]) ? params["items"] : [];
+  return isRecord3(params) && Array.isArray(params["items"]) ? params["items"] : [];
 }
 function registerServerRequestHandlers(connection, root) {
-  connection.onRequest("workspace/configuration", (params) => configurationItems(params).map((item) => resolveConfigurationSection(CLIENT_SETTINGS, isRecord2(item) ? item["section"] : undefined)));
+  connection.onRequest("workspace/configuration", (params) => configurationItems(params).map((item) => resolveConfigurationSection(CLIENT_SETTINGS, isRecord3(item) ? item["section"] : undefined)));
   connection.onRequest("workspace/workspaceFolders", () => workspaceFoldersFor(root));
   connection.onRequest("client/registerCapability", () => null);
   connection.onRequest("client/unregisterCapability", () => null);
@@ -1428,7 +1586,7 @@ function toError(error) {
 
 // ../lsp-core/src/lsp/process.ts
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync as existsSync3, statSync as statSync3 } from "node:fs";
+import { existsSync as existsSync3, statSync as statSync4 } from "node:fs";
 import { delimiter as delimiter2, join as join2 } from "node:path";
 function isMissingProcessError(error) {
   if (!(error instanceof Error) || !("code" in error))
@@ -1445,7 +1603,7 @@ function validateCwd(cwd) {
     if (!existsSync3(cwd)) {
       return { valid: false, error: `Working directory does not exist: ${cwd}` };
     }
-    const stats = statSync3(cwd);
+    const stats = statSync4(cwd);
     if (!stats.isDirectory()) {
       return { valid: false, error: `Path is not a directory: ${cwd}` };
     }
@@ -1586,11 +1744,11 @@ function spawnProcess(command, options) {
 }
 
 // ../lsp-core/src/lsp/transport-protocol.ts
-function isRecord3(value) {
+function isRecord4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function parseDiagnosticsParams(params) {
-  if (!isRecord3(params) || typeof params["uri"] !== "string")
+  if (!isRecord4(params) || typeof params["uri"] !== "string")
     return null;
   const diagnostics = Array.isArray(params["diagnostics"]) ? params["diagnostics"].filter(isDiagnostic) : [];
   const version = typeof params["version"] === "number" ? params["version"] : undefined;
@@ -1600,13 +1758,13 @@ function createLspSpawnEnv(_root, input) {
   return { ...input };
 }
 function isDiagnostic(value) {
-  return isRecord3(value) && isRange(value["range"]) && typeof value["message"] === "string";
+  return isRecord4(value) && isRange(value["range"]) && typeof value["message"] === "string";
 }
 function isRange(value) {
-  return isRecord3(value) && isPosition(value["start"]) && isPosition(value["end"]);
+  return isRecord4(value) && isPosition(value["start"]) && isPosition(value["end"]);
 }
 function isPosition(value) {
-  return isRecord3(value) && typeof value["line"] === "number" && typeof value["character"] === "number";
+  return isRecord4(value) && typeof value["line"] === "number" && typeof value["character"] === "number";
 }
 
 // ../lsp-core/src/lsp/transport.ts
@@ -2619,7 +2777,7 @@ function workspaceApplyEditConcurrentFailureReason(phase) {
 }
 
 // ../lsp-core/src/lsp/workspace-edit-commit.ts
-import { existsSync as existsSync5, lstatSync as lstatSync4, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync as existsSync5, lstatSync as lstatSync4, renameSync as renameSync2, rmSync, writeFileSync } from "node:fs";
 
 // ../lsp-core/src/lsp/workspace-edit-path.ts
 import { existsSync as existsSync4, lstatSync as lstatSync3, readFileSync as readFileSync5, readdirSync, realpathSync as realpathSync3 } from "node:fs";
@@ -2711,7 +2869,7 @@ var DEFAULT_IO = {
     writeFileSync(path, content, "utf-8");
   },
   rename(oldPath, newPath) {
-    renameSync(oldPath, newPath);
+    renameSync2(oldPath, newPath);
   },
   remove(path, recursive) {
     rmSync(path, { recursive, force: false });
@@ -2932,17 +3090,17 @@ class WorkspaceEditValidationError extends Error {
 }
 
 // ../lsp-core/src/lsp/workspace-edit-parse-helpers.ts
-function isRecord4(value) {
+function isRecord5(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function parsePosition(value) {
-  if (!isRecord4(value) || typeof value["line"] !== "number" || typeof value["character"] !== "number") {
+  if (!isRecord5(value) || typeof value["line"] !== "number" || typeof value["character"] !== "number") {
     return null;
   }
   return { line: value["line"], character: value["character"] };
 }
 function parseRange(value) {
-  if (!isRecord4(value))
+  if (!isRecord5(value))
     return null;
   const start = parsePosition(value["start"]);
   const end = parsePosition(value["end"]);
@@ -2954,7 +3112,7 @@ function parseTextEdits(value, changeIndex) {
   }
   const edits = [];
   for (const candidate of value) {
-    if (!isRecord4(candidate) || typeof candidate["newText"] !== "string") {
+    if (!isRecord5(candidate) || typeof candidate["newText"] !== "string") {
       throw new WorkspaceEditValidationError(changeIndex, "text edit requires range and newText");
     }
     if ("annotationId" in candidate) {
@@ -2979,7 +3137,7 @@ function parseBooleanOption(options, key, changeIndex) {
 function parseOptions(value, allowed, changeIndex) {
   if (value === undefined)
     return {};
-  if (!isRecord4(value))
+  if (!isRecord5(value))
     throw new WorkspaceEditValidationError(changeIndex, "resource options must be an object");
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key))
@@ -3077,7 +3235,7 @@ function failureResult(failures) {
   };
 }
 function parseWorkspaceEdit(edit, workspaceRoot) {
-  if (!isRecord4(edit))
+  if (!isRecord5(edit))
     return { operations: [], failures: [{ changeIndex: 0, message: "No edit provided" }] };
   if (edit["changeAnnotations"] !== undefined) {
     return { operations: [], failures: [{ changeIndex: 0, message: "change annotations are unsupported" }] };
@@ -3096,7 +3254,7 @@ function parseWorkspaceEdit(edit, workspaceRoot) {
   return parseDocumentChanges(edit["documentChanges"], workspaceRoot, target);
 }
 function parseChanges(value, workspaceRoot, target) {
-  if (!isRecord4(value))
+  if (!isRecord5(value))
     return { ...target, failures: [{ changeIndex: 0, message: "changes must be an object" }] };
   const entries = Object.entries(value).sort(([left], [right]) => left.localeCompare(right));
   for (const [changeIndex, [uri, rawEdits]] of entries.entries()) {
@@ -3145,7 +3303,7 @@ function parseDocumentChanges(value, workspaceRoot, target) {
 }
 function parseDocumentChange(input) {
   const { change, changeIndex, workspaceRoot, target } = input;
-  if (!isRecord4(change))
+  if (!isRecord5(change))
     throw new WorkspaceEditValidationError(changeIndex, "document change must be an object");
   if ("annotationId" in change) {
     throw new WorkspaceEditValidationError(changeIndex, "annotated resource operations are unsupported");
@@ -3155,7 +3313,7 @@ function parseDocumentChange(input) {
     return;
   }
   const identifier = change["textDocument"];
-  if (!isRecord4(identifier) || typeof identifier["uri"] !== "string") {
+  if (!isRecord5(identifier) || typeof identifier["uri"] !== "string") {
     throw new WorkspaceEditValidationError(changeIndex, "textDocument.uri is required");
   }
   const version = identifier["version"];
@@ -3558,7 +3716,7 @@ function responseFor(result) {
     ...result.failedChange === undefined ? {} : { failedChange: result.failedChange }
   };
 }
-function isRecord5(value) {
+function isRecord6(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -3609,7 +3767,7 @@ class WorkspaceMutationController {
     lease.applyCompletion = new Promise((resolve) => {
       lease.resolveApply = resolve;
     });
-    const edit = isRecord5(params) ? params["edit"] : undefined;
+    const edit = isRecord6(params) ? params["edit"] : undefined;
     const record = edit === undefined ? { fingerprint: null, result: failure("workspace/applyEdit params.edit is required", 0) } : await this.applyEdit(edit, lease);
     lease.serverApply = record;
     lease.phase = "settled";
@@ -4351,7 +4509,7 @@ var BUILTIN_SERVERS = {
 };
 
 // ../lsp-core/src/lsp/server-install-state.ts
-import { existsSync as existsSync8, mkdirSync as mkdirSync3, readFileSync as readFileSync6, renameSync as renameSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync8, mkdirSync as mkdirSync3, readFileSync as readFileSync6, renameSync as renameSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { dirname as dirname9 } from "node:path";
 function getInstallDecisionsPath() {
   return lspRequestContext().installDecisionsPath;
@@ -4384,17 +4542,17 @@ function writeInstallDecisions(decisions) {
   const tmpPath = `${path}.tmp`;
   writeFileSync2(tmpPath, `${JSON.stringify(decisions, null, 2)}
 `, "utf8");
-  renameSync2(tmpPath, path);
+  renameSync3(tmpPath, path);
 }
 function isInstallDecisions(value) {
-  return isRecord6(value) && Object.values(value).every(isInstallDecisionRecord);
+  return isRecord7(value) && Object.values(value).every(isInstallDecisionRecord);
 }
 function isInstallDecisionRecord(value) {
-  if (!isRecord6(value))
+  if (!isRecord7(value))
     return false;
   return isInstallDecision(value["decision"]) && typeof value["decidedAt"] === "string";
 }
-function isRecord6(value) {
+function isRecord7(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -4571,16 +4729,16 @@ function applyOptionalServerFields(server, entry) {
   }
 }
 function isConfigJson(value) {
-  if (!isRecord7(value))
+  if (!isRecord8(value))
     return false;
   const lsp = value["lsp"];
-  return lsp === undefined || isRecord7(lsp);
+  return lsp === undefined || isRecord8(lsp);
 }
 function parseLspEntry(value) {
   return isLspEntry(value) ? value : null;
 }
 function isLspEntry(value) {
-  if (!isRecord7(value))
+  if (!isRecord8(value))
     return false;
   const disabled = value["disabled"];
   const command = value["command"];
@@ -4588,15 +4746,15 @@ function isLspEntry(value) {
   const priority = value["priority"];
   const env = value["env"];
   const initialization = value["initialization"];
-  return (disabled === undefined || typeof disabled === "boolean") && (command === undefined || isStringArray(command)) && (extensions === undefined || isStringArray(extensions)) && (priority === undefined || typeof priority === "number") && (env === undefined || isStringRecord(env)) && (initialization === undefined || isRecord7(initialization));
+  return (disabled === undefined || typeof disabled === "boolean") && (command === undefined || isStringArray(command)) && (extensions === undefined || isStringArray(extensions)) && (priority === undefined || typeof priority === "number") && (env === undefined || isStringRecord(env)) && (initialization === undefined || isRecord8(initialization));
 }
 function isStringArray(value) {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 function isStringRecord(value) {
-  return isRecord7(value) && Object.values(value).every((item) => typeof item === "string");
+  return isRecord8(value) && Object.values(value).every((item) => typeof item === "string");
 }
-function isRecord7(value) {
+function isRecord8(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function getDisabledServerIds() {
@@ -4660,7 +4818,7 @@ function readHead(path) {
 }
 
 // ../lsp-core/src/lsp/native-typescript.ts
-import { existsSync as existsSync11, realpathSync as realpathSync6, statSync as statSync4 } from "node:fs";
+import { existsSync as existsSync11, realpathSync as realpathSync6, statSync as statSync5 } from "node:fs";
 import { dirname as dirname11, join as join5, resolve as resolve9 } from "node:path";
 
 // ../lsp-core/src/lsp/server-installation.ts
@@ -4813,7 +4971,7 @@ function nativeTypescriptSearchDirectory(targetPath, workingDirectory) {
     const target = canonicalizeExistingOrNearestAncestor(resolve9(workingDirectory, targetPath));
     if (!isPathInside(session, target))
       return session;
-    return statSync4(target, { throwIfNoEntry: false })?.isDirectory() === true ? target : dirname11(target);
+    return statSync5(target, { throwIfNoEntry: false })?.isDirectory() === true ? target : dirname11(target);
   } catch {
     return workingDirectory;
   }
@@ -4977,7 +5135,7 @@ function getAllServers() {
 // ../lsp-core/src/lsp/client-wrapper.ts
 function isDirectoryPath(filePath) {
   try {
-    return statSync5(filePath).isDirectory();
+    return statSync6(filePath).isDirectory();
   } catch {
     return false;
   }
@@ -5051,7 +5209,7 @@ function existingDirectoryInsideContext(directory, cwd) {
   if (!existsSync12(directory))
     return;
   const canonical = realpathSync7(directory);
-  if (!statSync5(canonical).isDirectory())
+  if (!statSync6(canonical).isDirectory())
     return;
   return isPathInside(cwd, canonical) ? canonical : undefined;
 }
@@ -5782,7 +5940,7 @@ function parseBunLintJson(stdout) {
 // ../lsp-core/src/lsp/bun-project-checks.ts
 import { spawn as spawn2 } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
-import { existsSync as existsSync14, mkdtempSync, readFileSync as readFileSync8, rmSync as rmSync2, statSync as statSync6, writeFileSync as writeFileSync3 } from "node:fs";
+import { existsSync as existsSync14, mkdtempSync, readFileSync as readFileSync8, rmSync as rmSync2, statSync as statSync7, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir as homedir2, tmpdir } from "node:os";
 import { dirname as dirname14, join as join9, resolve as resolve13 } from "node:path";
 var BUN_LOCKFILES = ["bun.lock", "bun.lockb", "bunfig.toml"];
@@ -5828,14 +5986,14 @@ function readJsonObject(path) {
 }
 function isFile(path) {
   try {
-    return statSync6(path).isFile();
+    return statSync7(path).isFile();
   } catch {
     return false;
   }
 }
 function isDirectory(path) {
   try {
-    return statSync6(path).isDirectory();
+    return statSync7(path).isDirectory();
   } catch {
     return false;
   }
@@ -5879,7 +6037,7 @@ function nearestPackageJsonDir(start) {
 }
 function binaryIdentity(bunPath) {
   try {
-    const stats = statSync6(bunPath);
+    const stats = statSync7(bunPath);
     if (stats.size > DIGESTED_BINARY_MAX_BYTES)
       return `${stats.mtimeMs}:${stats.size}`;
     return `${stats.mtimeMs}:${stats.size}:${createHash2("sha256").update(readFileSync8(bunPath)).digest("hex")}`;
@@ -6036,7 +6194,7 @@ async function runBunLint(bunPath, absDir, signal) {
 }
 
 // ../lsp-core/src/tools/parameters.ts
-function isRecord8(value) {
+function isRecord9(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function requireString(params, key) {
@@ -6196,7 +6354,7 @@ function fileFailureDetails(filePath, severity) {
   return { filePath, severity, mode: "file", diagnostics: [], totalDiagnostics: 0, truncated: false };
 }
 // ../lsp-core/src/lsp/format-document.ts
-import { readFileSync as readFileSync9, renameSync as renameSync3, unlinkSync as unlinkSync4, writeFileSync as writeFileSync4 } from "node:fs";
+import { readFileSync as readFileSync9, renameSync as renameSync4, unlinkSync as unlinkSync4, writeFileSync as writeFileSync4 } from "node:fs";
 var DEFAULT_FORMATTING_OPTIONS = {
   tabSize: 4,
   insertSpaces: false,
@@ -6236,7 +6394,7 @@ function writeAtomically(filePath, content) {
   const tempPath = `${filePath}.omo-format.tmp`;
   writeFileSync4(tempPath, content, "utf-8");
   try {
-    renameSync3(tempPath, filePath);
+    renameSync4(tempPath, filePath);
   } catch (error) {
     try {
       unlinkSync4(tempPath);
@@ -6657,7 +6815,7 @@ function matchesToolName(tool, name) {
   return tool.name === name || (tool.aliases?.includes(name) ?? false);
 }
 function coerceToolArguments(value) {
-  return isRecord8(value) ? value : {};
+  return isRecord9(value) ? value : {};
 }
 // ../lsp-core/src/mcp.ts
 var SERVER_NAME = "lsp";
@@ -6915,7 +7073,7 @@ import * as path from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // src/runtime-contract.ts
-import { statSync as statSync7 } from "node:fs";
+import { statSync as statSync8 } from "node:fs";
 import { isAbsolute as isAbsolute4 } from "node:path";
 var OMO_LSP_DAEMON_DIR = "OMO_LSP_DAEMON_DIR";
 var OMO_LSP_DAEMON_CLI = "OMO_LSP_DAEMON_CLI";
@@ -6963,7 +7121,7 @@ function resolveDaemonRuntime(env, defaults) {
   }
   let cliStats;
   try {
-    cliStats = statSync7(cliOverride);
+    cliStats = statSync8(cliOverride);
   } catch (error) {
     if (!(error instanceof Error))
       throw error;

@@ -59,7 +59,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.171",
+    version: "5.1.172",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -269,7 +269,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.20-15",
+      "@code-yeongyu/senpi": "2026.12.21-4",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -334,7 +334,7 @@ var init_package = __esm(() => {
       knip: "6.43.0",
       "libsodium-wrappers": "^0.8.4",
       "node-pty": "^1.1.0",
-      omowright: "^0.5.3",
+      omowright: "^0.5.4",
       "oxc-parser": "0.163.0",
       picocolors: "^1.1.1",
       picomatch: "^4.0.7",
@@ -343,18 +343,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.171",
-      "oh-my-opencode-darwin-x64": "5.1.171",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.171",
-      "oh-my-opencode-linux-arm64": "5.1.171",
-      "oh-my-opencode-linux-arm64-musl": "5.1.171",
-      "oh-my-opencode-linux-x64": "5.1.171",
-      "oh-my-opencode-linux-x64-baseline": "5.1.171",
-      "oh-my-opencode-linux-x64-musl": "5.1.171",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.171",
-      "oh-my-opencode-windows-arm64": "5.1.171",
-      "oh-my-opencode-windows-x64": "5.1.171",
-      "oh-my-opencode-windows-x64-baseline": "5.1.171"
+      "oh-my-opencode-darwin-arm64": "5.1.172",
+      "oh-my-opencode-darwin-x64": "5.1.172",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.172",
+      "oh-my-opencode-linux-arm64": "5.1.172",
+      "oh-my-opencode-linux-arm64-musl": "5.1.172",
+      "oh-my-opencode-linux-x64": "5.1.172",
+      "oh-my-opencode-linux-x64-baseline": "5.1.172",
+      "oh-my-opencode-linux-x64-musl": "5.1.172",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.172",
+      "oh-my-opencode-windows-arm64": "5.1.172",
+      "oh-my-opencode-windows-x64": "5.1.172",
+      "oh-my-opencode-windows-x64-baseline": "5.1.172"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -129849,6 +129849,72 @@ function shouldRunMigration(input) {
 }
 
 // packages/omo-config-core/src/migration/types.ts
+import { linkSync } from "fs";
+import { randomUUID as randomUUID3 } from "crypto";
+function createMigrationFileSystem(hooks) {
+  return {
+    ...DEFAULT_WRITE_FILE_SYSTEM,
+    removeIfContentsMatchSync: (path, expected) => {
+      const tombstone = `${path}.removing-${randomUUID3()}`;
+      try {
+        DEFAULT_WRITE_FILE_SYSTEM.renameSync(path, tombstone);
+      } catch (error) {
+        if (error instanceof Error && Reflect.get(error, "code") === "ENOENT")
+          return false;
+        throw error;
+      }
+      if (DEFAULT_WRITE_FILE_SYSTEM.readFileSync(tombstone, "utf-8") === expected) {
+        DEFAULT_WRITE_FILE_SYSTEM.unlinkSync(tombstone);
+        return true;
+      }
+      hooks?.beforeRestore?.(path, "remove-mismatch");
+      try {
+        linkSync(tombstone, path);
+      } catch (error) {
+        if (!(error instanceof Error) || Reflect.get(error, "code") !== "EEXIST")
+          throw error;
+      } finally {
+        DEFAULT_WRITE_FILE_SYSTEM.unlinkSync(tombstone);
+      }
+      return false;
+    },
+    replaceIfContentsMatchSync: (path, expected, content) => {
+      const tombstone = `${path}.replacing-${randomUUID3()}`;
+      try {
+        DEFAULT_WRITE_FILE_SYSTEM.renameSync(path, tombstone);
+      } catch (error) {
+        if (error instanceof Error && Reflect.get(error, "code") === "ENOENT")
+          return false;
+        throw error;
+      }
+      if (DEFAULT_WRITE_FILE_SYSTEM.readFileSync(tombstone, "utf-8") !== expected) {
+        hooks?.beforeRestore?.(path, "replace-mismatch");
+        try {
+          linkSync(tombstone, path);
+        } catch (error) {
+          if (!(error instanceof Error) || Reflect.get(error, "code") !== "EEXIST")
+            throw error;
+        } finally {
+          DEFAULT_WRITE_FILE_SYSTEM.unlinkSync(tombstone);
+        }
+        return false;
+      }
+      DEFAULT_WRITE_FILE_SYSTEM.writeFileSync(tombstone, content, "utf-8");
+      hooks?.beforeRestore?.(path, "replace-publish");
+      let published = false;
+      try {
+        linkSync(tombstone, path);
+        published = true;
+      } catch (error) {
+        if (!(error instanceof Error) || Reflect.get(error, "code") !== "EEXIST")
+          throw error;
+      } finally {
+        DEFAULT_WRITE_FILE_SYSTEM.unlinkSync(tombstone);
+      }
+      return published;
+    }
+  };
+}
 var MigrationValidationError, MigrationTransactionError, DEFAULT_MIGRATION_CLOCK, DEFAULT_MIGRATION_PROCESS, DEFAULT_MIGRATION_FILE_SYSTEM;
 var init_types5 = __esm(() => {
   init_writer2();
@@ -129882,25 +129948,7 @@ var init_types5 = __esm(() => {
     },
     pid: process.pid
   };
-  DEFAULT_MIGRATION_FILE_SYSTEM = {
-    ...DEFAULT_WRITE_FILE_SYSTEM,
-    removeIfContentsMatchSync: (path, expected) => {
-      if (!DEFAULT_WRITE_FILE_SYSTEM.existsSync(path))
-        return false;
-      if (DEFAULT_WRITE_FILE_SYSTEM.readFileSync(path, "utf-8") !== expected)
-        return false;
-      DEFAULT_WRITE_FILE_SYSTEM.unlinkSync(path);
-      return true;
-    },
-    replaceIfContentsMatchSync: (path, expected, content) => {
-      if (!DEFAULT_WRITE_FILE_SYSTEM.existsSync(path))
-        return false;
-      if (DEFAULT_WRITE_FILE_SYSTEM.readFileSync(path, "utf-8") !== expected)
-        return false;
-      DEFAULT_WRITE_FILE_SYSTEM.writeFileSync(path, content, "utf-8");
-      return true;
-    }
-  };
+  DEFAULT_MIGRATION_FILE_SYSTEM = createMigrationFileSystem();
 });
 
 // packages/omo-config-core/src/migration/commit.ts
@@ -130166,6 +130214,7 @@ var init_journal = __esm(() => {
 });
 
 // packages/omo-config-core/src/migration/lock.ts
+import { randomUUID as randomUUID4 } from "crypto";
 import { join as join21 } from "path";
 function migrationLockPath(env) {
   return toPosixPath(join21(resolveOmoHomeDir(env), ".migration.lock"));
@@ -130186,19 +130235,22 @@ function parseLockRecord(content) {
       return null;
     const pid = Reflect.get(value, "pid");
     const leaseExpiresAt = Reflect.get(value, "leaseExpiresAt");
+    const nonce = Reflect.get(value, "nonce");
     if (typeof pid !== "number" || !Number.isInteger(pid) || pid < 1)
       return null;
     if (typeof leaseExpiresAt !== "number" || !Number.isFinite(leaseExpiresAt))
       return null;
-    return { leaseExpiresAt, pid };
+    if (nonce !== undefined && (typeof nonce !== "string" || nonce.length === 0))
+      return null;
+    return { leaseExpiresAt, pid, nonce };
   } catch (error) {
     if (error instanceof SyntaxError)
       return null;
     throw error;
   }
 }
-function leaseContent(process2, clock, duration) {
-  return `${JSON.stringify({ leaseExpiresAt: clock.now() + duration, pid: process2.pid })}
+function leaseContent(process2, clock, duration, nonce) {
+  return `${JSON.stringify({ leaseExpiresAt: clock.now() + duration, nonce, pid: process2.pid })}
 `;
 }
 function isReclaimable(record, clock, process2, leaseDurationMs) {
@@ -130209,13 +130261,17 @@ function isReclaimable(record, clock, process2, leaseDurationMs) {
     return true;
   return record.leaseExpiresAt + leaseDurationMs * LIVE_OWNER_STALE_LEASE_MULTIPLIER <= now;
 }
-function sleepSync(milliseconds) {
+function sleepSync(clock, milliseconds) {
+  if (clock.sleep !== undefined) {
+    clock.sleep(milliseconds);
+    return;
+  }
   Atomics.wait(MUTATION_GUARD_SLEEP_VIEW, 0, 0, milliseconds);
 }
 function acquireMutationGuard(input) {
   const path = mutationGuardPath(input.env);
   for (let attempt = 0;attempt <= MUTATION_GUARD_RETRY_DELAYS_MS.length; attempt += 1) {
-    const content = leaseContent(input.process, input.clock, GUARD_LEASE_DURATION_MS);
+    const content = leaseContent(input.process, input.clock, GUARD_LEASE_DURATION_MS, randomUUID4());
     try {
       input.fileSystem.writeFileExclusiveSync(path, content);
       return content;
@@ -130235,7 +130291,7 @@ function acquireMutationGuard(input) {
     }
     const retryDelayMs = MUTATION_GUARD_RETRY_DELAYS_MS[attempt];
     if (retryDelayMs !== undefined)
-      sleepSync(retryDelayMs);
+      sleepSync(input.clock, retryDelayMs);
   }
   return null;
 }
@@ -130245,50 +130301,54 @@ function releaseMutationGuard(input) {
 function acquireMigrationLock(input) {
   const leaseDurationMs = input.leaseDurationMs ?? DEFAULT_LEASE_DURATION_MS;
   const path = migrationLockPath(input.env);
-  input.fileSystem.mkdirSync(toPosixPath(resolveOmoHomeDir(input.env)), { recursive: true });
-  for (let attempt = 0;attempt < 3; attempt += 1) {
-    const currentContent = leaseContent(input.process, input.clock, leaseDurationMs);
-    try {
-      input.fileSystem.writeFileExclusiveSync(path, currentContent);
-      let ownedContent = currentContent;
-      const mutate = (mutation) => {
+  input.fileSystem.mkdirSync(toPosixPath(resolveOmoHomeDir(input.env)), {
+    recursive: true
+  });
+  const createLock = (nonce, currentContent) => {
+    let ownedContent = currentContent;
+    const mutate = (mutation) => {
+      const guardContent = acquireMutationGuard(input);
+      if (guardContent === null)
+        throw new Error("Migration lock mutation is busy");
+      try {
+        const renewedContent = leaseContent(input.process, input.clock, leaseDurationMs, nonce);
+        if (!mutation(renewedContent))
+          throw new Error("Migration lock ownership was lost");
+        ownedContent = renewedContent;
+      } finally {
+        releaseMutationGuard({ env: input.env, fileSystem: input.fileSystem, content: guardContent });
+      }
+    };
+    return {
+      release: () => {
         const guardContent = acquireMutationGuard(input);
         if (guardContent === null)
-          throw new Error("Migration lock mutation is busy");
+          return;
         try {
-          const renewedContent = leaseContent(input.process, input.clock, leaseDurationMs);
-          if (!mutation(renewedContent))
-            throw new Error("Migration lock ownership was lost");
-          ownedContent = renewedContent;
+          input.fileSystem.removeIfContentsMatchSync(path, ownedContent);
         } finally {
           releaseMutationGuard({ env: input.env, fileSystem: input.fileSystem, content: guardContent });
         }
-      };
-      return {
-        release: () => {
-          const guardContent = acquireMutationGuard(input);
-          if (guardContent === null) {
-            input.fileSystem.removeIfContentsMatchSync(path, ownedContent);
-            return;
-          }
-          try {
-            input.fileSystem.removeIfContentsMatchSync(path, ownedContent);
-          } finally {
-            releaseMutationGuard({ env: input.env, fileSystem: input.fileSystem, content: guardContent });
-          }
-        },
-        renew: () => {
-          mutate((renewedContent) => input.fileSystem.replaceIfContentsMatchSync(path, ownedContent, renewedContent));
-        }
-      };
-    } catch (error) {
-      if (!isFileExistsError3(error))
-        throw error;
-    }
+      },
+      renew: () => {
+        mutate((renewedContent) => input.fileSystem.replaceIfContentsMatchSync(path, ownedContent, renewedContent));
+      }
+    };
+  };
+  for (let attempt = 0;attempt < 3; attempt += 1) {
     const guardContent = acquireMutationGuard(input);
     if (guardContent === null)
       return null;
     try {
+      const nonce = randomUUID4();
+      const currentContent = leaseContent(input.process, input.clock, leaseDurationMs, nonce);
+      try {
+        input.fileSystem.writeFileExclusiveSync(path, currentContent);
+        return createLock(nonce, currentContent);
+      } catch (error) {
+        if (!isFileExistsError3(error))
+          throw error;
+      }
       let observedContent;
       try {
         observedContent = input.fileSystem.readFileSync(path, "utf-8");
@@ -143300,7 +143360,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.171",
+    version: "5.1.172",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -147525,7 +147585,7 @@ var init_location = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/pin.ts
-import { randomUUID as randomUUID5 } from "crypto";
+import { randomUUID as randomUUID7 } from "crypto";
 import { chmod as chmod2, copyFile as copyFile4, constants as constants14, lstat as lstat18, mkdir as mkdir10, readFile as readFile34, realpath as realpath2, rename as rename7, rm as rm17 } from "fs/promises";
 import { tmpdir as tmpdir6 } from "os";
 import { dirname as dirname44, isAbsolute as isAbsolute16, join as join112, relative as relative11, sep as sep12 } from "path";
@@ -147594,7 +147654,7 @@ async function pinVerifiedCopy(source, verify, dir) {
       if (error.code !== "ENOENT")
         throw error;
     }
-    const partial = `${path}.${randomUUID5()}`;
+    const partial = `${path}.${randomUUID7()}`;
     await copyFile4(source, partial, constants14.COPYFILE_EXCL);
     try {
       await chmod2(partial, process.platform === "win32" ? 448 : 320);
@@ -148265,7 +148325,7 @@ function rename9(from, to, admit) {
     ...admit === undefined ? {} : { admit }
   });
 }
-var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile5, cp5, link, lstat19, mkdtemp2, readFile35, readdir17, readlink7, realpath3, rm18, rmdir2, stat10, statfs, unlink3, accessSync6, fsyncSync3, linkSync, lstatSync7, readFileSync45, readdirSync15, realpathSync14, renameSync10, rmSync9, statSync10, unlinkSync10, writeSync, chmod3, chmodSync7;
+var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile5, cp5, link, lstat19, mkdtemp2, readFile35, readdir17, readlink7, realpath3, rm18, rmdir2, stat10, statfs, unlink3, accessSync6, fsyncSync3, linkSync2, lstatSync7, readFileSync45, readdirSync15, realpathSync14, renameSync10, rmSync9, statSync10, unlinkSync10, writeSync, chmod3, chmodSync7;
 var init_resilient = __esm(() => {
   init_rename_contention();
   init_write_all();
@@ -148293,7 +148353,7 @@ var init_resilient = __esm(() => {
   ({
     accessSync: accessSync6,
     fsyncSync: fsyncSync3,
-    linkSync,
+    linkSync: linkSync2,
     lstatSync: lstatSync7,
     readFileSync: readFileSync45,
     readdirSync: readdirSync15,
@@ -148626,13 +148686,13 @@ var init_process_identity = __esm(() => {
 });
 
 // packages/team-core/src/team-state-store/lock-worker-lifetime.ts
-import { randomUUID as randomUUID6 } from "crypto";
+import { randomUUID as randomUUID8 } from "crypto";
 import { BroadcastChannel, parentPort, threadId } from "worker_threads";
 function createState() {
   const channel = new BroadcastChannel(`omo-team-lock-lifetime-v1-${process.pid}`);
   channel.unref();
   const state = {
-    incarnation: randomUUID6(),
+    incarnation: randomUUID8(),
     records: new Map,
     exited: new Set,
     observed: new WeakSet,
@@ -148695,7 +148755,7 @@ function attachWorker(worker) {
     return;
   state2.observed.add(worker);
   const id = worker.threadId;
-  const challenge = randomUUID6();
+  const challenge = randomUUID8();
   state2.observing.set(id, { worker, challenge });
   const incarnations = new Set;
   let exited = false;
@@ -148752,7 +148812,7 @@ async function isWorkerLockReleased(incarnation, record) {
     return true;
   if (incarnation === state2.incarnation)
     return state2.records.get(record) === "released";
-  const id = randomUUID6();
+  const id = randomUUID8();
   return await new Promise((resolve) => {
     const finish = (released) => {
       clearTimeout(timer);
@@ -148784,12 +148844,12 @@ var init_lock_worker_lifetime = __esm(() => {
 });
 
 // packages/team-core/src/team-state-store/lock-record.ts
-import { randomUUID as randomUUID7 } from "crypto";
+import { randomUUID as randomUUID9 } from "crypto";
 import { readFile as readFile36, stat as stat11 } from "fs/promises";
 async function buildLockRecord(ownerTag) {
   await registerLockWorker();
   const processStart = await lockProcessStartLine(process.pid);
-  return `${ownerTag} ${randomUUID7()}
+  return `${ownerTag} ${randomUUID9()}
 ${process.pid}
 ${Date.now()}
 ${lockOwnerInstanceId}
@@ -148842,8 +148902,10 @@ async function readLockRecord(lockPath) {
 }
 async function isLockRecordStale(record, staleAfterMs) {
   const owner = parseLockOwner(record.content);
-  if (owner === null)
-    return Date.now() - record.modifiedAtEpochMs > staleAfterMs;
+  if (owner === null) {
+    const minimumAge = Math.max(staleAfterMs, MIN_UNPARSEABLE_LOCK_AGE_MS);
+    return Date.now() - record.modifiedAtEpochMs > minimumAge;
+  }
   const liveness = getPidLiveness(owner.ownerPid);
   if (liveness === "dead") {
     return owner.instanceId !== null || Date.now() - owner.acquiredAtEpochMs > staleAfterMs;
@@ -148860,6 +148922,7 @@ async function isLockRecordStale(record, staleAfterMs) {
   }
   return false;
 }
+var MIN_UNPARSEABLE_LOCK_AGE_MS = 5000;
 var init_lock_record = __esm(() => {
   init_process_identity();
   init_lock_worker_lifetime();
@@ -148867,7 +148930,8 @@ var init_lock_record = __esm(() => {
 });
 
 // packages/team-core/src/team-state-store/lock-publish.ts
-import { access as access5, open as open4, unlink as unlink4 } from "fs/promises";
+import { randomUUID as randomUUID10 } from "crypto";
+import { access as access5, link as link2, open as open4, unlink as unlink4 } from "fs/promises";
 import { dirname as dirname45 } from "path";
 async function pathMayExist(path, deps = {}) {
   const accessPath = deps.access ?? access5;
@@ -148892,28 +148956,38 @@ async function assertRetryableLockOpenError(lockPath, error, deps) {
   }
   throw error;
 }
-async function publishLockRecord(lockPath, record) {
+async function publishLockRecord(lockPath, record, deps = {}) {
   markLockRecordHeld(record);
+  const tempPath = lockPath + ".tmp." + randomUUID10();
+  const openFile = deps.open ?? open4;
+  const linkFile = deps.link ?? link2;
+  const unlinkFile = deps.unlink ?? unlink4;
   let fileHandle;
   try {
-    fileHandle = await open4(lockPath, "wx");
-  } catch (error) {
-    forgetLockRecord(record);
-    await assertRetryableLockOpenError(lockPath, error);
-    return false;
-  }
-  try {
+    fileHandle = await openFile(tempPath, "wx");
+    await deps.beforeRecordWrite?.();
     await fileHandle.writeFile(record);
-  } catch (error) {
-    markLockRecordReleased(record);
     await fileHandle.close();
-    await unlink4(lockPath).catch(() => {
+    fileHandle = undefined;
+    await linkFile(tempPath, lockPath);
+    return true;
+  } catch (error) {
+    if (fileHandle !== undefined)
+      await fileHandle.close().catch(() => {
+        return;
+      });
+    await unlinkFile(tempPath).catch(() => {
       return;
     });
-    throw error;
+    markLockRecordReleased(record);
+    forgetLockRecord(record);
+    await assertRetryableLockOpenError(lockPath, error, deps);
+    return false;
+  } finally {
+    await unlinkFile(tempPath).catch(() => {
+      return;
+    });
   }
-  await fileHandle.close();
-  return true;
 }
 var init_lock_publish = __esm(() => {
   init_lock_record();
@@ -148987,11 +149061,11 @@ var init_lock_reclaim = __esm(() => {
 });
 
 // packages/team-core/src/team-state-store/lock-lease.ts
-import { randomUUID as randomUUID8 } from "crypto";
+import { randomUUID as randomUUID11 } from "crypto";
 import { open as open5, readdir as readdir18, readFile as readFile37, rename as rename10, rm as rm19 } from "fs/promises";
 import { basename as basename17, dirname as dirname46, join as join114 } from "path";
 async function replaceRecord(lockPath, content) {
-  const temporary = join114(dirname46(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID8()}${LEASE_TEMP_SUFFIX}`);
+  const temporary = join114(dirname46(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID11()}${LEASE_TEMP_SUFFIX}`);
   try {
     const handle = await open5(temporary, "wx", 384);
     try {
@@ -149042,10 +149116,10 @@ function createLockLease(lockPath, ownerRecord, ownerTag, options = {}) {
         throw new LockLeaseLostError(lockPath);
       await removeLeftoverTemps(lockPath);
       const processStart = await lockProcessStartLine(pid);
-      const record = `${ownerTag} ${randomUUID8()}
+      const record = `${ownerTag} ${randomUUID11()}
 ${pid}
 ${Date.now()}
-${randomUUID8()}
+${randomUUID11()}
 ${processStart}
 `;
       await replaceRecord(lockPath, record);
@@ -149924,7 +149998,7 @@ var init_state_file_store = __esm(() => {
 });
 
 // packages/account-core/src/keystore.ts
-import { createHash as createHash14, randomUUID as randomUUID9 } from "crypto";
+import { createHash as createHash14, randomUUID as randomUUID12 } from "crypto";
 import { basename as basename18 } from "path";
 function credentialId(api) {
   return createHash14("sha256").update(serviceOrigin(api)).digest("hex");
@@ -149936,7 +150010,7 @@ function createCredentialStore(api, options = {}) {
     return {
       ...value,
       ...accountId === undefined ? {} : { accountId },
-      credentialGeneration: sameIdentity ? current?.credentialGeneration ?? randomUUID9() : randomUUID9()
+      credentialGeneration: sameIdentity ? current?.credentialGeneration ?? randomUUID12() : randomUUID12()
     };
   }, options.keychainHelper, { ...options.home === undefined ? {} : { home: options.home }, relate: relateCredentials });
   const sections = new WeakMap;
@@ -152441,8 +152515,8 @@ var init_process_scope = __esm(() => {
 });
 
 // packages/account-core/src/calls/custody-lock.ts
-import { randomUUID as randomUUID10 } from "crypto";
-import { link as link2, open as open7, readFile as readFile43, stat as stat12, unlink as unlink6 } from "fs/promises";
+import { randomUUID as randomUUID13 } from "crypto";
+import { link as link3, open as open7, readFile as readFile43, stat as stat12, unlink as unlink6 } from "fs/promises";
 import { setTimeout as delay4 } from "timers/promises";
 function holderOf(text) {
   try {
@@ -152493,7 +152567,7 @@ async function breakIfBreakable(lockPath, seen) {
   }
 }
 async function take(lockPath) {
-  const acquisition = randomUUID10();
+  const acquisition = randomUUID13();
   const staged = `${lockPath}.${acquisition}.taking`;
   const [start, scope] = await Promise.all([processStart(process.pid), processScope()]);
   const handle = await open7(staged, "wx", 384);
@@ -152503,7 +152577,7 @@ async function take(lockPath) {
     await handle.close();
   }
   try {
-    await link2(staged, lockPath);
+    await link3(staged, lockPath);
     return true;
   } catch (error) {
     if (error.code !== "EEXIST")
@@ -152674,7 +152748,7 @@ var init_custody_owner_only = __esm(() => {
 });
 
 // packages/account-core/src/calls/custody-recovery.ts
-import { randomUUID as randomUUID11 } from "crypto";
+import { randomUUID as randomUUID14 } from "crypto";
 import { appendFile as appendFile2, readFile as readFile45, rename as rename15, writeFile as writeFile24 } from "fs/promises";
 function parse6(line) {
   try {
@@ -152726,7 +152800,7 @@ async function recoverCustodyLog(path, now) {
       return [];
     return [
       {
-        id: randomUUID11(),
+        id: randomUUID14(),
         at: new Date(now).toISOString(),
         operation_id: record.operation_id,
         principal: record.principal,
@@ -152753,7 +152827,7 @@ var init_custody_recovery = __esm(() => {
 });
 
 // packages/account-core/src/calls/custody-log.ts
-import { randomUUID as randomUUID12 } from "crypto";
+import { randomUUID as randomUUID15 } from "crypto";
 import { appendFile as appendFile3, chmod as chmod4, mkdir as mkdir17 } from "fs/promises";
 import { userInfo as userInfo5 } from "os";
 import { dirname as dirname55, join as join126 } from "path";
@@ -152782,7 +152856,7 @@ function custodyLog(options) {
     return written === true;
   };
   const append = async (record) => {
-    const line = `${JSON.stringify({ id: randomUUID12(), at: new Date(now()).toISOString(), ...record })}
+    const line = `${JSON.stringify({ id: randomUUID15(), at: new Date(now()).toISOString(), ...record })}
 `;
     try {
       await mkdir17(dir, { recursive: true, mode: 448 });
@@ -152799,7 +152873,7 @@ function custodyLog(options) {
     }
   };
   const open = (capability) => ({
-    operation_id: randomUUID12(),
+    operation_id: randomUUID15(),
     principal: options.principal,
     capability,
     destination: "store"
@@ -157560,7 +157634,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.171",
+    version: "5.1.172",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -157596,7 +157670,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.20-15"
+      "@code-yeongyu/senpi": "2026.12.21-4"
     },
     repository: {
       type: "git",
@@ -157946,10 +158020,12 @@ var init_session_state = __esm(() => {
   ]);
 });
 // packages/omo-senpi/src/components/thread/remote/remote-watch.ts
+var detachSignals;
 var init_remote_watch = __esm(() => {
   init_device_service2();
   init_ports();
   init_session_state();
+  detachSignals = new WeakMap;
 });
 
 // packages/omo-senpi/src/components/call-budget/call-deadline.ts
@@ -177527,8 +177603,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.20-15",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.20-15",
+    "@code-yeongyu/senpi": "2026.12.21-4",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.21-4",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -180061,7 +180137,7 @@ function createMcpOAuthCommand() {
 // packages/account-core/src/keyring/keyring.ts
 init_keyring_port();
 import { Buffer as Buffer6 } from "buffer";
-import { randomUUID as randomUUID4 } from "crypto";
+import { randomUUID as randomUUID6 } from "crypto";
 async function initializeDeviceKeyring(store) {
   const existing = await loadDeviceKeyring(store);
   if (existing)
@@ -180069,7 +180145,7 @@ async function initializeDeviceKeyring(store) {
   const material = generateDeviceKeyMaterial();
   const record = {
     version: 1,
-    deviceId: randomUUID4(),
+    deviceId: randomUUID6(),
     signing: material.signingPrivatePkcs8,
     sealing: material.sealingPrivatePkcs8
   };

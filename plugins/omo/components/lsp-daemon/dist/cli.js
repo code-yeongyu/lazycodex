@@ -10,7 +10,17 @@ import { dirname as dirname3 } from "node:path";
 
 // src/lock.ts
 import { randomUUID } from "node:crypto";
-import { closeSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from "node:fs";
+import {
+  closeSync,
+  linkSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeSync
+} from "node:fs";
 import { dirname } from "node:path";
 var STALE_LOCK_GRACE_MS = 5000;
 function isProcessAlive(pid) {
@@ -185,7 +195,13 @@ function readLockSnapshot(lockPath) {
     const stat = statSync(lockPath);
     const content = readFileSync(lockPath, "utf8");
     const record = parseLockRecord(content);
-    return { identity: { dev: stat.dev, ino: stat.ino }, content, record, pid: record?.pid ?? parseLegacyPid(content), mtimeMs: stat.mtimeMs };
+    return {
+      identity: { dev: stat.dev, ino: stat.ino },
+      content,
+      record,
+      pid: record?.pid ?? parseLegacyPid(content),
+      mtimeMs: stat.mtimeMs
+    };
   } catch {
     return null;
   }
@@ -319,7 +335,11 @@ function authenticateMessage(raw, expectedToken) {
     return authError(id);
   const cleanParams = { ...params };
   delete cleanParams["_omo"];
-  return { input: { ...raw, params: cleanParams }, id, method: typeof raw["method"] === "string" ? raw["method"] : undefined };
+  return {
+    input: { ...raw, params: cleanParams },
+    id,
+    method: typeof raw["method"] === "string" ? raw["method"] : undefined
+  };
 }
 function isAuthErrorResponse(message) {
   if (!isPlainRecord(message))
@@ -427,14 +447,22 @@ function authError(id) {
   return {
     jsonrpc: "2.0",
     id,
-    error: { code: AUTH_ERROR_CODE, message: "daemon authentication failed", data: { code: "daemon_authentication_failed" } }
+    error: {
+      code: AUTH_ERROR_CODE,
+      message: "daemon authentication failed",
+      data: { code: "daemon_authentication_failed" }
+    }
   };
 }
 function protocolError(id) {
   return {
     jsonrpc: "2.0",
     id,
-    error: { code: PROTOCOL_ERROR_CODE, message: "daemon protocol mismatch", data: { code: "daemon_protocol_mismatch" } }
+    error: {
+      code: PROTOCOL_ERROR_CODE,
+      message: "daemon protocol mismatch",
+      data: { code: "daemon_protocol_mismatch" }
+    }
   };
 }
 

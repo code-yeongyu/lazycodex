@@ -77,7 +77,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.183",
+    version: "5.1.184",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -279,16 +279,16 @@ var init_package = __esm(() => {
     },
     homepage: "https://github.com/code-yeongyu/oh-my-openagent#readme",
     dependencies: {
-      "@opentui/solid": "^0.9.9",
+      "@opentui/solid": "^0.9.19",
       "detect-libc": "^2.1.2",
-      "solid-js": "^1.9.20",
+      "solid-js": "^1.9.21",
       zod: "4.6.7"
     },
     devDependencies: {
       "@actions/expressions": "^0.3.62",
-      "@clack/prompts": "^1.8.1",
+      "@clack/prompts": "^1.9.0",
       "@code-yeongyu/senpi": "2026.12.22-7",
-      "@modelcontextprotocol/sdk": "^1.30.0",
+      "@modelcontextprotocol/sdk": "^1.32.3",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
       "@oh-my-opencode/ast-grep-mcp": "workspace:*",
@@ -333,46 +333,45 @@ var init_package = __esm(() => {
       "@oh-my-opencode/thread-address-core": "workspace:*",
       "@oh-my-opencode/tmux-core": "workspace:*",
       "@oh-my-opencode/utils": "workspace:*",
-      "@opencode-ai/plugin": "1.18.31",
-      "@opencode-ai/sdk": "1.18.31",
-      "@opencode/plugin": "2.5.1",
-      "@opentui/core": "^0.9.9",
-      "@opentui/keymap": "^0.9.9",
+      "@opencode-ai/plugin": "1.19.6",
+      "@opencode-ai/sdk": "1.19.6",
+      "@opencode/plugin": "2.6.7",
+      "@opentui/core": "^0.9.19",
+      "@opentui/keymap": "^0.9.19",
       "@types/node": "26.6.12",
       "@types/picomatch": "^4.0.3",
-      "@typescript/native-preview": "7.0.0-dev.20260707.2",
       "@typescript/typescript6": "6.0.2",
       "@xterm/addon-unicode11": "^0.9.0",
       "@xterm/xterm": "^6.0.0",
       "bun-types": "1.5.0",
-      commander: "^15.0.0",
+      commander: "^15.1.0",
       diff: "^9.0.0",
-      "js-yaml": "^5.4.2",
+      "js-yaml": "^5.6.1",
       "jsonc-parser": "^3.3.1",
       knip: "6.43.0",
       "libsodium-wrappers": "^0.8.4",
       "node-pty": "^1.1.0",
       omowright: "^0.5.4",
-      "oxc-parser": "0.163.0",
+      "oxc-parser": "0.164.0",
       picocolors: "^1.1.1",
       picomatch: "^4.0.7",
-      "posthog-node": "^5.52.4",
-      "puppeteer-core": "^25.19.0",
+      "posthog-node": "5.68.2",
+      "puppeteer-core": "^26.3.0",
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.183",
-      "oh-my-opencode-darwin-x64": "5.1.183",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.183",
-      "oh-my-opencode-linux-arm64": "5.1.183",
-      "oh-my-opencode-linux-arm64-musl": "5.1.183",
-      "oh-my-opencode-linux-x64": "5.1.183",
-      "oh-my-opencode-linux-x64-baseline": "5.1.183",
-      "oh-my-opencode-linux-x64-musl": "5.1.183",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.183",
-      "oh-my-opencode-windows-arm64": "5.1.183",
-      "oh-my-opencode-windows-x64": "5.1.183",
-      "oh-my-opencode-windows-x64-baseline": "5.1.183"
+      "oh-my-opencode-darwin-arm64": "5.1.184",
+      "oh-my-opencode-darwin-x64": "5.1.184",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.184",
+      "oh-my-opencode-linux-arm64": "5.1.184",
+      "oh-my-opencode-linux-arm64-musl": "5.1.184",
+      "oh-my-opencode-linux-x64": "5.1.184",
+      "oh-my-opencode-linux-x64-baseline": "5.1.184",
+      "oh-my-opencode-linux-x64-musl": "5.1.184",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.184",
+      "oh-my-opencode-windows-arm64": "5.1.184",
+      "oh-my-opencode-windows-x64": "5.1.184",
+      "oh-my-opencode-windows-x64-baseline": "5.1.184"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -635,13 +634,13 @@ function extractSemverFromOutput(output) {
   return match?.[1] ?? null;
 }
 
-// node_modules/.bun/js-yaml@5.4.2/node_modules/js-yaml/dist/js-yaml.cjs.js
+// node_modules/.bun/js-yaml@5.6.1/node_modules/js-yaml/dist/js-yaml.cjs.js
 var require_js_yaml_cjs = __commonJS(function(exports) {
-  /*! js-yaml 5.4.2 https://github.com/nodeca/js-yaml @license MIT */
+  /*! js-yaml 5.6.1 https://github.com/nodeca/js-yaml @license MIT */
   Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
   var NOT_RESOLVED = /* @__PURE__ */ Symbol("NOT_RESOLVED");
   function defineScalarTag(tagName, options) {
-    var _options$implicit, _options$matchByTagPr, _options$implicitFirs, _options$represent, _options$representTag;
+    var _options$implicit, _options$matchByTagPr, _options$implicitFirs, _options$checkPattern, _options$represent, _options$representTag;
     return {
       tagName,
       nodeKind: "scalar",
@@ -649,6 +648,7 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       matchByTagPrefix: (_options$matchByTagPr = options.matchByTagPrefix) !== null && _options$matchByTagPr !== undefined ? _options$matchByTagPr : false,
       implicitFirstChars: (_options$implicitFirs = options.implicitFirstChars) !== null && _options$implicitFirs !== undefined ? _options$implicitFirs : null,
       resolve: options.resolve,
+      checkPattern: (_options$checkPattern = options.checkPattern) !== null && _options$checkPattern !== undefined ? _options$checkPattern : (source) => options.resolve(source, false, tagName) !== NOT_RESOLVED,
       identify: options.identify,
       represent: (_options$represent = options.represent) !== null && _options$represent !== undefined ? _options$represent : (data) => String(data),
       representTagName: (_options$representTag = options.representTagName) !== null && _options$representTag !== undefined ? _options$representTag : () => tagName
@@ -863,11 +863,14 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       return sign * parseInt(value.slice(2), 16);
     return sign * parseInt(value, 10);
   }
+  function checkYamlInteger$2(source) {
+    return YAML_INTEGER_IMPLICIT_PATTERN$1.test(source);
+  }
   function resolveYamlInteger$2(source, isExplicit) {
     if (isExplicit) {
       if (!YAML_INTEGER_EXPLICIT_PATTERN$1.test(source))
         return NOT_RESOLVED;
-    } else if (!YAML_INTEGER_IMPLICIT_PATTERN$1.test(source))
+    } else if (!checkYamlInteger$2(source))
       return NOT_RESOLVED;
     const result = parseYamlInteger$2(source);
     return Number.isFinite(result) ? result : NOT_RESOLVED;
@@ -880,6 +883,7 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       ..."0123456789"
     ],
     resolve: resolveYamlInteger$2,
+    checkPattern: checkYamlInteger$2,
     identify: (object) => Number.isInteger(object) && !Object.is(object, -0) && object.toString(10).indexOf("e") < 0,
     represent: (object) => object.toString(10)
   });
@@ -901,11 +905,14 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       return sign * parseInt(value.slice(2), 16);
     return sign * parseInt(value, 10);
   }
+  function checkYamlInteger$1(source) {
+    return YAML_INTEGER_IMPLICIT_PATTERN.test(source);
+  }
   function resolveYamlInteger$1(source, isExplicit) {
     if (isExplicit) {
       if (!YAML_INTEGER_EXPLICIT_PATTERN.test(source))
         return NOT_RESOLVED;
-    } else if (!YAML_INTEGER_IMPLICIT_PATTERN.test(source))
+    } else if (!checkYamlInteger$1(source))
       return NOT_RESOLVED;
     const result = parseYamlInteger$1(source);
     return Number.isFinite(result) ? result : NOT_RESOLVED;
@@ -914,6 +921,7 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
     implicit: true,
     implicitFirstChars: ["-", ..."0123456789"],
     resolve: resolveYamlInteger$1,
+    checkPattern: checkYamlInteger$1,
     identify: (object) => Number.isInteger(object) && !Object.is(object, -0) && object.toString(10).indexOf("e") < 0,
     represent: (object) => object.toString(10)
   });
@@ -940,8 +948,11 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       return sign * parseInt(value, 8);
     return sign * parseInt(value, 10);
   }
+  function checkYamlInteger(source) {
+    return YAML_INTEGER_PATTERN.test(source);
+  }
   function resolveYamlInteger(source) {
-    if (!YAML_INTEGER_PATTERN.test(source))
+    if (!checkYamlInteger(source))
       return NOT_RESOLVED;
     const result = parseYamlInteger(source);
     return Number.isFinite(result) ? result : NOT_RESOLVED;
@@ -954,13 +965,17 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       ..."0123456789"
     ],
     resolve: resolveYamlInteger,
+    checkPattern: checkYamlInteger,
     identify: (object) => Number.isInteger(object) && !Object.is(object, -0) && object.toString(10).indexOf("e") < 0,
     represent: (object) => object.toString(10)
   });
   var YAML_FLOAT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?[0-9]+(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|[-+]?\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
   var YAML_FLOAT_SPECIAL_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+  function checkYamlFloat$2(source) {
+    return YAML_FLOAT_PATTERN$1.test(source);
+  }
   function resolveYamlFloat$2(source) {
-    if (!YAML_FLOAT_PATTERN$1.test(source))
+    if (!checkYamlFloat$2(source))
       return NOT_RESOLVED;
     let value = source.toLowerCase();
     const sign = value[0] === "-" ? -1 : 1;
@@ -996,11 +1011,15 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       ..."0123456789"
     ],
     resolve: resolveYamlFloat$2,
+    checkPattern: checkYamlFloat$2,
     identify: (object) => typeof object === "number" && (!Number.isInteger(object) || Object.is(object, -0) || object.toString(10).indexOf("e") >= 0),
     represent: representYamlFloat$2
   });
   var YAML_FLOAT_IMPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$");
   var YAML_FLOAT_EXPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?[0-9]+(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|[-+]?\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+  function checkYamlFloat$1(source) {
+    return YAML_FLOAT_IMPLICIT_PATTERN.test(source);
+  }
   function resolveYamlFloat$1(source, isExplicit) {
     if (isExplicit) {
       if (!YAML_FLOAT_EXPLICIT_PATTERN.test(source))
@@ -1016,7 +1035,7 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       const result = sign * parseFloat(value);
       return Number.isFinite(result) ? result : NOT_RESOLVED;
     }
-    if (!YAML_FLOAT_IMPLICIT_PATTERN.test(source))
+    if (!checkYamlFloat$1(source))
       return NOT_RESOLVED;
     const result = Number(source);
     if (Number.isFinite(result))
@@ -1039,13 +1058,17 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
     implicit: true,
     implicitFirstChars: ["-", ..."0123456789"],
     resolve: resolveYamlFloat$1,
+    checkPattern: checkYamlFloat$1,
     identify: (object) => typeof object === "number" && (!Number.isInteger(object) || Object.is(object, -0) || object.toString(10).indexOf("e") >= 0),
     represent: representYamlFloat$1
   });
   var YAML_FLOAT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?(?:(?:[0-9][0-9_]*)?\\.[0-9_]*)(?:[eE][-+][0-9]+)?|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
   var YAML_FLOAT_SPECIAL_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+  function checkYamlFloat(source) {
+    return YAML_FLOAT_PATTERN.test(source);
+  }
   function resolveYamlFloat(source) {
-    if (!YAML_FLOAT_PATTERN.test(source))
+    if (!checkYamlFloat(source))
       return NOT_RESOLVED;
     let value = source.toLowerCase().replace(/_/g, "");
     const sign = value[0] === "-" ? -1 : 1;
@@ -1087,6 +1110,7 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       ..."0123456789"
     ],
     resolve: resolveYamlFloat,
+    checkPattern: checkYamlFloat,
     identify: (object) => typeof object === "number" && (!Number.isInteger(object) || Object.is(object, -0) || object.toString(10).indexOf("e") >= 0),
     represent: representYamlFloat
   });
@@ -1128,6 +1152,9 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
     const date = new Date(Date.UTC(year, month, day, hour, minute, second, fraction));
     date.setUTCFullYear(year, month, day);
     return date;
+  }
+  function checkYamlTimestamp(source) {
+    return YAML_DATE_REGEXP.test(source) || YAML_TIMESTAMP_REGEXP.test(source);
   }
   function resolveYamlTimestamp(source) {
     let match = YAML_DATE_REGEXP.exec(source);
@@ -1173,7 +1200,13 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
     implicit: true,
     implicitFirstChars: [..."0123456789"],
     resolve: resolveYamlTimestamp,
-    identify: (object) => object instanceof Date,
+    checkPattern: checkYamlTimestamp,
+    identify: (object) => {
+      if (!(object instanceof Date))
+        return false;
+      const year = object.getUTCFullYear();
+      return year >= 0 && year <= 9999;
+    },
     represent: (object) => object.toISOString()
   });
   var seqTag = defineSequenceTag("tag:yaml.org,2002:seq", {
@@ -1420,7 +1453,6 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
               prefix.mapping.push(tag);
             else
               exact.mapping[tag.tagName] = tag;
-            break;
         }
       }
       const implicitScalarAnyFirstChar = implicitScalarTags.filter((tag) => tag.implicitFirstChars === null);
@@ -1486,6 +1518,14 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
         tag
       };
     }
+    checkImplicitScalarTag(source) {
+      var _this$implicitScalarB2;
+      const candidates = (_this$implicitScalarB2 = this.implicitScalarByFirstChar.get(source.charAt(0))) !== null && _this$implicitScalarB2 !== undefined ? _this$implicitScalarB2 : this.implicitScalarAnyFirstChar;
+      for (const tag of candidates)
+        if (tag.checkPattern(source))
+          return tag;
+      return this.defaultScalarTag;
+    }
     withTags(...tags) {
       let flatTags = [];
       for (const tag of tags)
@@ -1525,13 +1565,7 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
     pairsTag,
     setTag
   ]);
-  var DUMP_SCHEMA = YAML11_SCHEMA.withTags(_objectSpread2(_objectSpread2({}, intYaml11Tag), {}, { resolve: (source, isExplicit, tagName) => {
-    const result = intYaml11Tag.resolve(source, isExplicit, tagName);
-    return result === NOT_RESOLVED ? intCoreTag.resolve(source, isExplicit, tagName) : result;
-  } }), _objectSpread2(_objectSpread2({}, floatYaml11Tag), {}, { resolve: (source, isExplicit, tagName) => {
-    const result = floatYaml11Tag.resolve(source, isExplicit, tagName);
-    return result === NOT_RESOLVED ? floatCoreTag.resolve(source, isExplicit, tagName) : result;
-  } }));
+  var DUMP_SCHEMA = YAML11_SCHEMA.withTags(_objectSpread2(_objectSpread2({}, intYaml11Tag), {}, { checkPattern: (source) => intYaml11Tag.checkPattern(source) || intCoreTag.checkPattern(source) }), _objectSpread2(_objectSpread2({}, floatYaml11Tag), {}, { checkPattern: (source) => floatYaml11Tag.checkPattern(source) || floatCoreTag.checkPattern(source) }));
   var realMapTag = defineMappingTag("tag:yaml.org,2002:map", {
     create: () => /* @__PURE__ */ new Map,
     addPair: (container, key, value) => {
@@ -1552,19 +1586,43 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
       return map;
     }
   });
+  var MAX_SEQ_KEY_ITEMS = 20;
+  var MAX_SEQ_KEY_LENGTH = 256;
   function normalizeKey(key) {
     if (Array.isArray(key)) {
-      const array = Array.prototype.slice.call(key);
-      for (let index = 0;index < array.length; index++) {
-        if (Array.isArray(array[index]))
+      let result = "";
+      for (let index = 0;index < key.length; index++) {
+        if (index === MAX_SEQ_KEY_ITEMS || result.length === MAX_SEQ_KEY_LENGTH)
+          return result + "...";
+        let item = key[index];
+        if (Array.isArray(item))
           return null;
-        if (typeof array[index] === "object" && Object.prototype.toString.call(array[index]) === "[object Object]")
-          array[index] = "[object Object]";
+        if (index > 0)
+          result += ",";
+        const remaining = MAX_SEQ_KEY_LENGTH - result.length;
+        if (item === null || item === undefined)
+          item = "";
+        else if (typeof item === "object") {
+          const cls = Object.prototype.toString.call(item);
+          if (cls === "[object Object]")
+            item = "[object Object]";
+          else if (cls === "[object Uint8Array]")
+            item = "[Binary]";
+        }
+        const part = String(item);
+        if (part.length > remaining)
+          return result + part.slice(0, remaining) + "...";
+        result += part;
       }
-      return String(array);
+      return result;
     }
-    if (typeof key === "object" && Object.prototype.toString.call(key) === "[object Object]")
-      return "[object Object]";
+    if (typeof key === "object" && key !== null) {
+      const cls = Object.prototype.toString.call(key);
+      if (cls === "[object Object]")
+        return "[object Object]";
+      if (cls === "[object Uint8Array]")
+        return null;
+    }
     return String(key);
   }
   var legacyMapTag = defineMappingTag("tag:yaml.org,2002:map", {
@@ -1579,7 +1637,7 @@ var require_js_yaml_cjs = __commonJS(function(exports) {
     addPair: (container, key, value) => {
       const normalizedKey = normalizeKey(key);
       if (normalizedKey === null)
-        return "nested arrays are not supported inside keys";
+        return Array.isArray(key) ? "nested arrays are not supported inside keys" : "binary keys are not supported";
       if (normalizedKey === "__proto__")
         Object.defineProperty(container, normalizedKey, {
           value,
@@ -1949,7 +2007,7 @@ ${exception.mark.snippet}`;
       }
       const content = line.slice(textIndent);
       const first = content.charCodeAt(0);
-      if (folded)
+      if (folded) {
         if (first === 32 || first === 9) {
           atMoreIndented = true;
           result += `
@@ -1964,7 +2022,7 @@ ${exception.mark.snippet}`;
         } else
           result += `
 `.repeat(emptyLines);
-      else
+      } else
         result += `
 `.repeat(didReadContent ? 1 + emptyLines : emptyLines);
       result += content;
@@ -2004,27 +2062,78 @@ ${exception.mark.snippet}`;
     "!": "!",
     "!!": "tag:yaml.org,2002:"
   });
-  function tagPercentEncode(source) {
-    return encodeURI(source).replace(/!/g, "%21");
+  var TAG_SUFFIX_CHARS = "-#;/?:@&=+$_.~*'()";
+  var TAG_URI_CHARS = TAG_SUFFIX_CHARS + "!,[]";
+  var HEX = "0123456789ABCDEF";
+  function percentByte(byte) {
+    return "%" + HEX[byte >> 4] + HEX[byte & 15];
+  }
+  function tagPercentEncode(source, isSuffix) {
+    const allowed = isSuffix ? TAG_SUFFIX_CHARS : TAG_URI_CHARS;
+    let result = "";
+    for (let index = 0;index < source.length; index++) {
+      let ch = source.charCodeAt(index);
+      if (ch >= 48 && ch <= 57 || ch >= 65 && ch <= 90 || ch >= 97 && ch <= 122 || allowed.includes(source[index])) {
+        result += source[index];
+        continue;
+      }
+      if (ch >= 55296 && ch <= 56319)
+        ch = 65536 + ((ch & 1023) << 10) + (source.charCodeAt(++index) & 1023);
+      if (ch < 128)
+        result += percentByte(ch);
+      else if (ch < 2048)
+        result += percentByte(192 | ch >> 6) + percentByte(128 | ch & 63);
+      else if (ch < 65536)
+        result += percentByte(224 | ch >> 12) + percentByte(128 | ch >> 6 & 63) + percentByte(128 | ch & 63);
+      else
+        result += percentByte(240 | ch >> 18) + percentByte(128 | ch >> 12 & 63) + percentByte(128 | ch >> 6 & 63) + percentByte(128 | ch & 63);
+    }
+    return result;
+  }
+  function tagPercentDecode(source) {
+    let result = "";
+    let index = 0;
+    while (index < source.length) {
+      if (source.charCodeAt(index) !== 37) {
+        result += source[index++];
+        continue;
+      }
+      let ch = parseInt(source.slice(index + 1, index + 3), 16);
+      index += 3;
+      if (ch >= 192) {
+        let remaining = ch < 224 ? 1 : ch < 240 ? 2 : 3;
+        ch &= (1 << 6 - remaining) - 1;
+        while (remaining-- > 0) {
+          ch = ch << 6 | parseInt(source.slice(index + 1, index + 3), 16) & 63;
+          index += 3;
+        }
+      }
+      if (ch < 65536)
+        result += String.fromCharCode(ch);
+      else {
+        ch -= 65536;
+        result += String.fromCharCode(55296 | ch >> 10, 56320 | ch & 1023);
+      }
+    }
+    return result;
   }
   function tagNameFull(rawTag, tagHandlers) {
     var _ref, _tagHandlers$handle;
     if (rawTag.startsWith("!<") && rawTag.endsWith(">"))
-      return decodeURIComponent(rawTag.slice(2, -1));
+      return tagPercentDecode(rawTag.slice(2, -1));
     const handleEnd = rawTag.indexOf("!", 1);
     const handle = handleEnd === -1 ? "!" : rawTag.slice(0, handleEnd + 1);
-    const prefix = (_ref = (_tagHandlers$handle = tagHandlers === null || tagHandlers === undefined ? undefined : tagHandlers[handle]) !== null && _tagHandlers$handle !== undefined ? _tagHandlers$handle : DEFAULT_TAG_HANDLERS[handle]) !== null && _ref !== undefined ? _ref : handle;
-    return decodeURIComponent(prefix) + decodeURIComponent(rawTag.slice(handle.length));
+    return tagPercentDecode((_ref = (_tagHandlers$handle = tagHandlers === null || tagHandlers === undefined ? undefined : tagHandlers[handle]) !== null && _tagHandlers$handle !== undefined ? _tagHandlers$handle : DEFAULT_TAG_HANDLERS[handle]) !== null && _ref !== undefined ? _ref : handle) + tagPercentDecode(rawTag.slice(handle.length));
   }
   function tagNameShort(fullTag) {
     let tag = fullTag;
     if (tag.charCodeAt(0) === 33) {
       tag = tag.slice(1);
-      return `!${tagPercentEncode(tag)}`;
+      return `!${tagPercentEncode(tag, true)}`;
     }
     if (tag.slice(0, 18) === "tag:yaml.org,2002:")
-      return `!!${tagPercentEncode(tag.slice(18))}`;
-    return `!<${tagPercentEncode(tag)}>`;
+      return `!!${tagPercentEncode(tag.slice(18), true)}`;
+    return `!<${tagPercentEncode(tag, false)}>`;
   }
   var NO_RANGE$2 = -1;
   var MERGE_TAG_NAME = "tag:yaml.org,2002:merge";
@@ -2530,8 +2639,11 @@ ${exception.mark.snippet}`;
       ch = state.input.charCodeAt(++state.position);
   }
   function checkPrintable(state, start, end) {
-    if (PATTERN_NON_PRINTABLE.test(state.input.slice(start, end)))
+    const match = PATTERN_NON_PRINTABLE.exec(state.input.slice(start, end));
+    if (match !== null) {
+      state.position = start + match.index + match[0].length - 1;
       throwError(state, "the stream contains non-printable characters");
+    }
   }
   function readTagProperty(state, props, inFlow) {
     if (state.input.charCodeAt(state.position) !== 33)
@@ -2562,7 +2674,7 @@ ${exception.mark.snippet}`;
       state.position++;
     } else {
       while (ch !== 0 && !isWsOrEol(ch) && !(inFlow && isFlowIndicator(ch))) {
-        if (ch === 33)
+        if (ch === 33) {
           if (!isNamed) {
             tagHandle = state.input.slice(suffixStart - 1, state.position + 1);
             if (!PATTERN_TAG_HANDLE.test(tagHandle))
@@ -2571,6 +2683,7 @@ ${exception.mark.snippet}`;
             suffixStart = state.position + 1;
           } else
             throwError(state, "tag suffix cannot contain exclamation marks");
+        }
         ch = state.input.charCodeAt(++state.position);
       }
       tagName = state.input.slice(suffixStart, state.position);
@@ -2666,6 +2779,7 @@ ${exception.mark.snippet}`;
       }
       if (ch === 92) {
         simple = false;
+        const escapeStart = state.position;
         const escaped = state.input.charCodeAt(++state.position);
         if (isEol(escaped))
           readFlowScalarBreak(state, nodeIndent);
@@ -2673,12 +2787,19 @@ ${exception.mark.snippet}`;
           state.position++;
         else {
           let hexLength = escapedHexLen(escaped);
+          let codePoint = 0;
           if (hexLength === 0)
             throwError(state, "unknown escape sequence");
           while (hexLength-- > 0) {
             state.position++;
-            if (fromHexCode(state.input.charCodeAt(state.position)) < 0)
+            const digit = fromHexCode(state.input.charCodeAt(state.position));
+            if (digit < 0)
               throwError(state, "expected hexadecimal character");
+            codePoint = codePoint * 16 + digit;
+          }
+          if (codePoint > 1114111) {
+            state.position = escapeStart;
+            throwError(state, "expected a valid Unicode code point");
           }
           state.position++;
         }
@@ -2760,7 +2881,7 @@ ${exception.mark.snippet}`;
           state.position = linePosition + column;
           throwError(state, "tab characters must not be used in indentation");
         }
-        if (column < maxLeadingIndent) {
+        if (column >= parentIndent && column < maxLeadingIndent) {
           state.position = linePosition + column;
           throwError(state, "bad indentation of a mapping entry");
         }
@@ -2792,7 +2913,7 @@ ${exception.mark.snippet}`;
   function canStartPlainScalar(state, nodeContext) {
     const ch = state.input.charCodeAt(state.position);
     const inFlow = nodeContext === CONTEXT_FLOW_IN;
-    if (ch === 0 || isWsOrEol(ch) || ch === 35 || ch === 38 || ch === 42 || ch === 33 || ch === 124 || ch === 62 || ch === 39 || ch === 34 || ch === 37 || ch === 64 || ch === 96 || inFlow && isFlowIndicator(ch))
+    if (ch === 0 || isWsOrEol(ch) || ch === 35 || ch === 38 || ch === 42 || ch === 33 || ch === 124 || ch === 62 || ch === 39 || ch === 34 || ch === 37 || ch === 64 || ch === 96 || isFlowIndicator(ch))
       return false;
     if (ch === 63 || ch === 45) {
       const following = state.input.charCodeAt(state.position + 1);
@@ -3007,14 +3128,16 @@ ${exception.mark.snippet}`;
             if (!isWsOrEolOrEnd(ch))
               throwError(state, "a whitespace character is expected after the key-value separator within a block mapping");
             if (!mappingOpened) {
-              restoreState(state, beforeKey);
-              addMappingEvent(state, beforeKey.position, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, COLLECTION_STYLE.BLOCK);
+              state.events.splice(beforeKey.eventsLength, 0, {
+                type: EVENT_ID.MAPPING,
+                start: beforeKey.position,
+                anchorStart: props.anchorStart,
+                anchorEnd: props.anchorEnd,
+                tagStart: props.tagStart,
+                tagEnd: props.tagEnd,
+                style: COLLECTION_STYLE.BLOCK
+              });
               mappingOpened = true;
-              parseNode(state, flowIndent, CONTEXT_FLOW_OUT, false, true);
-              ch = state.input.charCodeAt(state.position);
-              while (isWhiteSpace(ch))
-                ch = state.input.charCodeAt(++state.position);
-              state.position++;
             }
             detected = true;
             atExplicitKey = false;
@@ -3085,10 +3208,11 @@ ${exception.mark.snippet}`;
     if (indentStatus === 1)
       while (true) {
         const ch = state.input.charCodeAt(state.position);
-        const propertyState = snapshotState(state);
-        if (atNewLine && indentStatus !== 1 && (ch === 33 || ch === 38))
+        if (ch !== 33 && ch !== 38)
           break;
-        if (atNewLine && allowBlockStyles && (props.tagStart !== NO_RANGE$1 || props.anchorStart !== NO_RANGE$1) && (ch === 33 || ch === 38)) {
+        if (atNewLine && indentStatus !== 1)
+          break;
+        if (atNewLine && allowBlockStyles && (props.tagStart !== NO_RANGE$1 || props.anchorStart !== NO_RANGE$1)) {
           var _state$events$fallbac;
           const fallbackState = snapshotState(state);
           const flowIndent = parentIndent + 1;
@@ -3100,6 +3224,7 @@ ${exception.mark.snippet}`;
         }
         if (atNewLine && (ch === 33 && props.tagStart !== NO_RANGE$1 || ch === 38 && props.anchorStart !== NO_RANGE$1))
           break;
+        const propertyState = snapshotState(state);
         if (!readTagProperty(state, props, nodeContext === CONTEXT_FLOW_IN) && !readAnchorProperty(state, props))
           break;
         if (propertyStart === null)
@@ -3121,7 +3246,7 @@ ${exception.mark.snippet}`;
     if (indentStatus === 1 || nodeContext === CONTEXT_BLOCK_OUT) {
       const flowIndent = nodeContext === CONTEXT_FLOW_IN || nodeContext === CONTEXT_FLOW_OUT ? parentIndent : parentIndent + 1;
       const blockIndent = state.position - state.lineStart;
-      if (indentStatus === 1)
+      if (indentStatus === 1) {
         if (allowBlockCollections && (readBlockSequence(state, blockIndent, props) || readBlockMapping(state, blockIndent, flowIndent, props)) || readFlowCollection(state, flowIndent, props))
           hasContent = true;
         else {
@@ -3139,7 +3264,7 @@ ${exception.mark.snippet}`;
           if (!hasContent && (allowBlockScalars && readBlockScalar(state, flowIndent, props) || readSingleQuotedScalar(state, flowIndent, props) || readDoubleQuotedScalar(state, flowIndent, props) || readAlias(state, props) || readPlainScalar(state, flowIndent, nodeContext, props)))
             hasContent = true;
         }
-      else if (indentStatus === 0)
+      } else if (indentStatus === 0)
         hasContent = allowBlockCollections && readBlockSequence(state, blockIndent, props);
     }
     allowBlockScalars = allowBlockScalars && !hasContent;
@@ -3228,8 +3353,11 @@ ${exception.mark.snippet}`;
       throwError(state, "directives end mark is expected");
     const documentEventIndex = state.events.length;
     if (!explicitStart && state.position === state.lineStart && state.input.charCodeAt(state.position) === 46 && testDocumentSeparator(state)) {
+      const markerLine = state.line;
       state.position += 3;
       skipSeparationSpace(state, true);
+      if (state.line === markerLine && state.position < state.length)
+        throwError(state, "end of the stream or a document separator is expected");
       return;
     }
     addDocumentEvent(state, explicitStart, false);
@@ -3477,7 +3605,6 @@ ${exception.mark.snippet}`;
           }))
             return true;
         }
-        break;
     }
     return false;
   }
@@ -3499,6 +3626,7 @@ ${exception.mark.snippet}`;
     doubleQuoteWhitespaceOnly,
     applyForceQuotesOption,
     tryLongOrMultilineAsBlock,
+    forbidRootBlockScalarWithIndentIndicator,
     quoteInvalidPlain,
     fallbackToDoubleQuoted
   };
@@ -3570,6 +3698,14 @@ ${exception.mark.snippet}`;
     else if (multiline)
       layout.style = SCALAR_STYLE.LITERAL_BLOCK;
   }
+  function forbidRootBlockScalarWithIndentIndicator(layout) {
+    if (layout.parent !== null)
+      return;
+    if (layout.style !== SCALAR_STYLE.LITERAL_BLOCK && layout.style !== SCALAR_STYLE.FOLDED_BLOCK)
+      return;
+    if (/^\n* /.test(layout.node.value))
+      layout.style = SCALAR_STYLE.DOUBLE_QUOTED;
+  }
   function quoteInvalidPlain(layout) {
     if (layout.style === SCALAR_STYLE.PLAIN && !hasBit(layout.allowedStylesMask, SCALAR_STYLE.PLAIN))
       layout.style = _preferredQuotedStyle(layout);
@@ -3617,6 +3753,8 @@ ${exception.mark.snippet}`;
   var C_FORBIDDEN_CONTENT = /^(?:---|\.\.\.)(?=$|[ \t\n\r])/m;
   function canUsePlain(layout) {
     const str = layout.node.value;
+    if (str === "" && !layout.node.tagged && layout.node.tag === layout.presenterOptions.schema.defaultScalarTag.tagName)
+      return false;
     if (str !== "") {
       if (!(layout.isKey ? layout.flowOnly ? NS_PLAIN_FLOW_KEY : NS_PLAIN_BLOCK_KEY : layout.flowOnly ? NS_PLAIN_FLOW_IN : NS_PLAIN_FLOW_OUT).test(str))
         return false;
@@ -3632,7 +3770,7 @@ ${exception.mark.snippet}`;
         }
       }
     }
-    const resolvedTag = layout.presenterOptions.schema.resolveImplicitScalarTag(str).tag.tagName;
+    const resolvedTag = layout.presenterOptions.schema.checkImplicitScalarTag(str).tagName;
     if (!layout.node.tagged && resolvedTag !== layout.node.tag)
       return false;
     if (!layout.node.tagged && str === "=" && resolvedTag === layout.presenterOptions.schema.defaultScalarTag.tagName)
@@ -3905,7 +4043,7 @@ ${" ".repeat(state.indent * level)}`;
       flowOnly,
       shiftOfParent: level === 0 ? -1 : state.indent * (level - 1),
       shiftOfContent: state.indent * Math.max(1, level),
-      shiftOfFirstLine: level === 0 ? 0 : state.indent * level,
+      shiftOfFirstLine: isKey && !flowOnly ? state.indent * (level - 1) : level === 0 ? 0 : state.indent * level,
       presenterOptions: state,
       allowedStylesMask: 0,
       style: node.style
@@ -3980,11 +4118,12 @@ ${" ".repeat(state.indent * level)}`;
 `) !== -1;
       const keyIsTooLong = keyText.length > 1024 && /^[\s\S]{1025}/u.test(keyText);
       const explicitPair = keyIsBlock || keyHasLineBreak || keyIsTooLong;
-      if (explicitPair)
+      if (explicitPair) {
         if (keyText && CHAR_LINE_FEED === keyText.charCodeAt(0))
           pairBuffer += "?";
         else
           pairBuffer += "? ";
+      }
       pairBuffer += keyText;
       if (explicitPair)
         pairBuffer += generateNextLine(state, level);
@@ -4026,20 +4165,20 @@ ${" ".repeat(state.indent * level)}`;
     let body;
     let shouldPrintTag = node.tagged;
     const useBlockCollection = block && (node.kind === "mapping" || node.kind === "sequence") && node.style === COLLECTION_STYLE.BLOCK && node.items.length !== 0;
-    if (node.kind === "mapping")
+    if (node.kind === "mapping") {
       if (useBlockCollection)
         body = writeBlockMapping(state, level, node, compact);
       else
         body = writeFlowMapping(state, level, node);
-    else if (node.kind === "sequence")
-      if (useBlockCollection)
+    } else if (node.kind === "sequence") {
+      if (useBlockCollection) {
         if (state.seqNoIndent && !isblockseq && level > 0)
           body = writeBlockSequence(state, level - 1, node, compact);
         else
           body = writeBlockSequence(state, level, node, compact);
-      else
+      } else
         body = writeFlowSequence(state, level, node);
-    else {
+    } else {
       const layout = scalarLayout(state, node, parent, level, iskey, !block);
       detectAllowedStyles(layout);
       for (const rule of state.scalarStyleRules)
@@ -4151,12 +4290,52 @@ ${" ".repeat(state.indent * level)}`;
       return 1;
     return 0;
   }
+  function sortMappingKeys(documents, compareFn) {
+    for (const doc of documents) {
+      let placeAnchors2 = function(node) {
+        if (node.anchor !== undefined) {
+          const target = anchors.get(node.anchor);
+          if (!target)
+            return {
+              kind: "alias",
+              anchor: node.anchor
+            };
+          anchors.delete(node.anchor);
+          node = target;
+        }
+        if (node.kind === "sequence")
+          for (let i = 0;i < node.items.length; i++)
+            node.items[i] = placeAnchors2(node.items[i]);
+        else if (node.kind === "mapping")
+          for (const item of node.items) {
+            item.key = placeAnchors2(item.key);
+            item.value = placeAnchors2(item.value);
+          }
+        return node;
+      };
+      var placeAnchors = placeAnchors2;
+      const anchors = /* @__PURE__ */ new Map;
+      visit([doc], (node) => {
+        if (node.kind !== "alias" && node.anchor !== undefined)
+          anchors.set(node.anchor, node);
+        if (node.kind !== "mapping")
+          return;
+        node.items.sort((a, b) => compareFn(a.key.kind === "scalar" ? a.key.value : "", b.key.kind === "scalar" ? b.key.value : ""));
+      });
+      if (anchors.size === 0)
+        continue;
+      if (doc.contents)
+        doc.contents = placeAnchors2(doc.contents);
+    }
+  }
   function dump(input, options = {}) {
     const opts = _objectSpread2(_objectSpread2({}, DEFAULT_DUMP_OPTIONS), options);
     const documents = jsToAst(input, opts.schema, {
       noRefs: opts.noRefs,
       skipInvalid: opts.skipInvalid
     });
+    if (opts.sortKeys)
+      sortMappingKeys(documents, opts.sortKeys === true ? defaultCompareFn : opts.sortKeys);
     if (opts.flowLevel >= 0)
       visit(documents, (node, ctx) => {
         if (ctx.depth < opts.flowLevel)
@@ -4165,14 +4344,6 @@ ${" ".repeat(state.indent * level)}`;
           node.style = COLLECTION_STYLE.FLOW;
         return VISIT_SKIP;
       });
-    if (opts.sortKeys) {
-      const compareFn = opts.sortKeys === true ? defaultCompareFn : opts.sortKeys;
-      visit(documents, (node) => {
-        if (node.kind !== "mapping")
-          return;
-        node.items.sort((a, b) => compareFn(a.key.kind === "scalar" ? a.key.value : "", b.key.kind === "scalar" ? b.key.value : ""));
-      });
-    }
     opts.transform(documents);
     return present(documents, _objectSpread2(_objectSpread2({}, pick(opts, Object.keys(DEFAULT_PRESENTER_OPTIONS))), {}, { schema: opts.schema }));
   }
@@ -119123,10 +119294,10 @@ var init_tmux = __esm(() => {
   init_runner2();
   init_tmux_utils2();
 });
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/types.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/types.gen.js
 var init_types_gen = () => {};
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/core/serverSentEvents.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/core/serverSentEvents.gen.js
 var createSseClient = ({ onSseError, onSseEvent, responseTransformer, responseValidator, sseDefaultRetryDelay, sseMaxRetryAttempts, sseMaxRetryDelay, sseSleepFn, url, ...options }) => {
   let lastEventId;
   const sleep = sseSleepFn ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -119235,7 +119406,7 @@ var createSseClient = ({ onSseError, onSseEvent, responseTransformer, responseVa
   return { stream };
 };
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/core/auth.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/core/auth.gen.js
 var getAuthToken = async (auth, callback) => {
   const token = typeof callback === "function" ? await callback(auth) : callback;
   if (!token) {
@@ -119250,7 +119421,7 @@ var getAuthToken = async (auth, callback) => {
   return token;
 };
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/core/bodySerializer.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/core/bodySerializer.gen.js
 var jsonBodySerializer;
 var init_bodySerializer_gen = __esm(() => {
   jsonBodySerializer = {
@@ -119258,7 +119429,7 @@ var init_bodySerializer_gen = __esm(() => {
   };
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/core/pathSerializer.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/core/pathSerializer.gen.js
 var separatorArrayExplode = (style) => {
   switch (style) {
     case "label":
@@ -119356,7 +119527,7 @@ var separatorArrayExplode = (style) => {
   return style === "label" || style === "matrix" ? separator + joinedValues : joinedValues;
 };
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/core/utils.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/core/utils.gen.js
 var PATH_PARAM_RE, defaultPathSerializer = ({ path, url: _url }) => {
   let url = _url;
   const matches = _url.match(PATH_PARAM_RE);
@@ -119425,7 +119596,7 @@ var init_utils_gen = __esm(() => {
   PATH_PARAM_RE = /\{[^{}]+\}/g;
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/client/utils.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/client/utils.gen.js
 class Interceptors {
   _fns;
   constructor() {
@@ -119628,7 +119799,7 @@ var init_utils_gen2 = __esm(() => {
   };
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/client/client.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/client/client.gen.js
 var createClient = (config = {}) => {
   let _config = mergeConfigs(createConfig(), config);
   const getConfig = () => ({ ..._config });
@@ -119779,7 +119950,7 @@ var init_client_gen = __esm(() => {
   init_utils_gen2();
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/core/params.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/core/params.gen.js
 var extraPrefixesMap, extraPrefixes;
 var init_params_gen = __esm(() => {
   extraPrefixesMap = {
@@ -119791,7 +119962,7 @@ var init_params_gen = __esm(() => {
   extraPrefixes = Object.entries(extraPrefixesMap);
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/client/index.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/client/index.js
 var init_client = __esm(() => {
   init_bodySerializer_gen();
   init_params_gen();
@@ -119799,7 +119970,7 @@ var init_client = __esm(() => {
   init_utils_gen2();
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/client.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/client.gen.js
 var client;
 var init_client_gen2 = __esm(() => {
   init_client();
@@ -119808,7 +119979,7 @@ var init_client_gen2 = __esm(() => {
   }));
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/gen/sdk.gen.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/gen/sdk.gen.js
 class _HeyApiClient {
   _client = client;
   constructor(args) {
@@ -120459,7 +120630,7 @@ var init_sdk_gen = __esm(() => {
   };
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/error-interceptor.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/error-interceptor.js
 function wrapClientError(error, response, request, opts) {
   if (!opts?.throwOnError)
     return error;
@@ -120486,7 +120657,7 @@ function describe(request, response) {
   return `${method} ${url}${status ? " \u2192 " + status : ""}${statusText ? " " + statusText : ""}`;
 }
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/client.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/client.js
 function pick(value, fallback) {
   if (!value)
     return;
@@ -121052,7 +121223,7 @@ var require_cross_spawn = __commonJS(function(exports, module) {
   module.exports._enoent = enoent;
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/process.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/process.js
 import { spawnSync as spawnSync2 } from "child_process";
 function stop(proc) {
   if (proc.exitCode !== null || proc.signalCode !== null)
@@ -121086,7 +121257,7 @@ function bindAbort(proc, signal, onAbort) {
 }
 var init_process = () => {};
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/server.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/server.js
 async function createOpencodeServer(options) {
   options = Object.assign({
     hostname: "127.0.0.1",
@@ -121169,7 +121340,7 @@ var init_server = __esm(() => {
   init_process();
 });
 
-// node_modules/.bun/@opencode-ai+sdk@1.18.31/node_modules/@opencode-ai/sdk/dist/index.js
+// node_modules/.bun/@opencode-ai+sdk@1.19.6/node_modules/@opencode-ai/sdk/dist/index.js
 async function createOpencode(options) {
   const server2 = await createOpencodeServer({
     ...options
@@ -135150,7 +135321,7 @@ var init_injected_client = __esm(() => {
   };
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/error-tracking/modifiers/module.node.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/error-tracking/modifiers/module.node.mjs
 import { dirname as dirname18, posix as posix7, sep as sep8 } from "path";
 function createModulerModifier() {
   const getModuleFromFileName = createGetModuleFromFilename();
@@ -135187,7 +135358,7 @@ function normalizeWindowsPath(path) {
 }
 var init_module_node = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/types.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/types.mjs
 var types_PostHogPersistedProperty;
 var init_types7 = __esm(() => {
   types_PostHogPersistedProperty = /* @__PURE__ */ function(PostHogPersistedProperty) {
@@ -135218,6 +135389,7 @@ var init_types7 = __esm(() => {
     PostHogPersistedProperty["SessionReplay"] = "session_replay";
     PostHogPersistedProperty["PushRegistered"] = "push_registered";
     PostHogPersistedProperty["SessionReplayEventTriggerActivatedSession"] = "session_replay_event_trigger_activated_session";
+    PostHogPersistedProperty["SessionReplayTriggerGroupsActivation"] = "session_replay_trigger_groups_activation";
     PostHogPersistedProperty["SurveyLastSeenDate"] = "survey_last_seen_date";
     PostHogPersistedProperty["SurveysInProgress"] = "surveys_in_progress";
     PostHogPersistedProperty["SurveysSeen"] = "surveys_seen";
@@ -135229,7 +135401,7 @@ var init_types7 = __esm(() => {
   }({});
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/string-utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/string-utils.mjs
 function safeJsonStringify(value) {
   const ancestors = [];
   return JSON.stringify(value, function(_key, replacementValue) {
@@ -135255,7 +135427,7 @@ function safeJsonStringify(value) {
 }
 var init_string_utils = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/type-utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/type-utils.mjs
 function isPrimitive(value) {
   return value === null || typeof value != "object";
 }
@@ -135300,15 +135472,28 @@ var init_type_utils = __esm(() => {
   };
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/bot-detection.mjs
-var DEFAULT_BLOCKED_UA_STRS, isBlockedUA = function(ua, customBlockedUserAgents = []) {
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/bot-detection.mjs
+function buildCacheKey(ua, custom) {
+  let customEncoded = "";
+  for (let i = 0;i < custom.length; i++) {
+    const c = custom[i];
+    customEncoded += c.length + ":" + c;
+  }
+  return ua.length + ":" + ua + "|" + custom.length + ":" + customEncoded;
+}
+var DEFAULT_BLOCKED_UA_STRS, UA_CACHE, MAX_CACHE_ENTRIES = 256, isBlockedUA = function(ua, customBlockedUserAgents = []) {
   if (!ua)
     return false;
+  const key = buildCacheKey(ua, customBlockedUserAgents);
+  const cached = UA_CACHE.get(key);
+  if (cached !== undefined)
+    return cached;
   const uaLower = ua.toLowerCase();
-  return DEFAULT_BLOCKED_UA_STRS.concat(customBlockedUserAgents).some((blockedUA) => {
-    const blockedUaLower = blockedUA.toLowerCase();
-    return uaLower.indexOf(blockedUaLower) !== -1;
-  });
+  const result = DEFAULT_BLOCKED_UA_STRS.concat(customBlockedUserAgents).some((blockedUA) => uaLower.indexOf(blockedUA.toLowerCase()) !== -1);
+  if (UA_CACHE.size >= MAX_CACHE_ENTRIES)
+    UA_CACHE.clear();
+  UA_CACHE.set(key, result);
+  return result;
 };
 var init_bot_detection = __esm(() => {
   DEFAULT_BLOCKED_UA_STRS = [
@@ -135372,6 +135557,7 @@ var init_bot_detection = __esm(() => {
     "sentryuptimebot",
     "uptimerobot",
     "headlesschrome",
+    "lightpanda",
     "cypress",
     "google-hoteladsverifier",
     "adsbot-google",
@@ -135390,14 +135576,15 @@ var init_bot_detection = __esm(() => {
     "google-inspectiontool",
     "bytespider"
   ];
+  UA_CACHE = new Map;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/browser-utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/browser-utils.mjs
 var init_browser_utils = __esm(() => {
   init_string_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/number-utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/number-utils.mjs
 function clampToRange(value, min, max, logger, fallbackValue) {
   if (min > max) {
     logger.warn("min cannot be greater than max.");
@@ -135420,7 +135607,7 @@ var init_number_utils = __esm(() => {
   init_type_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/bucketed-rate-limiter.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/bucketed-rate-limiter.mjs
 function resolveExceptionRateLimiterConfig(config = {}) {
   return {
     refillRate: config.exceptionRateLimiterRefillRate ?? config.__exceptionRateLimiterRefillRate ?? DEFAULT_EXCEPTION_RATE_LIMITER_REFILL_RATE,
@@ -135430,11 +135617,13 @@ function resolveExceptionRateLimiterConfig(config = {}) {
 
 class BucketedRateLimiter {
   constructor(options) {
-    this._buckets = {};
+    this._buckets = new Map;
+    this._lastRemoval = -1 / 0;
     this._onBucketRateLimited = options._onBucketRateLimited;
     this._bucketSize = clampToRange(options.bucketSize, 0, 100, options._logger);
     this._refillRate = clampToRange(options.refillRate, 0, this._bucketSize, options._logger);
     this._refillInterval = clampToRange(options.refillInterval, 0, ONE_DAY_IN_MS, options._logger);
+    this._maxBuckets = options.maxBuckets ?? 1 / 0;
   }
   _applyRefill(bucket, now) {
     const elapsedMs = now - bucket.lastAccess;
@@ -135445,19 +135634,40 @@ class BucketedRateLimiter {
       bucket.lastAccess = bucket.lastAccess + refillIntervals * this._refillInterval;
     }
   }
-  consumeRateLimit(key) {
-    const now = Date.now();
-    const keyStr = String(key);
-    let bucket = this._buckets[keyStr];
-    if (bucket)
+  _removeRefilledBuckets(now) {
+    if (now - this._lastRemoval < this._refillInterval)
+      return;
+    this._lastRemoval = now;
+    for (const [key, bucket] of this._buckets) {
       this._applyRefill(bucket, now);
-    else {
-      bucket = {
-        tokens: this._bucketSize,
-        lastAccess: now
-      };
-      this._buckets[keyStr] = bucket;
+      if (bucket.tokens === this._bucketSize)
+        this._buckets.delete(key);
     }
+  }
+  _getBucket(key, now) {
+    let bucket = this._buckets.get(key);
+    if (!bucket) {
+      if (this._buckets.size >= this._maxBuckets)
+        this._removeRefilledBuckets(now);
+      if (this._buckets.size >= this._maxBuckets) {
+        this._overflow ??= {
+          tokens: this._bucketSize,
+          lastAccess: now
+        };
+        bucket = this._overflow;
+      } else {
+        bucket = {
+          tokens: this._bucketSize,
+          lastAccess: now
+        };
+        this._buckets.set(key, bucket);
+      }
+    }
+    this._applyRefill(bucket, now);
+    return bucket;
+  }
+  consumeRateLimit(key) {
+    const bucket = this._getBucket(String(key), Date.now());
     if (bucket.tokens === 0)
       return true;
     bucket.tokens--;
@@ -135466,7 +135676,9 @@ class BucketedRateLimiter {
     return bucket.tokens === 0;
   }
   stop() {
-    this._buckets = {};
+    this._buckets.clear();
+    this._overflow = undefined;
+    this._lastRemoval = -1 / 0;
   }
 }
 var ONE_DAY_IN_MS = 86400000, DEFAULT_EXCEPTION_RATE_LIMITER_REFILL_RATE = 1, DEFAULT_EXCEPTION_RATE_LIMITER_BUCKET_SIZE = 10;
@@ -135474,7 +135686,7 @@ var init_bucketed_rate_limiter = __esm(() => {
   init_number_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/vendor/uuidv7.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/vendor/uuidv7.mjs
 class UUID {
   constructor(bytes) {
     this.bytes = bytes;
@@ -135649,7 +135861,7 @@ var init_uuidv7 = __esm(() => {
   /*! LICENSE: uuidv7.mjs.LICENSE.txt */
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/promise-queue.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/promise-queue.mjs
 class PromiseQueue {
   add(promise) {
     const promiseUUID = uuidv7();
@@ -135691,7 +135903,14 @@ var init_promise_queue = __esm(() => {
   init_uuidv7();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/logger.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/sensitive-values.mjs
+var coreCCPattern = "(4[0-9]{12}(?:[0-9]{3})?)|(5[1-5][0-9]{14})|(6(?:011|5[0-9]{2})[0-9]{12})|(3[47][0-9]{13})|(3(?:0[0-5]|[68][0-9])[0-9]{11})|((?:2131|1800|35[0-9]{3})[0-9]{11})", anchoredCCRegex, coreSSNPattern = "\\d{3}-?\\d{2}-?\\d{4}", anchoredSSNRegex;
+var init_sensitive_values = __esm(() => {
+  anchoredCCRegex = new RegExp(`^(?:${coreCCPattern})$`);
+  anchoredSSNRegex = new RegExp(`^(${coreSSNPattern})$`);
+});
+
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/logger.mjs
 function createConsole(consoleLike = console) {
   const lockedMethods = {
     log: consoleLike.log.bind(consoleLike),
@@ -135733,8 +135952,8 @@ var _createLogger = (prefix, maybeCall, consoleLike) => {
 }, passThrough = (fn) => fn();
 var init_logger4 = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/user-agent-utils.mjs
-var MOBILE = "Mobile", IOS = "iOS", ANDROID = "Android", TABLET = "Tablet", ANDROID_TABLET, APPLE = "Apple", APPLE_WATCH, SAFARI = "Safari", BLACKBERRY = "BlackBerry", SAMSUNG = "Samsung", SAMSUNG_BROWSER, SAMSUNG_INTERNET, CHROME = "Chrome", CHROME_OS, CHROME_IOS, INTERNET_EXPLORER = "Internet Explorer", INTERNET_EXPLORER_MOBILE, OPERA = "Opera", OPERA_MINI, EDGE = "Edge", MICROSOFT_EDGE, FIREFOX = "Firefox", FIREFOX_IOS, NINTENDO = "Nintendo", PLAYSTATION = "PlayStation", XBOX = "Xbox", ANDROID_MOBILE, MOBILE_SAFARI, WINDOWS = "Windows", WINDOWS_PHONE, GENERIC = "Generic", GENERIC_MOBILE, GENERIC_TABLET, KONQUEROR = "Konqueror", OCULUS_BROWSER = "Oculus Browser", VIVALDI = "Vivaldi", YANDEX = "Yandex", WHALE = "Whale", DUCKDUCKGO = "DuckDuckGo", PALE_MOON = "Pale Moon", WATERFOX = "Waterfox", BRAVE = "Brave", CLAUDE = "Claude", CODEX = "Codex", CHATGPT = "ChatGPT", GOOGLE_SEARCH_APP = "Google Search App", BROWSER_VERSION_REGEX_SUFFIX = "(\\d+(\\.\\d+)?)", DEFAULT_BROWSER_VERSION_REGEX, AI_APP_VERSION_REGEX, XBOX_REGEX, PLAYSTATION_REGEX, NINTENDO_REGEX, BLACKBERRY_REGEX, windowsVersionMap, versionRegexes, osMatchers;
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/user-agent-utils.mjs
+var MOBILE = "Mobile", IOS = "iOS", ANDROID = "Android", TABLET = "Tablet", ANDROID_TABLET, APPLE = "Apple", APPLE_WATCH, SAFARI = "Safari", BLACKBERRY = "BlackBerry", SAMSUNG = "Samsung", SAMSUNG_BROWSER, SAMSUNG_INTERNET, CHROME = "Chrome", CHROME_OS, CHROME_IOS, INTERNET_EXPLORER = "Internet Explorer", INTERNET_EXPLORER_MOBILE, OPERA = "Opera", OPERA_MINI, EDGE = "Edge", MICROSOFT_EDGE, FIREFOX = "Firefox", FIREFOX_IOS, NINTENDO = "Nintendo", PLAYSTATION = "PlayStation", XBOX = "Xbox", ANDROID_MOBILE, MOBILE_SAFARI, WINDOWS = "Windows", WINDOWS_PHONE, GENERIC = "Generic", GENERIC_MOBILE, GENERIC_TABLET, KONQUEROR = "Konqueror", OCULUS_BROWSER = "Oculus Browser", VIVALDI = "Vivaldi", YANDEX = "Yandex", WHALE = "Whale", QQ_BROWSER = "QQ Browser", DUCKDUCKGO = "DuckDuckGo", PALE_MOON = "Pale Moon", WATERFOX = "Waterfox", BRAVE = "Brave", CLAUDE = "Claude", CODEX = "Codex", CHATGPT = "ChatGPT", GOOGLE_SEARCH_APP = "Google Search App", BROWSER_VERSION_REGEX_SUFFIX = "(\\d+(\\.\\d+)?)", DEFAULT_BROWSER_VERSION_REGEX, AI_APP_VERSION_REGEX, PLAYSTATION_REGEX, NINTENDO_REGEX, BLACKBERRY_REGEX, windowsVersionMap, versionRegexes, osMatchers;
 var init_user_agent_utils = __esm(() => {
   init_string_utils();
   init_type_utils();
@@ -135751,14 +135970,13 @@ var init_user_agent_utils = __esm(() => {
   ANDROID_MOBILE = ANDROID + " " + MOBILE;
   MOBILE_SAFARI = MOBILE + " " + SAFARI;
   WINDOWS_PHONE = WINDOWS + " Phone";
-  GENERIC_MOBILE = GENERIC + " " + MOBILE.toLowerCase();
-  GENERIC_TABLET = GENERIC + " " + TABLET.toLowerCase();
-  DEFAULT_BROWSER_VERSION_REGEX = new RegExp("Version/" + BROWSER_VERSION_REGEX_SUFFIX);
-  AI_APP_VERSION_REGEX = new RegExp("(" + CLAUDE + "|" + CODEX + "|" + CHATGPT + ")\\/" + BROWSER_VERSION_REGEX_SUFFIX);
-  XBOX_REGEX = new RegExp(XBOX, "i");
-  PLAYSTATION_REGEX = new RegExp(PLAYSTATION + " \\w+", "i");
-  NINTENDO_REGEX = new RegExp(NINTENDO + " \\w+", "i");
-  BLACKBERRY_REGEX = new RegExp(BLACKBERRY + "|PlayBook|BB10", "i");
+  GENERIC_MOBILE = GENERIC + " mobile";
+  GENERIC_TABLET = GENERIC + " tablet";
+  DEFAULT_BROWSER_VERSION_REGEX = /* @__PURE__ */ new RegExp("Version/" + BROWSER_VERSION_REGEX_SUFFIX);
+  AI_APP_VERSION_REGEX = /* @__PURE__ */ new RegExp("(" + CLAUDE + "|" + CODEX + "|" + CHATGPT + ")\\/" + BROWSER_VERSION_REGEX_SUFFIX);
+  PLAYSTATION_REGEX = /* @__PURE__ */ new RegExp(PLAYSTATION + " \\w+", "i");
+  NINTENDO_REGEX = /* @__PURE__ */ new RegExp(NINTENDO + " \\w+", "i");
+  BLACKBERRY_REGEX = /* @__PURE__ */ new RegExp(BLACKBERRY + "|PlayBook|BB10", "i");
   windowsVersionMap = {
     "NT3.51": "NT 3.11",
     "NT4.0": "NT 4.0",
@@ -135774,19 +135992,19 @@ var init_user_agent_utils = __esm(() => {
   };
   versionRegexes = {
     [INTERNET_EXPLORER_MOBILE]: [
-      new RegExp("rv:" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("rv:" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [MICROSOFT_EDGE]: [
-      new RegExp(EDGE + "?\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp(EDGE + "?\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [CHROME]: [
-      new RegExp("(" + CHROME + "|CrMo)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("(" + CHROME + "|CrMo)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [CHROME_IOS]: [
-      new RegExp("CriOS\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("CriOS\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     "UC Browser": [
-      new RegExp("(UCBrowser|UCWEB)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("(UCBrowser|UCWEB)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [SAFARI]: [
       DEFAULT_BROWSER_VERSION_REGEX
@@ -135795,41 +136013,44 @@ var init_user_agent_utils = __esm(() => {
       DEFAULT_BROWSER_VERSION_REGEX
     ],
     [OPERA]: [
-      new RegExp("(" + OPERA + "|OPR)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("(" + OPERA + "|OPR)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [FIREFOX]: [
-      new RegExp(FIREFOX + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp(FIREFOX + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [FIREFOX_IOS]: [
-      new RegExp("FxiOS\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("FxiOS\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [KONQUEROR]: [
-      new RegExp("Konqueror[:/]?" + BROWSER_VERSION_REGEX_SUFFIX, "i")
+      /* @__PURE__ */ new RegExp("Konqueror[:/]?" + BROWSER_VERSION_REGEX_SUFFIX, "i")
     ],
     [BLACKBERRY]: [
-      new RegExp(BLACKBERRY + " " + BROWSER_VERSION_REGEX_SUFFIX),
+      /* @__PURE__ */ new RegExp(BLACKBERRY + " " + BROWSER_VERSION_REGEX_SUFFIX),
       DEFAULT_BROWSER_VERSION_REGEX
     ],
     [ANDROID_MOBILE]: [
-      new RegExp("android\\s" + BROWSER_VERSION_REGEX_SUFFIX, "i")
+      /* @__PURE__ */ new RegExp("android\\s" + BROWSER_VERSION_REGEX_SUFFIX, "i")
     ],
     [SAMSUNG_INTERNET]: [
-      new RegExp(SAMSUNG_BROWSER + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp(SAMSUNG_BROWSER + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [OCULUS_BROWSER]: [
-      new RegExp("OculusBrowser\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("OculusBrowser\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [VIVALDI]: [
-      new RegExp(VIVALDI + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp(VIVALDI + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [YANDEX]: [
-      new RegExp("YaBrowser\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("YaBrowser\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [WHALE]: [
-      new RegExp(WHALE + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp(WHALE + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+    ],
+    [QQ_BROWSER]: [
+      /* @__PURE__ */ new RegExp("M?QQBrowser\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [BRAVE]: [
-      new RegExp(BRAVE + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp(BRAVE + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [CLAUDE]: [
       AI_APP_VERSION_REGEX
@@ -135841,41 +136062,41 @@ var init_user_agent_utils = __esm(() => {
       AI_APP_VERSION_REGEX
     ],
     [DUCKDUCKGO]: [
-      new RegExp("(DuckDuckGo|Ddg)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("(DuckDuckGo|Ddg)\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [PALE_MOON]: [
-      new RegExp("PaleMoon\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("PaleMoon\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [WATERFOX]: [
-      new RegExp(WATERFOX + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp(WATERFOX + "\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [GOOGLE_SEARCH_APP]: [
-      new RegExp("GSA\\/" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("GSA\\/" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     [INTERNET_EXPLORER]: [
-      new RegExp("(rv:|MSIE )" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("(rv:|MSIE )" + BROWSER_VERSION_REGEX_SUFFIX)
     ],
     Mozilla: [
-      new RegExp("rv:" + BROWSER_VERSION_REGEX_SUFFIX)
+      /* @__PURE__ */ new RegExp("rv:" + BROWSER_VERSION_REGEX_SUFFIX)
     ]
   };
   osMatchers = [
     [
-      new RegExp(XBOX + "; " + XBOX + " (.*?)[);]", "i"),
+      /* @__PURE__ */ new RegExp(XBOX + "; " + XBOX + " (.*?)[);]", "i"),
       (match) => [
         XBOX,
         match && match[1] || ""
       ]
     ],
     [
-      new RegExp(NINTENDO, "i"),
+      /* @__PURE__ */ new RegExp(NINTENDO, "i"),
       [
         NINTENDO,
         ""
       ]
     ],
     [
-      new RegExp(PLAYSTATION, "i"),
+      /* @__PURE__ */ new RegExp(PLAYSTATION, "i"),
       [
         PLAYSTATION,
         ""
@@ -135889,7 +136110,7 @@ var init_user_agent_utils = __esm(() => {
       ]
     ],
     [
-      new RegExp(WINDOWS, "i"),
+      /* @__PURE__ */ new RegExp(WINDOWS, "i"),
       (_, user_agent) => {
         if (/Phone/.test(user_agent) || /WPDesktop/.test(user_agent))
           return [
@@ -135951,7 +136172,7 @@ var init_user_agent_utils = __esm(() => {
       }
     ],
     [
-      new RegExp("(" + ANDROID + " (\\d+)\\.(\\d+)\\.?(\\d+)?|" + ANDROID + ")", "i"),
+      /* @__PURE__ */ new RegExp("(" + ANDROID + " (\\d+)\\.(\\d+)\\.?(\\d+)?|" + ANDROID + ")", "i"),
       (match) => {
         if (match && match[2]) {
           const versionParts = [
@@ -136012,10 +136233,10 @@ var init_user_agent_utils = __esm(() => {
   ];
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/webview-app-utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/webview-app-utils.mjs
 var init_webview_app_utils = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/json-utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/json-utils.mjs
 function sanitizeString(value) {
   let output = "";
   for (let index = 0;index < value.length; index++) {
@@ -136063,14 +136284,14 @@ var init_json_utils = __esm(() => {
   dateToISOString = Date.prototype.toISOString;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/retry-after.mjs
-function parseRetryAfterMs(value, now = Date.now()) {
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/retry-after.mjs
+function parseRetryAfterMs(value, now = Date.now(), maxMs = MAX_RETRY_AFTER_MS) {
   if (typeof value != "string" || !value)
     return;
   const raw = value.trim();
   const trimmed = /^\d+\s*,/.test(raw) ? raw.slice(0, raw.indexOf(",")).trim() : raw;
   if (/^\d+$/.test(trimmed)) {
-    const ms = 1000 * Math.min(Number(trimmed), MAX_RETRY_AFTER_MS / 1000);
+    const ms = 1000 * Math.min(Number(trimmed), maxMs / 1000);
     return ms > 0 ? ms : undefined;
   }
   if (!/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*[ ,]/.test(trimmed))
@@ -136079,7 +136300,7 @@ function parseRetryAfterMs(value, now = Date.now()) {
   const ms = Date.parse(date) - now;
   if (!Number.isFinite(ms) || ms <= 0)
     return;
-  return Math.min(ms, MAX_RETRY_AFTER_MS);
+  return Math.min(ms, maxMs);
 }
 
 class RetryAfterWindow {
@@ -136126,7 +136347,7 @@ class RetryAfterWindow {
 var MAX_RETRY_AFTER_MS = 300000, CLOCK_STEP_TOLERANCE_MS = 5000;
 var init_retry_after = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/index.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/index.mjs
 function isValidUUID(value) {
   return typeof value == "string" && UUID_REGEX.test(value);
 }
@@ -136148,11 +136369,31 @@ function createNamedError(name, message) {
 function removeTrailingSlash(url) {
   return url?.replace(/\/+$/, "");
 }
+function retryDelay(ms, signal) {
+  if (signal?.aborted)
+    return Promise.resolve();
+  return new Promise((resolve) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, {
+      once: true
+    });
+  });
+}
 async function retriable(fn, props) {
   let lastError = null;
   for (let i = 0;i < props.retryCount + 1; i++) {
-    if (i > 0)
-      await new Promise((r) => setTimeout(r, props.retryDelay));
+    if (i > 0) {
+      await retryDelay(props.retryDelay, props.signal);
+      if (props.signal?.aborted)
+        break;
+    }
     try {
       const res = await fn();
       return res;
@@ -136211,6 +136452,7 @@ var init_utils = __esm(() => {
   init_string_utils();
   init_type_utils();
   init_promise_queue();
+  init_sensitive_values();
   init_logger4();
   init_user_agent_utils();
   init_webview_app_utils();
@@ -136219,45 +136461,67 @@ var init_utils = __esm(() => {
   UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/chunk-ids.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/chunk-ids.mjs
 function getFilenameToChunkIdMap(stackParser) {
-  const chunkIdMap = globalThis._posthogChunkIds;
-  if (!chunkIdMap)
+  const posthogChunkIds = globalThis._posthogChunkIds;
+  const nativeDebugIds = globalThis._debugIds;
+  if (!posthogChunkIds && !nativeDebugIds)
     return;
-  const chunkIdKeys = Object.keys(chunkIdMap);
-  if (cachedFilenameChunkIds && chunkIdKeys.length === lastKeysCount)
+  const posthogKeys = posthogChunkIds ? Object.keys(posthogChunkIds) : [];
+  const nativeKeys = nativeDebugIds ? Object.keys(nativeDebugIds) : [];
+  if (cachedFilenameChunkIds && matchesSnapshot(posthogChunkIds, posthogKeys, lastPostHogChunkIds) && matchesSnapshot(nativeDebugIds, nativeKeys, lastNativeDebugIds))
     return cachedFilenameChunkIds;
-  lastKeysCount = chunkIdKeys.length;
-  cachedFilenameChunkIds = chunkIdKeys.reduce((acc, stackKey) => {
-    if (!parsedStackResults)
-      parsedStackResults = {};
-    const result = parsedStackResults[stackKey];
-    if (result)
-      acc[result[0]] = result[1];
-    else {
+  lastPostHogChunkIds = posthogChunkIds ? {
+    ...posthogChunkIds
+  } : undefined;
+  lastNativeDebugIds = nativeDebugIds ? {
+    ...nativeDebugIds
+  } : undefined;
+  cachedFilenameChunkIds = {};
+  parsedStackResults ??= {};
+  const addChunkIds = (keys, chunkIds) => {
+    for (const stackKey of keys) {
+      const chunkId = chunkIds[stackKey];
+      if (!chunkId)
+        continue;
+      const cachedFilename = parsedStackResults?.[stackKey];
+      if (cachedFilename) {
+        cachedFilenameChunkIds[cachedFilename] = chunkId;
+        continue;
+      }
       const parsedStack = stackParser(stackKey);
       for (let i = parsedStack.length - 1;i >= 0; i--) {
-        const stackFrame = parsedStack[i];
-        const filename = stackFrame?.filename;
-        const chunkId = chunkIdMap[stackKey];
-        if (filename && chunkId) {
-          acc[filename] = chunkId;
-          parsedStackResults[stackKey] = [
-            filename,
-            chunkId
-          ];
+        const filename = parsedStack[i]?.filename;
+        if (filename) {
+          cachedFilenameChunkIds[filename] = chunkId;
+          parsedStackResults[stackKey] = filename;
           break;
         }
       }
     }
-    return acc;
-  }, {});
+  };
+  if (nativeDebugIds)
+    addChunkIds(nativeKeys, nativeDebugIds);
+  if (posthogChunkIds)
+    addChunkIds(posthogKeys, posthogChunkIds);
   return cachedFilenameChunkIds;
 }
-var parsedStackResults, lastKeysCount, cachedFilenameChunkIds;
+function matchesSnapshot(chunkIds, keys, snapshot) {
+  if (!chunkIds || !snapshot)
+    return chunkIds === snapshot;
+  return keys.length === Object.keys(snapshot).length && keys.every((key) => chunkIds[key] === snapshot[key]);
+}
+var parsedStackResults, lastPostHogChunkIds, lastNativeDebugIds, cachedFilenameChunkIds;
 var init_chunk_ids = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/error-properties-builder.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/error-properties-builder.mjs
+function withoutMessage(err) {
+  const stack = err.stack ?? "";
+  const header = `${err.type}: ${err.value}`;
+  return !err.synthetic && err.value.includes(`
+`) && stack.startsWith(header) ? stack.slice(header.length) : stack;
+}
+
 class ErrorPropertiesBuilder {
   constructor(coercers, stackParser, modifiers = []) {
     this.coercers = coercers;
@@ -136301,7 +136565,7 @@ class ErrorPropertiesBuilder {
     let stack;
     if (err.stack != "" && err.stack != null)
       try {
-        stack = this.applyChunkIds(this.stackParser(err.stack, err.synthetic ? ctx.skipFirstLines : 0), ctx.chunkIdMap);
+        stack = this.applyChunkIds(this.stackParser(withoutMessage(err), err.synthetic ? ctx.skipFirstLines : 0), ctx.chunkIdMap);
       } catch {}
     return {
       ...err,
@@ -136487,7 +136751,7 @@ var init_error_properties_builder = __esm(() => {
   init_chunk_ids();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/base.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/base.mjs
 function isAppFilename(filename) {
   if (!filename || filename === ANONYMOUS_FILENAME)
     return false;
@@ -136525,7 +136789,7 @@ var init_base = __esm(() => {
   ];
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/safari.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/safari.mjs
 var extractSafariExtensionDetails = (func, filename) => {
   const isSafariExtension = func.indexOf("safari-extension") !== -1;
   const isSafariWebExtension = func.indexOf("safari-web-extension") !== -1;
@@ -136541,7 +136805,7 @@ var init_safari = __esm(() => {
   init_base();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/chrome.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/chrome.mjs
 var chromeRegexNoFnName, chromeRegex, chromeEvalRegex, chromeStackLineParser = (line, platform) => {
   const noFnParts = chromeRegexNoFnName.exec(line);
   if (noFnParts) {
@@ -136571,7 +136835,7 @@ var init_chrome = __esm(() => {
   chromeEvalRegex = /\((\S*)(?::(\d+))(?::(\d+))\)/;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/gecko.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/gecko.mjs
 var geckoREgex, geckoEvalRegex, geckoStackLineParser = (line, platform) => {
   const parts = geckoREgex.exec(line);
   if (parts) {
@@ -136598,17 +136862,17 @@ var init_gecko = __esm(() => {
   geckoEvalRegex = /(\S+) line (\d+)(?: > eval line \d+)* > eval/i;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/winjs.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/winjs.mjs
 var init_winjs = __esm(() => {
   init_base();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/opera.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/opera.mjs
 var init_opera = __esm(() => {
   init_base();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/node.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/node.mjs
 function filenameIsInApp(filename, isNative = false) {
   const isInternal = isNative || filename && !filename.startsWith("/") && !filename.match(/^[A-Z]:/) && !filename.startsWith(".") && !filename.match(/^[a-zA-Z]([a-zA-Z0-9.\-+])*:\/\//);
   return !isInternal && filename !== undefined && !filename.includes("node_modules/");
@@ -136679,12 +136943,12 @@ var FILENAME_MATCH, FULL_MATCH, PROMISE_COMBINATOR, PROMISE_INDEX, PROMISE_FRAME
 var init_node = __esm(() => {
   init_base();
   FILENAME_MATCH = /^\s*[-]{4,}$/;
-  FULL_MATCH = /at (?:async )?(?:(.+?)\s+\()?(?:(.+):(\d+):(\d+)?|([^)]+))\)?/;
+  FULL_MATCH = /at (?:async (?!\((?!.*\)\s+\()))?(?:(.+?)\s+\()?(?:(.+):(\d+):(\d+)?|([^)]+))\)?/;
   PROMISE_COMBINATOR = /^Promise\.(?:all|any)$/;
   PROMISE_INDEX = /^index \d+$/;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/parsers/index.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/parsers/index.mjs
 function isSameFrame(a, b) {
   return a.filename === b.filename && a.function === b.function && a.module === b.module && a.lineno === b.lineno && a.colno === b.colno;
 }
@@ -136834,12 +137098,12 @@ var init_parsers = __esm(() => {
   WEBPACK_ERROR_REGEXP = /\(error: (.*)\)/;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/dom-exception-coercer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/dom-exception-coercer.mjs
 var init_dom_exception_coercer = __esm(() => {
   init_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/error-coercer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/error-coercer.mjs
 class ErrorCoercer {
   match(err) {
     return isError(err);
@@ -136881,12 +137145,12 @@ var init_error_coercer = __esm(() => {
   init_type_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/error-event-coercer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/error-event-coercer.mjs
 var init_error_event_coercer = __esm(() => {
   init_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/string-coercer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/string-coercer.mjs
 class StringCoercer {
   match(input) {
     return typeof input == "string";
@@ -136919,7 +137183,7 @@ var init_string_coercer = __esm(() => {
   ERROR_TYPES_PATTERN = /^(?:[Uu]ncaught (?:exception: )?)?(?:((?:Eval|Internal|Range|Reference|Syntax|Type|URI|)Error): )?(.*)$/i;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/types.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/types.mjs
 var severityLevels;
 var init_types8 = __esm(() => {
   severityLevels = [
@@ -136932,25 +137196,24 @@ var init_types8 = __esm(() => {
   ];
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/utils.mjs
 function extractExceptionKeysForMessage(err, maxLength = 40) {
   const keys = Object.keys(err);
   keys.sort();
   if (!keys.length)
     return "[object has no keys]";
-  for (let i = keys.length;i > 0; i--) {
-    const serialized = keys.slice(0, i).join(", ");
-    if (!(serialized.length > maxLength)) {
-      if (i === keys.length)
-        return serialized;
-      return serialized.length <= maxLength ? serialized : `${serialized.slice(0, maxLength)}...`;
-    }
+  let serialized = "";
+  for (const key of keys) {
+    const next = serialized ? `${serialized}, ${key}` : key;
+    if (next.length > maxLength)
+      break;
+    serialized = next;
   }
-  return "";
+  return serialized;
 }
 var init_utils2 = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/object-coercer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/object-coercer.mjs
 class ObjectCoercer {
   match(candidate) {
     return typeof candidate == "object" && candidate !== null;
@@ -137021,7 +137284,7 @@ var init_object_coercer = __esm(() => {
   init_utils2();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/event-coercer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/event-coercer.mjs
 class EventCoercer {
   match(err) {
     return isEvent(err);
@@ -137041,7 +137304,7 @@ var init_event_coercer = __esm(() => {
   init_utils2();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/primitive-coercer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/primitive-coercer.mjs
 class PrimitiveCoercer {
   match(candidate) {
     return isPrimitive(candidate);
@@ -137059,12 +137322,12 @@ var init_primitive_coercer = __esm(() => {
   init_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/promise-rejection-event.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/promise-rejection-event.mjs
 var init_promise_rejection_event = __esm(() => {
   init_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/coercers/index.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/coercers/index.mjs
 var init_coercers = __esm(() => {
   init_dom_exception_coercer();
   init_error_coercer();
@@ -137076,7 +137339,7 @@ var init_coercers = __esm(() => {
   init_promise_rejection_event();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/utils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/utils.mjs
 class ReduceableCache {
   constructor(_maxSize) {
     this._maxSize = _maxSize;
@@ -137103,7 +137366,7 @@ class ReduceableCache {
 }
 var init_utils3 = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/exception-steps.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/exception-steps.mjs
 var EXCEPTION_STEP_INTERNAL_FIELDS, RESERVED_EXCEPTION_STEP_KEYS;
 var init_exception_steps = __esm(() => {
   init_utils();
@@ -137117,14 +137380,19 @@ var init_exception_steps = __esm(() => {
   ]);
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/release.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/release.mjs
 function getInjectedReleaseId() {
+  if ("u" > typeof process) {
+    const fromEnvironment = process.env.POSTHOG_RELEASE_ID?.trim();
+    if (fromEnvironment)
+      return fromEnvironment;
+  }
   const injected = globalThis._posthogReleaseId;
   return typeof injected == "string" && injected.length > 0 ? injected : undefined;
 }
 var init_release = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/error-tracking/index.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/error-tracking/index.mjs
 var init_error_tracking = __esm(() => {
   init_error_properties_builder();
   init_parsers();
@@ -137134,13 +137402,24 @@ var init_error_tracking = __esm(() => {
   init_release();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/cookie.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/cookie.mjs
 var init_cookie = __esm(() => {
   init_utils();
   init_uuidv7();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/featureFlagUtils.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/event-options.mjs
+var EVENT_OPTION_LEGACY_PROPERTIES;
+var init_event_options = __esm(() => {
+  EVENT_OPTION_LEGACY_PROPERTIES = {
+    process_person_profile: "$process_person_profile",
+    cookieless_mode: "$cookieless_mode",
+    disable_skew_correction: "$ignore_sent_at",
+    product_tour_id: "$product_tour_id"
+  };
+});
+
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/featureFlagUtils.mjs
 function getFlagDetailFromFlagAndPayload(key, value, payload) {
   return {
     key,
@@ -137150,15 +137429,15 @@ function getFlagDetailFromFlagAndPayload(key, value, payload) {
     metadata: {
       id: undefined,
       version: undefined,
-      payload: payload ? JSON.stringify(payload) : undefined,
+      payload: payload !== undefined ? JSON.stringify(payload) : undefined,
       description: undefined
     }
   };
 }
-var normalizeFlagsResponse = (flagsResponse) => {
+var normalizeFlagsResponse = (flagsResponse, decodePayload = parsePayload) => {
   if ("flags" in flagsResponse) {
     const featureFlags = getFlagValuesFromFlags(flagsResponse.flags);
-    const featureFlagPayloads = getPayloadsFromFlags(flagsResponse.flags);
+    const featureFlagPayloads = getPayloadsFromFlags(flagsResponse.flags, decodePayload);
     return {
       ...flagsResponse,
       featureFlags,
@@ -137169,7 +137448,7 @@ var normalizeFlagsResponse = (flagsResponse) => {
     const featureFlags = flagsResponse.featureFlags ?? {};
     const featureFlagPayloads = Object.fromEntries(Object.entries(flagsResponse.featureFlagPayloads || {}).map(([k, v]) => [
       k,
-      parsePayload(v)
+      decodePayload(v)
     ]));
     const flags = Object.fromEntries(Object.entries(featureFlags).map(([key, value]) => [
       key,
@@ -137185,19 +137464,19 @@ var normalizeFlagsResponse = (flagsResponse) => {
 }, getFlagValuesFromFlags = (flags) => Object.fromEntries(Object.entries(flags ?? {}).map(([key, detail]) => [
   key,
   getFeatureFlagValue(detail)
-]).filter(([, value]) => value !== undefined)), getPayloadsFromFlags = (flags) => {
+]).filter(([, value]) => value !== undefined)), getPayloadsFromFlags = (flags, decodePayload = parsePayload) => {
   const safeFlags = flags ?? {};
   return Object.fromEntries(Object.keys(safeFlags).filter((flag) => {
     const details = safeFlags[flag];
-    return details.enabled && details.metadata && details.metadata.payload !== undefined;
+    return !details.failed && details.enabled && details.metadata && details.metadata.payload !== undefined;
   }).map((flag) => {
     const payload = safeFlags[flag].metadata?.payload;
     return [
       flag,
-      payload ? parsePayload(payload) : undefined
+      payload ? decodePayload(payload) : undefined
     ];
   }));
-}, getFeatureFlagValue = (detail) => detail === undefined ? undefined : detail.variant ?? detail.enabled, parsePayload = (response) => {
+}, getFeatureFlagValue = (detail) => detail === undefined || detail.failed === true ? undefined : detail.variant ?? detail.enabled, parsePayload = (response) => {
   if (typeof response != "string")
     return response;
   try {
@@ -137205,13 +137484,15 @@ var normalizeFlagsResponse = (flagsResponse) => {
   } catch {
     return response;
   }
-}, MINIMAL_FLAG_CALLED_EVENT_CAMPAIGN_PROPERTIES, MINIMAL_FLAG_CALLED_EVENT_PROPERTIES, minimizeFlagCalledEventProperties = (properties, transportKeys = []) => {
+}, MINIMAL_FLAG_CALLED_EVENT_CAMPAIGN_PROPERTIES, MINIMAL_FLAG_CALLED_EVENT_PROPERTIES, MINIMAL_FLAG_CALLED_EVENT_CLIENT_PROPERTIES, minimizeFlagCalledEventProperties = (properties, transportKeys = []) => {
   const minimal = {};
   const copyKey = (key) => {
     if (properties[key] !== undefined)
       minimal[key] = properties[key];
   };
   MINIMAL_FLAG_CALLED_EVENT_PROPERTIES.forEach(copyKey);
+  if (properties.$is_server !== true)
+    MINIMAL_FLAG_CALLED_EVENT_CLIENT_PROPERTIES.forEach(copyKey);
   transportKeys.forEach(copyKey);
   return minimal;
 };
@@ -137239,6 +137520,8 @@ var init_featureFlagUtils = __esm(() => {
     "epik",
     "qclid",
     "sccid",
+    "oppref",
+    "bfcid",
     "irclid",
     "_kx"
   ];
@@ -137256,8 +137539,12 @@ var init_featureFlagUtils = __esm(() => {
     "$groups",
     "$process_person_profile",
     "$geoip_disable",
-    "$current_url",
-    "$pathname",
+    "$ip",
+    "$cookieless_mode",
+    "$raw_user_agent",
+    "$host",
+    "$timezone",
+    "$cookieless_extra",
     "$referring_domain",
     ...MINIMAL_FLAG_CALLED_EVENT_CAMPAIGN_PROPERTIES,
     "$session_id",
@@ -137265,14 +137552,27 @@ var init_featureFlagUtils = __esm(() => {
     "$lib",
     "$lib_version",
     "$device_id",
-    "$is_server"
+    "$is_server",
+    "$release_id"
+  ];
+  MINIMAL_FLAG_CALLED_EVENT_CLIENT_PROPERTIES = [
+    "$current_url",
+    "$browser",
+    "$browser_version",
+    "$os",
+    "$os_name",
+    "$os_version",
+    "$device_type",
+    "$viewport_width",
+    "$viewport_height"
   ];
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/eventemitter.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/eventemitter.mjs
 class SimpleEventEmitter {
   constructor() {
     this.events = {};
+    this._logger = createLogger2("[PostHog]");
     this.events = {};
   }
   on(event, listener) {
@@ -137285,14 +137585,28 @@ class SimpleEventEmitter {
   }
   emit(event, payload) {
     for (const listener of this.events[event] || [])
-      listener(payload);
+      callListener(this._logger, event, listener, [
+        payload
+      ]);
     for (const listener of this.events["*"] || [])
-      listener(event, payload);
+      callListener(this._logger, event, listener, [
+        event,
+        payload
+      ]);
   }
 }
-var init_eventemitter = () => {};
+var callListener = (logger, event, listener, args) => {
+  try {
+    listener(...args);
+  } catch (error) {
+    logger.critical(`Error in "${event}" event listener`, error);
+  }
+};
+var init_eventemitter = __esm(() => {
+  init_logger4();
+});
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/gzip.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/gzip.mjs
 function isGzipSupported() {
   return "CompressionStream" in globalThis && "TextEncoder" in globalThis && "Response" in globalThis && typeof Response.prototype.blob == "function";
 }
@@ -137301,7 +137615,12 @@ async function gzipCompress(input, isDebug = true, options) {
     const inputBytes = new TextEncoder().encode(input);
     const compressedStream = new globalThis.CompressionStream("gzip");
     const writer = compressedStream.writable.getWriter();
-    const writePromise = writer.write(inputBytes).then(() => writer.close()).catch(async (err) => {
+    const writeChunks = async () => {
+      for (let offset = 0;offset < inputBytes.length; offset += GZIP_WRITE_CHUNK_BYTES)
+        await writer.write(inputBytes.subarray(offset, offset + GZIP_WRITE_CHUNK_BYTES));
+      await writer.close();
+    };
+    const writePromise = writeChunks().catch(async (err) => {
       try {
         await writer.abort(err);
       } catch {}
@@ -137341,25 +137660,30 @@ var NATIVE_GZIP_VALIDATION_ERROR = "NativeGzipValidationError", GZIP_MAGIC_FIRST
   return (4294967295 ^ crc) >>> 0;
 }, throwNativeGzipValidationError = (reason) => {
   throw createNamedError(NATIVE_GZIP_VALIDATION_ERROR, `Native gzip produced invalid output: ${reason}`);
-}, validateNativeGzip = async (compressed, inputBytes) => {
+}, CRC_VALIDATED_COMPRESSIONS_BEFORE_TRUST = 3, crcValidatedCompressions = 0, crcMismatchSeen = false, validateNativeGzip = async (compressed, inputBytes) => {
   if (compressed.size < 18)
     throwNativeGzipValidationError("too-short");
   const header = new Uint8Array(await compressed.slice(0, 10).arrayBuffer());
   if (!hasGzipMagic(header) || header[2] !== GZIP_DEFLATE_METHOD)
     throwNativeGzipValidationError("invalid-header");
   const trailer = new DataView(await compressed.slice(compressed.size - 8).arrayBuffer());
-  if (trailer.getUint32(0, true) !== crc32(inputBytes))
-    throwNativeGzipValidationError("invalid-crc");
   const inputSize = inputBytes.length >>> 0;
   if (trailer.getUint32(4, true) !== inputSize)
     throwNativeGzipValidationError("invalid-size");
-};
+  if (crcMismatchSeen || crcValidatedCompressions < CRC_VALIDATED_COMPRESSIONS_BEFORE_TRUST) {
+    if (trailer.getUint32(0, true) !== crc32(inputBytes)) {
+      crcMismatchSeen = true;
+      throwNativeGzipValidationError("invalid-crc");
+    }
+    crcValidatedCompressions++;
+  }
+}, GZIP_WRITE_CHUNK_BYTES = 65536;
 var init_gzip = __esm(() => {
   init_types7();
   init_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/posthog-core-stateless.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/posthog-core-stateless.mjs
 async function logFlushError(err) {
   if (err instanceof PostHogFetchHttpError) {
     let text = "";
@@ -137411,6 +137735,11 @@ function isPostHogFetchRetryableError(err) {
 function isPostHogEventProperties(value) {
   return value !== null && typeof value == "object" && !Array.isArray(value);
 }
+function isWellFormedQueueItem(item) {
+  if (typeof item != "object" || item === null || Array.isArray(item))
+    return false;
+  return isPostHogEventProperties(item.message);
+}
 
 class PostHogCoreStateless {
   getErrorPropertiesBuilder() {
@@ -137427,22 +137756,33 @@ class PostHogCoreStateless {
     ], createDefaultStackParser());
   }
   getEvaluationRuntime() {}
-  constructor(apiKey, options = {}) {
+  getFlagsResponseFormat() {
+    return {
+      version: 2,
+      read: (body) => normalizeFlagsResponse(body)
+    };
+  }
+  get apiKey() {
+    return this.projectToken;
+  }
+  constructor(projectToken, options = {}) {
     this.flushPromise = null;
     this.pendingFlushPromise = null;
     this.flushPromises = new Set;
     this._dequeuedMessagesCount = 0;
     this.shutdownPromise = null;
+    this._otlpSendsController = new AbortController;
+    this.otlpBatchesSent = 0;
     this.promiseQueue = new PromiseQueue;
     this._events = new SimpleEventEmitter;
     this._isInitialized = false;
-    const normalizedApiKey = typeof apiKey == "string" ? apiKey.trim() : "";
+    const normalizedProjectToken = typeof projectToken == "string" ? projectToken.trim() : "";
     const normalizedHost = typeof options.host == "string" ? options.host.trim() : "";
-    const missingApiKey = !normalizedApiKey;
+    const missingProjectToken = !normalizedProjectToken;
     this._logger = createLogger2("[PostHog]", this.logMsgIfDebug.bind(this));
-    if (missingApiKey)
-      this._logger.error("You must pass your PostHog project's api key. The client will be disabled.");
-    this.apiKey = normalizedApiKey;
+    if (missingProjectToken)
+      this._logger.error("You must pass your PostHog project token. The client will be disabled.");
+    this.projectToken = normalizedProjectToken;
     this.host = removeTrailingSlash(normalizedHost || "https://us.i.posthog.com");
     this.flushAt = options.flushAt ? Math.max(options.flushAt, 1) : 20;
     this.maxBatchSize = Math.max(this.flushAt, options.maxBatchSize ?? 100);
@@ -137461,14 +137801,14 @@ class PostHogCoreStateless {
     this.featureFlagsRequestMaxRetries = options.featureFlagsRequestMaxRetries ?? 1;
     this.remoteConfigRequestTimeoutMs = options.remoteConfigRequestTimeoutMs ?? 3000;
     this.disableGeoip = options.disableGeoip ?? true;
-    this.disabled = (options.disabled ?? false) || missingApiKey;
+    this.disabled = (options.disabled ?? false) || missingProjectToken;
     this.historicalMigration = options?.historicalMigration ?? false;
     this._initPromise = Promise.resolve();
     this._isInitialized = true;
     this.evaluationContexts = options?.evaluationContexts ?? options?.evaluationEnvironments;
     if (options?.evaluationEnvironments && !options?.evaluationContexts)
       this._logger.warn("evaluationEnvironments is deprecated. Use evaluationContexts instead. This property will be removed in a future version.");
-    this.disableCompression = !isGzipSupported() || (options?.disableCompression ?? false);
+    this.disableCompression = !this.isCompressionAvailable() || (options?.disableCompression ?? false);
   }
   logMsgIfDebug(fn) {
     if (this.isDebug)
@@ -137506,7 +137846,7 @@ class PostHogCoreStateless {
   debug(enabled = true) {
     this.removeDebugCallback?.();
     if (enabled) {
-      const removeDebugCallback = this.on("*", (event, payload) => this._logger.info(event, payload));
+      const removeDebugCallback = this.on("*", (event, payload) => this._logger.info(event, this.describeDebugPayload(payload)));
       this.removeDebugCallback = () => {
         removeDebugCallback();
         this.removeDebugCallback = undefined;
@@ -137516,22 +137856,28 @@ class PostHogCoreStateless {
   get isDebug() {
     return !!this.removeDebugCallback;
   }
+  describeDebugPayload(payload) {
+    return payload;
+  }
   get isDisabled() {
     return this.disabled;
   }
   buildPayload(payload) {
     const userProperties = payload.properties || {};
-    let properties = {
-      ...userProperties,
-      ...this.getCommonEventProperties()
-    };
+    let properties = this.mergeCommonEventProperties(userProperties);
     applyCallerFeatureFlagOverrides(properties, userProperties);
     if (payload.event === "$feature_flag_called" && properties.$feature_flag_has_experiment === false && this.isMinimalFlagCalledEventsEnabled())
-      properties = minimizeFlagCalledEventProperties(properties);
+      properties = minimizeFlagCalledEventProperties(properties, FLAG_CALLED_OPTION_PROPERTIES);
     return {
       distinct_id: payload.distinct_id,
       event: payload.event,
       properties
+    };
+  }
+  mergeCommonEventProperties(properties) {
+    return {
+      ...properties,
+      ...this.getCommonEventProperties()
     };
   }
   isMinimalFlagCalledEventsEnabled() {
@@ -137641,7 +137987,7 @@ class PostHogCoreStateless {
       host = "https://us-assets.i.posthog.com";
     else if (host === "https://eu.i.posthog.com")
       host = "https://eu-assets.i.posthog.com";
-    const url = `${host}/array/${this.apiKey}/config`;
+    const url = `${host}/array/${this.projectToken}/config`;
     const fetchOptions = {
       method: "GET",
       headers: {
@@ -137661,10 +138007,11 @@ class PostHogCoreStateless {
   }
   async getFlags(distinctId, groups = {}, personProperties = {}, groupProperties = {}, extraPayload = {}, fetchConfig = false) {
     await this._initPromise;
+    const responseFormat = this.getFlagsResponseFormat();
     const configParam = fetchConfig ? "&config=true" : "";
-    const url = `${this.host}/flags/?v=2${configParam}`;
+    const url = `${this.host}/flags/?v=${responseFormat.version}${configParam}`;
     const requestData = {
-      token: this.apiKey,
+      token: this.projectToken,
       distinct_id: distinctId,
       groups,
       person_properties: personProperties,
@@ -137695,7 +138042,7 @@ class PostHogCoreStateless {
       retryCheck: isRetryableFlagsFetchError
     }, this.featureFlagsRequestTimeoutMs).then((response) => ({
       success: true,
-      response: normalizeFlagsResponse(response)
+      response: responseFormat.read(response)
     })).catch((error) => {
       this._events.emit("error", error);
       return {
@@ -137772,13 +138119,13 @@ class PostHogCoreStateless {
     const payloads = (await this.getFeatureFlagsAndPayloadsStateless(distinctId, groups, personProperties, groupProperties, disableGeoip, flagKeysToEvaluate)).payloads;
     return payloads;
   }
-  async getFeatureFlagsStateless(distinctId, groups = {}, personProperties = {}, groupProperties = {}, disableGeoip, flagKeysToEvaluate) {
+  async getFeatureFlagsStateless(distinctId, groups = {}, personProperties = {}, groupProperties = {}, disableGeoip, flagKeysToEvaluate, knownAbsentPropertyKeys) {
     await this._initPromise;
-    return await this.getFeatureFlagsAndPayloadsStateless(distinctId, groups, personProperties, groupProperties, disableGeoip, flagKeysToEvaluate);
+    return await this.getFeatureFlagsAndPayloadsStateless(distinctId, groups, personProperties, groupProperties, disableGeoip, flagKeysToEvaluate, knownAbsentPropertyKeys);
   }
-  async getFeatureFlagsAndPayloadsStateless(distinctId, groups = {}, personProperties = {}, groupProperties = {}, disableGeoip, flagKeysToEvaluate) {
+  async getFeatureFlagsAndPayloadsStateless(distinctId, groups = {}, personProperties = {}, groupProperties = {}, disableGeoip, flagKeysToEvaluate, knownAbsentPropertyKeys) {
     await this._initPromise;
-    const featureFlagDetails = await this.getFeatureFlagDetailsStateless(distinctId, groups, personProperties, groupProperties, disableGeoip, flagKeysToEvaluate);
+    const featureFlagDetails = await this.getFeatureFlagDetailsStateless(distinctId, groups, personProperties, groupProperties, disableGeoip, flagKeysToEvaluate, knownAbsentPropertyKeys);
     if (!featureFlagDetails)
       return {
         flags: undefined,
@@ -137791,13 +138138,26 @@ class PostHogCoreStateless {
       requestId: featureFlagDetails.requestId
     };
   }
-  async getFeatureFlagDetailsStateless(distinctId, groups = {}, personProperties = {}, groupProperties = {}, disableGeoip, flagKeysToEvaluate) {
+  async getFeatureFlagDetailsStateless(distinctId, groups = {}, personProperties = {}, groupProperties = {}, disableGeoip, flagKeysToEvaluate, knownAbsentPropertyKeys) {
     await this._initPromise;
     const extraPayload = {
       geoip_disable: disableGeoip ?? this.disableGeoip
     };
     if (flagKeysToEvaluate)
       extraPayload["flag_keys_to_evaluate"] = flagKeysToEvaluate;
+    const personKeysKnownAbsent = knownAbsentPropertyKeys?.personPropertyKeysKnownAbsent;
+    if (personKeysKnownAbsent && personKeysKnownAbsent.length > 0)
+      extraPayload["person_property_keys_known_absent"] = [
+        ...personKeysKnownAbsent
+      ];
+    const groupKeysKnownAbsent = Object.fromEntries(Object.entries(knownAbsentPropertyKeys?.groupPropertyKeysKnownAbsent ?? {}).filter(([, keys]) => keys && keys.length > 0).map(([groupType, keys]) => [
+      groupType,
+      [
+        ...keys
+      ]
+    ]));
+    if (Object.keys(groupKeysKnownAbsent).length > 0)
+      extraPayload["group_property_keys_known_absent"] = groupKeysKnownAbsent;
     const result = await this.getFlags(distinctId, groups, personProperties, groupProperties, extraPayload);
     if (!result.success)
       return;
@@ -137824,7 +138184,7 @@ class PostHogCoreStateless {
       this._logger.info("Loading surveys is disabled.");
       return [];
     }
-    const url = `${this.host}/api/surveys/?token=${this.apiKey}`;
+    const url = `${this.host}/api/surveys/?token=${this.projectToken}`;
     const fetchOptions = {
       method: "GET",
       headers: {
@@ -137940,6 +138300,25 @@ class PostHogCoreStateless {
       this._events.emit("error", err);
     }
   }
+  batchByteTarget() {}
+  batchEventBytes(_message) {
+    return 0;
+  }
+  resendBatchSize(_messages) {}
+  countWithinBatchByteTarget(messages) {
+    const target = this.batchByteTarget();
+    if (target === undefined)
+      return messages.length;
+    let total = 0;
+    for (let index = 0;index < messages.length; index++) {
+      const message = messages[index];
+      const bytes = message === undefined ? 0 : this.batchEventBytes(message);
+      if (index > 0 && total + bytes > target)
+        return index;
+      total += bytes;
+    }
+    return messages.length;
+  }
   normalizeMessage(message) {
     const { type: _type, library, library_version, ...sanitizedMessage } = message;
     let properties = isPostHogEventProperties(sanitizedMessage.properties) ? sanitizedMessage.properties : undefined;
@@ -137955,7 +138334,7 @@ class PostHogCoreStateless {
       };
     if (properties)
       sanitizedMessage.properties = properties;
-    sanitizedMessage.uuid = getEventUuid(sanitizedMessage.uuid, uuidv7);
+    sanitizedMessage.uuid = getEventUuid(sanitizedMessage.uuid, () => this.generateEventUuid());
     return sanitizedMessage;
   }
   normalizeTimestampForWire(timestamp) {
@@ -137966,11 +138345,14 @@ class PostHogCoreStateless {
     const fractionalSeconds = typeof timestamp == "string" ? timestamp.match(/\.(\d+)(?:Z|[+-]\d{2}:?\d{2})?$/i)?.[1] : undefined;
     return fractionalSeconds && fractionalSeconds.length > 3 ? normalized.replace(/\.\d{3}Z$/, `.${fractionalSeconds}Z`) : normalized;
   }
+  generateEventUuid() {
+    return uuidv7();
+  }
   prepareMessage(_message, options) {
     const message = {
       ..._message,
       timestamp: options?.timestamp ? options?.timestamp : currentISOTime(),
-      uuid: getEventUuid(options?.uuid, uuidv7)
+      uuid: getEventUuid(options?.uuid, () => this.generateEventUuid())
     };
     const addGeoipDisableProperty = options?.disableGeoip ?? this.disableGeoip;
     if (addGeoipDisableProperty) {
@@ -137999,6 +138381,9 @@ class PostHogCoreStateless {
   }
   flushAutomatic() {
     return this.flush();
+  }
+  flushHoldMs() {
+    return 0;
   }
   async waitForPendingPromises(maxPromiseId, ignoredPromises = []) {
     const ignoredPendingPromises = ignoredPromises.filter((promise) => !!promise);
@@ -138040,6 +138425,8 @@ class PostHogCoreStateless {
     ])).then(() => {
       if (this.pendingFlushPromise === nextFlushPromise)
         this.pendingFlushPromise = null;
+      if (this.flushHoldMs() > 0)
+        return;
       return this._flush();
     });
     this.pendingFlushPromise = nextFlushPromise;
@@ -138064,6 +138451,9 @@ class PostHogCoreStateless {
       headers["User-Agent"] = customUserAgent;
     return headers;
   }
+  isCompressionAvailable() {
+    return isGzipSupported();
+  }
   compressPayload(payload) {
     return gzipCompress(payload, this.isDebug);
   }
@@ -138072,7 +138462,7 @@ class PostHogCoreStateless {
   }
   async sendBatch(batchMessages, retryOptions, route = DEFAULT_QUEUE_ROUTE) {
     const data = {
-      api_key: this.apiKey,
+      api_key: this.projectToken,
       batch: batchMessages.map((message) => {
         if (!message)
           return message;
@@ -138121,34 +138511,54 @@ class PostHogCoreStateless {
       }
     if (firstError !== undefined)
       throw firstError;
-    this._events.emit("flush", sentMessages);
+    if (sentMessages.length > 0)
+      this._events.emit("flush", sentMessages);
+  }
+  shouldRetainBatchOnError(error) {
+    return error instanceof PostHogFetchNetworkError;
   }
   async _flushRoute(route, sentMessages) {
     const queueKey = this.persistedQueueKeyForRoute(route);
     let queue = this.getPersistedProperty(queueKey) || [];
+    const wellFormedQueue = queue.filter(isWellFormedQueueItem);
+    if (wellFormedQueue.length < queue.length) {
+      const dropped = queue.length - wellFormedQueue.length;
+      this._logger.warn(`Dropped ${dropped} malformed event(s) from the stored queue.`);
+      this.setPersistedProperty(queueKey, wellFormedQueue);
+      this._dequeuedMessagesCount += dropped;
+      queue = wellFormedQueue;
+      if (!queue.length)
+        return void await this.flushStorage();
+    }
     if (!queue.length)
       return;
     const originalQueueLength = queue.length;
     let sentFromRoute = 0;
     while (queue.length > 0 && sentFromRoute < originalQueueLength) {
-      const batchItems = queue.slice(0, this.maxBatchSize);
-      const batchMessages = batchItems.map((item) => item.message === undefined ? item.message : this.normalizeMessage(item.message));
-      const persistQueueChange = async () => {
+      const countItems = queue.slice(0, this.maxBatchSize);
+      const countMessages = countItems.map((item) => item.message === undefined ? item.message : this.normalizeMessage(item.message));
+      const batchSize = Math.min(this.countWithinBatchByteTarget(countMessages), this.resendBatchSize(countMessages) ?? countMessages.length);
+      const batchItems = countItems.slice(0, batchSize);
+      const batchMessages = countMessages.slice(0, batchSize);
+      const persistQueueChange = async (keepIndices) => {
+        const removedBatchItems = keepIndices ? batchItems.filter((_, index) => !keepIndices.has(index)) : batchItems;
+        if (removedBatchItems.length === 0)
+          return void await this.flushStorage();
         const refreshedQueue = this.getPersistedProperty(queueKey) || [];
-        const remainingBatchItems = [
-          ...batchItems
-        ];
-        const newQueue = refreshedQueue.filter((item) => {
-          const itemUuid = item.message?.uuid;
-          const batchItemIndex = remainingBatchItems.findIndex((batchItem) => batchItem === item || typeof itemUuid == "string" && itemUuid.length > 0 && batchItem.message?.uuid === itemUuid);
-          if (batchItemIndex === -1)
-            return true;
-          remainingBatchItems.splice(batchItemIndex, 1);
-          return false;
-        });
+        const removedQueueIndices = new Set;
+        const findQueueIndex = (matches) => refreshedQueue.findIndex((item, index) => !removedQueueIndices.has(index) && matches(item));
+        for (const batchItem of removedBatchItems) {
+          let queueIndex = findQueueIndex((item) => item === batchItem);
+          const uuid = batchItem.message?.uuid;
+          if (queueIndex === -1 && typeof uuid == "string" && uuid.length > 0)
+            queueIndex = findQueueIndex((item) => item.message?.uuid === uuid);
+          if (queueIndex !== -1)
+            removedQueueIndices.add(queueIndex);
+        }
+        const newQueue = refreshedQueue.filter((_, index) => !removedQueueIndices.has(index));
         this.setPersistedProperty(queueKey, newQueue);
         queue = newQueue;
-        this._dequeuedMessagesCount += batchItems.length;
+        this._dequeuedMessagesCount += removedBatchItems.length;
         await this.flushStorage();
       };
       const retryOptions = {
@@ -138158,22 +138568,48 @@ class PostHogCoreStateless {
           return isPostHogFetchRetryableError(err);
         }
       };
+      let outcome;
       try {
-        await this.sendBatch(batchMessages, retryOptions, route);
+        outcome = await this.sendBatch(batchMessages, retryOptions, route);
       } catch (err) {
         if (isPostHogFetchContentTooLargeError(err) && batchMessages.length > 1) {
           this.maxBatchSize = Math.max(1, Math.floor(batchMessages.length / 2));
+          this.batchSizeBeforeTimeout = undefined;
           this._logger.warn(`Received 413 when sending batch of size ${batchMessages.length}, reducing batch size to ${this.maxBatchSize}`);
           continue;
         }
-        if (!(err instanceof PostHogFetchNetworkError))
+        if (!this.shouldRetainBatchOnError(err))
           await persistQueueChange();
         this._events.emit("error", err);
         throw err;
       }
+      const keepIndices = outcome ? new Set(outcome.keepIndices) : undefined;
+      if (outcome?.tooLarge && keepIndices && keepIndices.size > 1) {
+        if (keepIndices.size < batchMessages.length)
+          await persistQueueChange(keepIndices);
+        this.maxBatchSize = Math.max(1, Math.floor(keepIndices.size / 2));
+        this.batchSizeBeforeTimeout = undefined;
+        this._logger.warn(`Received 413 when sending batch of size ${keepIndices.size}, reducing batch size to ${this.maxBatchSize}`);
+        continue;
+      }
+      if (keepIndices && keepIndices.size > 0) {
+        if (outcome?.timedOut && keepIndices.size > 1) {
+          this.batchSizeBeforeTimeout ??= this.maxBatchSize;
+          this.maxBatchSize = Math.max(1, Math.floor(keepIndices.size / 2));
+          this._logger.warn(`Request timed out when sending batch of size ${keepIndices.size}, reducing batch size to ${this.maxBatchSize}`);
+        }
+        await persistQueueChange(keepIndices);
+        sentMessages.push(...batchMessages.filter((_, index) => !keepIndices.has(index)));
+        return;
+      }
       await persistQueueChange();
       sentMessages.push(...batchMessages);
       sentFromRoute += batchMessages.length;
+      if (this.batchSizeBeforeTimeout !== undefined) {
+        this.maxBatchSize = Math.min(this.batchSizeBeforeTimeout, 2 * this.maxBatchSize);
+        if (this.maxBatchSize >= this.batchSizeBeforeTimeout)
+          this.batchSizeBeforeTimeout = undefined;
+      }
     }
   }
   async _sendOtlpBatch({ path, auth, payload }) {
@@ -138182,6 +138618,7 @@ class PostHogCoreStateless {
         kind: "fatal",
         error: new Error("The client is disabled")
       };
+    const signal = this._otlpSendsController.signal;
     let serialized;
     try {
       serialized = JSON.stringify(payload);
@@ -138200,7 +138637,7 @@ class PostHogCoreStateless {
         measuredLocally: true
       };
     }
-    const url = auth === "bearer" ? `${this.host}/i/v1/${path}` : `${this.host}/i/v1/${path}?token=${encodeURIComponent(this.apiKey)}`;
+    const url = auth === "bearer" ? `${this.host}/i/v1/${path}` : `${this.host}/i/v1/${path}?token=${encodeURIComponent(this.projectToken)}`;
     const gzippedPayload = this.disableCompression ? null : await this.compressPayload(serialized);
     const body = gzippedPayload || serialized;
     const fetchOptions = {
@@ -138209,7 +138646,7 @@ class PostHogCoreStateless {
         ...this.getCustomHeaders(),
         "Content-Type": "application/json",
         ...auth === "bearer" && {
-          Authorization: `Bearer ${this.apiKey}`
+          Authorization: `Bearer ${this.projectToken}`
         },
         ...gzippedPayload !== null && {
           "Content-Encoding": "gzip"
@@ -138221,6 +138658,7 @@ class PostHogCoreStateless {
       await this.fetchWithRetry(url, fetchOptions, {
         type: "successful-write"
       }, {
+        signal,
         retryCheck: (err) => {
           if (isPostHogFetchContentTooLargeError(err))
             return false;
@@ -138229,6 +138667,7 @@ class PostHogCoreStateless {
           return isPostHogFetchRetryableError(err);
         }
       });
+      this.otlpBatchesSent++;
       return {
         kind: "ok"
       };
@@ -138244,6 +138683,9 @@ class PostHogCoreStateless {
           error: err,
           ...retryAfterMs !== undefined && {
             retryAfterMs
+          },
+          ...signal.aborted && {
+            cancelled: true
           }
         };
       }
@@ -138252,6 +138694,13 @@ class PostHogCoreStateless {
         error: err
       };
     }
+  }
+  cancelOtlpSends(reason) {
+    this._otlpSendsController.abort(reason);
+  }
+  resumeOtlpSends() {
+    if (this._otlpSendsController.signal.aborted)
+      this._otlpSendsController = new AbortController;
   }
   async _sendLogsBatch(payload) {
     return this._sendOtlpBatch({
@@ -138282,18 +138731,29 @@ class PostHogCoreStateless {
       ...retryOptions
     };
     let attempt = 0;
+    const { signal } = retriableOptions;
     return await retriable(async () => {
       attempt++;
+      if (signal?.aborted)
+        throw new PostHogFetchNetworkError(signal.reason);
       const ctrl = new AbortController;
       const timeoutMs = requestTimeout ?? this.requestTimeout;
       const requestDeadline = Date.now() + timeoutMs;
       let timer;
+      let onCancel;
       const deadline = new Promise((_resolve, reject) => {
         timer = safeSetTimeout(() => {
           const timeoutError = createNamedError("AbortError", `Request timed out after ${timeoutMs}ms`);
           reject(timeoutError);
           ctrl.abort(timeoutError);
         }, timeoutMs);
+        onCancel = () => {
+          reject(signal?.reason);
+          ctrl.abort(signal?.reason);
+        };
+        signal?.addEventListener("abort", onCancel, {
+          once: true
+        });
       });
       let res;
       let responseAccepted = false;
@@ -138351,13 +138811,15 @@ class PostHogCoreStateless {
         }
       } finally {
         clearTimeout(timer);
+        if (onCancel)
+          signal?.removeEventListener("abort", onCancel);
         if (ctrl.signal.aborted && res)
           cancelBody();
       }
     }, {
       ...retriableOptions,
       retryCheck: (error) => {
-        const shouldRetry = retriableOptions.retryCheck(error);
+        const shouldRetry = !signal?.aborted && retriableOptions.retryCheck(error);
         if (shouldRetry && attempt <= retriableOptions.retryCount && error instanceof PostHogFetchHttpError)
           error.cancelResponseBody();
         return shouldRetry;
@@ -138367,6 +138829,7 @@ class PostHogCoreStateless {
   async _shutdown(shutdownTimeoutMs = 30000) {
     await this._initPromise;
     let hasTimedOut = false;
+    const deadline = Date.now() + shutdownTimeoutMs;
     this.clearFlushTimer();
     if (this.disabled)
       return;
@@ -138377,6 +138840,17 @@ class PostHogCoreStateless {
           const hasQueuedEvents = this.getActiveQueueRoutes().some((route) => this.getRouteQueue(route).length > 0);
           if (!hasQueuedEvents)
             break;
+          const holdMs = this.flushHoldMs();
+          if (holdMs > 0) {
+            if (Date.now() + holdMs >= deadline) {
+              this._logger.warn("Shutdown stopped draining: the endpoint asked to wait past the shutdown timeout.");
+              break;
+            }
+            await new Promise((resolve) => safeSetTimeout(resolve, holdMs));
+            if (hasTimedOut)
+              break;
+            continue;
+          }
           const dequeuedBeforeFlush = this._dequeuedMessagesCount;
           await this.flush();
           if (hasTimedOut)
@@ -138409,13 +138883,14 @@ class PostHogCoreStateless {
     return this.shutdownPromise;
   }
 }
-var PostHogFetchHttpError, PostHogFetchNetworkError, applyCallerFeatureFlagOverrides = (target, callerProperties) => {
+var PostHogFetchHttpError, PostHogFetchNetworkError, FLAG_CALLED_OPTION_PROPERTIES, applyCallerFeatureFlagOverrides = (target, callerProperties) => {
   for (const key of Object.keys(callerProperties))
     if (key.startsWith("$feature/") || key === "$active_feature_flags")
       target[key] = callerProperties[key];
 }, OTLP_MAX_BODY_BYTES = 10485760, DEFAULT_QUEUE_ROUTE = "default";
 var init_posthog_core_stateless = __esm(() => {
   init_eventemitter();
+  init_event_options();
   init_featureFlagUtils();
   init_gzip();
   init_types7();
@@ -138490,9 +138965,10 @@ var init_posthog_core_stateless = __esm(() => {
       } : {}), this.error = error, this.name = "PostHogFetchNetworkError";
     }
   };
+  FLAG_CALLED_OPTION_PROPERTIES = Object.values(EVENT_OPTION_LEGACY_PROPERTIES);
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/posthog-core.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/posthog-core.mjs
 var init_posthog_core = __esm(() => {
   init_featureFlagUtils();
   init_types7();
@@ -138501,12 +138977,24 @@ var init_posthog_core = __esm(() => {
   init_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/tracing-headers.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/privacy.mjs
+var init_privacy = () => {};
+
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/tracing-headers.mjs
 var init_tracing_headers = __esm(() => {
   init_type_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/featureFlagLocalEvaluation.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/featureFlagLocalEvaluation.mjs
+function readContextValue(read) {
+  try {
+    return read();
+  } catch (e) {
+    if (e instanceof InconclusiveMatchError)
+      throw new InconclusiveMatchError(e.message, "missing_context");
+    throw e;
+  }
+}
 function isTruthyOrFalsyPropertyValue(value) {
   if (typeof value == "boolean")
     return true;
@@ -138659,12 +139147,204 @@ function exactMatchString(value) {
   }
   return serializeJsonValue(value);
 }
-function isValidRegex(regex) {
-  try {
-    new RegExp(regex);
+function newRegexTerm(atoms, unicodeClasses, consumes) {
+  return {
+    atoms,
+    unicodeClasses,
+    consumes,
+    variable: false,
+    zeroWidthPart: false
+  };
+}
+function addRegexTerm(group, term, copies = 1) {
+  group.atoms += term.atoms * copies;
+  group.unicodeClasses += term.unicodeClasses * copies;
+  group.consumes ||= term.consumes;
+  group.variable ||= term.variable;
+  group.zeroWidthPart ||= term.zeroWidthPart;
+  return group.atoms <= MAX_ATOM_COPIES && group.unicodeClasses <= MAX_UNICODE_CLASS_COPIES;
+}
+function readRegexRepetition(pattern, index) {
+  const character = pattern[index];
+  if (character === "*")
+    return {
+      length: 1,
+      min: 0,
+      max: 1 / 0
+    };
+  if (character === "+")
+    return {
+      length: 1,
+      min: 1,
+      max: 1 / 0
+    };
+  if (character === "?")
+    return {
+      length: 1,
+      min: 0,
+      max: 1
+    };
+  const counts = /^\{(\d+)(?:,(\d*))?\}/.exec(pattern.slice(index));
+  if (!counts || counts.slice(1).some((count) => Number(count) > 4294967295))
+    return null;
+  const min = Number(counts[1]);
+  const max = counts[2] === undefined ? min : counts[2] === "" ? 1 / 0 : Number(counts[2]);
+  return {
+    length: counts[0].length,
+    min,
+    max
+  };
+}
+function getPortableRegexClasses(pattern) {
+  const classes = [];
+  const groups = [
+    newRegexTerm(0, 0, false)
+  ];
+  let term = null;
+  let classStart = -1;
+  let classHasUnicode = false;
+  for (let index = 0;index < pattern.length; index++) {
+    const character = pattern[index];
+    if (character.charCodeAt(0) > 127)
+      return null;
+    const group = groups[groups.length - 1];
+    if (character === "\\") {
+      const escaped = pattern[++index];
+      if (escaped === undefined)
+        break;
+      if (escaped === "x") {
+        if (!/^[\da-f]{2}$/i.test(pattern.slice(index + 1, index + 3)))
+          return null;
+        index += 2;
+      } else if (!"dDsSwWbBfnrtv".includes(escaped) && !LITERAL_ESCAPED_PUNCTUATION.test(escaped))
+        return null;
+      const isUnicodeClass = "dDsSwW".includes(escaped);
+      if (classStart !== -1) {
+        classHasUnicode ||= isUnicodeClass;
+        continue;
+      }
+      if ("bB".includes(escaped))
+        return null;
+      term = newRegexTerm(1, isUnicodeClass ? 1 : 0, true);
+      if (!addRegexTerm(group, term))
+        return null;
+      continue;
+    }
+    if (classStart !== -1) {
+      if (character === "[")
+        return null;
+      if (character === "]") {
+        const contentStart = classStart + (pattern[classStart + 1] === "^" ? 2 : 1);
+        if (index === contentStart)
+          return null;
+        classes.push(pattern.slice(classStart, index + 1));
+        classStart = -1;
+        term = newRegexTerm(1, classHasUnicode ? 1 : 0, true);
+        if (!addRegexTerm(group, term))
+          return null;
+      } else if ([
+        "&&",
+        "--",
+        "~~"
+      ].includes(pattern.slice(index, index + 2)))
+        return null;
+      continue;
+    }
+    if (character === "[") {
+      classStart = index;
+      classHasUnicode = pattern[index + 1] === "^";
+    } else if (character === "(") {
+      if (pattern[index + 1] === "?") {
+        if (pattern[index + 2] !== ":")
+          return null;
+        index += 2;
+      }
+      if (groups.length > MAX_GROUP_DEPTH)
+        return null;
+      groups.push(newRegexTerm(0, 0, false));
+      term = null;
+    } else if (character === ")") {
+      if (groups.length > 1) {
+        term = groups.pop();
+        term.zeroWidthPart ||= !term.consumes;
+        if (!addRegexTerm(groups[groups.length - 1], term))
+          return null;
+      } else if (term === null || !term.zeroWidthPart)
+        term = newRegexTerm(0, 0, true);
+    } else if (character === "|")
+      term = null;
+    else if ("*+?{".includes(character)) {
+      const repetition = readRegexRepetition(pattern, index);
+      if (!repetition)
+        return null;
+      if (pattern[index + repetition.length] === "+" || pattern[index + repetition.length] === "{")
+        return null;
+      index += repetition.length - 1;
+      if (term === null) {
+        if (character === "{")
+          return null;
+        continue;
+      }
+      if (term.zeroWidthPart)
+        return null;
+      if (repetition.max > 1 && term.variable)
+        return null;
+      const copies = 1 / 0 === repetition.max ? repetition.min + 1 : repetition.max;
+      if (!addRegexTerm(group, term, Math.max(copies, 1) - 1))
+        return null;
+      group.variable ||= repetition.min !== repetition.max;
+      term = null;
+    } else if (character === "^" || character === "$") {
+      term = newRegexTerm(0, 0, false);
+      term.zeroWidthPart = true;
+      addRegexTerm(group, term);
+    } else {
+      if (character === "}" && (pattern[index + 1] === "+" || pattern[index + 1] === "{"))
+        return null;
+      term = newRegexTerm(1, character === "." ? 1 : 0, true);
+      if (!addRegexTerm(group, term))
+        return null;
+    }
+  }
+  const total = newRegexTerm(0, 0, false);
+  return groups.every((group) => addRegexTerm(total, group)) ? classes : null;
+}
+function regexRequiresServerEvaluation(message) {
+  const error = new InconclusiveMatchError(message);
+  Object.defineProperty(error, Symbol.for("posthog.requiresServerRegexEvaluation"), {
+    value: true
+  });
+  return error;
+}
+function matchFeatureFlagRegex(pattern, value) {
+  if (pattern === "")
     return true;
+  const characterClasses = getPortableRegexClasses(pattern);
+  if (characterClasses === null)
+    throw regexRequiresServerEvaluation("Regex syntax requires server evaluation");
+  let regex;
+  try {
+    regex = new RegExp(pattern);
+  } catch (error) {
+    if (error instanceof SyntaxError)
+      return null;
+    throw regexRequiresServerEvaluation("Regex compilation requires server evaluation");
+  }
+  for (const characterClass of characterClasses)
+    try {
+      new RegExp(characterClass, "u");
+    } catch {
+      throw regexRequiresServerEvaluation("Regex character class syntax requires server evaluation");
+    }
+  for (let index = 0;index < value.length; index++) {
+    const character = value[index];
+    if (character.charCodeAt(0) > 127 || character === "\r")
+      throw regexRequiresServerEvaluation("Regex matching for Unicode or carriage returns requires server evaluation");
+  }
+  try {
+    return regex.test(value);
   } catch {
-    return false;
+    throw regexRequiresServerEvaluation("Regex execution requires server evaluation");
   }
 }
 function asciiLowercase(value) {
@@ -138815,15 +139495,103 @@ function relativeDateParseForFeatureFlagMatching(value) {
   else if (interval === "w")
     parsedDt.setUTCDate(parsedDt.getUTCDate() - 7 * number);
   else if (interval === "m")
-    parsedDt.setUTCMonth(parsedDt.getUTCMonth() - number);
+    subtractUTCMonths(parsedDt, number);
   else {
     if (interval !== "y")
       return null;
-    parsedDt.setUTCFullYear(parsedDt.getUTCFullYear() - number);
+    subtractUTCYears(parsedDt, number);
   }
   return parsedDt;
 }
+function subtractUTCMonths(date, months) {
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  let day = date.getUTCDate();
+  for (let step = 1;step <= months && day > 28; step++) {
+    const lastDayOfMonth = new Date(Date.UTC(year, month - step + 1, 0)).getUTCDate();
+    day = Math.min(day, lastDayOfMonth);
+  }
+  date.setUTCFullYear(year, month - months, day);
+}
+function subtractUTCYears(date, years) {
+  const month = date.getUTCMonth();
+  const day = years > 0 && month === 1 && date.getUTCDate() === 29 ? 28 : date.getUTCDate();
+  date.setUTCFullYear(date.getUTCFullYear() - years, month, day);
+}
+function parseDateFilter(value) {
+  if (typeof value == "boolean")
+    throw new InconclusiveMatchError("Date operations cannot be performed on boolean values");
+  return relativeDateParseForFeatureFlagMatching(String(value)) ?? convertToDateTime(value);
+}
+function assertFeatureFlagFilterSupported(property, options = {}) {
+  const value = property.value;
+  const parsingPolicy = options.semverParsingPolicy ?? "strict";
+  switch (property.operator || "exact") {
+    case "exact":
+    case "is_not":
+      for (const item of Array.isArray(value) ? value : [
+        value
+      ])
+        exactMatchString(item);
+      return;
+    case "is_set":
+    case "is_not_set":
+    case "icontains":
+    case "not_icontains":
+    case "starts_with":
+    case "not_starts_with":
+    case "ends_with":
+    case "not_ends_with":
+    case "regex":
+    case "not_regex":
+    case "gt":
+    case "gte":
+    case "lt":
+    case "lte":
+      return;
+    case "is_date_after":
+    case "is_date_before":
+      parseDateFilter(value);
+      return;
+    case "semver_eq":
+    case "semver_neq":
+    case "semver_gt":
+    case "semver_gte":
+    case "semver_lt":
+    case "semver_lte":
+      parseFeatureFlagSemver(String(value), parsingPolicy);
+      return;
+    case "semver_tilde":
+      computeTildeBounds(String(value), parsingPolicy);
+      return;
+    case "semver_caret":
+      computeCaretBounds(String(value), parsingPolicy);
+      return;
+    case "semver_wildcard":
+      computeWildcardBounds(String(value), parsingPolicy);
+      return;
+    default:
+      throw new InconclusiveMatchError(`Unknown operator: ${property.operator}`);
+  }
+}
 function matchFeatureFlagProperty(property, propertyValues, options = {}) {
+  if (options.knownAbsentKeys?.has(property.key)) {
+    const operator = property.operator || "exact";
+    if (property.value == null && operator !== "is_set" && operator !== "is_not_set")
+      throw new InconclusiveMatchError(`Operator ${operator} requires a condition value`);
+    if (!LOCALLY_SUPPORTED_OPERATORS.includes(operator))
+      throw new InconclusiveMatchError(`Unknown operator: ${property.operator}`);
+    return KNOWN_ABSENT_MATCHING_OPERATORS.includes(operator);
+  }
+  try {
+    return matchPropertyValue(property, propertyValues, options);
+  } catch (e) {
+    if (e instanceof InconclusiveMatchError && e.reason === "missing_context")
+      assertFeatureFlagFilterSupported(property, options);
+    throw e;
+  }
+}
+function matchPropertyValue(property, propertyValues, options) {
   const key = property.key;
   const value = property.value;
   const operator = property.operator || "exact";
@@ -138835,26 +139603,31 @@ function matchFeatureFlagProperty(property, propertyValues, options = {}) {
     else if (operator === "is_set")
       return true;
   } else
-    throw new InconclusiveMatchError(`Property ${key} not found in propertyValues`);
+    throw new InconclusiveMatchError(`Property ${key} not found in propertyValues`, "missing_context");
   const overrideValue = propertyValues[key];
   if (overrideValue === undefined) {
     options.warnFunction?.(`Property ${key} cannot have a value of undefined with the ${operator} operator`);
-    return operator === "is_not";
+    throw new InconclusiveMatchError(`Property ${key} is undefined in propertyValues`);
   }
-  if (overrideValue === null && !NULL_VALUES_ALLOWED_OPERATORS.includes(operator) && operator !== "exact" && operator !== "is_not") {
+  if (overrideValue === null && !NULL_VALUES_ALLOWED_OPERATORS.includes(operator)) {
     options.warnFunction?.(`Property ${key} cannot have a value of null with the ${operator} operator`);
     return false;
   }
   const computeExactMatch = (target, actual) => {
-    if (isTruthyOrFalsyPropertyValue(target)) {
-      assertJsonRepresentable(actual);
+    if (options.propertyMatchingVersion !== 2 && isTruthyOrFalsyPropertyValue(target) || Array.isArray(target) && target.length === 0) {
+      readContextValue(() => assertJsonRepresentable(actual));
       return isTruthyPropertyValue(target) === isTruthyPropertyValue(actual);
     }
+    if (options.propertyMatchingVersion === 2 && typeof actual == "number" && isTruthyOrFalsyPropertyValue(target)) {
+      readContextValue(() => assertJsonRepresentable(actual));
+      return false;
+    }
     if (Array.isArray(target)) {
-      const actualString = exactMatchString(actual).toLowerCase();
+      const actualString = readContextValue(() => exactMatchString(actual)).toLowerCase();
       return target.some((item) => exactMatchString(item).toLowerCase() === actualString);
     }
-    return exactMatchString(target).toLowerCase() === exactMatchString(actual).toLowerCase();
+    const targetString = exactMatchString(target).toLowerCase();
+    return targetString === readContextValue(() => exactMatchString(actual)).toLowerCase();
   };
   const compare = (lhs, rhs, comparisonOperator) => {
     if (comparisonOperator === "gt")
@@ -138866,6 +139639,15 @@ function matchFeatureFlagProperty(property, propertyValues, options = {}) {
     if (comparisonOperator === "lte")
       return lhs <= rhs;
     throw new Error(`Invalid operator: ${comparisonOperator}`);
+  };
+  const parseContextSemver = () => readContextValue(() => parseFeatureFlagSemver(String(overrideValue), parsingPolicy));
+  const compareContextSemverToFilter = () => {
+    const filterParsed = parseFeatureFlagSemver(String(value), parsingPolicy);
+    return compareSemverTuples(parseContextSemver(), filterParsed);
+  };
+  const isContextSemverWithin = ({ lower, upper }) => {
+    const overrideParsed = parseContextSemver();
+    return compareSemverTuples(overrideParsed, lower) >= 0 && compareSemverTuples(overrideParsed, upper) < 0;
   };
   switch (operator) {
     case "exact":
@@ -138887,9 +139669,12 @@ function matchFeatureFlagProperty(property, propertyValues, options = {}) {
     case "not_ends_with":
       return !asciiLowercase(overrideValue).endsWith(asciiLowercase(value));
     case "regex":
-      return isValidRegex(String(value)) && String(overrideValue).match(String(value)) !== null;
-    case "not_regex":
-      return isValidRegex(String(value)) && String(overrideValue).match(String(value)) === null;
+    case "not_regex": {
+      const matched = matchFeatureFlagRegex(String(value), String(overrideValue));
+      if (matched === null)
+        return false;
+      return operator === "regex" ? matched : !matched;
+    }
     case "gt":
     case "gte":
     case "lt":
@@ -138902,41 +139687,28 @@ function matchFeatureFlagProperty(property, propertyValues, options = {}) {
     }
     case "is_date_after":
     case "is_date_before": {
-      if (typeof value == "boolean")
-        throw new InconclusiveMatchError("Date operations cannot be performed on boolean values");
-      let parsedDate = relativeDateParseForFeatureFlagMatching(String(value));
-      if (parsedDate == null)
-        parsedDate = convertToDateTime(value);
-      const overrideDate = convertToDateTime(overrideValue);
+      const parsedDate = parseDateFilter(value);
+      const overrideDate = readContextValue(() => convertToDateTime(overrideValue));
       return operator === "is_date_before" ? overrideDate < parsedDate : overrideDate > parsedDate;
     }
     case "semver_eq":
-      return compareSemverTuples(parseFeatureFlagSemver(String(overrideValue), parsingPolicy), parseFeatureFlagSemver(String(value), parsingPolicy)) === 0;
+      return compareContextSemverToFilter() === 0;
     case "semver_neq":
-      return compareSemverTuples(parseFeatureFlagSemver(String(overrideValue), parsingPolicy), parseFeatureFlagSemver(String(value), parsingPolicy)) !== 0;
+      return compareContextSemverToFilter() !== 0;
     case "semver_gt":
-      return compareSemverTuples(parseFeatureFlagSemver(String(overrideValue), parsingPolicy), parseFeatureFlagSemver(String(value), parsingPolicy)) > 0;
+      return compareContextSemverToFilter() > 0;
     case "semver_gte":
-      return compareSemverTuples(parseFeatureFlagSemver(String(overrideValue), parsingPolicy), parseFeatureFlagSemver(String(value), parsingPolicy)) >= 0;
+      return compareContextSemverToFilter() >= 0;
     case "semver_lt":
-      return compareSemverTuples(parseFeatureFlagSemver(String(overrideValue), parsingPolicy), parseFeatureFlagSemver(String(value), parsingPolicy)) < 0;
+      return compareContextSemverToFilter() < 0;
     case "semver_lte":
-      return compareSemverTuples(parseFeatureFlagSemver(String(overrideValue), parsingPolicy), parseFeatureFlagSemver(String(value), parsingPolicy)) <= 0;
-    case "semver_tilde": {
-      const overrideParsed = parseFeatureFlagSemver(String(overrideValue), parsingPolicy);
-      const { lower, upper } = computeTildeBounds(String(value), parsingPolicy);
-      return compareSemverTuples(overrideParsed, lower) >= 0 && compareSemverTuples(overrideParsed, upper) < 0;
-    }
-    case "semver_caret": {
-      const overrideParsed = parseFeatureFlagSemver(String(overrideValue), parsingPolicy);
-      const { lower, upper } = computeCaretBounds(String(value), parsingPolicy);
-      return compareSemverTuples(overrideParsed, lower) >= 0 && compareSemverTuples(overrideParsed, upper) < 0;
-    }
-    case "semver_wildcard": {
-      const overrideParsed = parseFeatureFlagSemver(String(overrideValue), parsingPolicy);
-      const { lower, upper } = computeWildcardBounds(String(value), parsingPolicy);
-      return compareSemverTuples(overrideParsed, lower) >= 0 && compareSemverTuples(overrideParsed, upper) < 0;
-    }
+      return compareContextSemverToFilter() <= 0;
+    case "semver_tilde":
+      return isContextSemverWithin(computeTildeBounds(String(value), parsingPolicy));
+    case "semver_caret":
+      return isContextSemverWithin(computeCaretBounds(String(value), parsingPolicy));
+    case "semver_wildcard":
+      return isContextSemverWithin(computeWildcardBounds(String(value), parsingPolicy));
     default:
       throw new InconclusiveMatchError(`Unknown operator: ${operator}`);
   }
@@ -138948,9 +139720,23 @@ async function hashSHA1(text) {
   const hashBuffer = await subtle.digest("SHA-1", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(hashBuffer)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
-async function getFeatureFlagHash(key, bucketingValue, salt = "") {
-  const hashString = await hashSHA1(`${key}.${bucketingValue}${salt}`);
+async function getFeatureFlagHash(key, bucketingValue, salt = "", separator = ".") {
+  const hashString = await hashSHA1(`${key}${separator}${bucketingValue}${salt}`);
   return parseInt(hashString.slice(0, 15), 16) / LONG_SCALE;
+}
+async function getHoldoutVariant(holdout, bucketingValue) {
+  if (holdout == null || holdout.id == null || holdout.exclusion_percentage == null)
+    return;
+  const rawPercentage = Number(holdout.exclusion_percentage);
+  if (!Number.isFinite(rawPercentage))
+    return;
+  const percentage = Math.min(Math.max(rawPercentage, 0), 100);
+  if (percentage !== 100) {
+    const hash = await getFeatureFlagHash("holdout", bucketingValue, "", "-");
+    if (hash > percentage / 100)
+      return;
+  }
+  return `holdout-${holdout.id}`;
 }
 function getFeatureFlagVariantLookupTable(variants) {
   const table = [];
@@ -138977,23 +139763,65 @@ function resolveFeatureFlagPayload(payloads, flagValue) {
   const payload = payloads[payloadKey] || null;
   return payload == null ? null : parsePayload(payload);
 }
-var NULL_VALUES_ALLOWED_OPERATORS, LONG_SCALE = 1152921504606847000, InconclusiveMatchError;
+var NULL_VALUES_ALLOWED_OPERATORS, KNOWN_ABSENT_MATCHING_OPERATORS, LOCALLY_SUPPORTED_OPERATORS, LONG_SCALE = 1152921504606847000, InconclusiveMatchError, LITERAL_ESCAPED_PUNCTUATION, MAX_UNICODE_CLASS_COPIES = 100, MAX_ATOM_COPIES = 1e4, MAX_GROUP_DEPTH = 32;
 var init_featureFlagLocalEvaluation = __esm(() => {
   init_featureFlagUtils();
   NULL_VALUES_ALLOWED_OPERATORS = [
+    "exact",
     "is_not",
-    "is_set"
+    "icontains",
+    "not_icontains",
+    "starts_with",
+    "not_starts_with",
+    "ends_with",
+    "not_ends_with",
+    "regex",
+    "not_regex"
+  ];
+  KNOWN_ABSENT_MATCHING_OPERATORS = [
+    "is_not_set",
+    "is_not",
+    "not_icontains",
+    "not_starts_with",
+    "not_ends_with",
+    "not_regex"
+  ];
+  LOCALLY_SUPPORTED_OPERATORS = [
+    ...KNOWN_ABSENT_MATCHING_OPERATORS,
+    "is_set",
+    "exact",
+    "icontains",
+    "starts_with",
+    "ends_with",
+    "regex",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "is_date_after",
+    "is_date_before",
+    "semver_eq",
+    "semver_neq",
+    "semver_gt",
+    "semver_gte",
+    "semver_lt",
+    "semver_lte",
+    "semver_tilde",
+    "semver_caret",
+    "semver_wildcard"
   ];
   InconclusiveMatchError = class InconclusiveMatchError extends Error {
-    constructor(message) {
+    constructor(message, reason = "unsupported_definition") {
       super(message);
       this.name = this.constructor.name;
+      this.reason = reason;
       Object.setPrototypeOf(this, InconclusiveMatchError.prototype);
     }
   };
+  LITERAL_ESCAPED_PUNCTUATION = /[\x20-\x2f:;=?@\x5b-\x60\x7b-\x7e]/;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/otlp-any-value.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/otlp-any-value.mjs
 function newState() {
   return {
     ancestors: new WeakSet,
@@ -139174,7 +140002,7 @@ var init_otlp_any_value = __esm(() => {
   propertyIsEnumerable = Object.prototype.propertyIsEnumerable;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/otlp-resource.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/otlp-resource.mjs
 function buildOtlpResourceAttributes(config, sdkName, sdkVersion) {
   return {
     ...assignUserAttributes({}, config.resourceAttributes),
@@ -139245,13 +140073,117 @@ var init_otlp_resource = __esm(() => {
   };
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/logs/logs-utils.mjs
-var OTLP_SEVERITY_MAP, DEFAULT_OTLP_SEVERITY;
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/logs/logs-utils.mjs
+function timestampToUnixNano(timestampMs = Date.now()) {
+  return String(timestampMs) + "000000";
+}
+function encodeBody(body) {
+  try {
+    return sanitizeString(String(body));
+  } catch {
+    return UNSERIALIZABLE_VALUE;
+  }
+}
+function buildOtlpLogRecord(options, sdkContext, logger, occurredAtMs) {
+  const level = options.level || "info";
+  const { text: severityText, number: severityNumber } = OTLP_SEVERITY_MAP[level] || DEFAULT_OTLP_SEVERITY;
+  const eventTimeNano = timestampToUnixNano(isNumber(occurredAtMs) ? occurredAtMs : undefined);
+  const autoAttributes = {};
+  if (sdkContext.distinctId)
+    autoAttributes.posthogDistinctId = sdkContext.distinctId;
+  if (sdkContext.sessionId)
+    autoAttributes.sessionId = sdkContext.sessionId;
+  if (sdkContext.windowId)
+    autoAttributes["window.id"] = sdkContext.windowId;
+  if (!isNullish(sdkContext.sessionStartTimestamp))
+    autoAttributes.sessionStartTimestamp = String(sdkContext.sessionStartTimestamp);
+  if (!isNullish(sdkContext.lastActivityTimestamp))
+    autoAttributes.lastActivityTimestamp = String(sdkContext.lastActivityTimestamp);
+  if (sdkContext.currentUrl)
+    autoAttributes["url.full"] = sdkContext.currentUrl;
+  if (sdkContext.screenName)
+    autoAttributes["screen.name"] = sdkContext.screenName;
+  if (sdkContext.appState)
+    autoAttributes["app.state"] = sdkContext.appState;
+  if (sdkContext.activeFeatureFlags && sdkContext.activeFeatureFlags.length > 0)
+    autoAttributes.feature_flags = sdkContext.activeFeatureFlags;
+  const mergedAttributes = {
+    ...autoAttributes
+  };
+  const userAttributes = options.attributes;
+  if (userAttributes) {
+    let keys = [];
+    try {
+      keys = Object.keys(userAttributes);
+    } catch {
+      keys = [];
+    }
+    for (const key of keys) {
+      let value;
+      try {
+        value = userAttributes[key];
+      } catch {
+        value = UNSERIALIZABLE_VALUE;
+      }
+      Object.defineProperty(mergedAttributes, key, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true
+      });
+    }
+  }
+  const record = {
+    timeUnixNano: eventTimeNano,
+    observedTimeUnixNano: eventTimeNano,
+    severityNumber,
+    severityText,
+    body: {
+      stringValue: encodeBody(options.body)
+    },
+    attributes: toOtlpKeyValueList(mergedAttributes, logger)
+  };
+  if (options.trace_id)
+    record.traceId = options.trace_id;
+  if (options.span_id)
+    record.spanId = options.span_id;
+  if (!isUndefined(options.trace_flags))
+    record.flags = options.trace_flags;
+  return record;
+}
+function buildResourceAttributes(config, sdkName, sdkVersion) {
+  return buildOtlpResourceAttributes(config, sdkName, sdkVersion);
+}
+function buildOtlpLogsPayload(logRecords, resourceAttributes, scopeName, scopeVersion) {
+  return {
+    resourceLogs: [
+      {
+        resource: {
+          attributes: toOtlpResourceKeyValueList(resourceAttributes)
+        },
+        scopeLogs: [
+          {
+            scope: {
+              name: scopeName,
+              version: scopeVersion
+            },
+            logRecords
+          }
+        ]
+      }
+    ]
+  };
+}
+var DEFAULT_OTLP_SEVERITY, OTLP_SEVERITY_MAP;
 var init_logs_utils = __esm(() => {
   init_utils();
   init_json_utils();
   init_otlp_any_value();
   init_otlp_resource();
+  DEFAULT_OTLP_SEVERITY = {
+    text: "INFO",
+    number: 9
+  };
   OTLP_SEVERITY_MAP = {
     trace: {
       text: "TRACE",
@@ -139261,10 +140193,7 @@ var init_logs_utils = __esm(() => {
       text: "DEBUG",
       number: 5
     },
-    info: {
-      text: "INFO",
-      number: 9
-    },
+    info: DEFAULT_OTLP_SEVERITY,
     warn: {
       text: "WARN",
       number: 13
@@ -139278,10 +140207,9 @@ var init_logs_utils = __esm(() => {
       number: 21
     }
   };
-  DEFAULT_OTLP_SEVERITY = OTLP_SEVERITY_MAP.info;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/flush-timer.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/flush-timer.mjs
 class FlushTimer {
   constructor(_onFire) {
     this._onFire = _onFire;
@@ -139314,7 +140242,7 @@ var init_flush_timer = __esm(() => {
   init_utils();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/utils/backoff.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/utils/backoff.mjs
 function drawJitter() {
   return 1 - JITTER + Math.random() * JITTER * 2;
 }
@@ -139327,7 +140255,259 @@ function backoffDelayMs(baseMs, failures, jitter, maxMs) {
 var MAX_FLUSH_BACKOFF_EXPONENT = 6, MAX_FLUSH_BACKOFF_MS = 30000, JITTER = 0.25, NO_JITTER = 1;
 var init_backoff = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/logs/index.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/logs/index.mjs
+class PostHogLogs {
+  constructor(_instance, _config, _logger, _getContext, _onReady, _waitForStoragePersist = () => Promise.resolve(), _scopeName, _isConsentWithdrawn = () => false) {
+    this._instance = _instance;
+    this._config = _config;
+    this._logger = _logger;
+    this._getContext = _getContext;
+    this._onReady = _onReady;
+    this._waitForStoragePersist = _waitForStoragePersist;
+    this._scopeName = _scopeName;
+    this._isConsentWithdrawn = _isConsentWithdrawn;
+    this._flushTimer = new FlushTimer(() => this._flushInBackground());
+    this._flushPromise = null;
+    this._evictedSinceAdvance = 0;
+    this._queueGeneration = 0;
+    this._backgroundFlushPromise = null;
+    this._retryAfter = new RetryAfterWindow;
+    this._consecutiveFlushFailures = 0;
+    this._flushJitter = NO_JITTER;
+    this._intervalWindowStart = 0;
+    this._intervalLogCount = 0;
+    this._droppedWarned = false;
+    this._maxBufferSize = _config.maxBufferSize;
+    this._maxQueueSize = Math.max(_config.maxQueueSize ?? _config.maxBufferSize, _config.maxBufferSize);
+    this._flushIntervalMs = _config.flushIntervalMs;
+    this._maxBatchRecordsPerPost = _config.maxBatchRecordsPerPost;
+    this._rateCapWindowMs = _config.rateCapWindowMs;
+    this._maxLogsPerInterval = _config.maxLogsPerInterval;
+  }
+  clearQueue() {
+    this._queueGeneration++;
+    this._instance.setPersistedProperty(types_PostHogPersistedProperty.LogsQueue, []);
+  }
+  get _pendingCount() {
+    return this._instance.getPersistedProperty(types_PostHogPersistedProperty.LogsQueue)?.length ?? 0;
+  }
+  get throttled() {
+    return this._retryAfter.isOpen();
+  }
+  reset() {
+    this._flushTimer.clear();
+    this._intervalWindowStart = 0;
+    this._intervalLogCount = 0;
+    this._droppedWarned = false;
+    this._consecutiveFlushFailures = 0;
+    this._flushJitter = NO_JITTER;
+    this._retryAfter.reset();
+    this._maxBatchRecordsPerPost = this._config.maxBatchRecordsPerPost;
+  }
+  onReconnect() {
+    this._consecutiveFlushFailures = 0;
+    this._flushJitter = NO_JITTER;
+    if (this._retryAfter.isOpen()) {
+      if (this._hasQueuedRecords())
+        this._armFlushTimer();
+      return;
+    }
+    this._flushInBackground();
+  }
+  captureLog(options, capturedAt) {
+    if (this._instance.isDisabled)
+      return;
+    if (this._instance.optedOut)
+      return;
+    if (!options?.body)
+      return;
+    const filtered = this._runBeforeSend(options);
+    if (filtered === null)
+      return;
+    if (!filtered.body)
+      return void this._logger.info("Log was rejected in beforeSend function");
+    if (!this._checkRateLimit())
+      return;
+    const record = buildOtlpLogRecord(filtered, capturedAt?.context ?? this._getContext(), this._logger, capturedAt?.occurredAtMs);
+    const entry = {
+      record
+    };
+    this._onReady(() => this._enqueue(entry));
+  }
+  _runBeforeSend(options) {
+    const beforeSend = this._config.beforeSend;
+    if (!beforeSend)
+      return options;
+    const fns = isArray(beforeSend) ? beforeSend : [
+      beforeSend
+    ];
+    let result = options;
+    for (const fn of fns)
+      try {
+        const next = fn(result);
+        if (!next) {
+          this._logger.info("Log was rejected in beforeSend function");
+          return null;
+        }
+        result = next;
+      } catch (e) {
+        this._logger.error("Error in beforeSend function for log:", e);
+        return null;
+      }
+    return result;
+  }
+  _checkRateLimit() {
+    if (this._maxLogsPerInterval === undefined)
+      return true;
+    const now = Date.now();
+    const elapsed = now - this._intervalWindowStart;
+    if (elapsed >= this._rateCapWindowMs || elapsed < 0) {
+      this._intervalWindowStart = now;
+      this._intervalLogCount = 0;
+      this._droppedWarned = false;
+    }
+    if (this._intervalLogCount >= this._maxLogsPerInterval) {
+      if (!this._droppedWarned) {
+        this._logger.warn(`captureLog dropping logs: exceeded ${this._maxLogsPerInterval} logs per ${this._rateCapWindowMs}ms`);
+        this._droppedWarned = true;
+      }
+      return false;
+    }
+    this._intervalLogCount++;
+    return true;
+  }
+  async flush() {
+    if (this._instance.isDisabled)
+      return;
+    if (this._flushPromise)
+      return this._flushPromise;
+    this._flushPromise = this._flushInner().finally(() => {
+      this._flushPromise = null;
+    });
+    return this._flushPromise;
+  }
+  async _flushInner() {
+    this._flushTimer.clear();
+    if (this._discardQueueIfConsentWithdrawn())
+      return;
+    let queue = this._instance.getPersistedProperty(types_PostHogPersistedProperty.LogsQueue) ?? [];
+    if (queue.length === 0)
+      return;
+    const originalQueueLength = queue.length;
+    let sentCount = 0;
+    while (queue.length > 0 && sentCount < originalQueueLength) {
+      if (this._discardQueueIfConsentWithdrawn())
+        return;
+      const generation = this._queueGeneration;
+      this._evictedSinceAdvance = 0;
+      const batchSize = Math.min(queue.length, this._maxBatchRecordsPerPost);
+      const batch = queue.slice(0, batchSize);
+      const records = batch.map((e) => e.record);
+      const payload = buildOtlpLogsPayload(records, this._buildResourceAttributes(), this._scopeName ?? this._instance.getLibraryId(), this._instance.getLibraryVersion());
+      const outcome = await this._instance._sendLogsBatch(payload);
+      if (this._queueGeneration !== generation)
+        return;
+      if (outcome.kind === "too-large" && batch.length > 1) {
+        this._maxBatchRecordsPerPost = Math.max(1, Math.floor(batch.length / 2));
+        this._logger.warn(`Logs batch of size ${batch.length} was too large for the ingestion endpoint, reducing batch size to ${this._maxBatchRecordsPerPost}`);
+        continue;
+      }
+      this._retryAfter.record(outcome);
+      if (this._flushTimer.pending)
+        this._flushTimer.arm(Math.max(this._flushIntervalMs, this._retryAfter.remainingMs()));
+      if (outcome.kind === "retry-later")
+        throw outcome.error;
+      if (outcome.kind === "too-large")
+        this._logger.warn("Dropping a single log record with batch size 1 \u2014 the record is larger than the server cap and cannot be split further.");
+      else if (outcome.kind === "ok" && this._maxBatchRecordsPerPost < this._config.maxBatchRecordsPerPost)
+        this._maxBatchRecordsPerPost = Math.min(this._config.maxBatchRecordsPerPost, this._maxBatchRecordsPerPost + 1);
+      await this._persistQueueAdvance(batch.length);
+      queue = this._instance.getPersistedProperty(types_PostHogPersistedProperty.LogsQueue) ?? [];
+      sentCount += batch.length;
+      if (outcome.kind === "fatal")
+        throw outcome.error;
+    }
+  }
+  _discardQueueIfConsentWithdrawn() {
+    if (!this._isConsentWithdrawn())
+      return false;
+    if (this._hasQueuedRecords())
+      this.clearQueue();
+    return true;
+  }
+  async _persistQueueAdvance(consumed) {
+    const evicted = this._evictedSinceAdvance;
+    const drop = Math.max(0, consumed - evicted);
+    const refreshed = this._instance.getPersistedProperty(types_PostHogPersistedProperty.LogsQueue) ?? [];
+    this._instance.setPersistedProperty(types_PostHogPersistedProperty.LogsQueue, refreshed.slice(drop));
+    await this._waitForStoragePersist();
+  }
+  _buildResourceAttributes() {
+    return buildResourceAttributes(this._config, this._instance.getLibraryId(), this._instance.getLibraryVersion());
+  }
+  _enqueue(entry) {
+    if (this._instance.optedOut)
+      return;
+    const queue = this._instance.getPersistedProperty(types_PostHogPersistedProperty.LogsQueue) ?? [];
+    if (queue.length >= this._maxQueueSize) {
+      queue.shift();
+      this._evictedSinceAdvance++;
+      this._logger.info("Logs queue is full, dropping oldest record.");
+    }
+    queue.push(entry);
+    this._instance.setPersistedProperty(types_PostHogPersistedProperty.LogsQueue, queue);
+    if (queue.length >= this._maxBufferSize && !this._retryAfter.isOpen())
+      return void this._flushInBackground();
+    this._armFlushTimer();
+  }
+  _armFlushTimer() {
+    if (this._flushTimer.pending)
+      return;
+    this._flushTimer.arm(Math.max(this._flushIntervalMs, this._retryAfter.remainingMs()));
+  }
+  _nextFlushDelay() {
+    return Math.max(backoffDelayMs(this._flushIntervalMs, this._consecutiveFlushFailures, this._flushJitter, MAX_FLUSH_BACKOFF_MS), this._retryAfter.remainingMs());
+  }
+  _hasQueuedRecords() {
+    const queue = this._instance.getPersistedProperty(types_PostHogPersistedProperty.LogsQueue);
+    return !!queue && queue.length > 0;
+  }
+  async shutdown(timeoutMs) {
+    this._flushTimer.clear();
+    const flushPromise = this.flush().catch(() => {});
+    if (timeoutMs === undefined)
+      return void await flushPromise;
+    await raceWithTimeout(flushPromise, timeoutMs);
+  }
+  async flushWithTimeout(timeoutMs) {
+    const flushPromise = this.flush();
+    await raceWithTimeout(flushPromise, timeoutMs, () => {
+      flushPromise.catch(() => {});
+    });
+  }
+  flushInBackground() {
+    if (this._backgroundFlushPromise)
+      return this._backgroundFlushPromise;
+    const promise = this.flush().then(() => {
+      this._consecutiveFlushFailures = 0;
+      this._flushJitter = NO_JITTER;
+    }, (err) => {
+      this._consecutiveFlushFailures++;
+      this._flushJitter = drawJitter();
+      this._logger.error("PostHog logs flush failed:", err);
+    }).finally(() => {
+      if (this._backgroundFlushPromise === promise)
+        this._backgroundFlushPromise = null;
+      if (!this._instance.isDisabled && this._hasQueuedRecords())
+        this._flushTimer.armNoEarlierThan(this._nextFlushDelay());
+    });
+    this._backgroundFlushPromise = promise;
+    return promise;
+  }
+  _flushInBackground() {
+    this.flushInBackground();
+  }
+}
 var init_logs = __esm(() => {
   init_logs_utils();
   init_types7();
@@ -139337,427 +140517,7 @@ var init_logs = __esm(() => {
   init_backoff();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/metrics/metrics-utils.mjs
-function msToUnixNano(ms) {
-  return String(ms) + "000000";
-}
-function seriesKey(type, name, unit, attributes) {
-  let attrsKey = "";
-  if (attributes) {
-    const keys = Object.keys(attributes).sort();
-    attrsKey = keys.map((k) => `${JSON.stringify(k)}:${JSON.stringify(attributes[k])}`).join(",");
-  }
-  return `${type}\x00${name}\x00${unit ?? ""}\x00${attrsKey}`;
-}
-function bucketIndexFor(value, bounds) {
-  for (let i = 0;i < bounds.length; i++)
-    if (value <= bounds[i])
-      return i;
-  return bounds.length;
-}
-function buildMetricsResourceAttributes(config, scopeName, scopeVersion) {
-  return buildOtlpResourceAttributes(config, scopeName, scopeVersion);
-}
-function buildOtlpMetricsPayload(metrics, resourceAttributes, scopeName, scopeVersion) {
-  return {
-    resourceMetrics: [
-      {
-        resource: {
-          attributes: toOtlpResourceKeyValueList(resourceAttributes)
-        },
-        scopeMetrics: [
-          {
-            scope: {
-              name: scopeName,
-              version: scopeVersion
-            },
-            metrics
-          }
-        ]
-      }
-    ]
-  };
-}
-var DEFAULT_HISTOGRAM_BOUNDS;
-var init_metrics_utils = __esm(() => {
-  init_otlp_resource();
-  DEFAULT_HISTOGRAM_BOUNDS = [
-    0,
-    5,
-    10,
-    25,
-    50,
-    75,
-    100,
-    250,
-    500,
-    750,
-    1000,
-    2500,
-    5000,
-    7500,
-    1e4
-  ];
-});
-
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/metrics/config.mjs
-function resolveMetricsConfig(config) {
-  const resourceAttributes = config?.resourceAttributes;
-  return {
-    serviceName: resourceAttributes?.["service.name"] ?? config?.serviceName,
-    serviceVersion: resourceAttributes?.["service.version"] ?? config?.serviceVersion,
-    environment: resourceAttributes?.["deployment.environment"] ?? config?.environment,
-    resourceAttributes,
-    beforeSend: config?.beforeSend,
-    flushIntervalMs: config?.flushIntervalMs ?? DEFAULT_FLUSH_INTERVAL_MS,
-    maxSeriesPerFlush: config?.maxSeriesPerFlush ?? DEFAULT_MAX_SERIES_PER_FLUSH
-  };
-}
-var DEFAULT_FLUSH_INTERVAL_MS = 1e4, DEFAULT_MAX_SERIES_PER_FLUSH = 1000;
-var init_config2 = () => {};
-
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/metrics/index.mjs
-class PostHogMetrics {
-  constructor(_instance, _config, _logger) {
-    this._instance = _instance;
-    this._config = _config;
-    this._logger = _logger;
-    this._series = new Map;
-    this._flushTimer = new FlushTimer(() => this.flush().catch((e) => {
-      this._logger.error("Metrics flush failed:", e);
-    }));
-    this._flushPromise = null;
-    this._seriesCapWarned = false;
-    this._typeByName = new Map;
-    this._typeCollisionWarned = new Set;
-    this._retryAfter = new RetryAfterWindow;
-    this._consecutiveFlushFailures = 0;
-    this._flushJitter = NO_JITTER;
-    this._generation = 0;
-  }
-  count(name, value = 1, options) {
-    this._capture({
-      name,
-      type: "count",
-      value,
-      unit: options?.unit,
-      attributes: options?.attributes
-    });
-  }
-  gauge(name, value, options) {
-    this._capture({
-      name,
-      type: "gauge",
-      value,
-      unit: options?.unit,
-      attributes: options?.attributes
-    });
-  }
-  histogram(name, value, options) {
-    this._capture({
-      name,
-      type: "histogram",
-      value,
-      unit: options?.unit,
-      attributes: options?.attributes
-    });
-  }
-  flush() {
-    const prev = this._flushPromise;
-    const run = async () => {
-      if (prev)
-        await prev.catch(() => {});
-      await this._doFlush();
-    };
-    const p = run().finally(() => {
-      if (this._flushPromise === p)
-        this._flushPromise = null;
-    });
-    this._flushPromise = p;
-    return p;
-  }
-  drainWindow() {
-    if (this._series.size === 0)
-      return null;
-    const window = this._series;
-    this._series = new Map;
-    this._seriesCapWarned = false;
-    this._typeByName = new Map;
-    this._typeCollisionWarned = new Set;
-    return this._buildPayload(window);
-  }
-  reset() {
-    this._generation++;
-    this._retryAfter.reset();
-    this._consecutiveFlushFailures = 0;
-    this._flushJitter = NO_JITTER;
-    this._flushTimer.clear();
-    this._series = new Map;
-    this._flushPromise = null;
-    this._seriesCapWarned = false;
-    this._typeByName = new Map;
-    this._typeCollisionWarned = new Set;
-  }
-  _capture(sample) {
-    if (this._instance.isDisabled || this._instance.optedOut)
-      return;
-    const filtered = this._runBeforeSend(sample);
-    if (filtered === null)
-      return;
-    if (!filtered.name || typeof filtered.name != "string")
-      return void this._logger.warn("Dropping metric with empty name");
-    if (typeof filtered.value != "number" || !Number.isFinite(filtered.value))
-      return void this._logger.warn(`Dropping metric '${filtered.name}': value must be a finite number`);
-    if (filtered.type === "count" && filtered.value < 0)
-      return void this._logger.warn(`Dropping count '${filtered.name}': counters are monotonic, value must be >= 0`);
-    let attributes;
-    let key;
-    try {
-      attributes = filtered.attributes ? {
-        ...filtered.attributes
-      } : undefined;
-      key = seriesKey(filtered.type, filtered.name, filtered.unit, attributes);
-    } catch (e) {
-      this._logger.warn(`Dropping metric '${filtered.name}': attributes could not be serialized`, e);
-      return;
-    }
-    let state = this._series.get(key);
-    if (!state) {
-      if (!this._admitNewSeries())
-        return;
-      state = {
-        name: filtered.name,
-        type: filtered.type,
-        unit: filtered.unit,
-        attributes,
-        windowStartMs: Date.now()
-      };
-      this._series.set(key, state);
-    }
-    const seenType = this._typeByName.get(filtered.name);
-    if (seenType === undefined)
-      this._typeByName.set(filtered.name, filtered.type);
-    else if (seenType !== filtered.type && !this._typeCollisionWarned.has(filtered.name)) {
-      this._typeCollisionWarned.add(filtered.name);
-      this._logger.warn(`Metric name '${filtered.name}' is already used as a ${seenType}; recording it as a ${filtered.type} too will blend both series in charts. Use a distinct name.`);
-    }
-    this._fold(state, filtered.value);
-    this._armFlushTimer();
-  }
-  _admitNewSeries() {
-    if (this._series.size < this._config.maxSeriesPerFlush)
-      return true;
-    if (!this._seriesCapWarned) {
-      this._seriesCapWarned = true;
-      this._logger.warn(`Metric series cap reached (${this._config.maxSeriesPerFlush} per flush window); dropping new series until the next flush. Reduce attribute cardinality.`);
-    }
-    return false;
-  }
-  _fold(state, value) {
-    switch (state.type) {
-      case "count":
-        state.total = (state.total ?? 0) + value;
-        break;
-      case "gauge":
-        state.last = value;
-        break;
-      case "histogram": {
-        if (!state.hist)
-          state.hist = {
-            count: 0,
-            sum: 0,
-            min: value,
-            max: value,
-            bucketCounts: new Array(DEFAULT_HISTOGRAM_BOUNDS.length + 1).fill(0)
-          };
-        const hist = state.hist;
-        hist.count += 1;
-        hist.sum += value;
-        hist.min = Math.min(hist.min, value);
-        hist.max = Math.max(hist.max, value);
-        hist.bucketCounts[bucketIndexFor(value, DEFAULT_HISTOGRAM_BOUNDS)] += 1;
-        break;
-      }
-    }
-  }
-  _runBeforeSend(sample) {
-    const beforeSend = this._config.beforeSend;
-    if (!beforeSend)
-      return sample;
-    const fns = isArray(beforeSend) ? beforeSend : [
-      beforeSend
-    ];
-    let result = sample;
-    for (const fn of fns)
-      try {
-        const next = fn(result);
-        if (!next) {
-          this._logger.info("Metric was rejected in beforeSend function");
-          return null;
-        }
-        result = next;
-      } catch (e) {
-        this._logger.error("Error in beforeSend function for metric:", e);
-        return null;
-      }
-    return result;
-  }
-  _armFlushTimer() {
-    if (this._flushTimer.pending)
-      return;
-    this._flushTimer.arm(this._nextFlushDelay());
-  }
-  _nextFlushDelay() {
-    return Math.max(backoffDelayMs(this._config.flushIntervalMs, this._consecutiveFlushFailures, this._flushJitter, MAX_FLUSH_BACKOFF_MS), this._retryAfter.remainingMs());
-  }
-  async _doFlush() {
-    this._flushTimer.clear();
-    if (this._series.size === 0)
-      return;
-    const window = this._series;
-    this._series = new Map;
-    this._seriesCapWarned = false;
-    this._typeByName = new Map;
-    this._typeCollisionWarned = new Set;
-    const generation = this._generation;
-    const outcome = await this._instance._sendMetricsBatch(this._buildPayload(window));
-    if (generation !== this._generation)
-      return;
-    this._retryAfter.record(outcome);
-    if (outcome.kind === "retry-later") {
-      this._consecutiveFlushFailures++;
-      this._flushJitter = drawJitter();
-    } else {
-      this._consecutiveFlushFailures = 0;
-      this._flushJitter = NO_JITTER;
-    }
-    if (this._flushTimer.pending)
-      this._flushTimer.arm(this._nextFlushDelay());
-    switch (outcome.kind) {
-      case "ok":
-        return;
-      case "retry-later":
-        this._mergeWindowBack(window);
-        this._flushTimer.armNoEarlierThan(this._nextFlushDelay());
-        return;
-      case "too-large":
-        this._logger.warn("Metrics batch exceeded the server size limit and was dropped");
-        return;
-      case "fatal":
-        this._logger.error("Failed to send metrics batch:", outcome.error);
-        return;
-    }
-  }
-  _buildPayload(window) {
-    return buildOtlpMetricsPayload(this._buildMetrics(window), buildMetricsResourceAttributes(this._config, this._instance.getLibraryId(), this._instance.getLibraryVersion()), this._instance.getLibraryId(), this._instance.getLibraryVersion());
-  }
-  _buildMetrics(window) {
-    const nowNano = msToUnixNano(Date.now());
-    const byMetric = new Map;
-    for (const state of window.values()) {
-      const metricKey = seriesKey(state.type, state.name, state.unit, undefined);
-      let metric = byMetric.get(metricKey);
-      if (!metric) {
-        metric = {
-          name: state.name,
-          ...state.unit && {
-            unit: state.unit
-          }
-        };
-        if (state.type === "count")
-          metric.sum = {
-            aggregationTemporality: OTLP_TEMPORALITY_DELTA,
-            isMonotonic: true,
-            dataPoints: []
-          };
-        else if (state.type === "gauge")
-          metric.gauge = {
-            dataPoints: []
-          };
-        else
-          metric.histogram = {
-            aggregationTemporality: OTLP_TEMPORALITY_DELTA,
-            dataPoints: []
-          };
-        byMetric.set(metricKey, metric);
-      }
-      const attributes = toOtlpKeyValueList(state.attributes ?? {}, this._logger);
-      const startNano = msToUnixNano(state.windowStartMs);
-      if (state.type === "count") {
-        const dp = {
-          attributes,
-          startTimeUnixNano: startNano,
-          timeUnixNano: nowNano,
-          asDouble: state.total ?? 0
-        };
-        metric.sum.dataPoints.push(dp);
-      } else if (state.type === "gauge") {
-        const dp = {
-          attributes,
-          timeUnixNano: nowNano,
-          asDouble: state.last ?? 0
-        };
-        metric.gauge.dataPoints.push(dp);
-      } else if (state.hist) {
-        const dp = {
-          attributes,
-          startTimeUnixNano: startNano,
-          timeUnixNano: nowNano,
-          count: state.hist.count,
-          sum: state.hist.sum,
-          min: state.hist.min,
-          max: state.hist.max,
-          bucketCounts: state.hist.bucketCounts,
-          explicitBounds: DEFAULT_HISTOGRAM_BOUNDS
-        };
-        metric.histogram.dataPoints.push(dp);
-      }
-    }
-    return Array.from(byMetric.values());
-  }
-  _mergeWindowBack(window) {
-    for (const [key, old] of window) {
-      const current = this._series.get(key);
-      if (!current) {
-        if (this._admitNewSeries())
-          this._series.set(key, old);
-        continue;
-      }
-      current.windowStartMs = Math.min(current.windowStartMs, old.windowStartMs);
-      switch (current.type) {
-        case "count":
-          current.total = (current.total ?? 0) + (old.total ?? 0);
-          break;
-        case "gauge":
-          break;
-        case "histogram":
-          if (old.hist)
-            if (current.hist) {
-              current.hist.count += old.hist.count;
-              current.hist.sum += old.hist.sum;
-              current.hist.min = Math.min(current.hist.min, old.hist.min);
-              current.hist.max = Math.max(current.hist.max, old.hist.max);
-              for (let i = 0;i < current.hist.bucketCounts.length; i++)
-                current.hist.bucketCounts[i] += old.hist.bucketCounts[i];
-            } else
-              current.hist = old.hist;
-          break;
-      }
-    }
-  }
-}
-var OTLP_TEMPORALITY_DELTA = 1;
-var init_metrics = __esm(() => {
-  init_utils();
-  init_flush_timer();
-  init_retry_after();
-  init_backoff();
-  init_otlp_any_value();
-  init_metrics_utils();
-  init_config2();
-});
-
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/ids.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/ids.mjs
 function getRandomBytes(byteLength) {
   const bytes = new Uint8Array(byteLength);
   const cryptoLike = globalThis.crypto;
@@ -139795,16 +140555,15 @@ function isValidTraceId(value) {
 function isValidSpanId(value) {
   return isValidHexId(value, SPAN_ID_HEX, INVALID_SPAN_ID);
 }
-var TRACE_ID_BYTES = 16, SPAN_ID_BYTES = 8, TRACE_ID_HEX, SPAN_ID_HEX, INVALID_TRACE_ID, INVALID_SPAN_ID, HEX_RE;
+var TRACE_ID_BYTES = 16, SPAN_ID_BYTES = 8, TRACE_ID_HEX, SPAN_ID_HEX, INVALID_SPAN_ID = "0000000000000000", INVALID_TRACE_ID, HEX_RE;
 var init_ids = __esm(() => {
   TRACE_ID_HEX = 2 * TRACE_ID_BYTES;
   SPAN_ID_HEX = 2 * SPAN_ID_BYTES;
-  INVALID_TRACE_ID = "0".repeat(TRACE_ID_HEX);
-  INVALID_SPAN_ID = "0".repeat(SPAN_ID_HEX);
+  INVALID_TRACE_ID = INVALID_SPAN_ID + INVALID_SPAN_ID;
   HEX_RE = /^[0-9a-f]+$/;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/traceparent.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/traceparent.mjs
 function parseTraceparent(value) {
   const fields = matchTraceparent(value);
   return fields && {
@@ -139881,7 +140640,547 @@ var init_traceparent = __esm(() => {
   TRACEPARENT_RE = /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})(-.*)?$/;
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/sanitize.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/metrics/metrics-utils.mjs
+function msToUnixNano(ms) {
+  return String(ms) + "000000";
+}
+function seriesKey(type, name, unit, attributes) {
+  let attrsKey = "";
+  if (attributes) {
+    const keys = Object.keys(attributes).sort();
+    attrsKey = keys.map((k) => `${JSON.stringify(k)}:${JSON.stringify(attributes[k])}`).join(",");
+  }
+  return `${type}\x00${name}\x00${unit ?? ""}\x00${attrsKey}`;
+}
+function bucketIndexFor(value, bounds) {
+  for (let i = 0;i < bounds.length; i++)
+    if (value <= bounds[i])
+      return i;
+  return bounds.length;
+}
+function buildMetricsResourceAttributes(config, scopeName, scopeVersion) {
+  return buildOtlpResourceAttributes(config, scopeName, scopeVersion);
+}
+function buildOtlpMetricsPayload(metrics, resourceAttributes, scopeName, scopeVersion) {
+  return {
+    resourceMetrics: [
+      {
+        resource: {
+          attributes: toOtlpResourceKeyValueList(resourceAttributes)
+        },
+        scopeMetrics: [
+          {
+            scope: {
+              name: scopeName,
+              version: scopeVersion
+            },
+            metrics
+          }
+        ]
+      }
+    ]
+  };
+}
+var DEFAULT_HISTOGRAM_BOUNDS;
+var init_metrics_utils = __esm(() => {
+  init_otlp_resource();
+  DEFAULT_HISTOGRAM_BOUNDS = [
+    0,
+    5,
+    10,
+    25,
+    50,
+    75,
+    100,
+    250,
+    500,
+    750,
+    1000,
+    2500,
+    5000,
+    7500,
+    1e4
+  ];
+});
+
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/metrics/config.mjs
+function resolveMetricsConfig(config) {
+  const resourceAttributes = config?.resourceAttributes;
+  return {
+    serviceName: resourceAttributes?.["service.name"] ?? config?.serviceName,
+    serviceVersion: resourceAttributes?.["service.version"] ?? config?.serviceVersion,
+    environment: resourceAttributes?.["deployment.environment"] ?? config?.environment,
+    resourceAttributes,
+    beforeSend: config?.beforeSend,
+    flushIntervalMs: config?.flushIntervalMs ?? DEFAULT_FLUSH_INTERVAL_MS,
+    maxSeriesPerFlush: config?.maxSeriesPerFlush ?? DEFAULT_MAX_SERIES_PER_FLUSH
+  };
+}
+var DEFAULT_FLUSH_INTERVAL_MS = 1e4, DEFAULT_MAX_SERIES_PER_FLUSH = 1000;
+var init_config2 = () => {};
+
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/metrics/index.mjs
+class PostHogMetrics {
+  constructor(_instance, _config, _logger) {
+    this._instance = _instance;
+    this._config = _config;
+    this._logger = _logger;
+    this._series = new Map;
+    this._flushTimer = new FlushTimer(() => this.flush().catch((e) => {
+      this._logger.error("Metrics flush failed:", e);
+    }));
+    this._flushPromise = null;
+    this._queuedFlush = null;
+    this._seriesCapWarned = false;
+    this._typeByName = new Map;
+    this._typeCollisionWarned = new Set;
+    this._boundsByHistogram = new Map;
+    this._boundsConflictWarned = new Set;
+    this._boundsCapWarned = false;
+    this._retryAfter = new RetryAfterWindow;
+    this._consecutiveFlushFailures = 0;
+    this._flushJitter = NO_JITTER;
+    this._generation = 0;
+  }
+  count(name, value = 1, options) {
+    this._capture({
+      name,
+      type: "count",
+      value,
+      unit: options?.unit,
+      attributes: options?.attributes
+    });
+  }
+  gauge(name, value, options) {
+    this._capture({
+      name,
+      type: "gauge",
+      value,
+      unit: options?.unit,
+      attributes: options?.attributes
+    });
+  }
+  histogram(name, value, options) {
+    this._capture({
+      name,
+      type: "histogram",
+      value,
+      unit: options?.unit,
+      attributes: options?.attributes,
+      bounds: isArray(options?.bounds) ? options.bounds.slice() : options?.bounds
+    });
+  }
+  _captureFiltered(sample) {
+    this._capture(sample, true);
+  }
+  get _pendingCount() {
+    return this._series.size;
+  }
+  flush() {
+    const prev = this._flushPromise;
+    const run = async () => {
+      if (prev)
+        await prev.catch(() => {});
+      await this._doFlush();
+    };
+    const p = run().finally(() => {
+      if (this._flushPromise === p)
+        this._flushPromise = null;
+    });
+    this._flushPromise = p;
+    return p;
+  }
+  flushCoalesced() {
+    if (this._isBackingOff())
+      return this._flushPromise ?? Promise.resolve();
+    if (!this._queuedFlush)
+      this._queuedFlush = (this._flushPromise ?? Promise.resolve()).catch(() => {}).then(() => {
+        this._queuedFlush = null;
+        return this._isBackingOff() ? undefined : this.flush();
+      });
+    return this._queuedFlush;
+  }
+  _isBackingOff() {
+    return this._consecutiveFlushFailures > 0 || this._retryAfter.remainingMs() > 0;
+  }
+  drainWindow() {
+    if (this._series.size === 0)
+      return null;
+    const window = this._series;
+    this._startWindow();
+    return this._buildPayload(window);
+  }
+  reset() {
+    this._generation++;
+    this._retryAfter.reset();
+    this._consecutiveFlushFailures = 0;
+    this._flushJitter = NO_JITTER;
+    this._flushTimer.clear();
+    this._flushPromise = null;
+    this._queuedFlush = null;
+    this._startWindow();
+    this._boundsByHistogram = new Map;
+    this._boundsCapWarned = false;
+  }
+  _startWindow() {
+    this._series = new Map;
+    this._seriesCapWarned = false;
+    this._typeByName = new Map;
+    this._typeCollisionWarned = new Set;
+    this._boundsConflictWarned = new Set;
+  }
+  _capture(sample, alreadyFiltered = false) {
+    if (this._instance.isDisabled || this._instance.optedOut)
+      return;
+    const filtered = alreadyFiltered ? sample : this._runBeforeSend(sample);
+    if (filtered === null)
+      return;
+    if (!filtered.name || typeof filtered.name != "string")
+      return void this._logger.warn("Dropping metric with empty name");
+    if (typeof filtered.value != "number" || !Number.isFinite(filtered.value))
+      return void this._logger.warn(`Dropping metric '${filtered.name}': value must be a finite number`);
+    if (filtered.type !== "count" && filtered.type !== "gauge" && filtered.type !== "histogram")
+      return void this._logger.warn(`Dropping metric '${filtered.name}': unknown type '${String(filtered.type)}'`);
+    if (filtered.type === "count" && filtered.value < 0)
+      return void this._logger.warn(`Dropping count '${filtered.name}': counters are monotonic, value must be >= 0`);
+    let attributes;
+    let key;
+    try {
+      attributes = filtered.attributes ? {
+        ...filtered.attributes
+      } : undefined;
+      key = seriesKey(filtered.type, filtered.name, filtered.unit, attributes);
+    } catch (e) {
+      this._logger.warn(`Dropping metric '${filtered.name}': attributes could not be serialized`, e);
+      return;
+    }
+    let state = this._series.get(key);
+    if (!state && !this._admitNewSeries())
+      return;
+    let bounds;
+    if (filtered.type === "histogram") {
+      bounds = this._histogramBounds(filtered.name, filtered.unit, filtered.bounds);
+      if (!bounds)
+        return;
+    }
+    if (!state) {
+      state = {
+        name: filtered.name,
+        type: filtered.type,
+        unit: filtered.unit,
+        attributes,
+        windowStartMs: Date.now(),
+        hist: bounds && emptyHistogram(bounds)
+      };
+      this._series.set(key, state);
+    }
+    const seenType = this._typeByName.get(filtered.name);
+    if (seenType === undefined)
+      this._typeByName.set(filtered.name, filtered.type);
+    else if (seenType !== filtered.type && !this._typeCollisionWarned.has(filtered.name)) {
+      this._typeCollisionWarned.add(filtered.name);
+      this._logger.warn(`Metric name '${filtered.name}' is already used as a ${seenType}; recording it as a ${filtered.type} too will blend both series in charts. Use a distinct name.`);
+    }
+    this._fold(state, filtered.value);
+    const traceContext = this._activeTraceContext();
+    if (traceContext)
+      state.exemplar = {
+        ...traceContext,
+        value: filtered.value,
+        timeMs: Date.now()
+      };
+    this._armFlushTimer();
+  }
+  _activeTraceContext() {
+    try {
+      const parsed = parseTraceparent(this._instance.getActiveSpan?.()?.traceparent());
+      if (parsed && parsed.flags === TRACE_FLAGS_SAMPLED)
+        return {
+          traceId: parsed.traceId,
+          spanId: parsed.spanId
+        };
+    } catch {}
+  }
+  _admitNewSeries() {
+    if (this._series.size < this._config.maxSeriesPerFlush)
+      return true;
+    if (!this._seriesCapWarned) {
+      this._seriesCapWarned = true;
+      this._logger.warn(`Metric series cap reached (${this._config.maxSeriesPerFlush} per flush window); dropping new series until the next flush. Reduce attribute cardinality.`);
+    }
+    return false;
+  }
+  _histogramBounds(name, unit, requested) {
+    if (requested !== undefined && !isValidBounds(requested))
+      return void this._logger.warn(`Dropping histogram '${name}': bounds must be a non-empty array of finite, strictly increasing numbers`);
+    const histogramKey = seriesKey("histogram", name, unit, undefined);
+    const fixed = this._boundsByHistogram.get(histogramKey);
+    if (fixed) {
+      this._warnOnBoundsConflict(name, histogramKey, fixed, requested);
+      return fixed;
+    }
+    if (this._boundsByHistogram.size >= this._config.maxSeriesPerFlush) {
+      if (!this._boundsCapWarned) {
+        this._boundsCapWarned = true;
+        this._logger.warn(`Histogram bounds limit reached (${this._config.maxSeriesPerFlush} distinct histograms); new histograms that pass custom bounds are dropped. Reduce histogram name cardinality.`);
+      }
+      if (requested && !sameBounds(requested, DEFAULT_HISTOGRAM_BOUNDS))
+        return;
+      return DEFAULT_HISTOGRAM_BOUNDS;
+    }
+    const bounds = requested ? requested.slice() : DEFAULT_HISTOGRAM_BOUNDS;
+    this._boundsByHistogram.set(histogramKey, bounds);
+    return bounds;
+  }
+  _warnOnBoundsConflict(name, histogramKey, fixed, requested) {
+    if (sameBounds(fixed, requested ?? DEFAULT_HISTOGRAM_BOUNDS) || this._boundsConflictWarned.has(histogramKey))
+      return;
+    this._boundsConflictWarned.add(histogramKey);
+    this._logger.warn(`Histogram '${name}' already uses the bounds [${fixed.join(", ")}]; samples that pass different bounds are recorded in those buckets.`);
+  }
+  _fold(state, value) {
+    switch (state.type) {
+      case "count":
+        state.total = (state.total ?? 0) + value;
+        break;
+      case "gauge":
+        state.last = value;
+        break;
+      case "histogram": {
+        const hist = state.hist;
+        hist.count += 1;
+        hist.sum += value;
+        hist.min = Math.min(hist.min, value);
+        hist.max = Math.max(hist.max, value);
+        hist.bucketCounts[bucketIndexFor(value, hist.bounds)] += 1;
+        break;
+      }
+    }
+  }
+  _runBeforeSend(sample) {
+    const beforeSend = this._config.beforeSend;
+    if (!beforeSend)
+      return sample;
+    const fns = isArray(beforeSend) ? beforeSend : [
+      beforeSend
+    ];
+    let result = sample;
+    for (const fn of fns)
+      try {
+        const next = fn(result);
+        if (!next) {
+          this._logger.info("Metric was rejected in beforeSend function");
+          return null;
+        }
+        result = next;
+      } catch (e) {
+        this._logger.error("Error in beforeSend function for metric:", e);
+        return null;
+      }
+    return result;
+  }
+  _armFlushTimer() {
+    if (this._flushTimer.pending)
+      return;
+    this._flushTimer.arm(this._nextFlushDelay());
+  }
+  _nextFlushDelay() {
+    return Math.max(backoffDelayMs(this._config.flushIntervalMs, this._consecutiveFlushFailures, this._flushJitter, MAX_FLUSH_BACKOFF_MS), this._retryAfter.remainingMs());
+  }
+  async _doFlush() {
+    this._flushTimer.clear();
+    if (this._series.size === 0)
+      return;
+    const window = this._series;
+    this._startWindow();
+    const generation = this._generation;
+    const outcome = await this._instance._sendMetricsBatch(this._buildPayload(window));
+    if (generation !== this._generation)
+      return;
+    this._retryAfter.record(outcome);
+    if (outcome.kind === "retry-later") {
+      this._consecutiveFlushFailures++;
+      this._flushJitter = drawJitter();
+    } else {
+      this._consecutiveFlushFailures = 0;
+      this._flushJitter = NO_JITTER;
+    }
+    if (this._flushTimer.pending)
+      this._flushTimer.arm(this._nextFlushDelay());
+    switch (outcome.kind) {
+      case "ok":
+        return;
+      case "retry-later":
+        this._mergeWindowBack(window);
+        this._flushTimer.armNoEarlierThan(this._nextFlushDelay());
+        return;
+      case "too-large":
+        this._logger.warn("Metrics batch exceeded the server size limit and was dropped");
+        return;
+      case "fatal":
+        this._logger.error("Failed to send metrics batch:", outcome.error);
+        return;
+    }
+  }
+  _buildPayload(window) {
+    return buildOtlpMetricsPayload(this._buildMetrics(window), buildMetricsResourceAttributes(this._config, this._instance.getLibraryId(), this._instance.getLibraryVersion()), this._instance.getLibraryId(), this._instance.getLibraryVersion());
+  }
+  _buildMetrics(window) {
+    const nowNano = msToUnixNano(Date.now());
+    const byMetric = new Map;
+    for (const state of window.values()) {
+      const metricKey = seriesKey(state.type, state.name, state.unit, undefined);
+      let metric = byMetric.get(metricKey);
+      if (!metric) {
+        metric = {
+          name: state.name,
+          ...state.unit && {
+            unit: state.unit
+          }
+        };
+        if (state.type === "count")
+          metric.sum = {
+            aggregationTemporality: OTLP_TEMPORALITY_DELTA,
+            isMonotonic: true,
+            dataPoints: []
+          };
+        else if (state.type === "gauge")
+          metric.gauge = {
+            dataPoints: []
+          };
+        else
+          metric.histogram = {
+            aggregationTemporality: OTLP_TEMPORALITY_DELTA,
+            dataPoints: []
+          };
+        byMetric.set(metricKey, metric);
+      }
+      const attributes = toOtlpKeyValueList(state.attributes ?? {}, this._logger);
+      const startNano = msToUnixNano(state.windowStartMs);
+      const exemplars = toOtlpExemplars(state.exemplar);
+      if (state.type === "count") {
+        const dp = {
+          attributes,
+          startTimeUnixNano: startNano,
+          timeUnixNano: nowNano,
+          asDouble: state.total ?? 0,
+          ...exemplars
+        };
+        metric.sum.dataPoints.push(dp);
+      } else if (state.type === "gauge") {
+        const dp = {
+          attributes,
+          timeUnixNano: nowNano,
+          asDouble: state.last ?? 0,
+          ...exemplars
+        };
+        metric.gauge.dataPoints.push(dp);
+      } else {
+        const hist = state.hist;
+        const dp = {
+          attributes,
+          startTimeUnixNano: startNano,
+          timeUnixNano: nowNano,
+          count: hist.count,
+          sum: hist.sum,
+          min: hist.min,
+          max: hist.max,
+          bucketCounts: hist.bucketCounts,
+          explicitBounds: hist.bounds,
+          ...exemplars
+        };
+        metric.histogram.dataPoints.push(dp);
+      }
+    }
+    return Array.from(byMetric.values());
+  }
+  _mergeWindowBack(window) {
+    for (const [key, old] of window) {
+      const current = this._series.get(key);
+      if (!current) {
+        if (this._admitNewSeries())
+          this._series.set(key, old);
+        continue;
+      }
+      current.windowStartMs = Math.min(current.windowStartMs, old.windowStartMs);
+      current.exemplar = current.exemplar ?? old.exemplar;
+      switch (current.type) {
+        case "count":
+          current.total = (current.total ?? 0) + (old.total ?? 0);
+          break;
+        case "gauge":
+          break;
+        case "histogram": {
+          const hist = current.hist;
+          const oldHist = old.hist;
+          hist.count += oldHist.count;
+          hist.sum += oldHist.sum;
+          hist.min = Math.min(hist.min, oldHist.min);
+          hist.max = Math.max(hist.max, oldHist.max);
+          for (let i = 0;i < hist.bucketCounts.length; i++)
+            hist.bucketCounts[i] += oldHist.bucketCounts[i];
+          break;
+        }
+      }
+    }
+  }
+}
+function isValidBounds(bounds) {
+  if (!isArray(bounds) || bounds.length === 0)
+    return false;
+  for (let i = 0;i < bounds.length; i++)
+    if (!Number.isFinite(bounds[i]) || i > 0 && bounds[i] <= bounds[i - 1])
+      return false;
+  return true;
+}
+function sameBounds(a, b) {
+  if (a === b)
+    return true;
+  if (a.length !== b.length)
+    return false;
+  for (let i = 0;i < a.length; i++)
+    if (a[i] !== b[i])
+      return false;
+  return true;
+}
+function emptyHistogram(bounds) {
+  return {
+    bounds,
+    count: 0,
+    sum: 0,
+    min: 1 / 0,
+    max: -1 / 0,
+    bucketCounts: new Array(bounds.length + 1).fill(0)
+  };
+}
+function toOtlpExemplars(exemplar) {
+  if (!exemplar)
+    return {};
+  return {
+    exemplars: [
+      {
+        filteredAttributes: [],
+        timeUnixNano: msToUnixNano(exemplar.timeMs),
+        asDouble: exemplar.value,
+        traceId: exemplar.traceId,
+        spanId: exemplar.spanId
+      }
+    ]
+  };
+}
+var OTLP_TEMPORALITY_DELTA = 1;
+var init_metrics = __esm(() => {
+  init_utils();
+  init_flush_timer();
+  init_retry_after();
+  init_backoff();
+  init_otlp_any_value();
+  init_traceparent();
+  init_metrics_utils();
+  init_config2();
+});
+
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/sanitize.mjs
 function sanitizeName(name, label, maxLength, logger) {
   if (typeof name == "string" && name.trim())
     return name.length > maxLength ? name.slice(0, maxLength) : name;
@@ -139932,7 +141231,7 @@ function resolveSuppliedTime(value, derived, label, logger) {
 var FALLBACK_SPAN_NAME = "unknown", MAX_TIMESTAMP_MS = 9223372036854, MIN_TIMESTAMP_MS = 0, DEEP_BACKDATE_WARNING_MS = 86400000;
 var init_sanitize = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/span.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/span.mjs
 function monotonicNow() {
   const perf = globalThis.performance;
   return typeof perf?.now == "function" ? perf.now() : undefined;
@@ -140073,6 +141372,12 @@ class PostHogSpan {
   }
   traceparent() {
     return formatTraceparent(this._traceId, this._spanId, this._traceFlags);
+  }
+  get traceId() {
+    return this._traceId;
+  }
+  get spanId() {
+    return this._spanId;
   }
   tracestate() {
     return this._traceState ?? null;
@@ -140217,6 +141522,12 @@ class NoopSpan {
     return this;
   }
   traceparent() {
+    return null;
+  }
+  get traceId() {
+    return null;
+  }
+  get spanId() {
     return null;
   }
   tracestate() {
@@ -140429,13 +141740,19 @@ var init_span = __esm(() => {
     traceparent() {
       return this._traceparent;
     }
+    get traceId() {
+      return this._traceparent.split("-")[1] ?? null;
+    }
+    get spanId() {
+      return this._traceparent.split("-")[2] ?? null;
+    }
     tracestate() {
       return this._tracestate ?? null;
     }
   };
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/otlp.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/otlp.mjs
 function spanFlags(record) {
   const traceFlags = parseInt(record.traceFlags, 16);
   const w3c = Number.isFinite(traceFlags) ? 255 & traceFlags : TRACE_FLAGS_SAMPLED2;
@@ -140555,7 +141872,7 @@ var init_otlp = __esm(() => {
   };
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/index.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/index.mjs
 function clockNow() {
   return monotonicNow() ?? Date.now();
 }
@@ -140649,7 +141966,8 @@ class PostHogTraces {
       this._logger.debug("Ignoring an unusable span parent");
     }
     const parent = this._resolveParent(explicitParent, options);
-    this._evictAgedSpans();
+    if (this._liveSpans.size >= this._config.maxLiveSpans)
+      this._evictAgedSpans();
     if (this._liveSpans.size >= this._config.maxLiveSpans) {
       this._recordDrop(1, `the live-span limit (${this._config.maxLiveSpans}) was reached \u2014 spans are being started and never ended`);
       return inertSpan(options, this._contextManager.active());
@@ -140706,6 +142024,9 @@ class PostHogTraces {
   }
   getActiveSpan() {
     return this._contextManager.active() ?? null;
+  }
+  get _pendingCount() {
+    return this._queue.length;
   }
   get throttled() {
     return this._retryAfter.isOpen();
@@ -141046,6 +142367,8 @@ class PostHogTraces {
           this._logger.debug(`Batch too large; retrying the same spans in batches of ${halved}`);
           continue;
         }
+        if (outcome.kind === "retry-later" && outcome.cancelled)
+          break;
         if (outcome.kind === "retry-later") {
           this._consecutiveFlushFailures++;
           this._flushJitter = drawJitter();
@@ -141121,7 +142444,7 @@ var init_traces = __esm(() => {
   init_backoff();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/context.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/context.mjs
 class SyncSpanContextManager {
   active() {
     return this._active;
@@ -141138,7 +142461,7 @@ class SyncSpanContextManager {
 }
 var init_context = () => {};
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/traces/config.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/traces/config.mjs
 function positiveInteger2(value, fallback) {
   return typeof value == "number" && Number.isInteger(value) && value >= 1 ? value : fallback;
 }
@@ -141202,18 +142525,20 @@ var init_config3 = __esm(() => {
   ];
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/surveys/validation.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/surveys/validation.mjs
 var init_validation = __esm(() => {
   init_types7();
 });
 
-// node_modules/.bun/@posthog+core@1.55.0/node_modules/@posthog/core/dist/index.mjs
+// node_modules/.bun/@posthog+core@1.74.1/node_modules/@posthog/core/dist/index.mjs
 var init_dist2 = __esm(() => {
   init_error_tracking();
   init_utils();
   init_cookie();
+  init_event_options();
   init_posthog_core();
   init_posthog_core_stateless();
+  init_privacy();
   init_tracing_headers();
   init_types7();
   init_featureFlagUtils();
@@ -141232,7 +142557,7 @@ var init_dist2 = __esm(() => {
   init_validation();
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/error-tracking/modifiers/context-lines.node.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/error-tracking/modifiers/context-lines.node.mjs
 import { constants as constants6 } from "fs";
 import { open as promises_open } from "fs/promises";
 import { isAbsolute as isAbsolute7 } from "path";
@@ -141519,7 +142844,7 @@ var init_context_lines_node = __esm(() => {
   LRU_FILE_CONTENTS_FS_READ_FAILED = new ReduceableCache(20);
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/error-tracking/modifiers/relative-path.node.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/error-tracking/modifiers/relative-path.node.mjs
 import { isAbsolute as isAbsolute8, relative as relative5, sep as sep9 } from "path";
 function createRelativePathModifier(basePath = process.cwd()) {
   const isWindows = sep9 === "\\";
@@ -141536,22 +142861,23 @@ function createRelativePathModifier(basePath = process.cwd()) {
 }
 var init_relative_path_node = () => {};
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/version.mjs
-var version2 = "5.52.4";
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/version.mjs
+var version2 = "5.68.2";
 var init_version = () => {};
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/types.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/types.mjs
 var FeatureFlagError2;
 var init_types9 = __esm(() => {
   FeatureFlagError2 = {
     ERRORS_WHILE_COMPUTING: "errors_while_computing_flags",
     FLAG_MISSING: "flag_missing",
+    LOCAL_EVALUATION_INCONCLUSIVE: "local_evaluation_inconclusive",
     QUOTA_LIMITED: "quota_limited",
     UNKNOWN_ERROR: "unknown_error"
   };
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/feature-flag-evaluations.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/feature-flag-evaluations.mjs
 class FeatureFlagEvaluations {
   constructor(init) {
     this._host = init.host;
@@ -141559,6 +142885,9 @@ class FeatureFlagEvaluations {
     this._groups = init.groups;
     this._disableGeoip = init.disableGeoip;
     this._flags = init.flags;
+    this._unresolvedFlags = Object.freeze({
+      ...init.unresolvedFlags
+    });
     this._requestId = init.requestId;
     this._evaluatedAt = init.evaluatedAt;
     this._flagDefinitionsLoadedAt = init.flagDefinitionsLoadedAt;
@@ -141569,12 +142898,12 @@ class FeatureFlagEvaluations {
   }
   isEnabled(key, options = {}) {
     const flag = this._flags[key];
-    this._recordAccess(key);
+    this._recordAccess(key, options.sendFeatureFlagEvents);
     return flag?.enabled ?? options.defaultValue ?? false;
   }
-  getFlag(key) {
+  getFlag(key, options = {}) {
     const flag = this._flags[key];
-    this._recordAccess(key);
+    this._recordAccess(key, options.sendFeatureFlagEvents);
     if (!flag)
       return;
     if (!flag.enabled)
@@ -141610,6 +142939,9 @@ class FeatureFlagEvaluations {
   get keys() {
     return Object.keys(this._flags);
   }
+  get unresolvedFlags() {
+    return this._unresolvedFlags;
+  }
   _getEventProperties() {
     const properties = {};
     const activeFlags = [];
@@ -141641,8 +142973,10 @@ class FeatureFlagEvaluations {
       isSlice: true
     });
   }
-  _recordAccess(key) {
+  _recordAccess(key, sendFeatureFlagEvents) {
     this._accessed.add(key);
+    if (!this._host.resolveSendFeatureFlagEvents(sendFeatureFlagEvents))
+      return;
     if (this._distinctId === "")
       return;
     if (this._isSlice && !(key in this._flags))
@@ -141670,7 +143004,7 @@ class FeatureFlagEvaluations {
     if (this._quotaLimited)
       errors.push(FeatureFlagError2.QUOTA_LIMITED);
     if (flag === undefined)
-      errors.push(FeatureFlagError2.FLAG_MISSING);
+      errors.push(Object.prototype.hasOwnProperty.call(this._unresolvedFlags, key) ? FeatureFlagError2.LOCAL_EVALUATION_INCONCLUSIVE : FeatureFlagError2.FLAG_MISSING);
     if (errors.length > 0)
       properties.$feature_flag_error = errors.join(",");
     this._host.captureFlagCalledEventIfNeeded({
@@ -141687,11 +143021,29 @@ var init_feature_flag_evaluations = __esm(() => {
   init_types9();
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/feature-flags/feature-flags.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/feature-flags/feature-flags.mjs
+function normalizeEvaluationRuntime(value) {
+  return value === "client" || value === "server" ? value : "all";
+}
+function evaluationRuntimesMatch(a, b) {
+  return a === b || a === "all" || b === "all";
+}
 function setCustomErrorPrototype(error, constructor) {
   error.name = constructor.name;
   Error.captureStackTrace(error, constructor);
   Object.setPrototypeOf(error, constructor.prototype);
+}
+function pickUnresolvedReason(current, next) {
+  if (current === undefined)
+    return next;
+  return UNRESOLVED_REASON_PRECEDENCE.indexOf(next) < UNRESOLVED_REASON_PRECEDENCE.indexOf(current) ? next : current;
+}
+function preserveRegexUncertainty(error, original) {
+  if (original instanceof InconclusiveMatchError && Symbol.for("posthog.requiresServerRegexEvaluation") in original)
+    Object.defineProperty(error, Symbol.for("posthog.requiresServerRegexEvaluation"), {
+      value: true
+    });
+  return error;
 }
 
 class FeatureFlagsPoller {
@@ -141701,6 +143053,7 @@ class FeatureFlagsPoller {
     this.backOffCount = 0;
     this.pollerStopped = false;
     this.filteredOutFlagKeys = new Set;
+    this.warnedUnresolvableFlags = new Map;
     this.pollingInterval = pollingInterval;
     this.personalApiKey = personalApiKey;
     this.featureFlags = [];
@@ -141728,6 +143081,24 @@ class FeatureFlagsPoller {
   logMsgIfDebug(fn) {
     if (this.debugMode)
       fn();
+  }
+  currentDefinitions() {
+    return {
+      featureFlagsByKey: this.featureFlagsByKey,
+      groupTypeMapping: this.groupTypeMapping,
+      cohorts: this.cohorts,
+      filteredOutFlagKeys: this.filteredOutFlagKeys,
+      propertyMatchingVersion: this.propertyMatchingVersion
+    };
+  }
+  withEvaluationSnapshot(context) {
+    if (context.definitions)
+      return context;
+    return {
+      ...context,
+      evaluationCache: {},
+      definitions: this.currentDefinitions()
+    };
   }
   createEvaluationContext(distinctId, groups = {}, personProperties = {}, groupProperties = {}, evaluationCache = {}) {
     return {
@@ -141764,34 +143135,42 @@ class FeatureFlagsPoller {
     await this.loadFeatureFlags();
     const response = {};
     const payloads = {};
+    const unresolved = {};
     let fallbackToFlags = this.featureFlags.length == 0;
     const flagsToEvaluate = flagKeysToExplicitlyEvaluate ? flagKeysToExplicitlyEvaluate.map((key) => this.featureFlagsByKey[key]).filter(Boolean) : this.featureFlags;
-    const sharedEvaluationContext = {
+    const sharedEvaluationContext = this.withEvaluationSnapshot({
       ...evaluationContext,
-      evaluationCache: evaluationContext.evaluationCache ?? {}
-    };
+      definitions: undefined
+    });
     await Promise.all(flagsToEvaluate.map(async (flag) => {
       try {
-        const { value: matchValue, payload: matchPayload } = await this.computeFlagAndPayloadLocally(flag, sharedEvaluationContext);
+        const { value: matchValue, payload: matchPayload } = await this.computeFlagAndPayloadLocally(flag, sharedEvaluationContext, {
+          skipLoadCheck: true
+        });
         response[flag.key] = matchValue;
         if (matchPayload)
           payloads[flag.key] = matchPayload;
       } catch (e) {
-        if (e instanceof RequiresServerEvaluation || e instanceof InconclusiveMatchError)
+        if (e instanceof RequiresServerEvaluation || e instanceof InconclusiveMatchError) {
           this.logMsgIfDebug(() => console.debug(`${e.name} when computing flag locally: ${flag.key}: ${e.message}`));
-        else if (e instanceof Error)
+          unresolved[flag.key] = e.reason;
+        } else if (e instanceof Error)
           this.onError?.(new Error(`Error computing flag locally: ${flag.key}: ${e}`));
-        fallbackToFlags = true;
+        if (evaluationRuntimesMatch(normalizeEvaluationRuntime(flag.evaluation_runtime), "server"))
+          fallbackToFlags = true;
       }
     }));
     return {
       response,
       payloads,
+      unresolved,
       fallbackToFlags
     };
   }
   async computeFlagAndPayloadLocally(flag, evaluationContext, options = {}) {
     const { matchValue, skipLoadCheck = false } = options;
+    if (this.loadedSuccessfullyOnce)
+      evaluationContext = this.withEvaluationSnapshot(evaluationContext);
     if (!skipLoadCheck)
       await this.loadFeatureFlags();
     if (!this.loadedSuccessfullyOnce)
@@ -141799,9 +143178,11 @@ class FeatureFlagsPoller {
         value: false,
         payload: null
       };
+    evaluationContext = this.withEvaluationSnapshot(evaluationContext);
+    flag = evaluationContext.definitions.featureFlagsByKey[flag.key] ?? flag;
     let flagValue;
     flagValue = matchValue !== undefined ? matchValue : await this.computeFlagValueLocally(flag, evaluationContext);
-    const payload = this.getFeatureFlagPayload(flag.key, flagValue);
+    const payload = resolveFeatureFlagPayload(flag.filters?.payloads, flagValue);
     return {
       value: flagValue,
       payload
@@ -141812,11 +143193,11 @@ class FeatureFlagsPoller {
     if (!flag.active)
       return false;
     if (flag.ensure_experience_continuity)
-      throw new InconclusiveMatchError("Flag has experience continuity enabled");
+      throw new InconclusiveMatchError("Flag has experience continuity enabled", "experience_continuity");
     const flagFilters = flag.filters || {};
     const aggregation_group_type_index = flagFilters.aggregation_group_type_index;
     if (aggregation_group_type_index != null) {
-      const groupName = this.groupTypeMapping[String(aggregation_group_type_index)];
+      const groupName = evaluationContext.definitions.groupTypeMapping[String(aggregation_group_type_index)];
       if (!groupName) {
         this.logMsgIfDebug(() => console.warn(`[FEATURE FLAGS] Unknown group type index ${aggregation_group_type_index} for feature flag ${flag.key}`));
         throw new InconclusiveMatchError("Flag has unknown group type index");
@@ -141834,7 +143215,7 @@ class FeatureFlagsPoller {
       const bucketingValue = this.getBucketingValueForFlag(flag, distinctId, personProperties);
       if (bucketingValue === undefined) {
         this.logMsgIfDebug(() => console.warn(`[FEATURE FLAGS] Can't compute feature flag: ${flag.key} without $device_id, falling back to server evaluation`));
-        throw new InconclusiveMatchError(`Can't compute feature flag: ${flag.key} without $device_id`);
+        throw new InconclusiveMatchError(`Can't compute feature flag: ${flag.key} without $device_id`, getDefinitionUnresolvedReason(flag, evaluationContext.definitions) ?? "missing_context");
       }
       return await this.matchFeatureFlagProperties(flag, bucketingValue, personProperties, evaluationContext);
     }
@@ -141850,13 +143231,10 @@ class FeatureFlagsPoller {
     }
     return distinctId;
   }
-  getFeatureFlagPayload(key, flagValue) {
-    return resolveFeatureFlagPayload(this.featureFlagsByKey?.[key]?.filters?.payloads, flagValue);
-  }
   async evaluateFlagDependency(property, properties, evaluationContext) {
     const { evaluationCache } = evaluationContext;
     const targetFlagKey = property.key;
-    if (!this.featureFlagsByKey)
+    if (!evaluationContext.definitions.featureFlagsByKey)
       throw new InconclusiveMatchError("Feature flags not available for dependency evaluation");
     if (!("dependency_chain" in property))
       throw new InconclusiveMatchError(`Flag dependency property for '${targetFlagKey}' is missing required 'dependency_chain' field`);
@@ -141865,27 +143243,30 @@ class FeatureFlagsPoller {
       throw new InconclusiveMatchError(`Flag dependency property for '${targetFlagKey}' has an invalid 'dependency_chain' (expected array, got ${typeof dependencyChain})`);
     if (dependencyChain.length === 0)
       throw new InconclusiveMatchError(`Circular dependency detected for flag '${targetFlagKey}' (empty dependency chain)`);
+    const missingDependency = dependencyChain.find((depFlagKey) => !(depFlagKey in evaluationCache) && !evaluationContext.definitions.featureFlagsByKey[depFlagKey] && !evaluationContext.definitions.filteredOutFlagKeys.has(depFlagKey));
+    if (missingDependency !== undefined)
+      throw new InconclusiveMatchError(`Missing flag dependency '${missingDependency}' for flag '${targetFlagKey}'`);
     for (const depFlagKey of dependencyChain) {
       if (!(depFlagKey in evaluationCache)) {
-        const depFlag = this.featureFlagsByKey[depFlagKey];
+        const depFlag = evaluationContext.definitions.featureFlagsByKey[depFlagKey];
         if (depFlag)
           if (depFlag.active)
             try {
               const depResult = await this.computeFlagValueLocally(depFlag, evaluationContext);
               evaluationCache[depFlagKey] = depResult;
             } catch (error) {
-              throw new InconclusiveMatchError(`Error evaluating flag dependency '${depFlagKey}' for flag '${targetFlagKey}': ${error}`);
+              if (error instanceof RequiresServerEvaluation)
+                throw new RequiresServerEvaluation(`Flag dependency '${depFlagKey}' for flag '${targetFlagKey}' requires server evaluation: ${error.message}`, "unresolved_dependency");
+              throw preserveRegexUncertainty(new InconclusiveMatchError(`Error evaluating flag dependency '${depFlagKey}' for flag '${targetFlagKey}': ${error}`, "unresolved_dependency"), error);
             }
           else
             evaluationCache[depFlagKey] = false;
-        else if (this.filteredOutFlagKeys.has(depFlagKey))
-          evaluationCache[depFlagKey] = false;
         else
-          throw new InconclusiveMatchError(`Missing flag dependency '${depFlagKey}' for flag '${targetFlagKey}'`);
+          evaluationCache[depFlagKey] = false;
       }
       const cachedResult = evaluationCache[depFlagKey];
       if (cachedResult == null)
-        throw new InconclusiveMatchError(`Dependency '${depFlagKey}' could not be evaluated`);
+        throw new InconclusiveMatchError(`Dependency '${depFlagKey}' could not be evaluated`, "unresolved_dependency");
     }
     const targetFlagValue = evaluationCache[targetFlagKey];
     return this.flagEvaluatesToExpectedValue(property.value, targetFlagValue);
@@ -141898,27 +143279,33 @@ class FeatureFlagsPoller {
     return false;
   }
   async matchFeatureFlagProperties(flag, bucketingValue, properties, evaluationContext) {
+    evaluationContext = this.withEvaluationSnapshot(evaluationContext);
     const flagFilters = flag.filters || {};
+    const holdoutVariant = await getHoldoutVariant(flagFilters.holdout, bucketingValue);
+    if (holdoutVariant !== undefined)
+      return holdoutVariant;
     const flagConditions = flagFilters.groups || [];
     const flagAggregation = flagFilters.aggregation_group_type_index;
     const earlyExitEnabled = flagFilters.early_exit ?? false;
     const { groups, groupProperties } = evaluationContext;
-    let isInconclusive = false;
+    let inconclusiveReason;
+    let regexError;
+    const deferredRegexValues = new Set;
     let result;
-    for (const condition of flagConditions)
+    for (const condition of flagConditions) {
+      let effectiveBucketingValue = bucketingValue;
       try {
         const conditionAggregation = condition.aggregation_group_type_index !== undefined ? condition.aggregation_group_type_index : flagAggregation;
         let effectiveProperties = properties;
-        let effectiveBucketingValue = bucketingValue;
         if (conditionAggregation !== flagAggregation) {
           if (conditionAggregation != null) {
-            const groupName = this.groupTypeMapping[String(conditionAggregation)];
+            const groupName = evaluationContext.definitions.groupTypeMapping[String(conditionAggregation)];
             if (!groupName || !(groupName in groups)) {
               this.logMsgIfDebug(() => console.debug(`[FEATURE FLAGS] Skipping group condition for flag '${flag.key}': group type index ${conditionAggregation} not available`));
               continue;
             }
             if (!(groupName in groupProperties)) {
-              isInconclusive = true;
+              inconclusiveReason = pickUnresolvedReason(inconclusiveReason, "missing_context");
               continue;
             }
             effectiveProperties = groupProperties[groupName];
@@ -141933,41 +143320,93 @@ class FeatureFlagsPoller {
           break;
         }
         if (earlyExitEnabled && matchResult === "out_of_rollout_bound") {
-          if (isInconclusive)
+          if (inconclusiveReason)
             break;
           return false;
         }
       } catch (e) {
-        if (e instanceof RequiresServerEvaluation)
-          throw e;
-        if (e instanceof InconclusiveMatchError)
-          isInconclusive = true;
-        else
+        if (e instanceof RequiresServerEvaluation) {
+          let definitionReason;
+          try {
+            definitionReason = getDefinitionUnresolvedReason(flag, evaluationContext.definitions);
+          } catch {}
+          const reason = pickUnresolvedReason(pickUnresolvedReason(inconclusiveReason, e.reason), definitionReason ?? e.reason);
+          throw reason === e.reason ? e : new RequiresServerEvaluation(e.message, reason);
+        }
+        if (e instanceof InconclusiveMatchError) {
+          inconclusiveReason = pickUnresolvedReason(inconclusiveReason, e.reason);
+          if (Symbol.for("posthog.requiresServerRegexEvaluation") in e) {
+            regexError = e;
+            if (earlyExitEnabled && condition.rollout_percentage != null && await getFeatureFlagHash(flag.key, effectiveBucketingValue) > condition.rollout_percentage / 100)
+              deferredRegexValues.add(false);
+            else {
+              const variants = flagFilters.multivariate?.variants || [];
+              const override = condition.variant;
+              deferredRegexValues.add(override && variants.some((variant) => variant.key === override) ? override : await this.getMatchingVariant(flag, effectiveBucketingValue) || true);
+            }
+          }
+        } else
           throw e;
       }
-    if (result !== undefined)
+    }
+    if (result !== undefined && !(regexError && [
+      ...deferredRegexValues
+    ].some((value) => value !== result)))
       return result;
-    if (isInconclusive)
-      throw new InconclusiveMatchError("Can't determine if feature flag is enabled or not with given properties");
+    if (inconclusiveReason)
+      throw preserveRegexUncertainty(new InconclusiveMatchError("Can't determine if feature flag is enabled or not with given properties", inconclusiveReason), regexError);
     return false;
   }
   async isConditionMatch(flag, bucketingValue, condition, properties, evaluationContext) {
+    evaluationContext = this.withEvaluationSnapshot(evaluationContext);
+    const definitions = evaluationContext.definitions;
     const rolloutPercentage = condition.rollout_percentage;
     const warnFunction = (msg) => {
       this.logMsgIfDebug(() => console.warn(msg));
     };
     if ((condition.properties || []).length > 0) {
+      let inconclusiveReason;
+      let regexError;
+      let serverEvaluationError;
       for (const prop of condition.properties) {
         const propertyType = prop.type;
         let matches = false;
-        if (propertyType === "cohort") {
-          const inCohort = await matchCohort(prop, properties, this.cohorts, this.debugMode, (depProp) => this.evaluateFlagDependency(depProp, properties, evaluationContext));
-          matches = prop.operator === "not_in" ? !inCohort : inCohort;
-        } else
-          matches = propertyType === "flag" ? await this.evaluateFlagDependency(prop, properties, evaluationContext) : matchProperty(prop, properties, warnFunction);
+        try {
+          if (propertyType === "cohort")
+            matches = await matchCohort(prop, properties, definitions.cohorts, this.debugMode, (depProp) => this.evaluateFlagDependency(depProp, properties, evaluationContext), definitions.propertyMatchingVersion);
+          else if (propertyType === "flag")
+            matches = await this.evaluateFlagDependency(prop, properties, evaluationContext);
+          else if (Object.prototype.hasOwnProperty.call(properties, prop.key))
+            matches = matchProperty(prop, properties, warnFunction, definitions.propertyMatchingVersion);
+          else {
+            assertFeatureFlagFilterSupported(prop);
+            inconclusiveReason = pickUnresolvedReason(inconclusiveReason, "missing_context");
+            continue;
+          }
+        } catch (e) {
+          if (e instanceof RequiresServerEvaluation) {
+            if (inconclusiveReason === undefined)
+              serverEvaluationError ??= e;
+            inconclusiveReason = pickUnresolvedReason(inconclusiveReason, e.reason);
+            continue;
+          }
+          if (e instanceof InconclusiveMatchError) {
+            if (Symbol.for("posthog.requiresServerRegexEvaluation") in e)
+              regexError = e;
+            inconclusiveReason = pickUnresolvedReason(inconclusiveReason, e.reason);
+            continue;
+          }
+          if (inconclusiveReason !== undefined)
+            break;
+          throw e;
+        }
         if (!matches)
           return "no_match";
       }
+      if (serverEvaluationError)
+        throw serverEvaluationError;
+      if (inconclusiveReason)
+        throw preserveRegexUncertainty(new InconclusiveMatchError(`Can't determine if a condition of flag ${flag.key} matches`, inconclusiveReason), regexError);
       if (rolloutPercentage == undefined)
         return "match";
     }
@@ -141992,23 +143431,55 @@ class FeatureFlagsPoller {
       return tags.some((tag) => contexts.has(tag));
     });
   }
+  getEvaluationRuntimeForFlag(key) {
+    const flag = this.featureFlagsByKey[key];
+    return flag ? normalizeEvaluationRuntime(flag.evaluation_runtime) : undefined;
+  }
+  getFlagKeysByEvaluationRuntime(runtime) {
+    return this.featureFlags.filter((flag) => evaluationRuntimesMatch(normalizeEvaluationRuntime(flag.evaluation_runtime), runtime)).map((flag) => flag.key);
+  }
   updateFlagState(flagData) {
     const flags = this.filterFlagsByEvaluationContexts(flagData.flags);
-    this.featureFlags = flags;
-    this.featureFlagsByKey = flags.reduce((acc, curr) => (acc[curr.key] = curr, acc), {});
+    const featureFlagsByKey = flags.reduce((acc, curr) => (acc[curr.key] = curr, acc), {});
     const keptKeys = new Set(flags.map((flag) => flag.key));
-    this.filteredOutFlagKeys = new Set(flagData.flags.filter((flag) => !keptKeys.has(flag.key)).map((flag) => flag.key));
-    this.groupTypeMapping = flagData.groupTypeMapping;
+    const filteredOutFlagKeys = new Set(flagData.flags.filter((flag) => !keptKeys.has(flag.key)).map((flag) => flag.key));
+    this.featureFlags = flags;
+    this.featureFlagsByKey = featureFlagsByKey;
+    this.filteredOutFlagKeys = filteredOutFlagKeys;
+    this.groupTypeMapping = flagData.group_type_mapping ?? flagData.groupTypeMapping ?? {};
     this.cohorts = flagData.cohorts;
+    this.propertyMatchingVersion = flagData.property_matching_version ?? flagData.propertyMatchingVersion;
     this.loadedSuccessfullyOnce = true;
-    this.onMinimalFlagCalledEvents?.(flagData.minimalFlagCalledEvents === true);
+    this.onMinimalFlagCalledEvents?.((flagData.minimal_flag_called_events ?? flagData.minimalFlagCalledEvents) === true);
   }
-  warnAboutExperienceContinuityFlags(flags) {
-    if (this.strictLocalEvaluation)
-      return;
-    const experienceContinuityFlags = flags.filter((f) => f.ensure_experience_continuity);
-    if (experienceContinuityFlags.length > 0)
-      console.warn(`[PostHog] You are using local evaluation but ${experienceContinuityFlags.length} flag(s) have experience continuity enabled: ${experienceContinuityFlags.map((f) => f.key).join(", ")}. Experience continuity is incompatible with local evaluation and will cause a server request on every flag evaluation, negating local evaluation cost savings. To avoid server requests and unexpected costs, either disable experience continuity on these flags in PostHog, use strictLocalEvaluation: true in client init, or pass onlyEvaluateLocally: true per flag call (flags that cannot be evaluated locally will return undefined).`);
+  warnAboutUnresolvableFlags(flags) {
+    const experienceContinuityFlags = [];
+    const unsupportedDefinitionFlags = [];
+    const warnedFlags = new Map;
+    const definitions = this.currentDefinitions();
+    for (const flag of flags) {
+      if (!evaluationRuntimesMatch(normalizeEvaluationRuntime(flag.evaluation_runtime), "server"))
+        continue;
+      const reason = getDefinitionUnresolvedReason(flag, definitions);
+      if (!reason)
+        continue;
+      const fingerprint = JSON.stringify(flag);
+      warnedFlags.set(flag.key, fingerprint);
+      if (this.warnedUnresolvableFlags.get(flag.key) !== fingerprint)
+        if (reason === "experience_continuity")
+          experienceContinuityFlags.push(flag.key);
+        else
+          unsupportedDefinitionFlags.push(flag.key);
+    }
+    this.warnedUnresolvableFlags = warnedFlags;
+    if (experienceContinuityFlags.length > 0) {
+      const consequence = this.strictLocalEvaluation ? "With strictLocalEvaluation enabled these flags are left unresolved. To evaluate them locally, disable experience continuity on these flags in PostHog." : "Experience continuity is incompatible with local evaluation and will cause a server request on every flag evaluation, negating local evaluation cost savings. To avoid server requests and unexpected costs, either disable experience continuity on these flags in PostHog, use strictLocalEvaluation: true in client init, or pass onlyEvaluateLocally: true per flag call (flags that cannot be evaluated locally will return undefined).";
+      console.warn(`[PostHog] You are using local evaluation but ${experienceContinuityFlags.length} flag(s) have experience continuity enabled and cannot be resolved locally (reason: experience_continuity): ${experienceContinuityFlags.join(", ")}. ` + consequence);
+    }
+    if (unsupportedDefinitionFlags.length > 0) {
+      const consequence = this.strictLocalEvaluation ? "With strictLocalEvaluation enabled these flags are left unresolved when evaluation reaches that part." : "Evaluating these flags falls back to a server request when evaluation reaches that part.";
+      console.warn(`[PostHog] You are using local evaluation but ${unsupportedDefinitionFlags.length} flag(s) use something local evaluation does not support, such as a static cohort, an unknown operator, or a missing or circular flag dependency (reason: unsupported_definition): ${unsupportedDefinitionFlags.join(", ")}. ${consequence} To evaluate them locally, change these flags in PostHog or upgrade posthog-node.`);
+    }
   }
   async loadFromCache(debugMessage) {
     if (!this.cacheProvider)
@@ -142019,7 +143490,7 @@ class FeatureFlagsPoller {
         this.updateFlagState(cached);
         this.logMsgIfDebug(() => console.debug(`[FEATURE FLAGS] ${debugMessage} (${cached.flags.length} flags)`));
         this.onLoad?.(this.featureFlags.length);
-        this.warnAboutExperienceContinuityFlags(this.featureFlags);
+        this.warnAboutUnresolvableFlags(this.featureFlags);
         return true;
       }
       return false;
@@ -142046,9 +143517,10 @@ class FeatureFlagsPoller {
     return this.flagDefinitionsLoadedAt;
   }
   getPollingInterval() {
+    const interval = this.pollingInterval ?? 30000;
     if (!this.shouldBeginExponentialBackoff)
-      return this.pollingInterval;
-    return Math.min(SIXTY_SECONDS, this.pollingInterval * 2 ** this.backOffCount);
+      return interval;
+    return Math.min(SIXTY_SECONDS, interval * 2 ** this.backOffCount);
   }
   beginBackoff() {
     this.shouldBeginExponentialBackoff = true;
@@ -142066,6 +143538,8 @@ class FeatureFlagsPoller {
       this.poller = undefined;
     }
     try {
+      if (this.cacheProvider && !this.personalApiKey)
+        return void await this.loadFromCache("Loaded flags from cache (cache-only reader)");
       let shouldFetch = true;
       if (this.cacheProvider)
         try {
@@ -142100,6 +143574,7 @@ class FeatureFlagsPoller {
           this.filteredOutFlagKeys = new Set;
           this.groupTypeMapping = {};
           this.cohorts = {};
+          this.propertyMatchingVersion = undefined;
           this.onMinimalFlagCalledEvents?.(false);
           return;
         case 403:
@@ -142113,11 +143588,17 @@ class FeatureFlagsPoller {
           if (!("flags" in responseJson))
             return void this.onError?.(new Error(`Invalid response when getting feature flags: ${JSON.stringify(responseJson)}`));
           this.flagsEtag = res.headers?.get("ETag") ?? undefined;
+          const groupTypeMapping = responseJson.group_type_mapping || {};
+          const minimalFlagCalledEvents = responseJson.minimal_flag_called_events === true;
           const flagData = {
             flags: responseJson.flags ?? [],
-            groupTypeMapping: responseJson.group_type_mapping || {},
+            group_type_mapping: groupTypeMapping,
             cohorts: responseJson.cohorts || {},
-            minimalFlagCalledEvents: responseJson.minimal_flag_called_events === true
+            minimal_flag_called_events: minimalFlagCalledEvents,
+            property_matching_version: responseJson.property_matching_version,
+            propertyMatchingVersion: responseJson.property_matching_version,
+            groupTypeMapping,
+            minimalFlagCalledEvents
           };
           this.updateFlagState(flagData);
           this.flagDefinitionsLoadedAt = Date.now();
@@ -142129,7 +143610,7 @@ class FeatureFlagsPoller {
               this.onError?.(new Error(`Failed to store in cache: ${err}`));
             }
           this.onLoad?.(this.featureFlags.length);
-          this.warnAboutExperienceContinuityFlags(this.featureFlags);
+          this.warnAboutUnresolvableFlags(this.featureFlags);
           break;
         }
         default:
@@ -142139,7 +143620,7 @@ class FeatureFlagsPoller {
       if (err instanceof ClientError)
         this.onError?.(err);
     } finally {
-      if (!this.pollerStopped)
+      if (!this.pollerStopped && this.pollingInterval !== null)
         this.poller = setTimeout(() => this.loadFeatureFlags(true), this.getPollingInterval());
     }
   }
@@ -142157,6 +143638,8 @@ class FeatureFlagsPoller {
     };
   }
   async _requestFeatureFlagDefinitions() {
+    if (!this.personalApiKey)
+      throw new ClientError("A secretKey or personalApiKey is required to fetch feature flag definitions from PostHog.");
     const url = `${this.host}/flags/definitions?token=${this.projectApiKey}&send_cohorts`;
     const options = this.getPersonalApiKeyRequestOptions("GET", this.flagsEtag);
     let abortTimeout = null;
@@ -142215,33 +143698,77 @@ class FeatureFlagsPoller {
       }
   }
 }
-function matchProperty(property, propertyValues, warnFunction) {
+function getDefinitionUnresolvedReason(flag, definitions) {
+  if (!flag.active)
+    return;
+  if (flag.ensure_experience_continuity)
+    return "experience_continuity";
+  const flagFilters = flag.filters || {};
+  const aggregation = flagFilters.aggregation_group_type_index;
+  if (aggregation != null && !definitions.groupTypeMapping[String(aggregation)])
+    return "unsupported_definition";
+  const usesUnsupportedProperty = (flagFilters.groups || []).some((condition) => (condition.properties || []).some((property) => isUnsupportedProperty(property, definitions, new Set)));
+  return usesUnsupportedProperty ? "unsupported_definition" : undefined;
+}
+function isUnsupportedProperty(property, definitions, visitedCohortIds) {
+  if (property.type === "flag") {
+    const dependencyChain = property.dependency_chain;
+    if (!Array.isArray(dependencyChain) || dependencyChain.length === 0)
+      return true;
+    return dependencyChain.some((key) => !definitions.featureFlagsByKey[key] && !definitions.filteredOutFlagKeys.has(key));
+  }
+  if (property.type !== "cohort")
+    try {
+      assertFeatureFlagFilterSupported(property);
+      return false;
+    } catch (e) {
+      if (e instanceof InconclusiveMatchError)
+        return true;
+      throw e;
+    }
+  const cohortId = String(property.value);
+  if (!(cohortId in definitions.cohorts))
+    return true;
+  if (visitedCohortIds.has(cohortId))
+    return false;
+  visitedCohortIds.add(cohortId);
+  return isUnsupportedPropertyGroup(definitions.cohorts[cohortId], definitions, visitedCohortIds);
+}
+function isUnsupportedPropertyGroup(group, definitions, visitedCohortIds) {
+  return (group?.values ?? []).some((value) => "values" in value ? isUnsupportedPropertyGroup(value, definitions, visitedCohortIds) : isUnsupportedProperty(value, definitions, visitedCohortIds));
+}
+function matchProperty(property, propertyValues, warnFunction, propertyMatchingVersion) {
   return matchFeatureFlagProperty(property, propertyValues, {
-    warnFunction
+    warnFunction,
+    propertyMatchingVersion
   });
 }
 function checkCohortExists(cohortId, cohortProperties) {
   if (!(cohortId in cohortProperties))
     throw new RequiresServerEvaluation(`cohort ${cohortId} not found in local cohorts - likely a static cohort that requires server evaluation`);
 }
-async function matchCohort(property, propertyValues, cohortProperties, debugMode = false, flagDependencyEvaluator) {
+async function matchCohort(property, propertyValues, cohortProperties, debugMode = false, flagDependencyEvaluator, propertyMatchingVersion) {
   const cohortId = String(property.value);
   checkCohortExists(cohortId, cohortProperties);
   const propertyGroup = cohortProperties[cohortId];
-  return matchPropertyGroup(propertyGroup, propertyValues, cohortProperties, debugMode, flagDependencyEvaluator);
+  const inCohort = await matchPropertyGroup(propertyGroup, propertyValues, cohortProperties, debugMode, flagDependencyEvaluator, propertyMatchingVersion);
+  return property.operator === "not_in" ? !inCohort : inCohort;
 }
-async function matchPropertyGroup(propertyGroup, propertyValues, cohortProperties, debugMode = false, flagDependencyEvaluator) {
-  if (!propertyGroup)
+async function matchPropertyGroup(propertyGroup, propertyValues, cohortProperties, debugMode = false, flagDependencyEvaluator, propertyMatchingVersion) {
+  if (!propertyGroup || Object.keys(propertyGroup).length === 0)
     return true;
-  const propertyGroupType = propertyGroup.type;
+  const propertyGroupType = propertyGroup.type === "property" ? "AND" : propertyGroup.type;
+  if (propertyGroupType !== "AND" && propertyGroupType !== "OR")
+    throw new RequiresServerEvaluation(`Unsupported cohort property group type: ${propertyGroup.type}`);
   const properties = propertyGroup.values;
   if (!properties || properties.length === 0)
-    return true;
-  let errorMatchingLocally = false;
+    return propertyGroupType === "AND";
+  let inconclusiveReason;
+  let regexError;
   if ("values" in properties[0]) {
     for (const prop of properties)
       try {
-        const matches = await matchPropertyGroup(prop, propertyValues, cohortProperties, debugMode, flagDependencyEvaluator);
+        const matches = await matchPropertyGroup(prop, propertyValues, cohortProperties, debugMode, flagDependencyEvaluator, propertyMatchingVersion);
         if (propertyGroupType === "AND") {
           if (!matches)
             return false;
@@ -142253,25 +143780,27 @@ async function matchPropertyGroup(propertyGroup, propertyValues, cohortPropertie
         if (err instanceof InconclusiveMatchError) {
           if (debugMode)
             console.debug(`Failed to compute property ${prop} locally: ${err}`);
-          errorMatchingLocally = true;
+          inconclusiveReason = pickUnresolvedReason(inconclusiveReason, err.reason);
+          if (Symbol.for("posthog.requiresServerRegexEvaluation") in err)
+            regexError = err;
         } else
           throw err;
       }
-    if (errorMatchingLocally)
-      throw new InconclusiveMatchError("Can't match cohort without a given cohort property value");
+    if (inconclusiveReason)
+      throw preserveRegexUncertainty(new InconclusiveMatchError("Can't match cohort without a given cohort property value", inconclusiveReason), regexError);
     return propertyGroupType === "AND";
   }
   for (const prop of properties)
     try {
       let matches;
       if (prop.type === "cohort")
-        matches = await matchCohort(prop, propertyValues, cohortProperties, debugMode, flagDependencyEvaluator);
+        matches = await matchCohort(prop, propertyValues, cohortProperties, debugMode, flagDependencyEvaluator, propertyMatchingVersion);
       else if (prop.type === "flag") {
         if (!flagDependencyEvaluator)
           throw new InconclusiveMatchError(`Flag dependency '${prop.key || "unknown"}' cannot be evaluated without a flag dependency evaluator`);
         matches = await flagDependencyEvaluator(prop);
       } else
-        matches = matchProperty(prop, propertyValues);
+        matches = matchProperty(prop, propertyValues, undefined, propertyMatchingVersion);
       const negation = prop.negation || false;
       if (propertyGroupType === "AND") {
         if (!matches && !negation)
@@ -142290,15 +143819,17 @@ async function matchPropertyGroup(propertyGroup, propertyValues, cohortPropertie
       if (err instanceof InconclusiveMatchError) {
         if (debugMode)
           console.debug(`Failed to compute property ${prop} locally: ${err}`);
-        errorMatchingLocally = true;
+        inconclusiveReason = pickUnresolvedReason(inconclusiveReason, err.reason);
+        if (Symbol.for("posthog.requiresServerRegexEvaluation") in err)
+          regexError = err;
       } else
         throw err;
     }
-  if (errorMatchingLocally)
-    throw new InconclusiveMatchError("can't match cohort without a given cohort property value");
+  if (inconclusiveReason)
+    throw preserveRegexUncertainty(new InconclusiveMatchError("can't match cohort without a given cohort property value", inconclusiveReason), regexError);
   return propertyGroupType === "AND";
 }
-var SIXTY_SECONDS = 60000, ClientError, RequiresServerEvaluation;
+var SIXTY_SECONDS = 60000, ClientError, RequiresServerEvaluation, UNRESOLVED_REASON_PRECEDENCE;
 var init_feature_flags = __esm(() => {
   init_dist2();
   ClientError = class ClientError extends Error {
@@ -142311,14 +143842,20 @@ var init_feature_flags = __esm(() => {
     }
   };
   RequiresServerEvaluation = class RequiresServerEvaluation extends Error {
-    constructor(message) {
-      super(message);
+    constructor(message, reason = "unsupported_definition") {
+      super(message), this.reason = reason;
       setCustomErrorPrototype(this, RequiresServerEvaluation);
     }
   };
+  UNRESOLVED_REASON_PRECEDENCE = [
+    "experience_continuity",
+    "unsupported_definition",
+    "unresolved_dependency",
+    "missing_context"
+  ];
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/error-tracking/autocapture.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/error-tracking/autocapture.mjs
 function splitNodeOptions(nodeOptions) {
   const args = [];
   let current = "";
@@ -142357,49 +143894,355 @@ function findUnhandledRejectionMode(args) {
 function getUnhandledRejectionMode(execArgv = STARTUP_EXEC_ARGV, nodeOptions = STARTUP_NODE_OPTIONS) {
   return findUnhandledRejectionMode(execArgv) ?? findUnhandledRejectionMode(splitNodeOptions(nodeOptions ?? "")) ?? "throw";
 }
-function captureUncaughtException(captureFn, error, origin) {
-  captureFn(error, {
-    mechanism: {
-      type: origin === "unhandledRejection" ? "onunhandledrejection" : "onuncaughtexception",
-      handled: false
-    }
-  });
+function snapshotAsyncContext() {
+  try {
+    const process2 = globalThis.process;
+    const asyncHooks = process2?.getBuiltinModule?.("node:async_hooks");
+    const snapshot = asyncHooks?.AsyncLocalStorage?.snapshot?.();
+    if (snapshot)
+      return snapshot;
+  } catch {}
+  return (run) => run();
 }
-function makeUncaughtExceptionHandler(captureFn, onFatalFn) {
-  let calledFatalError = false;
-  return Object.assign((error, origin) => {
-    const userProvidedListenersCount = global.process.listeners("uncaughtException").filter((listener) => listener.name !== "domainUncaughtExceptionClear" && listener._posthogErrorHandler !== true).length;
-    captureUncaughtException(captureFn, error, origin);
-    if (!calledFatalError && userProvidedListenersCount === 0) {
-      calledFatalError = true;
-      onFatalFn(error);
-    }
-  }, {
+function isPostHogListener(listener) {
+  return typeof listener == "function" && listener._posthogErrorHandler === true;
+}
+function isWeakKey(value) {
+  return typeof value == "object" && value !== null || typeof value == "function";
+}
+function markListener(listener) {
+  return Object.assign(listener, {
     _posthogErrorHandler: true
   });
 }
-function addUncaughtExceptionListener(captureFn, onFatalFn, mode = STARTUP_UNHANDLED_REJECTION_MODE) {
-  const process2 = globalThis.process;
-  if (!process2)
-    return;
-  if (mode === "strict")
-    return void process2.on("uncaughtExceptionMonitor", (error, origin) => captureUncaughtException(captureFn, error, origin));
-  process2.on("uncaughtException", makeUncaughtExceptionHandler(captureFn, onFatalFn));
+function hasHostUnhandledRejectionListener(process2) {
+  return process2.listeners("unhandledRejection").some((listener) => !isPostHogListener(listener));
 }
-function addUnhandledRejectionListener(captureFn, mode = STARTUP_UNHANDLED_REJECTION_MODE) {
-  const process2 = globalThis.process;
-  if (!process2 || mode === "throw" || mode === "strict" || mode === "warn-with-error-code")
+function isFrameworkControlFlow(reason, depth = 0) {
+  try {
+    if (!isWeakKey(reason))
+      return false;
+    const candidate = reason;
+    if (candidate.$$typeof === REACT_POSTPONE)
+      return true;
+    if (typeof candidate.digest == "string" && CONTROL_FLOW_DIGESTS.has(candidate.digest))
+      return true;
+    return depth < 5 && isFrameworkControlFlow(candidate.cause, depth + 1);
+  } catch {
+    return false;
+  }
+}
+function isAbortError(reason) {
+  try {
+    return isWeakKey(reason) && reason.name === "AbortError";
+  } catch {
+    return false;
+  }
+}
+function isIgnored(exception, origin) {
+  return isFrameworkControlFlow(exception) || origin === "unhandledRejection" && isAbortError(exception);
+}
+function captureTargets(state) {
+  const targets = new Map;
+  for (const client of state.clients) {
+    const chosen = targets.get(client.key);
+    if (!chosen || chosen.getContext() === undefined && client.getContext() !== undefined)
+      targets.set(client.key, client);
+  }
+  for (const [key, client] of state.retired)
+    if (!targets.has(key))
+      targets.set(key, client);
+  return [
+    ...targets.values()
+  ];
+}
+function nextTurn(callback) {
+  if (typeof globalThis.setImmediate == "function")
+    setImmediate(callback);
+  else
+    setTimeout(callback, 0);
+}
+function scheduleTurnReset(state) {
+  if (state.turnResetScheduled)
     return;
-  process2.on("unhandledRejection", (reason) => {
-    captureFn(reason, {
-      mechanism: {
-        type: "onunhandledrejection",
-        handled: false
-      }
+  state.turnResetScheduled = true;
+  nextTurn(() => {
+    nextTurn(() => {
+      state.capturedThisTurn.clear();
+      state.turnResetScheduled = false;
     });
   });
 }
-var UNHANDLED_REJECTION_OPTION_NAMES, UNHANDLED_REJECTION_MODES, STARTUP_EXEC_ARGV, STARTUP_NODE_OPTIONS, STARTUP_UNHANDLED_REJECTION_MODE;
+function recordCapture(state, exception, key, source) {
+  const captured = state.capturedThisTurn.get(exception) ?? new Map;
+  if (!captured.has(key))
+    captured.set(key, source);
+  state.capturedThisTurn.set(exception, captured);
+  scheduleTurnReset(state);
+}
+function wasCapturedThisTurn(state, exception) {
+  const captured = state.capturedThisTurn.get(exception);
+  return captured !== undefined && captureTargets(state).every((client) => captured.has(client.key));
+}
+function dispatch(state, exception, hint, skipKeys) {
+  const captured = state.capturedThisTurn.get(exception);
+  const owners = [];
+  for (const client of captureTargets(state))
+    if (!(captured?.has(client.key) || skipKeys?.has(client.key))) {
+      recordCapture(state, exception, client.key, "autocapture");
+      client.capture(exception, hint);
+      owners.push(client);
+    }
+  return owners;
+}
+function captureDeferred(state, deferred) {
+  if (state.deferred.get(deferred.exception) !== deferred)
+    return [];
+  state.deferred.delete(deferred.exception);
+  return deferred.runInContext(() => dispatch(state, deferred.exception, deferred.hint, deferred.skipKeys));
+}
+function deferCapture(state, exception, hint) {
+  if (wasCapturedThisTurn(state, exception) || state.deferred.has(exception))
+    return;
+  const deferred = {
+    exception,
+    hint,
+    skipKeys: new Set(state.capturedThisTurn.get(exception)?.keys()),
+    runInContext: snapshotAsyncContext()
+  };
+  state.deferred.set(exception, deferred);
+  nextTurn(() => captureDeferred(state, deferred));
+}
+async function exitAfterFatalError(state, error) {
+  try {
+    console.error(error);
+  } catch {}
+  capturePendingExceptions();
+  const clients = new Set([
+    ...state.clients,
+    ...state.retired.values()
+  ]);
+  await Promise.all([
+    ...clients
+  ].map((client) => client.shutdown().catch(() => {
+    return;
+  })));
+  globalThis.process.exit(1);
+}
+function captureUncaughtException(state, error, origin, fatal) {
+  const hint = origin === "unhandledRejection" ? UNHANDLED_REJECTION_HINT : UNCAUGHT_EXCEPTION_HINT;
+  if (!fatal) {
+    if (!isIgnored(error, origin))
+      deferCapture(state, error, hint);
+    return;
+  }
+  const deferred = state.deferred.get(error);
+  if (deferred)
+    captureDeferred(state, deferred);
+  else
+    dispatch(state, error, hint);
+}
+function makeUncaughtExceptionHandler(state) {
+  return markListener((error, origin) => {
+    const process2 = globalThis.process;
+    const userProvidedListenersCount = process2.listeners("uncaughtException").filter((listener) => listener.name !== "domainUncaughtExceptionClear" && !isPostHogListener(listener)).length;
+    const fatal = userProvidedListenersCount === 0;
+    captureUncaughtException(state, error, origin, fatal);
+    if (fatal && !state.calledFatalError) {
+      state.calledFatalError = true;
+      exitAfterFatalError(state, error);
+    }
+  });
+}
+function describeReason(reason) {
+  try {
+    return String(reason);
+  } catch {
+    return typeof reason;
+  }
+}
+function toUnhandledRejectionError(reason) {
+  if (reason instanceof Error)
+    return reason;
+  const error = new Error(`This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). The promise rejected with the reason "${describeReason(reason)}".`);
+  return Object.assign(error, {
+    name: "UnhandledPromiseRejection",
+    code: "ERR_UNHANDLED_REJECTION"
+  });
+}
+function applyDefaultRejectionHandling(state, reason) {
+  const process2 = globalThis.process;
+  if (state.mode === "warn-with-error-code") {
+    process2.emitWarning(`Unhandled promise rejection: ${describeReason(reason)}`, "UnhandledPromiseRejectionWarning");
+    process2.exitCode = 1;
+    if (!isIgnored(reason, "unhandledRejection"))
+      dispatch(state, reason, UNHANDLED_REJECTION_HINT);
+    return;
+  }
+  if (process2.versions?.bun) {
+    process2.exitCode = 1;
+    dispatch(state, reason, UNHANDLED_REJECTION_HINT);
+    if (!state.calledFatalError) {
+      state.calledFatalError = true;
+      exitAfterFatalError(state, reason);
+    }
+    return;
+  }
+  const escalated = toUnhandledRejectionError(reason);
+  const emit = process2.emit;
+  emit.call(process2, "uncaughtExceptionMonitor", escalated, "unhandledRejection");
+  emit.call(process2, "uncaughtException", escalated, "unhandledRejection");
+}
+function makeUnhandledRejectionHandler(state, replacesDefaultHandling, isInstalled) {
+  return markListener((reason) => {
+    if (replacesDefaultHandling && !hasHostUnhandledRejectionListener(globalThis.process) && isInstalled())
+      return void applyDefaultRejectionHandling(state, reason);
+    if (!isIgnored(reason, "unhandledRejection"))
+      deferCapture(state, reason, UNHANDLED_REJECTION_HINT);
+  });
+}
+function joinHostRejectionQueue(listener) {
+  const process2 = globalThis.process;
+  if (!posthogGlobal[NEXT_REJECTION_FILTER] || typeof process2.rawListeners != "function")
+    return;
+  if (!process2.rawListeners("unhandledRejection").includes(listener))
+    return;
+  const removeListener = Object.getPrototypeOf(process2).removeListener;
+  removeListener.call(process2, "unhandledRejection", listener);
+  if (!process2.listeners("unhandledRejection").includes(listener))
+    process2.prependListener("unhandledRejection", listener);
+}
+function installListeners(state) {
+  const process2 = globalThis.process;
+  const removals = [];
+  const listen = (event, listener) => {
+    process2.on(event, listener);
+    removals.push(() => process2.removeListener(event, listener));
+  };
+  const remove = () => removals.forEach((removal) => removal());
+  if (state.mode === "strict") {
+    const monitor = (error, origin) => captureUncaughtException(state, error, origin, true);
+    listen("uncaughtExceptionMonitor", monitor);
+    return {
+      remove,
+      areInstalled: () => process2.listeners("uncaughtExceptionMonitor").includes(monitor)
+    };
+  }
+  const uncaughtExceptionHandler = makeUncaughtExceptionHandler(state);
+  listen("uncaughtException", uncaughtExceptionHandler);
+  const replacesDefaultHandling = state.mode === "throw" || state.mode === "warn-with-error-code";
+  const followsHostListeners = replacesDefaultHandling && !process2.versions?.bun;
+  const isInstalled = () => process2.listeners("unhandledRejection").includes(listener);
+  const listener = makeUnhandledRejectionHandler(state, replacesDefaultHandling, isInstalled);
+  const keepFirst = () => {
+    const raw = typeof process2.rawListeners == "function" ? process2.rawListeners("unhandledRejection") : [];
+    if (raw.includes(listener) && raw[0] !== listener) {
+      process2.removeListener("unhandledRejection", listener);
+      process2.prependListener("unhandledRejection", listener);
+    }
+  };
+  listen("newListener", markListener((event, added) => {
+    if (isPostHogListener(added))
+      return;
+    if (event === "unhandledRejection") {
+      if (!isInstalled())
+        process2.prependListener("unhandledRejection", listener);
+      queueMicrotask(() => {
+        keepFirst();
+        joinHostRejectionQueue(listener);
+      });
+    } else if (event === NEXT_LISTENER_EVENT)
+      queueMicrotask(() => {
+        if (!isInstalled())
+          process2.prependListener("unhandledRejection", listener);
+      });
+  }));
+  if (followsHostListeners) {
+    listen("removeListener", markListener((event) => {
+      if (event === "unhandledRejection" && isInstalled() && !hasHostUnhandledRejectionListener(process2))
+        process2.removeListener("unhandledRejection", listener);
+    }));
+    if (hasHostUnhandledRejectionListener(process2))
+      process2.prependListener("unhandledRejection", listener);
+  } else
+    process2.prependListener("unhandledRejection", listener);
+  joinHostRejectionQueue(listener);
+  removals.push(() => {
+    process2.removeListener("unhandledRejection", listener);
+    if (typeof process2.rawListeners == "function" && process2.rawListeners("unhandledRejection").includes(listener)) {
+      const removeListener = Object.getPrototypeOf(process2).removeListener;
+      removeListener.call(process2, "unhandledRejection", listener);
+    }
+  });
+  return {
+    remove,
+    areInstalled: () => process2.listeners("uncaughtException").includes(uncaughtExceptionHandler) && (followsHostListeners || isInstalled())
+  };
+}
+function startExceptionAutocapture(client, mode = STARTUP_UNHANDLED_REJECTION_MODE) {
+  if (!globalThis.process?.on)
+    return () => {
+      return;
+    };
+  let state = posthogGlobal[STATE_KEY];
+  if (state) {
+    if (!state.listeners.areInstalled()) {
+      state.listeners.remove();
+      state.listeners = installListeners(state);
+    }
+  } else {
+    const created = {
+      mode,
+      clients: new Set,
+      retired: new Map,
+      capturedThisTurn: new Map,
+      deferred: new Map,
+      turnResetScheduled: false,
+      calledFatalError: false,
+      listeners: {
+        remove: () => {
+          return;
+        },
+        areInstalled: () => true
+      }
+    };
+    created.listeners = installListeners(created);
+    posthogGlobal[STATE_KEY] = created;
+    state = created;
+  }
+  state.clients.add(client);
+  state.retired.delete(client.key);
+  const activeState = state;
+  return () => {
+    if (!activeState.clients.delete(client))
+      return;
+    if (![
+      ...activeState.clients
+    ].some((other) => other.key === client.key))
+      activeState.retired.set(client.key, client);
+  };
+}
+function claimExplicitCapture(error, key) {
+  const state = posthogGlobal[STATE_KEY];
+  if (!state)
+    return true;
+  if (state.capturedThisTurn.get(error)?.get(key) === "autocapture")
+    return false;
+  recordCapture(state, error, key, "app");
+  state.deferred.get(error)?.skipKeys.add(key);
+  return true;
+}
+function capturePendingExceptions() {
+  const owners = new Set;
+  const state = posthogGlobal[STATE_KEY];
+  if (state)
+    for (const deferred of [
+      ...state.deferred.values()
+    ])
+      captureDeferred(state, deferred).forEach((owner) => owners.add(owner));
+  return owners;
+}
+var UNHANDLED_REJECTION_OPTION_NAMES, UNHANDLED_REJECTION_MODES, STARTUP_EXEC_ARGV, STARTUP_NODE_OPTIONS, STARTUP_UNHANDLED_REJECTION_MODE, UNHANDLED_REJECTION_HINT, UNCAUGHT_EXCEPTION_HINT, CONTROL_FLOW_DIGESTS, REACT_POSTPONE, NEXT_REJECTION_FILTER, NEXT_LISTENER_EVENT = "Next.UnhandledRejectionFilter.MacguffinEvent", STATE_KEY, posthogGlobal;
 var init_autocapture = __esm(() => {
   UNHANDLED_REJECTION_OPTION_NAMES = [
     "--unhandled-rejections",
@@ -142417,9 +144260,51 @@ var init_autocapture = __esm(() => {
   ];
   STARTUP_NODE_OPTIONS = globalThis.process?.env?.NODE_OPTIONS;
   STARTUP_UNHANDLED_REJECTION_MODE = getUnhandledRejectionMode();
+  UNHANDLED_REJECTION_HINT = {
+    mechanism: {
+      type: "onunhandledrejection",
+      handled: false
+    }
+  };
+  UNCAUGHT_EXCEPTION_HINT = {
+    mechanism: {
+      type: "onuncaughtexception",
+      handled: false
+    }
+  };
+  CONTROL_FLOW_DIGESTS = new Set([
+    "HANGING_PROMISE_REJECTION",
+    "NEXT_PRERENDER_INTERRUPTED",
+    "DYNAMIC_SERVER_USAGE",
+    "BAILOUT_TO_CLIENT_SIDE_RENDERING"
+  ]);
+  REACT_POSTPONE = Symbol.for("react.postpone");
+  NEXT_REJECTION_FILTER = Symbol.for("next.unhandledRejectionFilter");
+  STATE_KEY = Symbol.for("posthog-node.exception-autocapture.v1");
+  posthogGlobal = globalThis;
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/error-tracking/index.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/context/event-context.mjs
+function snapshotEventContext(context) {
+  const snapshot = context ? {
+    ...context,
+    properties: {
+      ...context.properties
+    }
+  } : null;
+  return (event) => Object.assign(event, {
+    [capturedContext]: snapshot
+  });
+}
+function getEventContext(event, fallback) {
+  return capturedContext in event ? event[capturedContext] ?? undefined : fallback;
+}
+var capturedContext;
+var init_event_context = __esm(() => {
+  capturedContext = /* @__PURE__ */ Symbol("capturedContext");
+});
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/error-tracking/index.mjs
 class error_tracking_ErrorTracking {
   constructor(client, options, _logger) {
     this.client = client;
@@ -142435,7 +144320,8 @@ class error_tracking_ErrorTracking {
   static isPreviouslyCapturedError(x) {
     return isObject2(x) && "__posthog_previously_captured_error" in x && x.__posthog_previously_captured_error === true;
   }
-  static async buildEventMessage(builder, error, hint, distinctId, additionalProperties) {
+  static async buildEventMessage(builder, error, hint, distinctId, additionalProperties, context) {
+    const applyContextSnapshot = snapshotEventContext(context);
     const properties = {
       ...additionalProperties
     };
@@ -142444,7 +144330,7 @@ class error_tracking_ErrorTracking {
     const injectedReleaseId = getInjectedReleaseId();
     if (injectedReleaseId)
       properties.$release_id = injectedReleaseId;
-    return {
+    return applyContextSnapshot({
       event: "$exception",
       distinctId,
       properties: {
@@ -142452,18 +144338,37 @@ class error_tracking_ErrorTracking {
         ...properties
       },
       _originatedFromCaptureException: true
-    };
+    });
+  }
+  get destinationKey() {
+    return `${this.client.apiKey}@${this.client.host}`;
   }
   startAutocaptureIfEnabled() {
     if (this.isEnabled()) {
-      addUncaughtExceptionListener(this.onException.bind(this), this.onFatalError.bind(this));
-      addUnhandledRejectionListener(this.onException.bind(this));
+      this._autocaptureClient = {
+        key: this.destinationKey,
+        capture: (exception, hint) => this.onException(exception, hint),
+        getContext: () => this.client.getContext(),
+        flush: () => this.client.flush(),
+        shutdown: () => this.client.shutdown(SHUTDOWN_TIMEOUT)
+      };
+      this._stopAutocapture = startExceptionAutocapture(this._autocaptureClient);
     }
+  }
+  claimExplicitCapture(error) {
+    return claimExplicitCapture(error, this.destinationKey);
+  }
+  capturePendingExceptions() {
+    for (const owner of capturePendingExceptions())
+      if (owner !== this._autocaptureClient)
+        this.client.addPendingPromise(owner.flush().catch(() => {
+          return;
+        }));
   }
   onException(exception, hint) {
     this.client.addPendingPromise((async () => {
       if (!error_tracking_ErrorTracking.isPreviouslyCapturedError(exception)) {
-        const eventMessage = await error_tracking_ErrorTracking.buildEventMessage(this.client.getErrorPropertiesBuilder(), exception, hint);
+        const eventMessage = await error_tracking_ErrorTracking.buildEventMessage(this.client.getErrorPropertiesBuilder(), exception, hint, undefined, undefined, this.client.getContext());
         const exceptionProperties = eventMessage.properties;
         const exceptionType = exceptionProperties?.$exception_list[0]?.type ?? "Exception";
         const isRateLimited = this._rateLimiter.consumeRateLimit(exceptionType);
@@ -142473,28 +144378,53 @@ class error_tracking_ErrorTracking {
           });
         return this.client._capturePreparedEvent(eventMessage, false);
       }
-    })());
-  }
-  async onFatalError(exception) {
-    console.error(exception);
-    await this.client.shutdown(SHUTDOWN_TIMEOUT);
-    globalThis.process.exit(1);
+    })().catch((error) => {
+      this._logger.error("Failed to capture an exception:", error);
+    }));
   }
   isEnabled() {
     return !this.client.isDisabled && this._exceptionAutocaptureEnabled;
   }
   shutdown() {
     this._rateLimiter.stop();
+    this.capturePendingExceptions();
+    this._stopAutocapture?.();
+    this._stopAutocapture = undefined;
   }
 }
 var SHUTDOWN_TIMEOUT = 2000, error_tracking_default;
 var init_error_tracking2 = __esm(() => {
   init_autocapture();
+  init_event_context();
   init_dist2();
   error_tracking_default = error_tracking_ErrorTracking;
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/storage-memory.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/error-tracking/trace-context.mjs
+async function getActiveTraceProperties() {
+  try {
+    const otelApi = globalThis[OTEL_API_GLOBAL_KEY];
+    const span = otelApi?.context?.active().getValue(SPAN_CONTEXT_KEY);
+    const spanContext = span?.spanContext();
+    const traceId = spanContext?.traceId;
+    const spanId = spanContext?.spanId;
+    if (typeof traceId == "string" && typeof spanId == "string" && TRACE_ID_PATTERN.test(traceId) && SPAN_ID_PATTERN.test(spanId) && !/^0+$/.test(traceId) && !/^0+$/.test(spanId))
+      return {
+        $trace_id: traceId.toLowerCase(),
+        $span_id: spanId.toLowerCase()
+      };
+  } catch {}
+  return {};
+}
+var TRACE_ID_PATTERN, SPAN_ID_PATTERN, OTEL_API_GLOBAL_KEY, SPAN_CONTEXT_KEY;
+var init_trace_context = __esm(() => {
+  TRACE_ID_PATTERN = /^[0-9a-f]{32}$/i;
+  SPAN_ID_PATTERN = /^[0-9a-f]{16}$/i;
+  OTEL_API_GLOBAL_KEY = Symbol.for("opentelemetry.js.api.1");
+  SPAN_CONTEXT_KEY = Symbol.for("OpenTelemetry Context Key SPAN");
+});
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/storage-memory.mjs
 class PostHogMemoryStorage {
   getProperty(key) {
     return this._memoryStorage[key];
@@ -142508,7 +144438,21 @@ class PostHogMemoryStorage {
 }
 var init_storage_memory = () => {};
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/capture-v1/config.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/context/listeners.mjs
+function notifyContextListeners(client, requestEntry = false) {
+  for (const listener of listeners.get(client) ?? [])
+    try {
+      listener(requestEntry);
+    } catch {}
+}
+var REGISTRY_KEY, registryHolder, listeners;
+var init_listeners = __esm(() => {
+  REGISTRY_KEY = Symbol.for("posthog-node.context-listeners");
+  registryHolder = globalThis;
+  listeners = registryHolder[REGISTRY_KEY] ??= new WeakMap;
+});
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/capture-v1/config.mjs
 function isCaptureMode(value) {
   return value === "v0" || value === "v1";
 }
@@ -142518,14 +144462,14 @@ function resolveCaptureMode() {
 }
 var init_config4 = () => {};
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/capture-v1/routing.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/capture-v1/routing.mjs
 function isLegacyOnlyEvent(message) {
   return typeof message.event == "string" && message.event.startsWith(AI_EVENT_PREFIX);
 }
 var AI_EVENT_PREFIX = "$ai_", ANALYTICS_ROUTE = "analytics", AI_ROUTE = "ai";
 var init_routing = () => {};
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/capture-v1/errors.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/capture-v1/errors.mjs
 var CaptureV1Error;
 var init_errors3 = __esm(() => {
   CaptureV1Error = class CaptureV1Error extends Error {
@@ -142545,7 +144489,7 @@ var init_errors3 = __esm(() => {
   };
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/capture-v1/transform.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/capture-v1/transform.mjs
 function coerceBool(value) {
   if (typeof value == "boolean")
     return value;
@@ -142663,7 +144607,7 @@ var init_transform = __esm(() => {
   ];
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/capture-v1/sender.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/capture-v1/sender.mjs
 class V1CaptureSender {
   constructor(config, hooks) {
     this.config = config;
@@ -142911,7 +144855,9 @@ var init_sender = __esm(() => {
   init_errors3();
   init_transform();
   RETRYABLE_STATUSES = new Set([
+    404,
     408,
+    429,
     500,
     502,
     503,
@@ -142919,11 +144865,11 @@ var init_sender = __esm(() => {
   ]);
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/ai-capture/routing.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/ai-capture/routing.mjs
 var AI_CAPTURE_ROUTE = "ai-capture", AI_CAPTURE_ENDPOINT_PATH = "/i/v0/ai/batch/", AI_MAX_EVENT_BYTES = 8388608, AI_BATCH_TARGET_BYTES = 5242880;
 var init_routing2 = () => {};
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/ai-capture/batching.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/ai-capture/batching.mjs
 function eventByteSize(message) {
   return encoder.encode(safeJsonStringify(message)).length;
 }
@@ -142965,7 +144911,541 @@ var init_batching = __esm(() => {
   encoder = new TextEncoder;
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/client.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/emails/errors.mjs
+function emailErrorName(status, code) {
+  if (code === "missing_secret_key" || status === 401)
+    return "missing_api_key";
+  if (status === undefined) {
+    if (code === "network_error")
+      return "service_unavailable";
+    return code.startsWith("invalid_") ? "validation_error" : "application_error";
+  }
+  switch (status) {
+    case 400:
+      return "validation_error";
+    case 403:
+      return "invalid_permission";
+    case 404:
+      return "not_found";
+    case 409:
+      return code === "template_outdated" ? "validation_error" : "concurrent_idempotent_requests";
+    case 422:
+      return code === "idempotency_key_reused" ? "invalid_idempotent_request" : "validation_error";
+    case 429:
+      return code === "quota_limited" ? "monthly_quota_exceeded" : "rate_limit_exceeded";
+    case 503:
+      return "service_unavailable";
+    default:
+      return "application_error";
+  }
+}
+var EmailError;
+var init_errors4 = __esm(() => {
+  EmailError = class EmailError extends Error {
+    constructor(params) {
+      super(params.message, params.cause === undefined ? undefined : {
+        cause: params.cause
+      });
+      this.name = emailErrorName(params.statusCode, params.code);
+      this.code = params.code;
+      this.statusCode = params.statusCode;
+      this.why = params.why;
+      this.fix = params.fix;
+      this.docsUrl = params.docsUrl;
+      this.field = params.field;
+      this.retryAfterMs = params.retryAfterMs;
+    }
+  };
+});
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/emails/emails.mjs
+class EmailSender {
+  constructor(config, hooks) {
+    this.inFlight = new Set;
+    this.config = config;
+    this.hooks = hooks;
+  }
+  send(options, ...unexpected) {
+    return this.track(this.sendUntracked(options, unexpected));
+  }
+  get(id) {
+    return this.track(this.getUntracked(id));
+  }
+  track(pending) {
+    this.inFlight.add(pending);
+    pending.finally(() => this.inFlight.delete(pending));
+    return pending;
+  }
+  async drain() {
+    while (this.inFlight.size > 0)
+      await Promise.all(this.inFlight);
+  }
+  async sendUntracked(options, unexpected) {
+    try {
+      refuseSecondArgument(unexpected);
+      const prepared = prepareSend(options, this.config.maxRetries);
+      const { appHost, secretKey } = this.connect("no email was sent", "Sending email needs secretKey, a project secret API key with the transactional_email:write scope.");
+      const headers = this.headers(secretKey, {
+        "Content-Type": "application/json",
+        "Idempotency-Key": prepared.idempotencyKey
+      });
+      const result = await this.withRetries(prepared.maxRetries, async () => parseSendReply(await this.request(appHost + prepared.path, "POST", headers, prepared.body)));
+      for (const warning of result.warnings)
+        this.hooks.logger.warn(`PostHog email warning ${warning.code}: ${warning.message}`);
+      return {
+        data: result,
+        error: null
+      };
+    } catch (error) {
+      return {
+        data: null,
+        error: asEmailError(error, "Sending the email failed unexpectedly.")
+      };
+    }
+  }
+  async getUntracked(id) {
+    try {
+      if (typeof id != "string" || !UUID_PATTERN.test(id))
+        throw invalid("invalid_message_id", "id must be the message ID that send() returned.", "id");
+      const { appHost, secretKey } = this.connect("no email status was read", "Reading an email status needs secretKey, a project secret API key with the transactional_email:read or transactional_email:write scope.");
+      const url = appHost + STATUS_PATH.replace("{messageId}", id.toLowerCase());
+      const headers = this.headers(secretKey, {});
+      const status = await this.withRetries(this.config.maxRetries, async () => parseStatusReply(await this.request(url, "GET", headers)));
+      return {
+        data: status,
+        error: null
+      };
+    } catch (error) {
+      return {
+        data: null,
+        error: asEmailError(error, "Reading the email status failed unexpectedly.")
+      };
+    }
+  }
+  connect(nothingDone, missingSecretKey) {
+    if (this.hooks.isDisabled())
+      throw new EmailError({
+        code: "client_disabled",
+        message: `The PostHog client is disabled, so ${nothingDone}.`
+      });
+    if (this.hooks.isClosed())
+      throw new EmailError({
+        code: "client_closed",
+        message: `The PostHog client is shut down, so ${nothingDone}.`
+      });
+    const appHost = resolveAppHost(this.config.host, this.config.appHost);
+    if (!appHost)
+      throw new EmailError({
+        code: "missing_app_host",
+        message: "The client's host is not PostHog Cloud, so the client can't tell where to send email. Set appHost to your PostHog app host on the client."
+      });
+    const secretKey = this.config.secretKey?.trim();
+    if (!secretKey)
+      throw new EmailError({
+        code: "missing_secret_key",
+        message: missingSecretKey
+      });
+    return {
+      appHost,
+      secretKey
+    };
+  }
+  headers(secretKey, extra) {
+    const headers = {
+      Authorization: `Bearer ${secretKey}`,
+      Accept: "application/json",
+      ...extra
+    };
+    if (this.hooks.userAgent)
+      headers["User-Agent"] = this.hooks.userAgent;
+    if (this.config.migratedFrom)
+      headers["X-PostHog-Migrated-From"] = this.config.migratedFrom;
+    return headers;
+  }
+  async withRetries(maxRetries, attemptOnce) {
+    for (let attempt = 0;; attempt++) {
+      let error;
+      try {
+        return await attemptOnce();
+      } catch (caught) {
+        error = caught instanceof EmailError ? caught : new EmailError({
+          code: "network_error",
+          message: "The request to PostHog failed.",
+          cause: caught
+        });
+      }
+      const delayMs = retryDelayMs(error, attempt, maxRetries);
+      if (delayMs === undefined)
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+  async request(url, method, headers, body) {
+    const controller = new AbortController;
+    const timeoutMs = this.config.requestTimeoutMs;
+    let timer;
+    const deadline = new Promise((_resolve, reject) => {
+      timer = setTimeout(() => {
+        const timeoutError = new Error(`Email request timed out after ${timeoutMs}ms`);
+        timeoutError.name = "AbortError";
+        reject(timeoutError);
+        controller.abort(timeoutError);
+      }, timeoutMs);
+    });
+    const fetchPromise = Promise.resolve().then(() => this.hooks.fetch(url, {
+      method,
+      headers,
+      ...body === undefined ? {} : {
+        body
+      },
+      signal: controller.signal
+    }));
+    fetchPromise.then((lateResponse) => {
+      if (controller.signal.aborted)
+        Promise.resolve(lateResponse.body?.cancel()).catch(() => {});
+    }).catch(() => {});
+    let response;
+    try {
+      response = await Promise.race([
+        fetchPromise,
+        deadline
+      ]);
+      let text;
+      try {
+        text = await Promise.race([
+          response.text(),
+          deadline
+        ]);
+      } catch (error) {
+        if (response.status >= 200 && response.status < 300)
+          throw error;
+        return {
+          status: response.status,
+          payload: null,
+          retryAfterMs: readRetryAfter(response)
+        };
+      }
+      return {
+        status: response.status,
+        payload: parseJson2(text),
+        retryAfterMs: readRetryAfter(response)
+      };
+    } finally {
+      clearTimeout(timer);
+      if (controller.signal.aborted && response)
+        Promise.resolve(response.body?.cancel()).catch(() => {});
+    }
+  }
+}
+function refuseSecondArgument(unexpected) {
+  if (unexpected.some((argument) => argument !== undefined))
+    throw new EmailError({
+      code: "invalid_form",
+      message: "send takes one options object, so no email was sent. Put idempotencyKey and every other option in it."
+    });
+}
+function prepareSend(options, defaultMaxRetries) {
+  const send = options ?? {};
+  const { to, distinctId, idempotencyKey, maxRetries } = send;
+  if (typeof to != "string" || !to.trim())
+    throw invalid("invalid_recipient", "to must be one email address as a nonempty string.", "to");
+  if (distinctId !== undefined && (typeof distinctId != "string" || !distinctId))
+    throw invalid("invalid_distinct_id", "distinctId must be a nonempty string.", "distinctId");
+  const content = contentOf(send, distinctId);
+  if (idempotencyKey !== undefined && (typeof idempotencyKey != "string" || !IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)))
+    throw invalid("invalid_idempotency_key", "idempotencyKey must be 1 to 255 visible ASCII characters without spaces.", "idempotencyKey");
+  if (maxRetries !== undefined && !isRetryCount(maxRetries))
+    throw invalid("invalid_max_retries", "maxRetries must be a nonnegative integer.", "maxRetries");
+  return {
+    path: SEND_PATH,
+    body: safeJsonStringify({
+      ...content,
+      to
+    }),
+    idempotencyKey: idempotencyKey ?? globalThis.crypto.randomUUID(),
+    maxRetries: isRetryCount(maxRetries) ? maxRetries : defaultMaxRetries
+  };
+}
+function isRetryCount(value) {
+  return typeof value == "number" && Number.isInteger(value) && value >= 0;
+}
+function contentOf(send, distinctId) {
+  if (send.templateId === undefined === (send.templateKey === undefined))
+    throw new EmailError({
+      code: "invalid_form",
+      message: "Send either templateId, or templateKey with subject and html or text."
+    });
+  return send.templateKey === undefined ? templateContent(send, distinctId) : codeContent(send, distinctId);
+}
+function templateContent(send, distinctId) {
+  const { templateId, templateData } = send;
+  if (typeof templateId != "string" || !UUID_PATTERN.test(templateId))
+    throw invalid("invalid_template_id", "templateId must be the template's UUID.", "templateId");
+  if (templateData !== undefined && (typeof templateData != "object" || templateData === null || Array.isArray(templateData)))
+    throw invalid("invalid_template_data", "templateData must be an object.", "templateData");
+  refuseFieldsOutside(send, TEMPLATE_FORM, CODE_FORM);
+  return {
+    template_id: templateId.toLowerCase(),
+    message_data: templateData ?? {},
+    ...distinctId !== undefined && {
+      distinct_id: distinctId
+    }
+  };
+}
+function codeContent(send, distinctId) {
+  const { templateKey, subject, html, text, from, replyTo, captureEngagement } = send;
+  if (typeof templateKey != "string" || !TEMPLATE_KEY_PATTERN.test(templateKey))
+    throw invalid("invalid_template_key", "templateKey can only have letters, digits, hyphens (-) and underscores (_), at most 400.", "templateKey");
+  refuseFieldsOutside(send, CODE_FORM, TEMPLATE_FORM);
+  if (typeof subject != "string")
+    throw invalid("invalid_form", "A send with templateKey needs a subject.", "subject");
+  if (html !== undefined && typeof html != "string")
+    throw invalid("invalid_form", "html must be a string.", "html");
+  if (text !== undefined && typeof text != "string")
+    throw invalid("invalid_form", "text must be a string.", "text");
+  if (html === undefined && text === undefined)
+    throw invalid("invalid_form", "A send with templateKey needs html, text or both.", "html");
+  const sendsReplyTo = replyTo !== undefined && !(Array.isArray(replyTo) && replyTo.length === 0);
+  return {
+    template_key: templateKey,
+    subject,
+    ...html !== undefined && {
+      html
+    },
+    ...text !== undefined && {
+      text
+    },
+    ...from !== undefined && {
+      from
+    },
+    ...sendsReplyTo && {
+      reply_to: typeof replyTo == "string" ? [
+        replyTo
+      ] : replyTo
+    },
+    capture_engagement: captureEngagement ?? true,
+    ...distinctId !== undefined && {
+      distinct_id: distinctId
+    }
+  };
+}
+function refuseFieldsOutside(send, form, otherForm) {
+  const field = Object.entries(send).find(([name, value]) => value !== undefined && !form.fields.has(name))?.[0];
+  if (field === undefined)
+    return;
+  const message = `A send with ${form.name} doesn't take ${field}, so no email was sent.`;
+  if (!otherForm.fields.has(field))
+    throw new EmailError({
+      code: "invalid_form",
+      message,
+      field,
+      fix: `Remove ${field} and send again.`
+    });
+  throw new EmailError({
+    code: "invalid_form",
+    message,
+    field,
+    why: form.why,
+    fix: `Remove ${field}, or ${otherForm.howToSend}.`
+  });
+}
+function fieldSet(...groups) {
+  return new Set(groups.flatMap((group) => Object.keys(group)));
+}
+function invalid(code, message, field) {
+  return new EmailError({
+    code,
+    message,
+    field
+  });
+}
+function resolveAppHost(host, appHost) {
+  const explicit = typeof appHost == "string" ? removeTrailingSlash(appHost.trim()) : "";
+  if (explicit)
+    return CLOUD_APP_HOSTS[explicit] ?? explicit;
+  return CLOUD_APP_HOSTS[removeTrailingSlash(host)];
+}
+function parseJson2(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+function readRetryAfter(response) {
+  try {
+    return parseRetryAfterMs(response.headers?.get("retry-after"), Date.now(), Number.MAX_SAFE_INTEGER);
+  } catch {
+    return;
+  }
+}
+function emails_text(value) {
+  return typeof value == "string" && value ? value : undefined;
+}
+function replyFields(payload) {
+  return payload === null || typeof payload != "object" || Array.isArray(payload) ? {} : payload;
+}
+function parseSendReply({ status, payload, retryAfterMs }) {
+  const fields = replyFields(payload);
+  if (status >= 200 && status < 300) {
+    const id = emails_text(fields.message_id);
+    if (!id)
+      throw new EmailError({
+        code: "api_error",
+        message: "PostHog answered without a message ID.",
+        statusCode: status
+      });
+    const warnings = [];
+    if (Array.isArray(fields.warnings)) {
+      for (const warning of fields.warnings)
+        if (warning !== null && typeof warning == "object")
+          warnings.push({
+            code: emails_text(warning.code) ?? "warning",
+            message: emails_text(warning.detail) ?? emails_text(warning.message) ?? "",
+            fix: emails_text(warning.fix)
+          });
+    }
+    return {
+      id,
+      replayed: fields.replayed === true,
+      warnings
+    };
+  }
+  throw replyError(fields, status, retryAfterMs);
+}
+function parseStatusReply({ status, payload, retryAfterMs }) {
+  const fields = replyFields(payload);
+  if (status < 200 || status >= 300)
+    throw replyError(fields, status, retryAfterMs);
+  const id = emails_text(fields.id);
+  const deliveryStatus = emails_text(fields.status);
+  const createdAt = emails_text(fields.created_at);
+  const statusAt = emails_text(fields.status_at);
+  if (!id || !deliveryStatus || !createdAt || !statusAt)
+    throw new EmailError({
+      code: "api_error",
+      message: "PostHog answered without an email status.",
+      statusCode: status
+    });
+  return {
+    id,
+    status: deliveryStatus,
+    createdAt,
+    statusAt,
+    reason: emails_text(fields.reason) ?? null
+  };
+}
+function replyError(fields, status, retryAfterMs) {
+  return new EmailError({
+    code: emails_text(fields.code) ?? "api_error",
+    message: emails_text(fields.detail) ?? `PostHog answered HTTP ${status}.`,
+    statusCode: status,
+    why: emails_text(fields.why),
+    fix: emails_text(fields.fix),
+    docsUrl: emails_text(fields.docs_url),
+    field: emails_text(fields.attr),
+    retryAfterMs
+  });
+}
+function asEmailError(error, message) {
+  return error instanceof EmailError ? error : new EmailError({
+    code: "unexpected_error",
+    message,
+    cause: error
+  });
+}
+function isRetryable(error) {
+  if (error.statusCode === undefined)
+    return error.code === "network_error";
+  if (error.statusCode === 409)
+    return error.code === "idempotency_key_in_flight";
+  if (error.statusCode === 429)
+    return error.code !== "quota_limited";
+  return error.statusCode === 503;
+}
+function retryDelayMs(error, attempt, maxRetries) {
+  if (attempt >= maxRetries || !isRetryable(error))
+    return;
+  if (error.retryAfterMs !== undefined && error.retryAfterMs > MAX_RETRY_DELAY_MS)
+    return;
+  const backoffMs = Math.min(MAX_RETRY_DELAY_MS, 1000 * 2 ** attempt * (0.8 + 0.4 * Math.random()));
+  return Math.max(backoffMs, error.retryAfterMs ?? 0);
+}
+var SEND_PATH = "/api/projects/@current/messaging/send/email/", STATUS_PATH = "/api/projects/@current/messaging/emails/{messageId}/", US_APP_HOST = "https://us.posthog.com", EU_APP_HOST = "https://eu.posthog.com", CLOUD_APP_HOSTS, MAX_RETRY_DELAY_MS = 30000, UUID_PATTERN, IDEMPOTENCY_KEY_PATTERN, TEMPLATE_KEY_PATTERN, SHARED_FIELDS, TEMPLATE_FIELDS, CODE_FIELDS, TEMPLATE_FORM, CODE_FORM, DEFAULT_EMAIL_REQUEST_TIMEOUT_MS = 15000, DEFAULT_EMAIL_REQUEST_MAX_RETRIES = 2;
+var init_emails = __esm(() => {
+  init_dist2();
+  init_errors4();
+  CLOUD_APP_HOSTS = {
+    "https://us.i.posthog.com": US_APP_HOST,
+    "https://us.posthog.com": US_APP_HOST,
+    "https://app.posthog.com": US_APP_HOST,
+    "https://eu.i.posthog.com": EU_APP_HOST,
+    "https://eu.posthog.com": EU_APP_HOST
+  };
+  UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  IDEMPOTENCY_KEY_PATTERN = /^[\x21-\x7e]{1,255}$/;
+  TEMPLATE_KEY_PATTERN = /^[a-zA-Z0-9_-]{1,400}$/;
+  SHARED_FIELDS = {
+    to: true,
+    distinctId: true,
+    idempotencyKey: true,
+    maxRetries: true
+  };
+  TEMPLATE_FIELDS = {
+    templateId: true,
+    templateData: true
+  };
+  CODE_FIELDS = {
+    templateKey: true,
+    subject: true,
+    from: true,
+    replyTo: true,
+    captureEngagement: true,
+    html: true,
+    text: true
+  };
+  TEMPLATE_FORM = {
+    name: "templateId",
+    fields: fieldSet(SHARED_FIELDS, TEMPLATE_FIELDS),
+    why: "A template made in PostHog sets its own sender, subject and content, and follows the project's engagement setting.",
+    howToSend: "send a template made in PostHog with templateId"
+  };
+  CODE_FORM = {
+    name: "templateKey",
+    fields: fieldSet(SHARED_FIELDS, CODE_FIELDS),
+    why: "A send with templateKey takes its content from your code.",
+    howToSend: "send content from your code with templateKey"
+  };
+});
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/logs-config.mjs
+function resolveNodeLogsConfig(config, inherited = {}) {
+  const { rateCap: _rateCap, ...rest } = config ?? {};
+  const rateCapWindowMs = config?.rateCap?.windowMs ?? DEFAULT_RATE_CAP_WINDOW_MS;
+  const requestedMaxLogs = config?.rateCap && "maxLogs" in config.rateCap ? config.rateCap.maxLogs : DEFAULT_MAX_LOGS_PER_INTERVAL;
+  const maxLogsPerInterval = requestedMaxLogs !== undefined && requestedMaxLogs > 0 && rateCapWindowMs > 0 ? requestedMaxLogs : undefined;
+  const maxBatchRecordsPerPost = config?.maxBatchRecordsPerPost;
+  return {
+    ...rest,
+    serviceName: config?.serviceName ?? inherited.serviceName,
+    maxBufferSize: config?.maxBufferSize ?? DEFAULT_MAX_BUFFER_SIZE,
+    flushIntervalMs: config?.flushIntervalMs ?? DEFAULT_FLUSH_INTERVAL_MS3,
+    maxBatchRecordsPerPost: Number.isInteger(maxBatchRecordsPerPost) && maxBatchRecordsPerPost > 0 ? maxBatchRecordsPerPost : DEFAULT_MAX_BATCH_RECORDS_PER_POST,
+    rateCapWindowMs,
+    maxLogsPerInterval,
+    maxQueueSize: maxLogsPerInterval ?? DEFAULT_MAX_LOGS_PER_INTERVAL,
+    backgroundFlushBudgetMs: DEFAULT_BACKGROUND_FLUSH_BUDGET_MS,
+    terminationFlushBudgetMs: DEFAULT_TERMINATION_FLUSH_BUDGET_MS,
+    resourceAttributes: {
+      ...inherited.hostResourceAttributes,
+      ...config?.resourceAttributes
+    }
+  };
+}
+var DEFAULT_FLUSH_INTERVAL_MS3 = 3000, DEFAULT_MAX_BUFFER_SIZE = 100, DEFAULT_MAX_BATCH_RECORDS_PER_POST = 100, DEFAULT_RATE_CAP_WINDOW_MS = 1e4, DEFAULT_MAX_LOGS_PER_INTERVAL = 1e4, DEFAULT_BACKGROUND_FLUSH_BUDGET_MS = 25000, DEFAULT_TERMINATION_FLUSH_BUDGET_MS = 2000;
+var init_logs_config = () => {};
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/client.mjs
 function emitDeprecationWarningOnce(id, message) {
   if (_emittedDeprecations.has(id))
     return;
@@ -142982,6 +145462,12 @@ function normalizePersonalApiKey(value) {
 function normalizeHost(value) {
   const normalizedValue = typeof value == "string" ? value.trim() : "";
   return normalizedValue || DEFAULT_NODE_HOST;
+}
+function positiveNumberOr(value, fallback) {
+  return typeof value == "number" && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+function nonNegativeIntegerOr(value, fallback) {
+  return typeof value == "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
 }
 function normalizeUnsetPersonProperties(value) {
   const propertyNames = Array.isArray(value) ? value : [
@@ -143008,14 +145494,25 @@ var init_client3 = __esm(() => {
   init_feature_flag_evaluations();
   init_feature_flags();
   init_error_tracking2();
+  init_trace_context();
   init_storage_memory();
+  init_listeners();
+  init_event_context();
   init_config4();
   init_routing();
   init_sender();
   init_batching();
   init_routing2();
+  init_emails();
+  init_logs_config();
   _emittedDeprecations = new Set;
   PostHogBackendClient = class PostHogBackendClient extends PostHogCoreStateless {
+    get distinctIdHasSentFlagCalls() {
+      return Object.fromEntries(this._distinctIdHasSentFlagCalls);
+    }
+    set distinctIdHasSentFlagCalls(value) {
+      this._distinctIdHasSentFlagCalls = new Map(Object.entries(value ?? {}));
+    }
     constructor(apiKey, options = {}) {
       const normalizedApiKey = normalizeApiKey(apiKey);
       const normalizedOptions = {
@@ -143025,19 +145522,20 @@ var init_client3 = __esm(() => {
         host: normalizeHost(options.host),
         personalApiKey: normalizePersonalApiKey(options.secretKey ?? options.personalApiKey)
       };
-      super(normalizedApiKey, normalizedOptions), this._memoryStorage = new PostHogMemoryStorage, this._aiCaptureRouteActive = false, this._minimalFlagCalledEvents = false;
+      super(normalizedApiKey, normalizedOptions), this._memoryStorage = new PostHogMemoryStorage, this._isShutdown = false, this._aiCaptureRouteActive = false, this._minimalFlagCalledEvents = false;
       this.options = normalizedOptions;
       this.captureMode = resolveCaptureMode();
       this.enableFullAiCapture = normalizedOptions.enableFullAiCapture === true;
+      this.privacyMode = normalizedOptions.privacyMode === true;
       this.context = this.initializeContext();
-      this.options.featureFlagsPollingInterval = typeof normalizedOptions.featureFlagsPollingInterval == "number" ? Math.max(normalizedOptions.featureFlagsPollingInterval, MINIMUM_POLLING_INTERVAL) : THIRTY_SECONDS;
+      this.options.featureFlagsPollingInterval = typeof normalizedOptions.featureFlagsPollingInterval == "number" ? Math.max(normalizedOptions.featureFlagsPollingInterval, MINIMUM_POLLING_INTERVAL) : normalizedOptions.featureFlagsPollingInterval === null ? null : THIRTY_SECONDS;
       if (typeof normalizedOptions.waitUntilDebounceMs == "number")
         this.options.waitUntilDebounceMs = Math.max(normalizedOptions.waitUntilDebounceMs, 0);
       if (typeof normalizedOptions.waitUntilMaxWaitMs == "number")
         this.options.waitUntilMaxWaitMs = Math.max(normalizedOptions.waitUntilMaxWaitMs, 0);
-      if (!this.disabled && normalizedOptions.personalApiKey) {
-        if (normalizedOptions.personalApiKey.includes("phc_"))
-          throw new Error('Your Personal API key is invalid. These keys are prefixed with "phx_" and can be created in PostHog project settings.');
+      if (!this.disabled && (normalizedOptions.personalApiKey || normalizedOptions.flagDefinitionCacheProvider)) {
+        if (normalizedOptions.personalApiKey?.includes("phc_"))
+          throw new Error('A project API key ("phc_...") was provided as secretKey or personalApiKey. Pass the project API key as the first constructor argument. For local evaluation, set secretKey (or the deprecated personalApiKey alias) to a server-only Project Secret API Key ("phs_...") or Personal API Key ("phx_...") with feature flag read access.');
         const shouldEnableLocalEvaluation = normalizedOptions.enableLocalEvaluation !== false;
         if (shouldEnableLocalEvaluation)
           this.featureFlagsPoller = new FeatureFlagsPoller({
@@ -143063,7 +145561,7 @@ var init_client3 = __esm(() => {
           });
       }
       this.errorTracking = new error_tracking_default(this, normalizedOptions, this._logger);
-      this.distinctIdHasSentFlagCalls = {};
+      this._distinctIdHasSentFlagCalls = new Map;
       this.maxCacheSize = normalizedOptions.maxCacheSize || MAX_CACHE_SIZE;
     }
     enqueue(type, message, options, explicitRoute) {
@@ -143072,11 +145570,16 @@ var init_client3 = __esm(() => {
     }
     _flushEventsAndSpans(skipThrottledSpans = false) {
       const events = this.flushWithPendingPromises();
-      if (!this._traces || skipThrottledSpans && this._traces.throttled)
+      const others = [];
+      if (this._traces && !(skipThrottledSpans && this._traces.throttled))
+        others.push(this._traces.flush().catch(() => {}));
+      if (this._logs && !(skipThrottledSpans && this._logs.throttled))
+        others.push(this._logs.flushInBackground());
+      if (others.length === 0)
         return events;
       return allSettled([
         events,
-        this._traces.flush().catch(() => {})
+        ...others
       ]).then(([eventsResult]) => {
         if (eventsResult.status === "rejected")
           throw eventsResult.reason;
@@ -143086,6 +145589,7 @@ var init_client3 = __esm(() => {
       return this._flushKeepingRuntimeAlive(true);
     }
     async flush() {
+      this.errorTracking.capturePendingExceptions();
       return this._flushKeepingRuntimeAlive(false);
     }
     _flushKeepingRuntimeAlive(skipThrottledSpans) {
@@ -143096,6 +145600,14 @@ var init_client3 = __esm(() => {
           waitUntil(flushPromise.catch(() => {}));
         } catch {}
       return flushPromise;
+    }
+    _flushMetricsWithinInvocation() {
+      const waitUntil = this.options.waitUntil;
+      if (!waitUntil || !this._metrics)
+        return;
+      try {
+        waitUntil(this._metrics.flushCoalesced().catch(() => {}));
+      } catch {}
     }
     scheduleDebouncedFlush() {
       const waitUntil = this.options.waitUntil;
@@ -143243,6 +145755,80 @@ var init_client3 = __esm(() => {
       if (!this._metrics)
         this._metrics = new PostHogMetrics(this, resolveMetricsConfig(this.options.metrics), this._logger);
       return this._metrics;
+    }
+    get _logsPipeline() {
+      if (!this._logs) {
+        const config = resolveNodeLogsConfig(this.options.logs, {
+          serviceName: this._resolveServiceName() ?? undefined,
+          hostResourceAttributes: this.hostResourceAttributes()
+        });
+        this._logs = new PostHogLogs(this, config, this._logger, () => this._logContext(), (fn) => fn(), undefined, undefined, () => this.disabled || this.optedOut);
+      }
+      return this._logs;
+    }
+    _logContext() {
+      const context = this.context?.get();
+      return {
+        distinctId: context?.distinctId,
+        sessionId: context?.sessionId
+      };
+    }
+    captureLog(options) {
+      let record = options;
+      if (!options.trace_id && !options.span_id) {
+        const span = this.getActiveSpan();
+        const traceId = span?.traceId;
+        const spanId = span?.spanId;
+        if (traceId && spanId) {
+          const flags = parseInt(span?.traceparent()?.split("-")[3] ?? "", 16);
+          record = {
+            ...options,
+            trace_id: traceId,
+            span_id: spanId,
+            ...options.trace_flags === undefined && !Number.isNaN(flags) && {
+              trace_flags: flags
+            }
+          };
+        }
+      }
+      this._logsPipeline.captureLog(record);
+      this.scheduleDebouncedFlush();
+    }
+    get logger() {
+      if (!this._captureLogger) {
+        const log = (level) => (body, attributes) => this.captureLog({
+          body,
+          level,
+          attributes
+        });
+        this._captureLogger = {
+          trace: log("trace"),
+          debug: log("debug"),
+          info: log("info"),
+          warn: log("warn"),
+          error: log("error"),
+          fatal: log("fatal")
+        };
+      }
+      return this._captureLogger;
+    }
+    get emails() {
+      if (!this._emails)
+        this._emails = new EmailSender({
+          secretKey: this.options.personalApiKey,
+          host: this.host,
+          appHost: this.options.appHost,
+          requestTimeoutMs: positiveNumberOr(this.options.emailRequestTimeoutMs, DEFAULT_EMAIL_REQUEST_TIMEOUT_MS),
+          maxRetries: nonNegativeIntegerOr(this.options.emailRequestMaxRetries, DEFAULT_EMAIL_REQUEST_MAX_RETRIES),
+          migratedFrom: this.options.migratedFrom
+        }, {
+          fetch: (url, fetchOptions) => this.fetch(url, fetchOptions),
+          isDisabled: () => this.disabled,
+          isClosed: () => this._isShutdown,
+          logger: this._logger,
+          userAgent: this.getCustomUserAgent() || undefined
+        });
+      return this._emails;
     }
     initializeSpanContextManager() {
       return new SyncSpanContextManager;
@@ -143460,6 +146046,12 @@ var init_client3 = __esm(() => {
     isLocalEvaluationReady() {
       return this.featureFlagsPoller?.isLocalEvaluationReady() ?? false;
     }
+    getFeatureFlagEvaluationRuntime(key) {
+      return this.featureFlagsPoller?.getEvaluationRuntimeForFlag(key);
+    }
+    getFeatureFlagKeysByEvaluationRuntime(evaluationRuntime) {
+      return this.featureFlagsPoller?.getFlagKeysByEvaluationRuntime(evaluationRuntime) ?? [];
+    }
     async waitForLocalEvaluationReady(timeoutMs = THIRTY_SECONDS) {
       if (this.isLocalEvaluationReady())
         return true;
@@ -143487,6 +146079,16 @@ var init_client3 = __esm(() => {
         distinctId: this.context?.get()?.distinctId,
         options: distinctIdOrOptions
       };
+    }
+    async getFeatureFlagDetailsStateless(distinctId, groups = {}, personProperties = {}, groupProperties = {}, disableGeoip, flagKeysToEvaluate) {
+      const details = await super.getFeatureFlagDetailsStateless(distinctId, groups, personProperties, groupProperties, disableGeoip, flagKeysToEvaluate);
+      if (details !== undefined && !isPlainObject5(details.flags)) {
+        const message = "/flags response has a non-object `flags` field, treating it as a failed request";
+        this._logger.warn(`[FEATURE FLAGS] ${message}`);
+        this._events.emit("error", new Error(message));
+        return;
+      }
+      return details;
     }
     async _getFeatureFlagResult(key, distinctId, options = {}, matchValue) {
       if (this.disabled)
@@ -143540,7 +146142,9 @@ var init_client3 = __esm(() => {
                 key,
                 enabled: value !== false,
                 variant: typeof value == "string" ? value : undefined,
-                payload: localResult.payload ?? undefined
+                payload: localResult.payload ?? undefined,
+                reason: flagReason,
+                reasonCode: flag.active === false ? "flag_disabled" : undefined
               };
             }
           } catch (e) {
@@ -143551,7 +146155,7 @@ var init_client3 = __esm(() => {
           }
       }
       if (!flagWasLocallyEvaluated && !onlyEvaluateLocally) {
-        const flagsResponse = await super.getFeatureFlagDetailsStateless(evaluationContext.distinctId, evaluationContext.groups, personProperties, groupProperties, disableGeoip, [
+        const flagsResponse = await this.getFeatureFlagDetailsStateless(evaluationContext.distinctId, evaluationContext.groups, personProperties, groupProperties, disableGeoip, [
           key
         ]);
         if (flagsResponse === undefined)
@@ -143584,7 +146188,9 @@ var init_client3 = __esm(() => {
               key,
               enabled: flagDetail.enabled,
               variant: flagDetail.variant ?? undefined,
-              payload: parsedPayload
+              payload: parsedPayload,
+              reason: flagReason,
+              reasonCode: flagDetail.reason?.code
             };
           }
           if (errors.length > 0)
@@ -143633,7 +146239,7 @@ var init_client3 = __esm(() => {
       emitDeprecationWarningOnce("getFeatureFlag", "`getFeatureFlag` is deprecated and will be removed in a future major version. Use `posthog.evaluateFlags(distinctId, ...)` and call `flags.getFlag(key)` instead \u2014 this consolidates flag evaluation into a single `/flags` request per incoming request.");
       const result = await this._getFeatureFlagResult(key, distinctId, {
         ...options,
-        sendFeatureFlagEvents: options?.sendFeatureFlagEvents ?? this.options.sendFeatureFlagEvent ?? true
+        sendFeatureFlagEvents: this._resolveSendFeatureFlagEvents(options?.sendFeatureFlagEvents)
       });
       if (result === undefined)
         return;
@@ -143659,7 +146265,7 @@ var init_client3 = __esm(() => {
         return void this._logger.warn("[PostHog] distinctId is required \u2014 pass it explicitly or use withContext()");
       return this._getFeatureFlagResult(key, resolvedDistinctId, {
         ...resolvedOptions,
-        sendFeatureFlagEvents: resolvedOptions?.sendFeatureFlagEvents ?? this.options.sendFeatureFlagEvent ?? true
+        sendFeatureFlagEvents: this._resolveSendFeatureFlagEvents(resolvedOptions?.sendFeatureFlagEvents)
       });
     }
     async getRemoteConfigPayload(flagKey) {
@@ -143681,7 +146287,7 @@ var init_client3 = __esm(() => {
       emitDeprecationWarningOnce("isFeatureEnabled", "`isFeatureEnabled` is deprecated and will be removed in a future major version. Use `posthog.evaluateFlags(distinctId, ...)` and call `flags.isEnabled(key)` instead \u2014 this consolidates flag evaluation into a single `/flags` request per incoming request.");
       const result = await this._getFeatureFlagResult(key, distinctId, {
         ...options,
-        sendFeatureFlagEvents: options?.sendFeatureFlagEvents ?? this.options.sendFeatureFlagEvent ?? true
+        sendFeatureFlagEvents: this._resolveSendFeatureFlagEvents(options?.sendFeatureFlagEvents)
       });
       if (result === undefined)
         return;
@@ -143820,7 +146426,7 @@ var init_client3 = __esm(() => {
       const requestedFlagMissingLocally = requestedFlagKeys !== undefined && Array.from(requestedFlagKeys).some((key) => this.featureFlagsPoller?.featureFlagsByKey[key] === undefined);
       const fallbackToFlags = localResult ? localResult.fallbackToFlags || requestedFlagMissingLocally : true;
       if (fallbackToFlags && !onlyEvaluateLocally) {
-        const details = await super.getFeatureFlagDetailsStateless(evaluationContext.distinctId, evaluationContext.groups, personProperties, groupProperties, disableGeoip, flagKeys);
+        const details = await this.getFeatureFlagDetailsStateless(evaluationContext.distinctId, evaluationContext.groups, personProperties, groupProperties, disableGeoip, flagKeys);
         if (details) {
           this._minimalFlagCalledEvents = details.minimalFlagCalledEvents === true;
           requestId = details.requestId;
@@ -143884,12 +146490,17 @@ var init_client3 = __esm(() => {
           if (!requestedFlagKeys.has(key))
             delete records[key];
       }
+      const unresolvedFlags = {};
+      for (const [key, reason] of Object.entries(localResult?.unresolved ?? {}))
+        if (!Object.prototype.hasOwnProperty.call(records, key))
+          unresolvedFlags[key] = reason;
       return new FeatureFlagEvaluations({
         host: this._getFeatureFlagEvaluationsHost(),
         distinctId: resolvedDistinctId,
         groups,
         disableGeoip,
         flags: records,
+        unresolvedFlags,
         requestId,
         evaluatedAt,
         flagDefinitionsLoadedAt: this.featureFlagsPoller?.getFlagDefinitionsLoadedAt(),
@@ -143904,16 +146515,18 @@ var init_client3 = __esm(() => {
       const { distinctId, key, response, groups, disableGeoip, properties } = params;
       const groupSuffix = groups && Object.keys(groups).length > 0 ? `_${JSON.stringify(Object.entries(groups).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))}` : "";
       const featureFlagReportedKey = `${key}_${response}${groupSuffix}`;
-      if (distinctId in this.distinctIdHasSentFlagCalls && this.distinctIdHasSentFlagCalls[distinctId].has(featureFlagReportedKey))
+      const reported = this._distinctIdHasSentFlagCalls.get(distinctId) ?? new Set;
+      this._distinctIdHasSentFlagCalls.delete(distinctId);
+      this._distinctIdHasSentFlagCalls.set(distinctId, reported);
+      if (reported.has(featureFlagReportedKey))
         return;
-      if (Object.keys(this.distinctIdHasSentFlagCalls).length >= this.maxCacheSize)
-        this.distinctIdHasSentFlagCalls = {};
-      if (this.distinctIdHasSentFlagCalls[distinctId] instanceof Set)
-        this.distinctIdHasSentFlagCalls[distinctId].add(featureFlagReportedKey);
-      else
-        this.distinctIdHasSentFlagCalls[distinctId] = new Set([
-          featureFlagReportedKey
-        ]);
+      reported.add(featureFlagReportedKey);
+      while (this._distinctIdHasSentFlagCalls.size > Math.max(this.maxCacheSize, 1)) {
+        const lruDistinctId = this._distinctIdHasSentFlagCalls.keys().next().value;
+        if (lruDistinctId === undefined)
+          break;
+        this._distinctIdHasSentFlagCalls.delete(lruDistinctId);
+      }
       this.capture({
         distinctId,
         event: "$feature_flag_called",
@@ -143922,10 +146535,14 @@ var init_client3 = __esm(() => {
         disableGeoip
       });
     }
+    _resolveSendFeatureFlagEvents(perCall) {
+      return perCall ?? this.options.sendFeatureFlagEvent ?? true;
+    }
     _getFeatureFlagEvaluationsHost() {
       if (!this._featureFlagEvaluationsHost)
         this._featureFlagEvaluationsHost = {
           captureFlagCalledEventIfNeeded: (params) => this._captureFlagCalledEventIfNeeded(params),
+          resolveSendFeatureFlagEvents: (perRead) => this._resolveSendFeatureFlagEvents(perRead),
           logWarning: (message) => {
             if (this.options.featureFlagsLogWarnings !== false)
               console.warn(`[PostHog] ${message}`);
@@ -144022,16 +146639,27 @@ var init_client3 = __esm(() => {
     withContext(data, fn, options) {
       if (!this.context)
         return fn();
-      return this.context.run(data, fn, options);
+      return this.context.run(data, () => {
+        notifyContextListeners(this);
+        return fn();
+      }, options);
     }
     getContext() {
       return this.context?.get();
     }
     enterContext(data, options) {
       this.context?.enter(data, options);
+      notifyContextListeners(this);
     }
     async _shutdown(shutdownTimeoutMs) {
       const shutdownDeadlineMs = Date.now() + (shutdownTimeoutMs ?? 30000);
+      this._isShutdown = true;
+      const emailsDrained = this._emails?.drain();
+      const logs = this._logs;
+      const logsDrained = logs ? raceWithTimeout(logs.flush().catch(() => {}), Math.max(0, shutdownDeadlineMs - Date.now())).then(() => {
+        logs.reset();
+        logs.clearQueue();
+      }) : undefined;
       const resolve = this._consumeWaitUntilCycle();
       await this.featureFlagsPoller?.stopPoller(shutdownTimeoutMs);
       this.errorTracking.shutdown();
@@ -144043,10 +146671,14 @@ var init_client3 = __esm(() => {
         await raceWithTimeout(this._traces.flush().catch(() => {}), Math.max(0, shutdownDeadlineMs - Date.now()));
         this._traces.reset();
       }
+      const remainingMs = Math.max(0, shutdownDeadlineMs - Date.now());
+      const emailsSettled = emailsDrained ? raceWithTimeout(emailsDrained, remainingMs) : undefined;
       try {
-        return await super._shutdown(Math.max(0, shutdownDeadlineMs - Date.now()));
+        return await super._shutdown(remainingMs);
       } finally {
-        this.distinctIdHasSentFlagCalls = {};
+        await emailsSettled;
+        await logsDrained;
+        this._distinctIdHasSentFlagCalls.clear();
         resolve?.();
       }
     }
@@ -144171,11 +146803,11 @@ var init_client3 = __esm(() => {
       };
     }
     captureException(error, distinctId, additionalProperties, uuid, flags) {
-      if (!error_tracking_default.isPreviouslyCapturedError(error)) {
+      if (!error_tracking_default.isPreviouslyCapturedError(error) && this.errorTracking.claimExplicitCapture(error)) {
         const syntheticException = new Error("PostHog syntheticException");
         this.addPendingPromise(error_tracking_default.buildEventMessage(this.getErrorPropertiesBuilder(), error, {
           syntheticException
-        }, distinctId, additionalProperties).then((msg) => this._capturePreparedEvent({
+        }, distinctId, additionalProperties, this.getContext()).then((msg) => this._capturePreparedEvent({
           ...msg,
           uuid,
           flags
@@ -144183,11 +146815,11 @@ var init_client3 = __esm(() => {
       }
     }
     async captureExceptionImmediate(error, distinctId, additionalProperties, flags) {
-      if (!error_tracking_default.isPreviouslyCapturedError(error)) {
+      if (!error_tracking_default.isPreviouslyCapturedError(error) && this.errorTracking.claimExplicitCapture(error)) {
         const syntheticException = new Error("PostHog syntheticException");
         return this.addPendingPromise(error_tracking_default.buildEventMessage(this.getErrorPropertiesBuilder(), error, {
           syntheticException
-        }, distinctId, additionalProperties).then((msg) => this.captureImmediate({
+        }, distinctId, additionalProperties, this.getContext()).then((msg) => this.captureImmediate({
           ...msg,
           flags
         })));
@@ -144196,18 +146828,33 @@ var init_client3 = __esm(() => {
     async prepareEventMessage(props) {
       return this._prepareEventMessage(props);
     }
+    _serviceNameProperties() {
+      const serviceName = this._resolveServiceName();
+      return serviceName ? {
+        service_name: serviceName
+      } : {};
+    }
+    _resolveServiceName() {
+      if (this._serviceName === undefined)
+        this._serviceName = (this.options.traces ? resolveTracesConfig(this.options.traces, this.hostResourceAttributes()).serviceName : undefined) || resolveMetricsConfig(this.options.metrics).serviceName || null;
+      return this._serviceName;
+    }
     async _prepareEventMessage(props, options = {}) {
       const { distinctId, event, properties, groups, flags, sendFeatureFlags, timestamp, disableGeoip, uuid } = props;
-      const contextData = this.context?.get();
+      const contextData = getEventContext(props, this.context?.get());
       const includeContextProperties = options.includeContextProperties ?? true;
       let mergedDistinctId = distinctId || contextData?.distinctId;
       const mergedProperties = includeContextProperties ? {
+        ...this._serviceNameProperties(),
         ...this.props,
         ...contextData?.properties || {},
         ...properties || {}
       } : {
+        ...this._serviceNameProperties(),
         ...properties || {}
       };
+      if (event === "$exception" && !(("$trace_id" in mergedProperties) || ("$span_id" in mergedProperties)))
+        Object.assign(mergedProperties, await getActiveTraceProperties());
       if (!mergedDistinctId) {
         mergedDistinctId = uuidv7();
         mergedProperties.$process_person_profile = false;
@@ -144296,7 +146943,35 @@ var init_client3 = __esm(() => {
   };
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/context/context.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/context/lifetime.mjs
+function inheritContextLifetime(parent, child, signal) {
+  const lifetime = parent && lifetimes.get(parent);
+  if (signal)
+    lifetimes.set(child, {
+      signal,
+      parent: lifetime
+    });
+  else if (lifetime)
+    lifetimes.set(child, lifetime);
+  return child;
+}
+function isContextActive(context) {
+  let lifetime = lifetimes.get(context);
+  while (lifetime) {
+    if (lifetime.signal.aborted)
+      return false;
+    lifetime = lifetime.parent;
+  }
+  return true;
+}
+var REGISTRY_KEY2, registryHolder2, lifetimes;
+var init_lifetime = __esm(() => {
+  REGISTRY_KEY2 = Symbol.for("posthog-node.context-lifetimes");
+  registryHolder2 = globalThis;
+  lifetimes = registryHolder2[REGISTRY_KEY2] ??= new WeakMap;
+});
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/context/context.mjs
 import { AsyncLocalStorage } from "async_hooks";
 
 class PostHogContext {
@@ -144304,7 +146979,8 @@ class PostHogContext {
     this.storage = new AsyncLocalStorage;
   }
   get() {
-    return this.storage.getStore();
+    const context = this.storage.getStore();
+    return context && isContextActive(context) ? context : undefined;
   }
   run(context, fn, options) {
     return this.storage.run(this.resolve(context, options), fn);
@@ -144313,22 +146989,26 @@ class PostHogContext {
     this.storage.enterWith(this.resolve(context, options));
   }
   resolve(context, options) {
+    const current = this.get();
     if (options?.fresh === true)
-      return context;
-    const current = this.get() || {};
-    return {
-      distinctId: context.distinctId ?? current.distinctId,
-      sessionId: context.sessionId ?? current.sessionId,
+      return inheritContextLifetime(undefined, {
+        ...context
+      }, options.signal);
+    return inheritContextLifetime(current, {
+      distinctId: context.distinctId ?? current?.distinctId,
+      sessionId: context.sessionId ?? current?.sessionId,
       properties: {
-        ...current.properties || {},
+        ...current?.properties || {},
         ...context.properties || {}
       }
-    };
+    }, options?.signal);
   }
 }
-var init_context2 = () => {};
+var init_context2 = __esm(() => {
+  init_lifetime();
+});
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/context/span-context.node.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/context/span-context.node.mjs
 import { AsyncLocalStorage as AsyncLocalStorage2 } from "async_hooks";
 
 class AsyncLocalStorageSpanContextManager {
@@ -144344,7 +147024,7 @@ class AsyncLocalStorageSpanContextManager {
 }
 var init_span_context_node = () => {};
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/gzip.node.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/gzip.node.mjs
 import { gzip } from "zlib";
 import { promisify } from "util";
 async function gzipCompress2(input, isDebug = true) {
@@ -144362,7 +147042,7 @@ var init_gzip_node = __esm(() => {
   gzipAsync = promisify(gzip);
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/host-os.node.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/host-os.node.mjs
 import { platform, release as release2 } from "os";
 function hostOsResourceAttributes() {
   let osName;
@@ -144377,7 +147057,7 @@ var init_host_os_node = __esm(() => {
   init_dist2();
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/sentry-integration.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/sentry-integration.mjs
 function createEventProcessor(_posthog, { organization, projectId, prefix, severityAllowList = [
   "error"
 ], sendExceptionsToPostHog = true } = {}) {
@@ -144454,31 +147134,57 @@ var init_sentry_integration = __esm(() => {
   };
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/tracing-headers.mjs
-var init_tracing_headers2 = () => {};
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/tracing-headers.mjs
+var init_tracing_headers2 = __esm(() => {
+  init_dist2();
+});
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/url-utils.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/url-utils.mjs
 var init_url_utils = __esm(() => {
   init_dist2();
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/extensions/express.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/express.mjs
 var init_express = __esm(() => {
   init_error_tracking2();
   init_tracing_headers2();
   init_url_utils();
+  init_listeners();
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/exports.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/extensions/fetch-request.mjs
+var KNOWN_HTTP_METHODS;
+var init_fetch_request = __esm(() => {
+  init_listeners();
+  init_tracing_headers2();
+  init_url_utils();
+  KNOWN_HTTP_METHODS = new Set([
+    "CONNECT",
+    "DELETE",
+    "GET",
+    "HEAD",
+    "OPTIONS",
+    "PATCH",
+    "POST",
+    "PUT",
+    "QUERY",
+    "TRACE"
+  ]);
+});
+
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/exports.mjs
 var init_exports = __esm(() => {
   init_sentry_integration();
   init_express();
+  init_fetch_request();
   init_types9();
+  init_listeners();
   init_feature_flag_evaluations();
+  init_errors4();
   init_dist2();
 });
 
-// node_modules/.bun/posthog-node@5.52.4/node_modules/posthog-node/dist/entrypoints/index.node.mjs
+// node_modules/.bun/posthog-node@5.68.2+fd0131cfa2565288/node_modules/posthog-node/dist/entrypoints/index.node.mjs
 var PostHog;
 var init_index_node = __esm(() => {
   init_module_node();
@@ -144645,11 +147351,11 @@ function normalizeDeviceId(value, pattern) {
 }
 function parseDarwinPlatformUuid(ioregOutput) {
   const match = /"IOPlatformUUID"\s*=\s*"([^"]+)"/.exec(ioregOutput);
-  return match === null ? undefined : normalizeDeviceId(match[1] ?? "", UUID_PATTERN);
+  return match === null ? undefined : normalizeDeviceId(match[1] ?? "", UUID_PATTERN2);
 }
 function parseWindowsMachineGuid(regOutput) {
   const match = /^\s*MachineGuid\s+REG_\w+\s+(\S+)\s*$/im.exec(regOutput);
-  return match === null ? undefined : normalizeDeviceId(match[1] ?? "", UUID_PATTERN);
+  return match === null ? undefined : normalizeDeviceId(match[1] ?? "", UUID_PATTERN2);
 }
 function readRawDeviceId(deps) {
   const platform = deps.platform ?? process.platform;
@@ -144682,7 +147388,7 @@ function readEnvOverride(env) {
     return { kind: "unset" };
   if (DISABLE_VALUES.has(raw))
     return { kind: "off" };
-  const value = normalizeDeviceId(raw, UUID_PATTERN) ?? normalizeDeviceId(raw, HEX32_PATTERN) ?? normalizeDeviceId(raw, HEX64_PATTERN);
+  const value = normalizeDeviceId(raw, UUID_PATTERN2) ?? normalizeDeviceId(raw, HEX32_PATTERN) ?? normalizeDeviceId(raw, HEX64_PATTERN);
   return value === undefined ? { kind: "unset" } : { kind: "id", value };
 }
 function hashDeviceId(rawId) {
@@ -144705,9 +147411,9 @@ function getTelemetryDeviceHash(deps = {}) {
   }
   return cachedDefault.value;
 }
-var TELEMETRY_DEVICE_ID_ENV = "OMO_TELEMETRY_DEVICE_ID", DEVICE_HASH_DOMAIN = "omo:device:v1\x00", UUID_PATTERN, HEX32_PATTERN, HEX64_PATTERN, DISABLE_VALUES, COMMAND_TIMEOUT_MS = 2000, osReaders, cachedDefault;
+var TELEMETRY_DEVICE_ID_ENV = "OMO_TELEMETRY_DEVICE_ID", DEVICE_HASH_DOMAIN = "omo:device:v1\x00", UUID_PATTERN2, HEX32_PATTERN, HEX64_PATTERN, DISABLE_VALUES, COMMAND_TIMEOUT_MS = 2000, osReaders, cachedDefault;
 var init_device_id = __esm(() => {
-  UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  UUID_PATTERN2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   HEX32_PATTERN = /^[0-9a-f]{32}$/;
   HEX64_PATTERN = /^[0-9a-f]{64}$/;
   DISABLE_VALUES = new Set(["0", "false", "no", "none", "off"]);
@@ -144828,7 +147534,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.183",
+    version: "5.1.184",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -145082,64 +147788,6 @@ var init_manifest = __esm(() => {
     PERSONA_ASSET_FILENAMES.facts,
     PERSONA_ASSET_FILENAMES.kibitzer
   ];
-});
-
-// node_modules/.bun/sisteransi@1.0.5/node_modules/sisteransi/src/index.js
-var require_src = __commonJS(function(exports, module) {
-  var ESC = "\x1B";
-  var CSI = `${ESC}[`;
-  var beep = "\x07";
-  var cursor = {
-    to(x, y) {
-      if (!y)
-        return `${CSI}${x + 1}G`;
-      return `${CSI}${y + 1};${x + 1}H`;
-    },
-    move(x, y) {
-      let ret = "";
-      if (x < 0)
-        ret += `${CSI}${-x}D`;
-      else if (x > 0)
-        ret += `${CSI}${x}C`;
-      if (y < 0)
-        ret += `${CSI}${-y}A`;
-      else if (y > 0)
-        ret += `${CSI}${y}B`;
-      return ret;
-    },
-    up: (count = 1) => `${CSI}${count}A`,
-    down: (count = 1) => `${CSI}${count}B`,
-    forward: (count = 1) => `${CSI}${count}C`,
-    backward: (count = 1) => `${CSI}${count}D`,
-    nextLine: (count = 1) => `${CSI}E`.repeat(count),
-    prevLine: (count = 1) => `${CSI}F`.repeat(count),
-    left: `${CSI}G`,
-    hide: `${CSI}?25l`,
-    show: `${CSI}?25h`,
-    save: `${ESC}7`,
-    restore: `${ESC}8`
-  };
-  var scroll = {
-    up: (count = 1) => `${CSI}S`.repeat(count),
-    down: (count = 1) => `${CSI}T`.repeat(count)
-  };
-  var erase = {
-    screen: `${CSI}2J`,
-    up: (count = 1) => `${CSI}1J`.repeat(count),
-    down: (count = 1) => `${CSI}J`.repeat(count),
-    line: `${CSI}2K`,
-    lineEnd: `${CSI}K`,
-    lineStart: `${CSI}1K`,
-    lines(count) {
-      let clear = "";
-      for (let i = 0;i < count; i++)
-        clear += this.line + (i < count - 1 ? cursor.up() : "");
-      if (count)
-        clear += cursor.left;
-      return clear;
-    }
-  };
-  module.exports = { cursor, scroll, erase, beep };
 });
 
 // node_modules/.bun/zod@4.6.7/node_modules/zod/v4/core/util.cjs
@@ -174907,14 +177555,14 @@ async function credentialLockBusy(error) {
     return new SignInError(age < HELPER_FINISHING_MS ? `An OmO keychain helper (pid ${pid}) ${held} and is finishing a keychain change. Try again in a minute.` : `An OmO keychain helper (pid ${pid}) left behind by an earlier omo command ${held}. End it with \`${endCommand(pid, true)}\`, then run the command again.`);
   return new SignInError(`Another process (pid ${pid}, ${name}) ${held}. Wait for it to finish, or end it with \`${endCommand(pid, false)}\`, then run the command again.`);
 }
-var REGISTRY_KEY, registry2, held, IN_PROCESS_WAIT_MS = 15000, IN_PROCESS_POLL_MS = 50, CREDENTIAL_LOCK_STALE_AFTER_MS = 60000, HELPER_FINISHING_MS = 60000, helperArgv0, endCommand = (pid, force) => process.platform === "win32" ? `taskkill /PID ${pid} /F` : force ? `kill -9 ${pid}` : `kill ${pid}`;
+var REGISTRY_KEY3, registry2, held, IN_PROCESS_WAIT_MS = 15000, IN_PROCESS_POLL_MS = 50, CREDENTIAL_LOCK_STALE_AFTER_MS = 60000, HELPER_FINISHING_MS = 60000, helperArgv0, endCommand = (pid, force) => process.platform === "win32" ? `taskkill /PID ${pid} /F` : force ? `kill -9 ${pid}` : `kill ${pid}`;
 var init_credential_lock = __esm(() => {
   init_process_identity();
   init_locks();
   init_account_home();
   init_protocol();
-  REGISTRY_KEY = Symbol.for("omo.service-auth.credential-lock");
-  registry2 = globalThis[REGISTRY_KEY] ??= { held: new AsyncLocalStorage3, queues: new Map };
+  REGISTRY_KEY3 = Symbol.for("omo.service-auth.credential-lock");
+  registry2 = globalThis[REGISTRY_KEY3] ??= { held: new AsyncLocalStorage3, queues: new Map };
   held = registry2.held;
   helperArgv0 = /(^|-)omo-keychain(-test)?$/;
 });
@@ -176945,7 +179593,7 @@ var init_login_routes = __esm(() => {
 var LocalApiError, protocolViolation = (detail) => {
   throw new LocalApiError("protocol_violation", detail);
 };
-var init_errors4 = __esm(() => {
+var init_errors5 = __esm(() => {
   LocalApiError = class LocalApiError extends Error {
     code;
     reason;
@@ -177047,7 +179695,7 @@ var NONCE_BYTES = 32, mintNonce = () => toBase64url(randomBytes9(NONCE_BYTES)), 
 };
 var init_proof = __esm(() => {
   init_bytes_encoding();
-  init_errors4();
+  init_errors5();
 });
 
 // packages/device-service-core/src/local-api/powershell.ts
@@ -177176,7 +179824,7 @@ var APPLY_DACL_SCRIPT, DESCRIBE_DACL_SCRIPT, CURRENT_USER_SID_SCRIPT = "[System.
   return dacl;
 };
 var init_dacl = __esm(() => {
-  init_errors4();
+  init_errors5();
   init_powershell();
   APPLY_DACL_SCRIPT = String.raw`
 $ErrorActionPreference = 'Stop'
@@ -177257,7 +179905,7 @@ public static class LaSddl {
 var REPARSE_POINT = 1024, LEVEL_READ, ADMINISTRATORS;
 var init_secure_windows = __esm(() => {
   init_dacl();
-  init_errors4();
+  init_errors5();
   LEVEL_READ = String.raw`$attributes = [int](Get-Item -LiteralPath $env:OMO_LEVEL_PATH -Force).Attributes
 $sddl = ''
 if (($attributes -band ${REPARSE_POINT}) -eq 0) { $sddl = [LaSddl]::Read($env:OMO_LEVEL_PATH) }
@@ -177326,7 +179974,7 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
   }
 };
 var init_access2 = __esm(() => {
-  init_errors4();
+  init_errors5();
   init_proof();
   init_dacl();
   init_secure_windows();
@@ -177388,7 +180036,7 @@ var SID_TOKEN_SCRIPT, userSidToken = async (userSid, run = runPowerShell) => {
     throw new LocalApiError("insecure_state_dir", "the DACL is not exactly one ACE for the user");
 };
 var init_windows_dacl = __esm(() => {
-  init_errors4();
+  init_errors5();
   init_dacl();
   SID_TOKEN_SCRIPT = String.raw`
 $ErrorActionPreference = 'Stop'
@@ -177519,7 +180167,7 @@ var FfiCallError, SE_FILE_OBJECT = 1, OWNER = 1, DACL = 4, PROTECTED_DACL = 2147
 };
 var init_windows_dacl_ffi = __esm(() => {
   init_dacl();
-  init_errors4();
+  init_errors5();
   init_windows_dacl();
   FfiCallError = class FfiCallError extends Error {
   };
@@ -178757,7 +181405,7 @@ var init_validate_fields = __esm(() => {
 // packages/device-service-core/src/local-api/listing.ts
 var init_listing = __esm(() => {
   init_limits();
-  init_errors4();
+  init_errors5();
 });
 
 // packages/device-service-core/src/local-api/command-text.ts
@@ -178860,7 +181508,7 @@ class LocalBlobAssembler {
 }
 var init_chunking = __esm(() => {
   init_bytes_encoding();
-  init_errors4();
+  init_errors5();
   init_limits();
   init_validate_fields();
   init_limits();
@@ -178937,7 +181585,7 @@ class ListingTracker {
   }
 }
 var init_client_listing = __esm(() => {
-  init_errors4();
+  init_errors5();
   init_validate_fields();
 });
 
@@ -180900,7 +183548,7 @@ var asViolation = (check) => {
   return { id, ok: false, error: errorBodyOf(m["error"]) };
 }), validateEvent = (v) => asViolation(() => isRecord19(v) ? validateEventFields(v) : fail("an event is an object")), validateSnapshotBlob = (v) => asViolation(() => snapshotBlobOf(v));
 var init_validate = __esm(() => {
-  init_errors4();
+  init_errors5();
   init_upload();
   init_validate_events();
   init_validate_control();
@@ -181161,7 +183809,7 @@ var parsed = (data) => {
 var init_client_assembly = __esm(() => {
   init_chunking();
   init_client_listing();
-  init_errors4();
+  init_errors5();
   init_validate();
   init_validate_fields();
 });
@@ -181243,7 +183891,7 @@ var LOCAL_LINE_MAX = 1048576, LF = 10, encoder3, utf8, encodeLine = (value) => {
   }
 };
 var init_framing = __esm(() => {
-  init_errors4();
+  init_errors5();
   encoder3 = new TextEncoder;
   utf8 = new TextDecoder("utf-8", { fatal: true });
 });
@@ -181404,7 +184052,7 @@ class ClientConnection {
 }
 var MINTED_ID, typeOf = (message) => typeof message === "object" && message !== null ? Reflect.get(message, "type") : undefined;
 var init_client_connection = __esm(() => {
-  init_errors4();
+  init_errors5();
   init_framing();
   init_limits();
   init_validate();
@@ -181448,7 +184096,7 @@ var followQuery = (signal, start, drop) => new Promise((resolve, reject) => {
   });
 });
 var init_client_query = __esm(() => {
-  init_errors4();
+  init_errors5();
 });
 
 // packages/device-service-core/src/local-api/client-open.ts
@@ -181575,7 +184223,7 @@ var init_client_open = __esm(() => {
   init_client_assembly();
   init_client_connection();
   init_client_query();
-  init_errors4();
+  init_errors5();
   init_limits();
   init_proof();
   init_upload();
@@ -181637,7 +184285,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
 });
 var init_transport = __esm(() => {
   init_access2();
-  init_errors4();
+  init_errors5();
 });
 
 // packages/device-service-core/src/local-api/client.ts
@@ -181759,7 +184407,7 @@ var NotSentError, olderThanWakeMinimum = (serviceVersion, minimum) => minimum ==
   action: `Run omo remote bootstrap to install device service ${minimum} or later.`
 });
 var init_not_sent_error = __esm(() => {
-  init_errors4();
+  init_errors5();
   NotSentError = class NotSentError extends LocalApiError {
     not_sent = true;
   };
@@ -181951,7 +184599,7 @@ var init_timers = __esm(() => {
 // packages/device-service-core/src/unsettled-command.ts
 var DELIVERED, UnsettledCommandError;
 var init_unsettled_command = __esm(() => {
-  init_errors4();
+  init_errors5();
   DELIVERED = new Set(["transport_confirmed", "engine_dispatched"]);
   UnsettledCommandError = class UnsettledCommandError extends LocalApiError {
     progress;
@@ -182167,7 +184815,7 @@ var attachEvent = (event) => {
 };
 var init_remote_attach = __esm(() => {
   init_delegated_channel();
-  init_errors4();
+  init_errors5();
   init_timers();
   init_unsettled_command();
   PROGRESS_STATES = new Set([
@@ -182230,7 +184878,7 @@ function newestRowsListing(client) {
 }
 var OLDER;
 var init_listing_rows = __esm(() => {
-  init_errors4();
+  init_errors5();
   OLDER = { 7: 6, 6: 5, 5: 4, 4: 3, 3: 2, 2: undefined };
 });
 
@@ -182524,14 +185172,14 @@ var init_device_service2 = __esm(() => {
   init_not_sent_error();
   init_remote_attach();
   init_delegated_channel();
-  init_errors4();
+  init_errors5();
   init_refused_before_sending();
   init_listing_rows();
   init_version2();
   init_state_dir();
   init_engine_endpoint();
   init_timers();
-  init_errors4();
+  init_errors5();
   init_refused_before_sending();
   init_not_sent_error();
   init_engine_endpoint();
@@ -182833,7 +185481,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.183",
+    version: "5.1.184",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -182977,7 +185625,7 @@ var init_device_service_handoff = __esm(() => {
 
 // packages/device-service-core/src/wire.ts
 var init_wire = __esm(() => {
-  init_errors4();
+  init_errors5();
 });
 
 // packages/omo-senpi/src/components/thread/errors.ts
@@ -182991,7 +185639,7 @@ function threadToolFailure(code, message, nextAction, details) {
   return { code, message, next_action: nextAction, ...details === undefined ? {} : { details } };
 }
 var THREAD_ERROR_CODES, CODE_SET;
-var init_errors5 = __esm(() => {
+var init_errors6 = __esm(() => {
   THREAD_ERROR_CODES = [
     "invalid_arguments",
     "caller_context_missing",
@@ -183049,7 +185697,7 @@ var init_errors5 = __esm(() => {
 var REMOTE_CODES, ENGINE_CODES;
 var init_codes = __esm(() => {
   init_wire();
-  init_errors5();
+  init_errors6();
   REMOTE_CODES = [
     ...THREAD_ERROR_CODES,
     "timeout",
@@ -183114,13 +185762,13 @@ var init_aliases = __esm(() => {
 
 // packages/omo-senpi/src/components/thread/gateway/result.ts
 var init_result = __esm(() => {
-  init_errors5();
+  init_errors6();
 });
 
 // packages/omo-senpi/src/components/thread/refusal-texts.ts
 var GUIDED, PROVENANCE;
 var init_refusal_texts = __esm(() => {
-  init_errors5();
+  init_errors6();
   GUIDED = new WeakMap;
   PROVENANCE = new WeakMap;
 });
@@ -183128,7 +185776,7 @@ var init_refusal_texts = __esm(() => {
 // packages/omo-senpi/src/components/thread/remote/outcome.ts
 var ENGINE_LACKS_RECORD, SERVICE_LACKS_RECORD, NO_CREDENTIALS, READ_UNCERTAIN, UNANSWERED, BUSY_DEVICE, DEVICE_UPDATING = "draining", UPDATING_DEVICE, LOST_ANSWER, NOT_SIGNED_IN, ENGINE_NOT_READY;
 var init_outcome = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_result();
   init_refusal_texts();
   ENGINE_LACKS_RECORD = new Set([
@@ -183299,7 +185947,7 @@ var init_account = __esm(() => {
 
 // packages/omo-senpi/src/components/thread/remote/remote-ops.ts
 var init_remote_ops = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_account();
 });
 
@@ -183343,7 +185991,7 @@ var init_reader_file_window = __esm(() => {
 var init_reader = __esm(() => {
   init_thread_read_cursor();
   init_constants6();
-  init_errors5();
+  init_errors6();
   init_reader_file_window();
 });
 
@@ -183399,7 +186047,7 @@ var init_thread_state = __esm(() => {
 // packages/omo-senpi/src/components/thread/control/port.ts
 var REFUSAL;
 var init_port = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_thread_state();
   REFUSAL = Symbol.for("omo.thread.control.refusal");
 });
@@ -183457,14 +186105,14 @@ var init_opened_by = __esm(() => {
 
 // packages/omo-senpi/src/components/thread/retired-failure.ts
 var init_retired_failure = __esm(() => {
-  init_errors5();
+  init_errors6();
 });
 
 // packages/omo-senpi/src/components/thread/remote/find-session.ts
 var NO_FIND_SESSION;
 var init_find_session = __esm(() => {
   init_call_deadline();
-  init_errors5();
+  init_errors6();
   init_outcome();
   init_session_state();
   init_ports();
@@ -183482,21 +186130,21 @@ var init_find_session = __esm(() => {
 // packages/omo-senpi/src/components/thread/address/refusals.ts
 var SILENT_DEVICES;
 var init_refusals = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_refusal_texts();
   SILENT_DEVICES = new Set(["address.device_unanswered", "address.listing_incomplete"]);
 });
 
 // packages/omo-senpi/src/components/thread/address/device.ts
 var init_device = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_account();
   init_refusals();
 });
 
 // packages/omo-senpi/src/components/thread/worktree/failures.ts
 var init_failures = __esm(() => {
-  init_errors5();
+  init_errors6();
 });
 
 // packages/omo-senpi/src/components/thread/control/open-reply.ts
@@ -183511,13 +186159,13 @@ var init_far_request = __esm(() => {
   init_close_ladder();
   init_open_reply();
   init_port();
-  init_errors5();
+  init_errors6();
   init_outcome();
   init_remote_ops();
 });
 // packages/omo-senpi/src/components/thread/worktree/remote-worktree.ts
 var init_remote_worktree = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_far_request();
   init_failures();
 });
@@ -183545,7 +186193,7 @@ var init_workspace_root = __esm(() => {
 
 // packages/omo-senpi/src/components/thread/addressing.ts
 var init_addressing = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_workspace_root();
 });
 
@@ -183675,7 +186323,7 @@ var init_internals = __esm(() => {
   init_address_book2();
   init_addressing();
   init_send_result_order();
-  init_errors5();
+  init_errors6();
   init_metadata();
   init_session_facts();
   init_thread_link();
@@ -183797,7 +186445,7 @@ var init_prompt_delivery_id = () => {};
 var init_reopen_parked = __esm(() => {
   init_device();
   init_relay_session_host();
-  init_errors5();
+  init_errors6();
   init_find_session();
   init_outcome();
   init_retired_failure();
@@ -183815,7 +186463,7 @@ var init_relay_transport = __esm(() => {
   init_client_message_id();
   init_held_answers();
   init_ports();
-  init_errors5();
+  init_errors6();
   init_adapter();
   init_refusal_texts();
   init_hash_args();
@@ -183850,7 +186498,7 @@ var init_sessions = __esm(() => {
   init_operations();
   init_set_model_lazy();
   init_port();
-  init_errors5();
+  init_errors6();
   init_refusal_texts();
   init_constants7();
   init_hash_args();
@@ -183902,7 +186550,7 @@ var init_factories = __esm(() => {
 // packages/omo-senpi/src/components/thread/address/reply.ts
 var init_reply = __esm(() => {
   init_call_deadline();
-  init_errors5();
+  init_errors6();
   init_refusal_texts();
   init_account();
 });
@@ -183912,13 +186560,13 @@ var init_holder = __esm(() => {
   init_account();
   init_outcome();
   init_ports();
-  init_errors5();
+  init_errors6();
 });
 
 // packages/omo-senpi/src/components/thread/address/ladder.ts
 var init_ladder = __esm(() => {
   init_addressing();
-  init_errors5();
+  init_errors6();
 });
 
 // packages/omo-senpi/src/components/thread/address/solo-retry.ts
@@ -183928,7 +186576,7 @@ var init_solo_retry = __esm(() => {
 
 // packages/omo-senpi/src/components/thread/address/probe.ts
 var init_probe = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_address_book();
   init_ports();
   init_remote_ops();
@@ -183940,7 +186588,7 @@ var init_probe = __esm(() => {
 // packages/omo-senpi/src/components/thread/address/bare.ts
 var init_bare = __esm(() => {
   init_addressing();
-  init_errors5();
+  init_errors6();
   init_address_book();
   init_holder();
   init_ladder();
@@ -183961,7 +186609,7 @@ var init_on_device = __esm(() => {
 
 // packages/omo-senpi/src/components/thread/address/resolve.ts
 var init_resolve2 = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_address_book();
   init_remote_ops();
   init_account();
@@ -183993,7 +186641,7 @@ var init_typed_address = __esm(() => {
   init_account();
   init_contract();
   init_refusals();
-  init_errors5();
+  init_errors6();
 });
 
 // packages/omo-senpi/src/components/remote/port/sessions-port.ts
@@ -184009,7 +186657,7 @@ var init_person_surface = __esm(() => {
 
 // packages/omo-senpi/src/components/remote/relay-availability.ts
 var init_relay_availability = __esm(() => {
-  init_errors5();
+  init_errors6();
   init_refusal_texts();
   init_remote_ops();
 });
@@ -184285,7 +186933,7 @@ var init_remote_entry = __esm(() => {
   testSkipKey = Symbol.for("omo.test.skipRemoteLoginSetup");
 });
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/error.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/lib/error.js
 class CommanderError extends Error {
   constructor(exitCode, code, message) {
     super(message);
@@ -184305,7 +186953,7 @@ class InvalidArgumentError extends CommanderError {
   }
 }
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/argument.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/lib/argument.js
 class Argument {
   constructor(name, description) {
     this.description = description || "";
@@ -184379,7 +187027,7 @@ function humanReadableArgName(arg) {
   return arg.required ? "<" + nameOutput + ">" : "[" + nameOutput + "]";
 }
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/command.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/lib/command.js
 import { EventEmitter } from "events";
 import childProcess from "child_process";
 import path from "path";
@@ -184387,7 +187035,7 @@ import fs from "fs";
 import process2 from "process";
 import { stripVTControlCharacters as stripVTControlCharacters2 } from "util";
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/help.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/lib/help.js
 import { stripVTControlCharacters } from "util";
 
 class Help {
@@ -184429,9 +187077,9 @@ class Help {
       if (!removeShort && !removeLong) {
         visibleOptions.push(helpOption);
       } else if (helpOption.long && !removeLong) {
-        visibleOptions.push(cmd.createOption(helpOption.long, helpOption.description));
+        visibleOptions.push(cmd.createOption(helpOption.long, helpOption.description).helpGroup(helpOption.helpGroupHeading));
       } else if (helpOption.short && !removeShort) {
-        visibleOptions.push(cmd.createOption(helpOption.short, helpOption.description));
+        visibleOptions.push(cmd.createOption(helpOption.short, helpOption.description).helpGroup(helpOption.helpGroupHeading));
       }
     }
     if (this.sortOptions) {
@@ -184736,14 +187384,14 @@ ${itemIndentStr}`);
   }
 }
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/option.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/lib/option.js
 class Option {
   constructor(flags, description) {
     this.flags = flags;
     this.description = description || "";
     this.required = flags.includes("<");
     this.optional = flags.includes("[");
-    this.variadic = /\w\.\.\.[>\]]$/.test(flags);
+    this.variadic = /\p{ID_Continue}\.\.\.[>\]]$/u.test(flags);
     this.mandatory = false;
     const optionFlags = splitOptionFlags(flags);
     this.short = optionFlags.shortFlag;
@@ -184914,7 +187562,7 @@ function splitOptionFlags(flags) {
   return { shortFlag, longFlag };
 }
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/suggestSimilar.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/lib/suggestSimilar.js
 var maxDistance = 3;
 function editDistance(a, b) {
   if (Math.abs(a.length - b.length) > maxDistance)
@@ -184984,7 +187632,7 @@ function suggestSimilar(word, candidates) {
   return "";
 }
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/lib/command.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/lib/command.js
 class Command extends EventEmitter {
   constructor(name) {
     super();
@@ -185415,7 +188063,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
   getOptionValueSourceWithGlobals(key) {
     let source;
     this._getCommandAndAncestors().forEach((cmd) => {
-      if (cmd.getOptionValueSource(key) !== undefined) {
+      if (Object.hasOwn(cmd._optionValueSources, key)) {
         source = cmd.getOptionValueSource(key);
       }
     });
@@ -185831,7 +188479,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
       return arg.length > 1 && arg[0] === "-";
     }
     const negativeNumberArg = (arg) => {
-      if (!/^-(\d+|\d*\.\d+)(e[+-]?\d+)?$/.test(arg))
+      if (!/^-(\d+|\d*\.\d+)([eE][+-]?\d+)?$/.test(arg))
         return false;
       return !this._getCommandAndAncestors().some((cmd) => cmd.options.map((opt) => opt.short).some((short) => /^-\d$/.test(short)));
     };
@@ -186298,16 +188946,16 @@ function incrementNodeInspectorPort(args) {
     let debugHost = "127.0.0.1";
     let debugPort = "9229";
     let match;
-    if ((match = arg.match(/^(--inspect(-brk)?)$/)) !== null) {
+    if ((match = arg.match(/^(--inspect(-brk|-wait)?)$/)) !== null) {
       debugOption = match[1];
-    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+)$/)) !== null) {
+    } else if ((match = arg.match(/^(--inspect(-brk|-port|-wait)?)=(\[[^\]]+\]|[^:]+)$/)) !== null) {
       debugOption = match[1];
       if (/^\d+$/.test(match[3])) {
         debugPort = match[3];
       } else {
         debugHost = match[3];
       }
-    } else if ((match = arg.match(/^(--inspect(-brk|-port)?)=([^:]+):(\d+)$/)) !== null) {
+    } else if ((match = arg.match(/^(--inspect(-brk|-port|-wait)?)=(\[[^\]]+\]|[^:]+):(\d+)$/)) !== null) {
       debugOption = match[1];
       debugHost = match[3];
       debugPort = match[4];
@@ -186326,7 +188974,7 @@ function useColor() {
   return;
 }
 
-// node_modules/.bun/commander@15.0.0/node_modules/commander/index.js
+// node_modules/.bun/commander@15.1.0/node_modules/commander/index.js
 var program = new Command;
 
 // packages/omo-opencode/src/cli/install.ts
@@ -194323,10 +196971,10 @@ function isYes(value) {
   return normalized === "y" || normalized === "yes";
 }
 
-// node_modules/.bun/@clack+core@1.5.1/node_modules/@clack/core/dist/index.mjs
+// node_modules/.bun/@clack+core@1.6.0/node_modules/@clack/core/dist/index.mjs
 import { stdout, stdin } from "process";
-import * as l from "readline";
-import l__default from "readline";
+import * as f$1 from "readline";
+import f__default from "readline";
 
 // node_modules/.bun/fast-string-truncated-width@3.0.3/node_modules/fast-string-truncated-width/dist/utils.js
 var getCodePointsLength = /* @__PURE__ */ (() => {
@@ -194669,14 +197317,66 @@ function wrapAnsi(string, columns, options) {
 `);
 }
 
-// node_modules/.bun/@clack+core@1.5.1/node_modules/@clack/core/dist/index.mjs
-var import_sisteransi = __toESM(require_src(), 1);
+// node_modules/.bun/sisteransi@2.0.1/node_modules/sisteransi/dist/index.js
+var ESC2 = "\x1B";
+var CSI2 = `${ESC2}[`;
+var cursor = {
+  to(x, y) {
+    if (y === undefined)
+      return `${CSI2}${x + 1}G`;
+    return `${CSI2}${y + 1};${x + 1}H`;
+  },
+  move(x, y) {
+    let ret = "";
+    if (x < 0)
+      ret += `${CSI2}${-x}D`;
+    else if (x > 0)
+      ret += `${CSI2}${x}C`;
+    if (y < 0)
+      ret += `${CSI2}${-y}A`;
+    else if (y > 0)
+      ret += `${CSI2}${y}B`;
+    return ret;
+  },
+  up: (count = 1) => count === 0 ? "" : `${CSI2}${count}A`,
+  down: (count = 1) => count === 0 ? "" : `${CSI2}${count}B`,
+  forward: (count = 1) => count === 0 ? "" : `${CSI2}${count}C`,
+  backward: (count = 1) => count === 0 ? "" : `${CSI2}${count}D`,
+  nextLine: (count = 1) => `${CSI2}E`.repeat(count),
+  prevLine: (count = 1) => `${CSI2}F`.repeat(count),
+  left: `${CSI2}G`,
+  hide: `${CSI2}?25l`,
+  show: `${CSI2}?25h`,
+  save: `${ESC2}7`,
+  restore: `${ESC2}8`
+};
+var erase = {
+  screen: `${CSI2}2J`,
+  up: (count = 1) => `${CSI2}1J`.repeat(count),
+  down: (count = 1) => `${CSI2}J`.repeat(count),
+  line: `${CSI2}2K`,
+  lineEnd: `${CSI2}K`,
+  lineStart: `${CSI2}1K`,
+  lines(count) {
+    let clear = "";
+    for (let i = 0;i < count; i++)
+      clear += this.line + (i < count - 1 ? cursor.up() : "");
+    if (count)
+      clear += cursor.left;
+    return clear;
+  }
+};
+var clear = {
+  screen: `${ESC2}c`
+};
+
+// node_modules/.bun/@clack+core@1.6.0/node_modules/@clack/core/dist/index.mjs
 import { ReadStream } from "tty";
-function findCursor(s, o, l) {
+function findCursor(o, s, l) {
   if (!l.some((r) => !r.disabled))
-    return s;
-  const t = s + o, n = Math.max(l.length - 1, 0), e = t < 0 ? n : t > n ? 0 : t;
-  return l[e]?.disabled ? findCursor(e, o < 0 ? -1 : 1, l) : e;
+    return o;
+  const t = o + s, n = Math.max(l.length - 1, 0), e = t < 0 ? n : t > n ? 0 : t;
+  return l[e]?.disabled ? findCursor(e, s < 0 ? -1 : 1, l) : e;
 }
 var a$1 = ["up", "down", "left", "right", "space", "enter", "cancel"];
 var t = [
@@ -194766,43 +197466,43 @@ function block({
   overwrite: o = true,
   hideCursor: n = true
 } = {}) {
-  const s = l.createInterface({
+  const s = f$1.createInterface({
     input: e,
     output: r,
     prompt: "",
     tabSize: 1
   });
-  l.emitKeypressEvents(e, s), e instanceof ReadStream && e.isTTY && e.setRawMode(true);
-  const t = (f, { name: a, sequence: w }) => {
-    const c = String(f);
-    if (isActionKey([c, a, w], "cancel")) {
-      n && r.write(import_sisteransi.cursor.show), process.exit(0);
+  f$1.emitKeypressEvents(e, s), e instanceof ReadStream && e.isTTY && e.setRawMode(true);
+  const t = (l, { name: i, sequence: p }) => {
+    const w = String(l);
+    if (isActionKey([w, i, p], "cancel")) {
+      n && r.write(cursor.show), process.exit(0);
       return;
     }
     if (!o)
       return;
-    const i = a === "return" ? 0 : -1, m = a === "return" ? -1 : 0;
-    l.moveCursor(r, i, m, () => {
-      l.clearLine(r, 1, () => {
+    const c = i === "return" ? 0 : -1, a = i === "return" ? -1 : 0;
+    f$1.moveCursor(r, c, a, () => {
+      f$1.clearLine(r, 1, () => {
         e.once("keypress", t);
       });
     });
   };
-  return n && r.write(import_sisteransi.cursor.hide), e.once("keypress", t), () => {
-    e.off("keypress", t), n && r.write(import_sisteransi.cursor.show), e instanceof ReadStream && e.isTTY && !R && e.setRawMode(false), s.terminal = false, s.close();
+  return n && r.write(cursor.hide), e.once("keypress", t), () => {
+    e.off("keypress", t), n && r.write(cursor.show), e instanceof ReadStream && e.isTTY && !R && e.setRawMode(false), s.terminal = false, s.close();
   };
 }
 var getColumns = (e) => "columns" in e && typeof e.columns == "number" ? e.columns : 80;
 var getRows = (e) => "rows" in e && typeof e.rows == "number" ? e.rows : 20;
 function wrapTextWithPrefix(e, r, o, n = o, s = o, t) {
-  const f = getColumns(e ?? stdout);
-  return wrapAnsi(r, f - o.length, {
+  const l = getColumns(e ?? stdout), i = dist_default2(o);
+  return wrapAnsi(r, l - i, {
     hard: true,
     trim: false
   }).split(`
-`).map((c, i, m) => {
-    const d = t ? t(c, i) : c;
-    return i === 0 ? `${n}${d}` : i === m.length - 1 ? `${s}${d}` : `${o}${d}`;
+`).map((c, a, g) => {
+    const m = t ? t(c, a) : c;
+    return a === 0 ? `${n}${m}` : a === g.length - 1 ? `${s}${m}` : `${o}${m}`;
   }).join(`
 `);
 }
@@ -194813,8 +197513,7 @@ function runValidation(e, a) {
   }
   return e(a);
 }
-
-class y {
+var C$1 = class C {
   input;
   output;
   _abortSignal;
@@ -194865,16 +197564,16 @@ class y {
           this.state = "cancel", this.close();
         }, { once: true });
       }
-      this.rl = l__default.createInterface({
+      this.rl = f__default.createInterface({
         input: this.input,
         tabSize: 2,
         prompt: "",
         escapeCodeTimeout: 50,
         terminal: true
       }), this.rl.prompt(), this.opts.initialUserInput !== undefined && this._setUserInput(this.opts.initialUserInput, true), this.input.on("keypress", this.onKeypress), setRawMode(this.input, true), this.output.on("resize", this.render), this.render(), this.once("submit", () => {
-        this.output.write(import_sisteransi.cursor.show), this.output.off("resize", this.render), setRawMode(this.input, false), t(this.value);
+        this.output.write(cursor.show), this.output.off("resize", this.render), setRawMode(this.input, false), t(this.value);
       }), this.once("cancel", () => {
-        this.output.write(import_sisteransi.cursor.show), this.output.off("resize", this.render), setRawMode(this.input, false), t(CANCEL_SYMBOL);
+        this.output.write(cursor.show), this.output.off("resize", this.render), setRawMode(this.input, false), t(CANCEL_SYMBOL);
       });
     });
   }
@@ -194911,18 +197610,18 @@ class y {
 `), setRawMode(this.input, false), this.rl?.close(), this.rl = undefined, this.emit(`${this.state}`, this.value), this.unsubscribe();
   }
   restoreCursor() {
-    const t = wrapAnsi(this._prevFrame, process.stdout.columns, { hard: true, trim: false }).split(`
+    const t = wrapAnsi(this._prevFrame, getColumns(this.output), { hard: true, trim: false }).split(`
 `).length - 1;
-    this.output.write(import_sisteransi.cursor.move(-999, t * -1));
+    this.output.write(cursor.move(-999, t * -1));
   }
   render() {
-    const t = wrapAnsi(this._render(this) ?? "", process.stdout.columns, {
+    const t = wrapAnsi(this._render(this) ?? "", getColumns(this.output), {
       hard: true,
       trim: false
     });
     if (t !== this._prevFrame) {
       if (this.state === "initial")
-        this.output.write(import_sisteransi.cursor.hide);
+        this.output.write(cursor.hide);
       else {
         const e = diffLines(this._prevFrame, t), i = getRows(this.output);
         if (this.restoreCursor(), e) {
@@ -194933,33 +197632,33 @@ class y {
             return;
           }
           if (e.lines.length === 1) {
-            this.output.write(import_sisteransi.cursor.move(0, n - r)), this.output.write(import_sisteransi.erase.lines(1));
+            this.output.write(cursor.move(0, n - r)), this.output.write(erase.lines(1));
             const o = t.split(`
 `);
-            this.output.write(o[n]), this._prevFrame = t, this.output.write(import_sisteransi.cursor.move(0, o.length - n - 1));
+            this.output.write(o[n]), this._prevFrame = t, this.output.write(cursor.move(0, o.length - n - 1));
             return;
           } else if (e.lines.length > 1) {
             if (s < r)
               n = s;
             else {
               const h = n - r;
-              h > 0 && this.output.write(import_sisteransi.cursor.move(0, h));
+              h > 0 && this.output.write(cursor.move(0, h));
             }
-            this.output.write(import_sisteransi.erase.down());
-            const f = t.split(`
+            this.output.write(erase.down());
+            const m = t.split(`
 `).slice(n);
-            this.output.write(f.join(`
+            this.output.write(m.join(`
 `)), this._prevFrame = t;
             return;
           }
         }
-        this.output.write(import_sisteransi.erase.down());
+        this.output.write(erase.down());
       }
       this.output.write(t), this.state === "initial" && (this.state = "active"), this._prevFrame = t;
     }
   }
-}
-class r extends y {
+};
+class r extends C$1 {
   get cursor() {
     return this.value ? 0 : 1;
   }
@@ -194970,13 +197669,13 @@ class r extends y {
     super(t, false), this.value = !!t.initialValue, this.on("userInput", () => {
       this.value = this._value;
     }), this.on("confirm", (i) => {
-      this.output.write(import_sisteransi.cursor.move(0, -1)), this.value = i, this.state = "submit", this.close();
+      this.output.write(cursor.move(0, -1)), this.value = i, this.state = "submit", this.close();
     }), this.on("cursor", () => {
       this.value = !this.value;
     });
   }
 }
-var n$1 = class n extends y {
+var n$1 = class n extends C$1 {
   options;
   cursor = 0;
   get _selectedValue() {
@@ -195005,10 +197704,9 @@ var n$1 = class n extends y {
   }
 };
 
-// node_modules/.bun/@clack+prompts@1.8.1/node_modules/@clack/prompts/dist/index.mjs
+// node_modules/.bun/@clack+prompts@1.9.0/node_modules/@clack/prompts/dist/index.mjs
 import { styleText, stripVTControlCharacters as stripVTControlCharacters3 } from "util";
 import process$1 from "process";
-var import_sisteransi2 = __toESM(require_src(), 1);
 function isUnicodeSupported() {
   if (process$1.platform !== "win32") {
     return process$1.env.TERM !== "linux";
@@ -195017,7 +197715,7 @@ function isUnicodeSupported() {
 }
 var unicode = isUnicodeSupported();
 var isCI = () => process.env.CI === "true";
-var unicodeOr = (o, e) => unicode ? o : e;
+var unicodeOr = (e, o) => unicode ? e : o;
 var S_STEP_ACTIVE = unicodeOr("\u25C6", "*");
 var S_STEP_CANCEL = unicodeOr("\u25A0", "x");
 var S_STEP_ERROR = unicodeOr("\u25B2", "x");
@@ -195043,8 +197741,8 @@ var S_INFO = unicodeOr("\u25CF", "\u2022");
 var S_SUCCESS = unicodeOr("\u25C6", "*");
 var S_WARN = unicodeOr("\u25B2", "!");
 var S_ERROR = unicodeOr("\u25A0", "x");
-var symbol = (o) => {
-  switch (o) {
+var symbol = (e) => {
+  switch (e) {
     case "initial":
     case "active":
       return styleText("cyan", S_STEP_ACTIVE);
@@ -195058,8 +197756,8 @@ var symbol = (o) => {
       return styleText("dim", S_STEP_ACTIVE);
   }
 };
-var symbolBar = (o) => {
-  switch (o) {
+var symbolBar = (e) => {
+  switch (e) {
     case "initial":
     case "active":
       return styleText("cyan", S_BAR);
@@ -195071,11 +197769,12 @@ var symbolBar = (o) => {
       return styleText("green", S_BAR);
   }
 };
-function formatInstructionFooter(o, e) {
-  const r = [`${e ? `${styleText("cyan", S_BAR)}  ` : ""}${o.join(" \u2022 ")}`];
-  return e && r.push(styleText("cyan", S_BAR_END)), r;
+function formatInstructionFooter(e, o, r) {
+  const s = r ? `${styleText("cyan", S_BAR)}  ` : "", n = wrapTextWithPrefix(e, o.join(" \u2022 "), s).split(`
+`);
+  return r && n.push(styleText("cyan", S_BAR_END)), n;
 }
-var I = (l, e, w, p, b, C = false) => {
+var E$1 = (l, e, w, p, b, C = false) => {
   let r = e, O = 0;
   if (C)
     for (let i = p - 1;i >= w; i--) {
@@ -195104,12 +197803,12 @@ var limitOptions = ({
   let f = 0;
   l >= a - 3 && (f = Math.max(Math.min(l - a + 3, e.length - a), 0));
   let d = a < e.length && f > 0, c = a < e.length && f + a < e.length;
-  const W = Math.min(f + a, e.length), s = [];
+  const I = Math.min(f + a, e.length), s = [];
   let g = 0;
   d && g++, c && g++;
-  const T = f + (d ? 1 : 0), y = W - (c ? 1 : 0);
-  for (let t = T;t < y; t++) {
-    const n = e[t], o = n ? w(n, t === l) : "", h = wrapAnsi(o, i, {
+  const T = f + (d ? 1 : 0), W = I - (c ? 1 : 0);
+  for (let t = T;t < W; t++) {
+    const n = e[t], o = n !== undefined ? w(n, t === l) : "", h = wrapAnsi(o, i, {
       hard: true,
       trim: false
     }).split(`
@@ -195120,8 +197819,8 @@ var limitOptions = ({
     let t = 0, n = 0, o = g;
     const h = l - T;
     let u = v;
-    const L = () => I(s, o, 0, h, u), E = () => I(s, o, h + 1, s.length, u, true);
-    d ? ({ lineCount: o, removals: t } = L(), o > u && (c || (u -= 1), { lineCount: o, removals: n } = E())) : (c || (u -= 1), { lineCount: o, removals: n } = E(), o > u && (u -= 1, { lineCount: o, removals: t } = L())), t > 0 && (d = true, s.splice(0, t)), n > 0 && (c = true, s.splice(s.length - n, n));
+    const L = () => E$1(s, o, 0, h, u), y = () => E$1(s, o, h + 1, s.length, u, true);
+    d ? ({ lineCount: o, removals: t } = L(), o > u && (c || (u -= 1), { lineCount: o, removals: n } = y())) : (c || (u -= 1), { lineCount: o, removals: n } = y(), o > u && (u -= 1, { lineCount: o, removals: t } = L())), t > 0 && (d = true, s.splice(0, t)), n > 0 && (c = true, s.splice(s.length - n, n));
   }
   const x = [];
   d && x.push(M);
@@ -195230,7 +197929,7 @@ ${styleText("gray", S_BAR_END)}  ` : "";
 
 `);
 };
-var W$1 = (o) => o;
+var W = (o) => o;
 var C = (o, e, s) => {
   const a = {
     hard: true,
@@ -195240,7 +197939,7 @@ var C = (o, e, s) => {
   return wrapAnsi(o, g, a);
 };
 var note = (o = "", e = "", s) => {
-  const a = s?.output ?? process$1.stdout, i = s?.withGuide ?? settings.withGuide, c = s?.format ?? W$1, g = ["", ...C(o, getColumns(a) - 6, c).split(`
+  const a = s?.output ?? process$1.stdout, i = s?.withGuide ?? settings.withGuide, c = s?.format ?? W, g = ["", ...C(o, getColumns(a) - 6, c).split(`
 `).map(c), ""], n = dist_default2(e), t = Math.max(g.reduce((m, F) => {
     const O = dist_default2(F);
     return O > m ? O : m;
@@ -195252,85 +197951,103 @@ ${h}
 ${styleText("gray", l$1 + S_BAR_H.repeat(t + 2) + S_CORNER_BOTTOM_RIGHT)}
 `);
 };
-var W = (l) => styleText("magenta", l);
+var Y = 30000;
+var Z = (c) => styleText("magenta", c);
 var spinner = ({
-  indicator: l = "dots",
-  onCancel: h,
+  indicator: c = "dots",
+  onCancel: b,
   output: n = process.stdout,
-  cancelMessage: G,
-  errorMessage: O,
-  frames: E = unicode ? ["\u25D2", "\u25D0", "\u25D3", "\u25D1"] : ["\u2022", "o", "O", "0"],
-  delay: F = unicode ? 80 : 120,
-  signal: m,
-  ...I
+  cancelMessage: _,
+  errorMessage: C,
+  frames: M = unicode ? ["\u25D2", "\u25D0", "\u25D3", "\u25D1"] : ["\u2022", "o", "O", "0"],
+  delay: O = unicode ? 80 : 120,
+  signal: g,
+  ...E
 } = {}) => {
-  const u = isCI();
-  let M, T, d = false, S = false, s = "", p, w = performance.now();
-  const x = getColumns(n), k = I?.styleFrame ?? W, g = (e) => {
-    const r = e > 1 ? O ?? settings.messages.error : G ?? settings.messages.cancel;
-    S = e === 1, d && (a(r, e), S && typeof h == "function" && h());
-  }, f = () => g(2), i = () => g(1), A = () => {
-    process.on("uncaughtExceptionMonitor", f), process.on("unhandledRejection", f), process.on("SIGINT", i), process.on("SIGTERM", i), process.on("exit", g), m && m.addEventListener("abort", i);
-  }, H = () => {
-    process.removeListener("uncaughtExceptionMonitor", f), process.removeListener("unhandledRejection", f), process.removeListener("SIGINT", i), process.removeListener("SIGTERM", i), process.removeListener("exit", g), m && m.removeEventListener("abort", i);
-  }, y = () => {
-    if (p === undefined)
+  const u = isCI(), h = isAccessible(E.accessible);
+  let x, I, p = false, l = false, r = "", v, w = performance.now();
+  const y = getColumns(n), F = E?.styleFrame ?? Z, S = (e) => {
+    const s = e > 1 ? C ?? settings.messages.error : _ ?? settings.messages.cancel;
+    l = e === 1, p && (m(s, e), l && typeof b == "function" && b());
+  }, $ = () => S(2), a = () => S(1), H = () => {
+    process.on("uncaughtExceptionMonitor", $), process.on("unhandledRejection", $), process.on("SIGINT", a), process.on("SIGTERM", a), process.on("exit", S), g && g.addEventListener("abort", a);
+  }, B = () => {
+    process.removeListener("uncaughtExceptionMonitor", $), process.removeListener("unhandledRejection", $), process.removeListener("SIGINT", a), process.removeListener("SIGTERM", a), process.removeListener("exit", S), g && g.removeEventListener("abort", a);
+  }, R = () => {
+    if (v === undefined)
       return;
     u && n.write(`
 `);
-    const r = wrapAnsi(p, x, {
+    const s = wrapAnsi(v, y, {
       hard: true,
       trim: false
     }).split(`
 `);
-    r.length > 1 && n.write(import_sisteransi2.cursor.up(r.length - 1)), n.write(import_sisteransi2.cursor.to(0)), n.write(import_sisteransi2.erase.down());
-  }, C = (e) => e.replace(/\.+$/, ""), _ = (e) => {
-    const r = (performance.now() - e) / 1000, t = Math.floor(r / 60), o = Math.floor(r % 60);
-    return t > 0 ? `[${t}m ${o}s]` : `[${o}s]`;
-  }, N = I.withGuide ?? settings.withGuide, P = (e = "") => {
-    d = true, M = block({ output: n }), s = C(e), w = performance.now(), N && n.write(`${styleText("gray", S_BAR)}
+    s.length > 1 && n.write(cursor.up(s.length - 1)), n.write(cursor.to(0)), n.write(erase.down());
+  }, L = (e) => e.replace(/\.+$/, ""), T = (e) => {
+    const s = (performance.now() - e) / 1000, i = Math.floor(s / 60), t = Math.floor(s % 60);
+    return i > 0 ? `[${i}m ${t}s]` : `[${t}s]`;
+  }, N = E.withGuide ?? settings.withGuide, P = (e = "") => {
+    if (p = true, l = false, r = L(e), w = performance.now(), H(), h) {
+      r !== "" && n.write(`${r}
+`), I = setInterval(() => {
+        n.write(r === "" ? `still working
+` : `still working: ${r}
 `);
-    let r = 0, t = 0;
-    A(), T = setInterval(() => {
-      if (u && s === p)
+      }, Y);
+      return;
+    }
+    x = block({ output: n }), N && n.write(`${styleText("gray", S_BAR)}
+`);
+    let s = 0, i = 0;
+    I = setInterval(() => {
+      if (u && r === v)
         return;
-      y(), p = s;
-      const o = k(E[r]);
-      let v;
+      R(), v = r;
+      const t = F(M[s]);
+      let o;
       if (u)
-        v = `${o}  ${s}...`;
-      else if (l === "timer")
-        v = `${o}  ${s} ${_(w)}`;
+        o = `${t}  ${r}...`;
+      else if (c === "timer")
+        o = `${t}  ${r} ${T(w)}`;
       else {
-        const B = ".".repeat(Math.floor(t)).slice(0, 3);
-        v = `${o}  ${s}${B}`;
+        const j = ".".repeat(Math.floor(i)).slice(0, 3);
+        o = `${t}  ${r}${j}`;
       }
-      const j = wrapAnsi(v, x, {
+      const D = wrapAnsi(o, y, {
         hard: true,
         trim: false
       });
-      n.write(j), r = r + 1 < E.length ? r + 1 : 0, t = t < 4 ? t + 0.125 : 0;
-    }, F);
-  }, a = (e = "", r = 0, t = false) => {
-    if (!d)
-      return;
-    d = false, clearInterval(T), y();
-    const o = r === 0 ? styleText("green", S_STEP_SUBMIT) : r === 1 ? styleText("red", S_STEP_CANCEL) : styleText("red", S_STEP_ERROR);
-    s = e ?? s, t || (l === "timer" ? n.write(`${o}  ${s} ${_(w)}
-`) : n.write(`${o}  ${s}
-`)), H(), M();
+      n.write(D), s = s + 1 < M.length ? s + 1 : 0, i = i < 4 ? i + 0.125 : 0;
+    }, O);
+  }, m = (e = "", s = 0, i = false) => {
+    if (p) {
+      if (p = false, l = s === 1, clearInterval(I), h || R(), r = e ?? r, !i)
+        if (h) {
+          const t = s === 1 ? _ ?? settings.messages.cancel : s === 2 ? C ?? settings.messages.error : "Done", o = r || t;
+          c === "timer" ? n.write(`${o} ${T(w)}
+`) : n.write(`${o}
+`);
+        } else {
+          const t = s === 0 ? styleText("green", S_STEP_SUBMIT) : s === 1 ? styleText("red", S_STEP_CANCEL) : styleText("red", S_STEP_ERROR);
+          c === "timer" ? n.write(`${t}  ${r} ${T(w)}
+`) : n.write(`${t}  ${r}
+`);
+        }
+      B(), x?.();
+    }
   };
   return {
     start: P,
-    stop: (e = "") => a(e, 0),
+    stop: (e = "") => m(e, 0),
     message: (e = "") => {
-      s = C(e ?? s);
+      r = L(e ?? r);
     },
-    cancel: (e = "") => a(e, 1),
-    error: (e = "") => a(e, 2),
-    clear: () => a("", 0, true),
+    cancel: (e = "") => m(e, 1),
+    error: (e = "") => m(e, 2),
+    clear: () => m("", 0, true),
     get isCancelled() {
-      return S;
+      return l;
     }
   };
 };
@@ -195343,7 +198060,7 @@ var SELECT_INSTRUCTIONS = [
   `${styleText("dim", "\u2191/\u2193")} to navigate`,
   `${styleText("dim", "Enter:")} confirm`
 ];
-var c = (t, o) => t.includes(`
+var c2 = (t, o) => t.includes(`
 `) ? t.split(`
 `).map((d) => o(d)).join(`
 `) : o(t);
@@ -195354,15 +198071,15 @@ var select = (t) => {
     const s = n.label ?? String(n.value);
     switch (m) {
       case "disabled":
-        return `${styleText("gray", S_RADIO_INACTIVE)} ${c(s, (i) => styleText("gray", i))}${n.hint ? ` ${styleText("dim", `(${n.hint ?? "disabled"})`)}` : ""}`;
+        return `${styleText("gray", S_RADIO_INACTIVE)} ${c2(s, (i) => styleText("gray", i))}${n.hint ? ` ${styleText("dim", `(${n.hint ?? "disabled"})`)}` : ""}`;
       case "selected":
-        return `${c(s, (i) => styleText("dim", i))}`;
+        return `${c2(s, (i) => styleText("dim", i))}`;
       case "active":
         return `${styleText("green", S_RADIO_ACTIVE)} ${s}${n.hint ? ` ${styleText("dim", `(${n.hint})`)}` : ""}`;
       case "cancelled":
-        return `${c(s, (i) => styleText(["strikethrough", "dim"], i))}`;
+        return `${c2(s, (i) => styleText(["strikethrough", "dim"], i))}`;
       default:
-        return `${styleText("dim", S_RADIO_INACTIVE)} ${c(s, (i) => styleText("dim", i))}`;
+        return `${styleText("dim", S_RADIO_INACTIVE)} ${c2(s, (i) => styleText("dim", i))}`;
     }
   }, d = t.showInstructions ?? true;
   return new n$1({
@@ -195387,7 +198104,7 @@ ${styleText("gray", S_BAR)}` : ""}`;
         }
         default: {
           const r = n ? `${styleText("cyan", S_BAR)}  ` : "", a = u.split(`
-`).length, p = d ? formatInstructionFooter(SELECT_INSTRUCTIONS, n) : n ? [styleText("cyan", S_BAR_END)] : [], f = p.join(`
+`).length, p = d ? formatInstructionFooter(t.output, SELECT_INSTRUCTIONS, n) : n ? [styleText("cyan", S_BAR_END)] : [], f = p.join(`
 `), b = p.length + 1;
           return `${u}${r}${limitOptions({
             output: t.output,
@@ -202852,10 +205569,10 @@ var package_default3 = {
     typecheck: "bun check --no-script --all -p tsconfig.json"
   },
   dependencies: {
-    "@clack/prompts": "^1.8.1",
+    "@clack/prompts": "^1.9.0",
     "@code-yeongyu/senpi": "2026.12.22-7",
     "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.22-7",
-    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",
     "@oh-my-opencode/boulder-state": "workspace:*",
@@ -202877,10 +205594,10 @@ var package_default3 = {
     "@oh-my-opencode/tmux-core": "workspace:*",
     "@oh-my-opencode/team-core": "workspace:*",
     "@oh-my-opencode/utils": "workspace:*",
-    "@opencode-ai/plugin": "1.18.31",
-    "@opencode-ai/sdk": "1.18.31",
-    "@opencode/plugin": "2.5.1",
-    commander: "^15.0.0",
+    "@opencode-ai/plugin": "1.19.6",
+    "@opencode-ai/sdk": "1.19.6",
+    "@opencode/plugin": "2.6.7",
+    commander: "^15.1.0",
     "jsonc-parser": "^3.3.1",
     picocolors: "^1.1.1",
     zod: "^4.6.6"
@@ -204456,7 +207173,7 @@ async function fetchAuthorizationServerMetadata(issuer, fetchImpl) {
   throw new Error("OAuth authorization server metadata not found");
 }
 
-// node_modules/.bun/@modelcontextprotocol+sdk@1.32.1/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth-utils.js
+// node_modules/.bun/@modelcontextprotocol+sdk@1.32.3/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth-utils.js
 function checkResourceAllowed({ requestedResource, configuredResource }) {
   const requested = typeof requestedResource === "string" ? new URL(requestedResource) : new URL(requestedResource.href);
   const configured = typeof configuredResource === "string" ? new URL(configuredResource) : new URL(configuredResource.href);

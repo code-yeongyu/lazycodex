@@ -64,9 +64,31 @@ export async function recordFinalReviewBlockers(repoRoot, args, scope) {
         const newGoal = appendBlockerGoal(plan, args, now);
         plan.updatedAt = now;
         const codexGoal = snapshot?.raw;
-        const blockedEntry = { at: now, kind: "goal_review_blocked", goalId: goal.id, status: goal.status, evidence: args.evidence, codexGoal };
-        const addedEntry = { at: now, kind: "goal_added", goalId: newGoal.id, status: newGoal.status, evidence: args.evidence, message: newGoal.title };
-        const summaryEntry = { at: now, kind: "goal_review_blocked", goalId: goal.id, status: goal.status, evidence: args.evidence, codexGoal, message: `Review blockers recorded; appended ${newGoal.id}.` };
+        const blockedEntry = {
+            at: now,
+            kind: "goal_review_blocked",
+            goalId: goal.id,
+            status: goal.status,
+            evidence: args.evidence,
+            codexGoal,
+        };
+        const addedEntry = {
+            at: now,
+            kind: "goal_added",
+            goalId: newGoal.id,
+            status: newGoal.status,
+            evidence: args.evidence,
+            message: newGoal.title,
+        };
+        const summaryEntry = {
+            at: now,
+            kind: "goal_review_blocked",
+            goalId: goal.id,
+            status: goal.status,
+            evidence: args.evidence,
+            codexGoal,
+            message: `Review blockers recorded; appended ${newGoal.id}.`,
+        };
         Reflect.set(summaryEntry, "kind", "blocker_recorded");
         const ledgerEntries = [blockedEntry, addedEntry, summaryEntry];
         await commit(repoRoot, scope, { plan, entries: ledgerEntries });

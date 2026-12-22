@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import { UlwLoopError } from "./types.js";
 const VALUE_FLAGS = new Set("--brief --brief-file --session-id --codex-goal-mode --validation-batch-json --goal --goal-id --criterion-id --status --evidence --notes --codex-goal-json --quality-gate-json --kind --rationale --title --objective --target-goal-id --source --after-json --directive-json --directive-file --idempotency-key --proposals-json".split(" "));
 const SUBCOMMANDS = new Set("create-goals status complete-goals criteria record-evidence checkpoint steer add-goal record-review-blockers".split(" "));
-export function hasFlag(argv, flag) { return argv.includes(flag); }
+export function hasFlag(argv, flag) {
+    return argv.includes(flag);
+}
 export function readValue(argv, flag) {
     const index = argv.indexOf(flag);
     if (index >= 0) {
@@ -28,7 +30,9 @@ export function readRepeated(argv, flag) {
     }
     return values;
 }
-export function parseGoalArg(argv) { return readValue(argv, "--goal-id") ?? readValue(argv, "--goal"); }
+export function parseGoalArg(argv) {
+    return readValue(argv, "--goal-id") ?? readValue(argv, "--goal");
+}
 export async function readStdin() {
     const chunks = [];
     for await (const chunk of process.stdin)
@@ -51,7 +55,10 @@ export function positionalText(argv) {
     }
     return words.join(" ").trim();
 }
-function looksLikeJson(value) { const trimmed = value.trim(); return trimmed.startsWith("{") || trimmed.startsWith("["); }
+function looksLikeJson(value) {
+    const trimmed = value.trim();
+    return trimmed.startsWith("{") || trimmed.startsWith("[");
+}
 export async function readJsonInput(value) {
     if (value === undefined)
         return undefined;
@@ -84,14 +91,23 @@ function required(argv, flag, code) {
 }
 function evidenceStatus(value) {
     switch (value) {
-        case "pass": return "pass";
-        case "fail": return "fail";
-        case "blocked": return "blocked";
-        default: throw new UlwLoopError("Invalid --status; expected pass, fail, or blocked.", "ULW_LOOP_EVIDENCE_STATUS_INVALID", { details: { status: value } });
+        case "pass":
+            return "pass";
+        case "fail":
+            return "fail";
+        case "blocked":
+            return "blocked";
+        default:
+            throw new UlwLoopError("Invalid --status; expected pass, fail, or blocked.", "ULW_LOOP_EVIDENCE_STATUS_INVALID", { details: { status: value } });
     }
 }
 export function parseRecordEvidenceArgs(argv) {
-    const result = { goalId: required(argv, "--goal-id", "ULW_LOOP_GOAL_ID_REQUIRED"), criterionId: required(argv, "--criterion-id", "ULW_LOOP_CRITERION_ID_REQUIRED"), status: evidenceStatus(required(argv, "--status", "ULW_LOOP_EVIDENCE_STATUS_REQUIRED")), evidence: required(argv, "--evidence", "ULW_LOOP_EVIDENCE_REQUIRED") };
+    const result = {
+        goalId: required(argv, "--goal-id", "ULW_LOOP_GOAL_ID_REQUIRED"),
+        criterionId: required(argv, "--criterion-id", "ULW_LOOP_CRITERION_ID_REQUIRED"),
+        status: evidenceStatus(required(argv, "--status", "ULW_LOOP_EVIDENCE_STATUS_REQUIRED")),
+        evidence: required(argv, "--evidence", "ULW_LOOP_EVIDENCE_REQUIRED"),
+    };
     const notes = readValue(argv, "--notes")?.trim();
     return notes ? { ...result, notes } : result;
 }

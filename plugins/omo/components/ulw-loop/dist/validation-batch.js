@@ -78,7 +78,13 @@ export function updateBatchesAfterSupersede(plan, targetId, replacementIds) {
 export function batchUpdateLedgerEntry(before, after, at) {
     if (JSON.stringify(before.validationBatches ?? []) === JSON.stringify(after.validationBatches ?? []))
         return null;
-    return { at, kind: "batch_updated", before: before.validationBatches ?? [], after: after.validationBatches ?? [], message: "Validation batch membership updated after steering." };
+    return {
+        at,
+        kind: "batch_updated",
+        before: before.validationBatches ?? [],
+        after: after.validationBatches ?? [],
+        message: "Validation batch membership updated after steering.",
+    };
 }
 export function batchOf(plan, goalId) {
     return plan.validationBatches?.find((batch) => batch.memberIds.includes(goalId));
@@ -93,19 +99,27 @@ export function requireBatchFinalReady(plan, goal) {
         return;
     const open = batch.memberIds.filter((id) => id !== goal.id && !memberResolved(plan, id));
     if (open.length > 0)
-        throw new UlwLoopError("Validation batch has unresolved members.", "ULW_LOOP_VALIDATION_BATCH_OPEN", { details: { batchId: batch.batchId, open } });
+        throw new UlwLoopError("Validation batch has unresolved members.", "ULW_LOOP_VALIDATION_BATCH_OPEN", {
+            details: { batchId: batch.batchId, open },
+        });
 }
 export function requireAllValidationBatchesClosed(plan, closingGoalId) {
     const open = (plan.validationBatches ?? []).filter((batch) => batch.memberIds.some((id) => id !== closingGoalId && !memberResolved(plan, id)));
     if (open.length > 0)
-        throw new UlwLoopError("Validation batches remain open.", "ULW_LOOP_VALIDATION_BATCH_OPEN", { details: { batchIds: open.map((batch) => batch.batchId) } });
+        throw new UlwLoopError("Validation batches remain open.", "ULW_LOOP_VALIDATION_BATCH_OPEN", {
+            details: { batchIds: open.map((batch) => batch.batchId) },
+        });
 }
 export function requireBatchGate(plan, goal, gate) {
     const batch = batchClosedBy(plan, goal.id);
     if (batch === undefined)
         return;
-    const members = batch.memberIds.map((id) => plan.goals.find((item) => item.id === id)).filter((item) => item !== undefined);
-    const pending = members.flatMap((member) => member.successCriteria.filter((criterion) => criterion.status !== "pass").map((criterion) => `${member.id}:${criterion.id}`));
+    const members = batch.memberIds
+        .map((id) => plan.goals.find((item) => item.id === id))
+        .filter((item) => item !== undefined);
+    const pending = members.flatMap((member) => member.successCriteria
+        .filter((criterion) => criterion.status !== "pass")
+        .map((criterion) => `${member.id}:${criterion.id}`));
     if (pending.length > 0)
         throw new UlwLoopError("Validation batch criteria remain pending.", "ULW_LOOP_VALIDATION_BATCH_CRITERIA_PENDING", { details: { batchId: batch.batchId, pending } });
     const totalCriteria = members.reduce((sum, member) => sum + member.successCriteria.length, 0);

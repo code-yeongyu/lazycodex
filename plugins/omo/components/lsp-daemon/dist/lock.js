@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { closeSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeSync, } from "node:fs";
 import { dirname } from "node:path";
 const STALE_LOCK_GRACE_MS = 5_000;
 export function isProcessAlive(pid) {
@@ -152,7 +152,10 @@ function removePathMatching(path, expected, nonce, afterRename) {
     afterRename?.(path);
     try {
         const current = readLockSnapshot(tombstone);
-        const matches = current !== null && sameIdentity(current.identity, expected.identity) && current.content === expected.content && (nonce === undefined || current.record?.nonce === nonce);
+        const matches = current !== null &&
+            sameIdentity(current.identity, expected.identity) &&
+            current.content === expected.content &&
+            (nonce === undefined || current.record?.nonce === nonce);
         if (matches) {
             unlinkSync(tombstone);
             return true;
@@ -186,7 +189,13 @@ function readLockSnapshot(lockPath) {
         const stat = statSync(lockPath);
         const content = readFileSync(lockPath, "utf8");
         const record = parseLockRecord(content);
-        return { identity: { dev: stat.dev, ino: stat.ino }, content, record, pid: record?.pid ?? parseLegacyPid(content), mtimeMs: stat.mtimeMs };
+        return {
+            identity: { dev: stat.dev, ino: stat.ino },
+            content,
+            record,
+            pid: record?.pid ?? parseLegacyPid(content),
+            mtimeMs: stat.mtimeMs,
+        };
     }
     catch {
         return null;
@@ -197,7 +206,10 @@ function parseLockRecord(content) {
         const value = JSON.parse(content);
         if (!value || typeof value !== "object" || !isRecord(value))
             return null;
-        if (typeof value["pid"] !== "number" || !Number.isInteger(value["pid"]) || typeof value["nonce"] !== "string" || typeof value["createdAt"] !== "number")
+        if (typeof value["pid"] !== "number" ||
+            !Number.isInteger(value["pid"]) ||
+            typeof value["nonce"] !== "string" ||
+            typeof value["createdAt"] !== "number")
             return null;
         return { pid: value["pid"], nonce: value["nonce"], createdAt: value["createdAt"] };
     }
@@ -209,15 +221,21 @@ function parseLegacyPid(content) {
     const pid = Number.parseInt(content.trim(), 10);
     return Number.isInteger(pid) ? pid : null;
 }
-function isRecord(value) { return Object.getPrototypeOf(value) === Object.prototype; }
-function sameIdentity(left, right) { return left.dev === right.dev && left.ino === right.ino; }
-function exists(path) { try {
-    statSync(path);
-    return true;
+function isRecord(value) {
+    return Object.getPrototypeOf(value) === Object.prototype;
 }
-catch {
-    return false;
-} }
+function sameIdentity(left, right) {
+    return left.dev === right.dev && left.ino === right.ino;
+}
+function exists(path) {
+    try {
+        statSync(path);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
 export function unlinkQuietly(path) {
     try {
         unlinkSync(path);

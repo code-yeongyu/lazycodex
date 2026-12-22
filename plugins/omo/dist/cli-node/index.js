@@ -78,7 +78,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.178",
+    version: "5.1.179",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -362,18 +362,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.178",
-      "oh-my-opencode-darwin-x64": "5.1.178",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.178",
-      "oh-my-opencode-linux-arm64": "5.1.178",
-      "oh-my-opencode-linux-arm64-musl": "5.1.178",
-      "oh-my-opencode-linux-x64": "5.1.178",
-      "oh-my-opencode-linux-x64-baseline": "5.1.178",
-      "oh-my-opencode-linux-x64-musl": "5.1.178",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.178",
-      "oh-my-opencode-windows-arm64": "5.1.178",
-      "oh-my-opencode-windows-x64": "5.1.178",
-      "oh-my-opencode-windows-x64-baseline": "5.1.178"
+      "oh-my-opencode-darwin-arm64": "5.1.179",
+      "oh-my-opencode-darwin-x64": "5.1.179",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.179",
+      "oh-my-opencode-linux-arm64": "5.1.179",
+      "oh-my-opencode-linux-arm64-musl": "5.1.179",
+      "oh-my-opencode-linux-x64": "5.1.179",
+      "oh-my-opencode-linux-x64-baseline": "5.1.179",
+      "oh-my-opencode-linux-x64-musl": "5.1.179",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.179",
+      "oh-my-opencode-windows-arm64": "5.1.179",
+      "oh-my-opencode-windows-x64": "5.1.179",
+      "oh-my-opencode-windows-x64-baseline": "5.1.179"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -11248,12 +11248,15 @@ var init_opencode_config_dir = __esm(() => {
 // packages/omo-opencode/src/shared/opencode-plugin-sandbox.ts
 import {
   existsSync as existsSync6,
+  lstatSync as lstatSync2,
   mkdirSync as mkdirSync3,
   readdirSync,
   readFileSync,
   realpathSync as realpathSync3,
   renameSync as renameSync3,
+  rmdirSync,
   rmSync as rmSync2,
+  unlinkSync as unlinkSync3,
   writeFileSync as writeFileSync2
 } from "node:fs";
 import { basename, dirname as dirname2, join as join7, resolve as resolve2 } from "node:path";
@@ -11272,23 +11275,99 @@ function getPluginSandboxDir(cacheDir, entry) {
     return null;
   return join7(getPluginSandboxRoot(cacheDir), spec);
 }
-function canonicalize(path) {
+function parseVersionedPluginSandboxName(dirName) {
+  const match = VERSIONED_SANDBOX_RE.exec(dirName);
+  if (!match)
+    return null;
+  const [, rawSpec, kind] = match;
+  if (!rawSpec || kind !== "gen" && kind !== "retired")
+    return null;
+  if (toPluginSandboxSpec(rawSpec) === null)
+    return null;
+  return { spec: rawSpec, kind };
+}
+function canonicalizeSandboxPath(path) {
   try {
     return realpathSync3(path);
   } catch {
     return resolve2(path);
   }
 }
+function getPluginSandboxSpecForDir(dir, cacheDir) {
+  if (canonicalizeSandboxPath(dirname2(dir)) !== canonicalizeSandboxPath(getPluginSandboxRoot(cacheDir))) {
+    return null;
+  }
+  const name = basename(dir);
+  if (toPluginSandboxSpec(name) !== null)
+    return name;
+  return parseVersionedPluginSandboxName(name)?.spec ?? null;
+}
+function getActivePluginSandboxEntryDir(dir, cacheDir) {
+  const spec = getPluginSandboxSpecForDir(dir, cacheDir);
+  if (!spec)
+    return null;
+  return join7(getPluginSandboxRoot(cacheDir), spec);
+}
 function isPluginSandboxDir(dir, cacheDir) {
-  if (toPluginSandboxSpec(basename(dir)) === null)
+  return getPluginSandboxSpecForDir(dir, cacheDir) !== null;
+}
+function isOpenCodeManagedSandboxPath(dir) {
+  if (basename(dirname2(dir)) !== SANDBOX_PARENT_DIR)
     return false;
-  return canonicalize(dirname2(dir)) === canonicalize(getPluginSandboxRoot(cacheDir));
+  const name = basename(dir);
+  return toPluginSandboxSpec(name) !== null || parseVersionedPluginSandboxName(name) !== null;
+}
+function isPluginSandboxSymlink(dir) {
+  try {
+    return lstatSync2(dir).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+function pathEntryExists(path) {
+  try {
+    lstatSync2(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function unlinkSymlinkOrJunction(linkPath) {
+  try {
+    unlinkSync3(linkPath);
+  } catch (error) {
+    if (process.platform === "win32") {
+      rmdirSync(linkPath);
+      return;
+    }
+    throw error;
+  }
+}
+function readPluginSandboxVersion(sandboxDir) {
+  for (const name of ACCEPTED_PACKAGE_NAMES) {
+    const pkgPath = join7(sandboxDir, "node_modules", name, "package.json");
+    if (!existsSync6(pkgPath))
+      continue;
+    try {
+      const parsed = JSON.parse(readFileSync(pkgPath, "utf-8"));
+      if (typeof parsed.version === "string" && parsed.version.length > 0) {
+        return parsed.version;
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }
 function removePluginSandbox(dir, cacheDir) {
   if (!isPluginSandboxDir(dir, cacheDir))
     return false;
-  if (!existsSync6(dir))
+  if (!pathEntryExists(dir))
     return false;
+  if (isPluginSandboxSymlink(dir)) {
+    unlinkSymlinkOrJunction(dir);
+    return true;
+  }
   const discarded = join7(dirname2(dir), `.${basename(dir)}.discarded-${process.pid}-${Date.now()}`);
   renameSync3(dir, discarded);
   try {
@@ -11345,13 +11424,13 @@ function isProcessAlive(pid) {
     return error.code === "EPERM";
   }
 }
-function hasOtherLivePluginSandboxLease(dir, pid = process.pid) {
+function hasLiveLease(dir, ignorePid) {
   const leaseDir = join7(dir, LEASE_DIR);
   if (!existsSync6(leaseDir))
     return false;
   for (const entry of readdirSync(leaseDir)) {
     const holder = Number(entry);
-    if (!Number.isInteger(holder) || holder <= 0 || holder === pid)
+    if (!Number.isInteger(holder) || holder <= 0 || holder === ignorePid)
       continue;
     if (isProcessAlive(holder))
       return true;
@@ -11359,10 +11438,17 @@ function hasOtherLivePluginSandboxLease(dir, pid = process.pid) {
   }
   return false;
 }
-var SANDBOX_PARENT_DIR = "packages", REFRESH_MARKER_FILE = ".omo-refresh-pending", LEASE_DIR = ".omo-leases";
+function hasAnyLivePluginSandboxLease(dir) {
+  return hasLiveLease(dir);
+}
+function hasOtherLivePluginSandboxLease(dir, pid = process.pid) {
+  return hasLiveLease(dir, pid);
+}
+var SANDBOX_PARENT_DIR = "packages", REFRESH_MARKER_FILE = ".omo-refresh-pending", LEASE_DIR = ".omo-leases", VERSIONED_SANDBOX_RE;
 var init_opencode_plugin_sandbox = __esm(() => {
   init_logger2();
   init_plugin_identity();
+  VERSIONED_SANDBOX_RE = /^\.(.+)\.(gen|retired)-.+$/;
 });
 
 // packages/omo-opencode/src/shared/resolve-agent-definition-paths.ts
@@ -11560,7 +11646,7 @@ var init_zip_extractor = __esm(() => {
 var init_bun_file_shim = () => {};
 
 // packages/omo-opencode/src/shared/binary-downloader.ts
-import { chmodSync, existsSync as existsSync9, mkdirSync as mkdirSync4, unlinkSync as unlinkSync3 } from "node:fs";
+import { chmodSync, existsSync as existsSync9, mkdirSync as mkdirSync4, unlinkSync as unlinkSync4 } from "node:fs";
 import * as path6 from "node:path";
 function getCachedBinaryPath(cacheDir, binaryName) {
   const binaryPath = path6.join(cacheDir, binaryName);
@@ -11643,7 +11729,7 @@ import {
   closeSync as closeSync2,
   openSync as openSync2,
   renameSync as renameSync4,
-  unlinkSync as unlinkSync4,
+  unlinkSync as unlinkSync5,
   writeFileSync as writeFileSync3
 } from "node:fs";
 function writeFileAtomically2(filePath, content, deps = {}) {
@@ -11666,7 +11752,7 @@ function writeFileAtomically2(filePath, content, deps = {}) {
     const isWindows = process.platform === "win32";
     const isPermissionError = error instanceof Error && (error.message.includes("EPERM") || error.message.includes("EACCES"));
     if (isWindows && isPermissionError) {
-      unlinkSync4(filePath);
+      unlinkSync5(filePath);
       renameSync4(tempPath, filePath);
     } else {
       throw error;
@@ -129566,12 +129652,12 @@ var init_jsonc_parse = __esm(() => {
 });
 
 // packages/omo-config-core/src/loader/types.ts
-import { existsSync as existsSync13, lstatSync as lstatSync2, readFileSync as readFileSync5, realpathSync as realpathSync5 } from "node:fs";
+import { existsSync as existsSync13, lstatSync as lstatSync3, readFileSync as readFileSync5, realpathSync as realpathSync5 } from "node:fs";
 var MERGED_OMO_CONFIG_PATH = "(merged omo config)", DEFAULT_READ_FILE_SYSTEM;
 var init_types3 = __esm(() => {
   DEFAULT_READ_FILE_SYSTEM = {
     existsSync: existsSync13,
-    lstatSync: lstatSync2,
+    lstatSync: lstatSync3,
     readFileSync: readFileSync5,
     realpathSync: realpathSync5
   };
@@ -130716,12 +130802,12 @@ var init_models = __esm(() => {
 import {
   copyFileSync,
   existsSync as existsSync14,
-  lstatSync as lstatSync3,
+  lstatSync as lstatSync4,
   mkdirSync as mkdirSync6,
   readFileSync as readFileSync6,
   readdirSync as readdirSync4,
   renameSync as renameSync5,
-  unlinkSync as unlinkSync5,
+  unlinkSync as unlinkSync6,
   writeFileSync as writeFileSync6
 } from "node:fs";
 var DEFAULT_WRITE_FILE_SYSTEM, OmoConfigWriteError;
@@ -130729,12 +130815,12 @@ var init_types4 = __esm(() => {
   DEFAULT_WRITE_FILE_SYSTEM = {
     copyFileSync,
     existsSync: existsSync14,
-    lstatSync: lstatSync3,
+    lstatSync: lstatSync4,
     mkdirSync: mkdirSync6,
     readFileSync: readFileSync6,
     readdirSync: readdirSync4,
     renameSync: renameSync5,
-    unlinkSync: unlinkSync5,
+    unlinkSync: unlinkSync6,
     writeFileExclusiveSync: (path, content) => {
       writeFileSync6(path, content, { encoding: "utf-8", flag: "wx" });
     },
@@ -144771,7 +144857,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.178",
+    version: "5.1.179",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -168726,17 +168812,22 @@ async function getLatestVersion(channel = "latest") {
       signal: controller.signal,
       headers: { Accept: "application/json" }
     });
-    if (!response.ok)
+    if (!response.ok) {
+      log2(`[auto-update-checker] Registry lookup for channel ${channel} returned HTTP ${response.status}`);
       return null;
+    }
     const data = await response.json();
     return data[channel] ?? data.latest ?? null;
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log2(`[auto-update-checker] Registry lookup for channel ${channel} failed: ${message}`);
     return null;
   } finally {
     clearTimeout(timeoutId);
   }
 }
 var init_latest_version = __esm(() => {
+  init_logger2();
   init_constants5();
 });
 
@@ -169007,26 +169098,186 @@ var init_module_hosting_workspace = __esm(() => {
   init_package_json_locator();
 });
 
-// packages/omo-opencode/src/hooks/auto-update-checker/checker/sandbox-refresh.ts
-function refreshMarkedSandbox(sandboxDir, cacheDir, pid) {
+// packages/omo-opencode/src/shared/opencode-plugin-sandbox-generations.ts
+import { existsSync as existsSync49, lstatSync as lstatSync7, readdirSync as readdirSync12, readlinkSync, renameSync as renameSync7, rmSync as rmSync9, symlinkSync } from "node:fs";
+import { basename as basename13, dirname as dirname37, join as join91, resolve as resolve28 } from "node:path";
+function createSandboxLink(targetDir, linkPath) {
+  if (process.platform === "win32") {
+    symlinkSync(targetDir, linkPath, "junction");
+    return;
+  }
+  symlinkSync(basename13(targetDir), linkPath, "dir");
+}
+function readSymlinkTargetPath(linkPath) {
   try {
-    releasePluginSandboxLease(sandboxDir, pid);
-    if (!isPluginSandboxMarkedStale(sandboxDir))
-      return;
-    if (hasOtherLivePluginSandboxLease(sandboxDir, pid)) {
-      markPluginSandboxStale(sandboxDir, cacheDir, "another OpenCode window was still open", pid);
-      log2(`[auto-update-checker] Another OpenCode process still runs from ${sandboxDir}; the last one to exit refreshes it`);
-      return;
+    const target = readlinkSync(linkPath);
+    return resolve28(dirname37(linkPath), target);
+  } catch {
+    return null;
+  }
+}
+function activateStagedPluginSandbox(entryDir, stagedDir, cacheDir, pid = process.pid) {
+  const entrySpec = toPluginSandboxSpec(basename13(entryDir));
+  const parsedStaged = parseVersionedPluginSandboxName(basename13(stagedDir));
+  if (entrySpec === null || !isPluginSandboxDir(entryDir, cacheDir) || !isPluginSandboxDir(stagedDir, cacheDir) || parsedStaged?.kind !== "gen" || parsedStaged.spec !== entrySpec || !existsSync49(stagedDir)) {
+    return { activated: false, reason: "invalid sandbox activation target" };
+  }
+  let entryStat = null;
+  try {
+    entryStat = lstatSync7(entryDir);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      const message = error instanceof Error ? error.message : String(error);
+      return { activated: false, reason: message };
     }
-    const removed = removePluginSandbox(sandboxDir, cacheDir);
-    log2(removed ? `[auto-update-checker] Removed stale OpenCode plugin sandbox on exit: ${sandboxDir}` : `[auto-update-checker] OpenCode plugin sandbox already gone: ${sandboxDir}`);
+  }
+  if (entryStat === null) {
+    try {
+      createSandboxLink(stagedDir, entryDir);
+      return { activated: true };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { activated: false, reason: message };
+    }
+  }
+  if (entryStat.isSymbolicLink()) {
+    const previousTarget = readSymlinkTargetPath(entryDir);
+    if (process.platform === "win32") {
+      try {
+        unlinkSymlinkOrJunction(entryDir);
+        createSandboxLink(stagedDir, entryDir);
+        return { activated: true, ...previousTarget ? { retiredDir: previousTarget } : {} };
+      } catch (error) {
+        if (previousTarget && existsSync49(previousTarget)) {
+          try {
+            createSandboxLink(previousTarget, entryDir);
+          } catch (restoreError) {
+            log2(`[plugin-sandbox] Failed to restore sandbox link ${entryDir}:`, restoreError);
+          }
+        }
+        const message = error instanceof Error ? error.message : String(error);
+        return { activated: false, reason: message };
+      }
+    }
+    const tempLink = join91(dirname37(entryDir), `.${entrySpec}.link-${pid}-${Date.now()}`);
+    try {
+      createSandboxLink(stagedDir, tempLink);
+      renameSync7(tempLink, entryDir);
+      return { activated: true, ...previousTarget ? { retiredDir: previousTarget } : {} };
+    } catch (error) {
+      rmSync9(tempLink, { force: true });
+      const message = error instanceof Error ? error.message : String(error);
+      return { activated: false, reason: message };
+    }
+  }
+  const retiredDir = join91(dirname37(entryDir), `.${entrySpec}.retired-${pid}-${Date.now()}`);
+  try {
+    renameSync7(entryDir, retiredDir);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    log2(`[auto-update-checker] Failed to remove OpenCode plugin sandbox ${sandboxDir}: ${message}`);
+    return { activated: false, reason: message };
+  }
+  try {
+    createSandboxLink(stagedDir, entryDir);
+    return { activated: true, retiredDir };
+  } catch (error) {
     try {
-      markPluginSandboxStale(sandboxDir, cacheDir, `could not remove it: ${message}`, pid);
+      renameSync7(retiredDir, entryDir);
+    } catch (rollbackError) {
+      log2(`[plugin-sandbox] Failed to roll back retired sandbox ${retiredDir}:`, rollbackError);
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    return { activated: false, reason: message };
+  }
+}
+function pruneRetiredPluginSandboxes(cacheDir, spec, options = {}) {
+  if (toPluginSandboxSpec(spec) === null)
+    return [];
+  const packagesDir = getPluginSandboxRoot(cacheDir);
+  if (!existsSync49(packagesDir))
+    return [];
+  const entryDir = join91(packagesDir, spec);
+  const activeRealPath = existsSync49(entryDir) ? canonicalizeSandboxPath(entryDir) : null;
+  const removed = [];
+  for (const name of readdirSync12(packagesDir)) {
+    const candidateDir = join91(packagesDir, name);
+    const parsed = parseVersionedPluginSandboxName(name);
+    if (parsed && parsed.spec === spec) {
+      if (activeRealPath !== null && canonicalizeSandboxPath(candidateDir) === activeRealPath) {
+        continue;
+      }
+      if (options.releasingPid !== undefined) {
+        try {
+          releasePluginSandboxLease(candidateDir, options.releasingPid);
+        } catch (error) {
+          log2(`[plugin-sandbox] Could not release lease in retired sandbox ${candidateDir}:`, error);
+        }
+      }
+      if (hasAnyLivePluginSandboxLease(candidateDir))
+        continue;
+      try {
+        rmSync9(candidateDir, { recursive: true, force: true });
+        removed.push(candidateDir);
+      } catch (error) {
+        log2(`[plugin-sandbox] Could not prune retired sandbox ${candidateDir}:`, error);
+      }
+      continue;
+    }
+    const stagingMatch = STAGING_SANDBOX_RE.exec(name);
+    if (stagingMatch && stagingMatch[1] === spec) {
+      const ownerPid = Number(stagingMatch[2]);
+      if (Number.isInteger(ownerPid) && ownerPid > 0 && isProcessAlive(ownerPid))
+        continue;
+      try {
+        rmSync9(candidateDir, { recursive: true, force: true });
+        removed.push(candidateDir);
+      } catch (error) {
+        log2(`[plugin-sandbox] Could not prune orphaned staging dir ${candidateDir}:`, error);
+      }
+    }
+  }
+  return removed;
+}
+var STAGING_SANDBOX_RE;
+var init_opencode_plugin_sandbox_generations = __esm(() => {
+  init_logger2();
+  init_opencode_plugin_sandbox();
+  STAGING_SANDBOX_RE = /^\.(.+)\.staging-(\d+)-.+$/;
+});
+
+// packages/omo-opencode/src/hooks/auto-update-checker/checker/sandbox-refresh.ts
+function refreshMarkedSandbox(sandboxDir, cacheDir, pid) {
+  const spec = getPluginSandboxSpecForDir(sandboxDir, cacheDir);
+  const entryDir = spec ? getActivePluginSandboxEntryDir(sandboxDir, cacheDir) ?? sandboxDir : sandboxDir;
+  try {
+    releasePluginSandboxLease(sandboxDir, pid);
+    if (spec) {
+      pruneRetiredPluginSandboxes(cacheDir, spec, { releasingPid: pid });
+    }
+    if (!isPluginSandboxMarkedStale(entryDir))
+      return;
+    if (isPluginSandboxSymlink(entryDir)) {
+      const removed = removePluginSandbox(entryDir, cacheDir);
+      if (spec) {
+        pruneRetiredPluginSandboxes(cacheDir, spec, { releasingPid: pid });
+      }
+      log2(removed ? `[auto-update-checker] Removed stale OpenCode plugin sandbox link on exit: ${entryDir}` : `[auto-update-checker] OpenCode plugin sandbox already gone: ${entryDir}`);
+      return;
+    }
+    if (hasOtherLivePluginSandboxLease(entryDir, pid)) {
+      markPluginSandboxStale(entryDir, cacheDir, "another OpenCode window was still open", pid);
+      log2(`[auto-update-checker] Another OpenCode process still runs from ${entryDir}; the last one to exit refreshes it`);
+      return;
+    }
+    const removed = removePluginSandbox(entryDir, cacheDir);
+    log2(removed ? `[auto-update-checker] Removed stale OpenCode plugin sandbox on exit: ${entryDir}` : `[auto-update-checker] OpenCode plugin sandbox already gone: ${entryDir}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log2(`[auto-update-checker] Failed to remove OpenCode plugin sandbox ${entryDir}: ${message}`);
+    try {
+      markPluginSandboxStale(entryDir, cacheDir, `could not remove it: ${message}`, pid);
     } catch (markError) {
-      log2(`[auto-update-checker] Could not record the failed refresh of ${sandboxDir}:`, markError);
+      log2(`[auto-update-checker] Could not record the failed refresh of ${entryDir}:`, markError);
     }
   }
 }
@@ -169055,17 +169306,18 @@ function scheduleOpenCodeSandboxRefreshOnExit(sandboxDir, deps = {}) {
     return null;
   }
   const pid = deps.pid ?? process.pid;
+  const entryDir = getActivePluginSandboxEntryDir(sandboxDir, cacheDir) ?? sandboxDir;
   let unapplied;
   try {
-    unapplied = describeUnappliedPluginSandboxRefresh(sandboxDir, pid);
-    markPluginSandboxStale(sandboxDir, cacheDir, "", pid);
+    unapplied = describeUnappliedPluginSandboxRefresh(entryDir, pid);
+    markPluginSandboxStale(entryDir, cacheDir, "", pid);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    log2(`[auto-update-checker] Could not request a refresh of OpenCode plugin sandbox ${sandboxDir}: ${message}`);
+    log2(`[auto-update-checker] Could not request a refresh of OpenCode plugin sandbox ${entryDir}: ${message}`);
     return `could not request it: ${message}`;
   }
   trackPluginSandbox(sandboxDir, { ...deps, cacheDir });
-  log2(`[auto-update-checker] Scheduled OpenCode plugin sandbox refresh on exit: ${sandboxDir}`);
+  log2(`[auto-update-checker] Scheduled OpenCode plugin sandbox refresh on exit: ${entryDir}`);
   return unapplied;
 }
 var trackedSandboxDirs;
@@ -169073,6 +169325,7 @@ var init_sandbox_refresh = __esm(() => {
   init_logger2();
   init_data_path();
   init_opencode_plugin_sandbox();
+  init_opencode_plugin_sandbox_generations();
   init_module_hosting_workspace();
   trackedSandboxDirs = new Set;
 });
@@ -169136,6 +169389,96 @@ var init_semver_compare = __esm(() => {
   SEMVER_REGEX = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 });
 
+// packages/omo-opencode/src/hooks/auto-update-checker/checker/sandbox-stage.ts
+import { existsSync as existsSync50, mkdirSync as mkdirSync18, renameSync as renameSync8, rmSync as rmSync10, writeFileSync as writeFileSync14 } from "node:fs";
+import { join as join92 } from "node:path";
+function getSpecPackageName(spec) {
+  const separatorIndex = spec.indexOf("@");
+  if (separatorIndex <= 0)
+    return null;
+  return spec.slice(0, separatorIndex);
+}
+function removeDirBestEffort(dir) {
+  try {
+    rmSync10(dir, { recursive: true, force: true });
+  } catch {
+    return;
+  }
+}
+async function stagePluginSandboxUpdate(options) {
+  const cacheDir = options.cacheDir ?? getOpenCodeCacheDir();
+  const pid = options.pid ?? process.pid;
+  const runBunInstall = options.runBunInstall ?? runBunInstallWithDetails;
+  const logFn = options.log ?? log2;
+  const spec = getPluginSandboxSpecForDir(options.sandboxDir, cacheDir);
+  if (!spec) {
+    return { status: "not-sandbox" };
+  }
+  const packagesDir = getPluginSandboxRoot(cacheDir);
+  const entryDir = join92(packagesDir, spec);
+  if (!existsSync50(entryDir) && !existsSync50(options.sandboxDir)) {
+    return { status: "failed", reason: "sandbox directory does not exist" };
+  }
+  const onDiskVersion = readPluginSandboxVersion(entryDir);
+  if (onDiskVersion && !isStrictlyNewerVersion(onDiskVersion, options.targetVersion)) {
+    pruneRetiredPluginSandboxes(cacheDir, spec);
+    return { status: "already-staged", installedVersion: onDiskVersion };
+  }
+  const specPackageName = getSpecPackageName(spec);
+  if (!specPackageName) {
+    return { status: "failed", reason: `invalid sandbox spec: ${spec}` };
+  }
+  const nonce = `${pid}-${Date.now()}-${stagingNonce += 1}`;
+  const stagingDir = join92(packagesDir, `.${spec}.staging-${nonce}`);
+  try {
+    mkdirSync18(stagingDir, { recursive: true });
+    writeFileSync14(join92(stagingDir, "package.json"), JSON.stringify({ dependencies: { [specPackageName]: options.targetVersion } }, null, 2));
+    const installResult = await runBunInstall({ outputMode: "pipe", workspaceDir: stagingDir });
+    if (!installResult.success) {
+      removeDirBestEffort(stagingDir);
+      return { status: "failed", reason: installResult.error ?? "bun install failed" };
+    }
+    const installedVersion = readPluginSandboxVersion(stagingDir);
+    if (!installedVersion || !isStrictlyNewerVersion(options.currentVersion, installedVersion) || isStrictlyNewerVersion(installedVersion, options.targetVersion)) {
+      removeDirBestEffort(stagingDir);
+      return {
+        status: "failed",
+        reason: `staged version mismatch (expected ${options.targetVersion}, got ${installedVersion ?? "none"})`
+      };
+    }
+    const latestOnDisk = readPluginSandboxVersion(entryDir);
+    if (latestOnDisk && !isStrictlyNewerVersion(latestOnDisk, options.targetVersion)) {
+      removeDirBestEffort(stagingDir);
+      pruneRetiredPluginSandboxes(cacheDir, spec);
+      return { status: "already-staged", installedVersion: latestOnDisk };
+    }
+    const generationDir = join92(packagesDir, `.${spec}.gen-${installedVersion}-${nonce}`);
+    renameSync8(stagingDir, generationDir);
+    const activation = activateStagedPluginSandbox(entryDir, generationDir, cacheDir, pid);
+    if (!activation.activated) {
+      removeDirBestEffort(generationDir);
+      return { status: "failed", reason: activation.reason ?? "could not activate staged sandbox" };
+    }
+    pruneRetiredPluginSandboxes(cacheDir, spec);
+    logFn(`[auto-update-checker] Staged and activated OpenCode plugin sandbox ${spec} at v${installedVersion} (${generationDir})`);
+    return { status: "staged", installedVersion, sandboxDir: generationDir };
+  } catch (error) {
+    removeDirBestEffort(stagingDir);
+    const message = error instanceof Error ? error.message : String(error);
+    logFn(`[auto-update-checker] Failed to stage OpenCode plugin sandbox ${spec}: ${message}`);
+    return { status: "failed", reason: message };
+  }
+}
+var stagingNonce = 0;
+var init_sandbox_stage = __esm(() => {
+  init_config_manager();
+  init_data_path();
+  init_logger2();
+  init_opencode_plugin_sandbox();
+  init_opencode_plugin_sandbox_generations();
+  init_semver_compare();
+});
+
 // packages/omo-opencode/src/hooks/auto-update-checker/hook/ignore-toast-error.ts
 function ignoreToastError(error) {
   if (!(error instanceof Error)) {
@@ -169145,6 +169488,8 @@ function ignoreToastError(error) {
 
 // packages/omo-opencode/src/hooks/auto-update-checker/hook/update-toasts.ts
 async function showUpdateAvailableToast(ctx, latestVersion, getToastMessage) {
+  if (typeof ctx.client?.tui?.showToast !== "function")
+    return;
   await ctx.client.tui.showToast({
     body: {
       title: `OhMyOpenCode ${latestVersion}`,
@@ -169156,6 +169501,8 @@ async function showUpdateAvailableToast(ctx, latestVersion, getToastMessage) {
   log2(`[auto-update-checker] Update available toast shown: v${latestVersion}`);
 }
 async function showAutoUpdatedToast(ctx, oldVersion, newVersion) {
+  if (typeof ctx.client?.tui?.showToast !== "function")
+    return;
   await ctx.client.tui.showToast({
     body: {
       title: "OhMyOpenCode Updated!",
@@ -169172,8 +169519,8 @@ var init_update_toasts = __esm(() => {
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/hook/background-update-check.ts
-import { existsSync as existsSync49 } from "node:fs";
-import { join as join91 } from "node:path";
+import { existsSync as existsSync51 } from "node:fs";
+import { join as join93 } from "node:path";
 function defaultGetModuleHostingWorkspace() {
   try {
     return findModuleHostingWorkspace(import.meta.url);
@@ -169246,51 +169593,83 @@ async function primeCacheWorkspace(activeWorkspace, deps) {
 }
 function createBackgroundUpdateCheckRunner(overrides = {}) {
   const deps = { ...defaultDeps4, ...overrides };
-  return async function runBackgroundUpdateCheck(ctx, autoUpdate, getToastMessage) {
+  return async function runBackgroundUpdateCheck(ctx, autoUpdate, getToastMessage, options) {
+    const shouldNotify = (noticeKey) => options?.shouldNotify?.(noticeKey) ?? true;
     const pluginInfo = deps.findPluginEntry(ctx.directory);
     if (!pluginInfo) {
       deps.log("[auto-update-checker] Plugin not found in config");
-      return;
+      return { status: "skipped" };
     }
     const cachedVersion = deps.getCachedVersion();
     const currentVersion = cachedVersion ?? pluginInfo.pinnedVersion;
     if (!currentVersion) {
       deps.log("[auto-update-checker] No version found (cached or pinned)");
-      return;
+      return { status: "skipped" };
     }
     const channel = deps.extractChannel(pluginInfo.pinnedVersion ?? currentVersion);
     const latestVersion = await deps.getLatestVersion(channel);
     if (!latestVersion) {
       deps.log("[auto-update-checker] Failed to fetch latest version for channel:", channel);
-      return;
+      return { status: "fetch-failed" };
     }
     if (!isStrictlyNewerVersion(currentVersion, latestVersion)) {
       deps.log(`[auto-update-checker] No newer version for channel ${channel} (current: ${currentVersion}, registry: ${latestVersion})`);
-      return;
+      return { status: "up-to-date" };
     }
     deps.log(`[auto-update-checker] Update available (${channel}): ${currentVersion} → ${latestVersion}`);
     if (!autoUpdate) {
-      await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
+      const noticeKey = `notify-only:${latestVersion}`;
+      if (shouldNotify(noticeKey)) {
+        await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
+      }
       deps.log("[auto-update-checker] Auto-update disabled, notification only");
-      return;
+      return { status: "update-available", latestVersion, noticeKey };
     }
     if (pluginInfo.isPinned) {
-      await deps.showUpdateAvailableToast(ctx, latestVersion, () => getPinnedVersionToastMessage(latestVersion));
+      const noticeKey = `pinned:${latestVersion}`;
+      if (shouldNotify(noticeKey)) {
+        await deps.showUpdateAvailableToast(ctx, latestVersion, () => getPinnedVersionToastMessage(latestVersion));
+      }
       deps.log(`[auto-update-checker] User-pinned version detected (${pluginInfo.entry}), skipping auto-update. Notification only.`);
-      return;
+      return { status: "update-available", latestVersion, noticeKey };
     }
     const moduleWorkspace = deps.getModuleHostingWorkspace();
+    const cacheRoot = deps.getOpenCodeCacheDir();
     if (isOpenCodeManagedSandbox(moduleWorkspace, getCacheWorkspaceDir(deps), deps.getOpenCodeConfigPaths({ binary: "opencode" }).configDir)) {
+      if (moduleWorkspace) {
+        const staged = await deps.stageSandboxUpdate({
+          sandboxDir: moduleWorkspace,
+          cacheDir: cacheRoot,
+          currentVersion,
+          targetVersion: latestVersion,
+          runBunInstall: deps.runBunInstallWithDetails,
+          log: deps.log
+        });
+        if (staged.status === "staged" || staged.status === "already-staged") {
+          const noticeKey = `sandbox-staged:${staged.installedVersion}`;
+          if (shouldNotify(noticeKey)) {
+            await deps.showAutoUpdatedToast(ctx, currentVersion, staged.installedVersion);
+          }
+          deps.log(`[auto-update-checker] OpenCode-managed sandbox ready at v${staged.installedVersion} (${staged.status}); restart OpenCode to apply.`);
+          return { status: "updated", latestVersion: staged.installedVersion, noticeKey };
+        }
+      }
       const unapplied = moduleWorkspace ? deps.scheduleSandboxRefresh(moduleWorkspace) : null;
-      await deps.showUpdateAvailableToast(ctx, latestVersion, unapplied && moduleWorkspace ? () => getUnappliedRefreshToastMessage(latestVersion, unapplied, moduleWorkspace) : getToastMessage);
+      const noticeKey = unapplied ? `sandbox-unapplied:${latestVersion}:${unapplied}` : `sandbox-deferred:${latestVersion}`;
+      if (shouldNotify(noticeKey)) {
+        await deps.showUpdateAvailableToast(ctx, latestVersion, unapplied && moduleWorkspace ? () => getUnappliedRefreshToastMessage(latestVersion, unapplied, moduleWorkspace) : getToastMessage);
+      }
       deps.log(`[auto-update-checker] OpenCode-managed sandbox detected (${moduleWorkspace}); sandbox refresh scheduled for exit. See #4318/#5367.`);
-      return;
+      return { status: "update-available", latestVersion, noticeKey };
     }
     const syncResult = deps.syncCachePackageJsonToIntent(pluginInfo);
     if (syncResult.error) {
       deps.log(`[auto-update-checker] Sync failed with error: ${syncResult.error}`, syncResult.message);
-      await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
-      return;
+      const noticeKey = `sync-failed:${latestVersion}`;
+      if (shouldNotify(noticeKey)) {
+        await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
+      }
+      return { status: "update-available", latestVersion, noticeKey };
     }
     deps.invalidatePackage(PACKAGE_NAME3);
     const activeWorkspace = resolveActiveInstallWorkspace(deps);
@@ -169298,16 +169677,26 @@ function createBackgroundUpdateCheckRunner(overrides = {}) {
     if (installSuccess) {
       const cachePrimed = await primeCacheWorkspace(activeWorkspace, deps);
       if (!cachePrimed) {
-        await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
+        const noticeKey = `cache-prime-failed:${latestVersion}`;
+        if (shouldNotify(noticeKey)) {
+          await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
+        }
         deps.log("[auto-update-checker] cache workspace priming failed after install");
-        return;
+        return { status: "update-available", latestVersion, noticeKey };
       }
-      await deps.showAutoUpdatedToast(ctx, currentVersion, latestVersion);
+      const noticeKey = `updated:${latestVersion}`;
+      if (shouldNotify(noticeKey)) {
+        await deps.showAutoUpdatedToast(ctx, currentVersion, latestVersion);
+      }
       deps.log(`[auto-update-checker] Update installed: ${currentVersion} → ${latestVersion}`);
-      return;
+      return { status: "updated", latestVersion, noticeKey };
     }
-    await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
+    const noticeKey = `install-failed:${latestVersion}`;
+    if (shouldNotify(noticeKey)) {
+      await deps.showUpdateAvailableToast(ctx, latestVersion, getToastMessage);
+    }
     deps.log("[auto-update-checker] bun install failed; update not installed (falling back to notification-only)");
+    return { status: "update-available", latestVersion, noticeKey };
   };
 }
 var defaultDeps4, runBackgroundUpdateCheck;
@@ -169320,11 +169709,12 @@ var init_background_update_check = __esm(() => {
   init_checker();
   init_module_hosting_workspace();
   init_sandbox_refresh();
+  init_sandbox_stage();
   init_semver_compare();
   init_update_toasts();
   defaultDeps4 = {
-    existsSync: existsSync49,
-    join: join91,
+    existsSync: existsSync51,
+    join: join93,
     runBunInstallWithDetails,
     log: log2,
     getOpenCodeCacheDir,
@@ -169338,7 +169728,8 @@ var init_background_update_check = __esm(() => {
     showUpdateAvailableToast,
     showAutoUpdatedToast,
     getModuleHostingWorkspace: defaultGetModuleHostingWorkspace,
-    scheduleSandboxRefresh: scheduleOpenCodeSandboxRefreshOnExit
+    scheduleSandboxRefresh: scheduleOpenCodeSandboxRefreshOnExit,
+    stageSandboxUpdate: stagePluginSandboxUpdate
   };
   runBackgroundUpdateCheck = createBackgroundUpdateCheckRunner();
 });
@@ -169377,6 +169768,7 @@ var init_startup_toasts = __esm(() => {
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/hook.ts
+var DEFAULT_PERIODIC_CHECK_INTERVAL_MS, DEFAULT_RETRY_DELAYS_MS;
 var init_hook = __esm(() => {
   init_logger2();
   init_checker();
@@ -169387,6 +169779,8 @@ var init_hook = __esm(() => {
   init_model_capabilities_status();
   init_model_cache_warning();
   init_startup_toasts();
+  DEFAULT_PERIODIC_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+  DEFAULT_RETRY_DELAYS_MS = [60000, 5 * 60000, 15 * 60000, 60 * 60000];
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/index.ts
@@ -172058,8 +172452,8 @@ var init_device_name = __esm(() => {
 
 // packages/account-core/src/account-home.ts
 import { execFileSync as execFileSync6 } from "node:child_process";
-import { accessSync as accessSync5, constants as constants13, mkdirSync as mkdirSync20, readFileSync as readFileSync44, statSync as statSync8 } from "node:fs";
-import { join as join110, posix as posix13, win32 as win3210 } from "node:path";
+import { accessSync as accessSync5, constants as constants13, mkdirSync as mkdirSync21, readFileSync as readFileSync44, statSync as statSync8 } from "node:fs";
+import { join as join112, posix as posix13, win32 as win3210 } from "node:path";
 function userRecordHome(facts) {
   try {
     if (facts.platform === "linux")
@@ -172133,7 +172527,7 @@ function accountHome() {
   chosen ??= testLockHome(process.env, typeof Bun === "undefined" ? undefined : Bun.secrets) ?? chooseLockHome(facts);
   return chosen;
 }
-var lockDirectoryIn = (home) => join110(omoHomeDir(process.env, home), "session-locks"), systemPlatformFacts, systemAccountFacts, TEST_LOCK_HOME_ENV = "OMO_TEST_CREDENTIAL_LOCK_HOME", INJECTED_SECRETS, facts, chosen;
+var lockDirectoryIn = (home) => join112(omoHomeDir(process.env, home), "session-locks"), systemPlatformFacts, systemAccountFacts, TEST_LOCK_HOME_ENV = "OMO_TEST_CREDENTIAL_LOCK_HOME", INJECTED_SECRETS, facts, chosen;
 var init_account_home = __esm(() => {
   init_home_directory();
   systemPlatformFacts = {
@@ -172153,7 +172547,7 @@ var init_account_home = __esm(() => {
     recordHome: () => userRecordHome(systemPlatformFacts),
     homedir: userHomeDir,
     prepareLockDirectory: (directory) => {
-      mkdirSync20(directory, { recursive: true, mode: 448 });
+      mkdirSync21(directory, { recursive: true, mode: 448 });
       accessSync5(directory, constants13.W_OK);
     },
     warn: (message) => process.stderr.write(`${message}
@@ -172293,18 +172687,18 @@ var init_client4 = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/location.ts
-import { readdirSync as readdirSync14 } from "node:fs";
-import { basename as basename16, dirname as dirname43, join as join111, posix as posix14 } from "node:path";
+import { readdirSync as readdirSync15 } from "node:fs";
+import { basename as basename17, dirname as dirname44, join as join113, posix as posix14 } from "node:path";
 import { fileURLToPath as fileURLToPath8 } from "node:url";
 function bundleCandidates(moduleUrl) {
-  const root = dirname43(dirname43(dirname43(fileURLToPath8(moduleUrl))));
-  return [join111(root, "bin", "darwin", "omo-keychain"), join111(root, "omo-keychain")];
+  const root = dirname44(dirname44(dirname44(fileURLToPath8(moduleUrl))));
+  return [join113(root, "bin", "darwin", "omo-keychain"), join113(root, "omo-keychain")];
 }
 function storeCandidates(input) {
   return [
     ...input.registered,
     ...bundleCandidates(input.moduleUrl),
-    ...basename16(input.execPath) === "omo" || new URL(input.moduleUrl).pathname.startsWith("/$bunfs/") ? [join111(dirname43(input.execPath), "omo-keychain")] : [],
+    ...basename17(input.execPath) === "omo" || new URL(input.moduleUrl).pathname.startsWith("/$bunfs/") ? [join113(dirname44(input.execPath), "omo-keychain")] : [],
     ...machineCandidates(input.home)
   ];
 }
@@ -172324,7 +172718,7 @@ function newestFirst(left, right) {
 }
 function standaloneRuntimeVersions(home) {
   try {
-    return readdirSync14(posix14.join(omoHomeDir(process.env, home, posix14), "binary-runtime"));
+    return readdirSync15(posix14.join(omoHomeDir(process.env, home, posix14), "binary-runtime"));
   } catch {
     return [];
   }
@@ -172360,7 +172754,7 @@ var init_location = __esm(() => {
 import { randomUUID as randomUUID7 } from "node:crypto";
 import { chmod as chmod2, copyFile as copyFile4, constants as constants14, lstat as lstat18, mkdir as mkdir10, readFile as readFile34, realpath as realpath2, rename as rename7, rm as rm17 } from "node:fs/promises";
 import { tmpdir as tmpdir6 } from "node:os";
-import { dirname as dirname44, isAbsolute as isAbsolute16, join as join112, relative as relative11, sep as sep12 } from "node:path";
+import { dirname as dirname45, isAbsolute as isAbsolute16, join as join114, relative as relative11, sep as sep12 } from "node:path";
 function outsideTemp(path, roots) {
   for (const root of roots) {
     const rel = relative11(root, path);
@@ -172378,7 +172772,7 @@ async function privatePath(path, kind) {
 }
 async function defaultPinDir() {
   const custom = process.env.OMO_HOME?.trim();
-  const root = custom ? omoHomeDir() : join112(userHomeDir(), "Library", "Application Support", "omo");
+  const root = custom ? omoHomeDir() : join114(userHomeDir(), "Library", "Application Support", "omo");
   if (!isAbsolute16(root))
     throw new Error("The keychain helper needs an absolute home directory");
   const forbidden = ["/tmp", "/private/tmp", tmpdir6()];
@@ -172391,26 +172785,26 @@ async function defaultPinDir() {
     } catch (error) {
       if (error.code !== "ENOENT")
         throw error;
-      existing = dirname44(existing);
+      existing = dirname45(existing);
     }
   }
   await mkdir10(root, { recursive: true, mode: 448 });
   await privatePath(root, "parent");
-  const dir = join112(root, "keychain-helper");
+  const dir = join114(root, "keychain-helper");
   await mkdir10(dir, { recursive: true, mode: 448 });
   return dir;
 }
 async function checkPinnedPath(path) {
-  await privatePath(dirname44(dirname44(path)), "parent");
-  await privatePath(dirname44(path), "directory");
+  await privatePath(dirname45(dirname45(path)), "parent");
+  await privatePath(dirname45(path), "directory");
   await privatePath(path, "file");
 }
 async function pinVerifiedCopy(source, verify, dir) {
   try {
     dir ??= await defaultPinDir();
-    await privatePath(dirname44(dir), "parent");
+    await privatePath(dirname45(dir), "parent");
     await privatePath(dir, "directory");
-    const path = join112(dir, "omo-keychain");
+    const path = join114(dir, "omo-keychain");
     const pinned = { kind: "pinned", path };
     try {
       await privatePath(path, "file");
@@ -172683,16 +173077,16 @@ var init_approval_cache = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/dedicated-store.ts
-import { lstatSync as lstatSync6 } from "node:fs";
+import { lstatSync as lstatSync8 } from "node:fs";
 import { userInfo as userInfo3 } from "node:os";
-import { join as join113 } from "node:path";
+import { join as join115 } from "node:path";
 function dedicatedStoreState(home) {
   const root = dedicatedStoreRoot(home);
   let missing = "absent";
   try {
-    lstatSync6(root);
+    lstatSync8(root);
     missing = "inactive";
-    lstatSync6(join113(root, "active"));
+    lstatSync8(join115(root, "active"));
     return "active";
   } catch (error) {
     return error instanceof Error && "code" in error && error.code === "ENOENT" ? missing : "unreadable";
@@ -172706,9 +173100,9 @@ function dedicatedStoreRefusal(reply) {
   const known = reply.reason === undefined ? undefined : REFUSAL_MESSAGES[reply.reason];
   return known ?? folderRefusal(`was refused (${reply.reason ?? "unknown"})`);
 }
-var DEDICATED_STORE_DIRECTORY, dedicatedStoreRoot = (home = userInfo3().homedir) => join113(home, DEDICATED_STORE_DIRECTORY), folderRefusal = (reason) => `OmO's own keychain at ${dedicatedStoreRoot()} ${reason}. omo never repairs it or falls back to the login keychain. Check ownership and restore owner-only permissions (chmod 700 on the folder, 600 on files).`, dedicatedStoreUnreadable = () => `${folderRefusal("cannot be read; sign-in status is unknown and nothing was changed")} Retry. If still damaged, run omo account store disable --discard and sign in again.`, REFUSAL_MESSAGES;
+var DEDICATED_STORE_DIRECTORY, dedicatedStoreRoot = (home = userInfo3().homedir) => join115(home, DEDICATED_STORE_DIRECTORY), folderRefusal = (reason) => `OmO's own keychain at ${dedicatedStoreRoot()} ${reason}. omo never repairs it or falls back to the login keychain. Check ownership and restore owner-only permissions (chmod 700 on the folder, 600 on files).`, dedicatedStoreUnreadable = () => `${folderRefusal("cannot be read; sign-in status is unknown and nothing was changed")} Retry. If still damaged, run omo account store disable --discard and sign in again.`, REFUSAL_MESSAGES;
 var init_dedicated_store = __esm(() => {
-  DEDICATED_STORE_DIRECTORY = join113("Library", "Application Support", "OmO", "credential-keychain");
+  DEDICATED_STORE_DIRECTORY = join115("Library", "Application Support", "OmO", "credential-keychain");
   REFUSAL_MESSAGES = {
     "store-required": "OmO's own keychain was turned on while this command was running. Run the command again; if this keeps happening, update omo and the OmO desktop app.",
     "store-inactive": "OmO's own keychain was turned off while omo was using it. Run the command again.",
@@ -173097,7 +173491,7 @@ function rename9(from, to, admit) {
     ...admit === undefined ? {} : { admit }
   });
 }
-var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile5, cp5, link, lstat19, mkdtemp2, readFile35, readdir17, readlink7, realpath3, rm18, rmdir2, stat10, statfs, unlink3, accessSync6, fsyncSync3, linkSync2, lstatSync7, readFileSync45, readdirSync15, realpathSync14, renameSync10, rmSync9, statSync10, unlinkSync10, writeSync, chmod3, chmodSync7;
+var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile5, cp5, link, lstat19, mkdtemp2, readFile35, readdir17, readlink7, realpath3, rm18, rmdir2, stat10, statfs, unlink3, accessSync6, fsyncSync3, linkSync2, lstatSync9, readFileSync45, readdirSync16, realpathSync14, renameSync12, rmSync11, statSync10, unlinkSync11, writeSync, chmod3, chmodSync7;
 var init_resilient = __esm(() => {
   init_rename_contention();
   init_write_all();
@@ -173126,14 +173520,14 @@ var init_resilient = __esm(() => {
     accessSync: accessSync6,
     fsyncSync: fsyncSync3,
     linkSync: linkSync2,
-    lstatSync: lstatSync7,
+    lstatSync: lstatSync9,
     readFileSync: readFileSync45,
-    readdirSync: readdirSync15,
+    readdirSync: readdirSync16,
     realpathSync: realpathSync14,
-    renameSync: renameSync10,
-    rmSync: rmSync9,
+    renameSync: renameSync12,
+    rmSync: rmSync11,
     statSync: statSync10,
-    unlinkSync: unlinkSync10,
+    unlinkSync: unlinkSync11,
     writeSync
   } = sync);
   ({ chmod: chmod3 } = promises);
@@ -173704,7 +174098,7 @@ var init_lock_record = __esm(() => {
 // packages/team-core/src/team-state-store/lock-publish.ts
 import { randomUUID as randomUUID10 } from "node:crypto";
 import { access as access5, link as link2, open as open4, unlink as unlink4 } from "node:fs/promises";
-import { dirname as dirname45 } from "node:path";
+import { dirname as dirname46 } from "node:path";
 async function pathMayExist(path, deps = {}) {
   const accessPath = deps.access ?? access5;
   try {
@@ -173723,7 +174117,7 @@ async function assertRetryableLockOpenError(lockPath, error, deps) {
   if (code === "EPERM") {
     if (await pathMayExist(lockPath, deps))
       return;
-    if ((deps?.platform ?? process.platform) === "win32" && await pathMayExist(dirname45(lockPath), deps))
+    if ((deps?.platform ?? process.platform) === "win32" && await pathMayExist(dirname46(lockPath), deps))
       return;
   }
   throw error;
@@ -173835,9 +174229,9 @@ var init_lock_reclaim = __esm(() => {
 // packages/team-core/src/team-state-store/lock-lease.ts
 import { randomUUID as randomUUID11 } from "node:crypto";
 import { open as open5, readdir as readdir18, readFile as readFile37, rename as rename10, rm as rm19 } from "node:fs/promises";
-import { basename as basename17, dirname as dirname46, join as join114 } from "node:path";
+import { basename as basename18, dirname as dirname47, join as join116 } from "node:path";
 async function replaceRecord(lockPath, content) {
-  const temporary = join114(dirname46(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID11()}${LEASE_TEMP_SUFFIX}`);
+  const temporary = join116(dirname47(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID11()}${LEASE_TEMP_SUFFIX}`);
   try {
     const handle = await open5(temporary, "wx", 384);
     try {
@@ -173855,7 +174249,7 @@ async function removeLeftoverTemps(lockPath) {
   const pattern = leaseTempPattern(lockPath);
   let entries;
   try {
-    entries = await readdir18(dirname46(lockPath));
+    entries = await readdir18(dirname47(lockPath));
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT")
       return;
@@ -173863,7 +174257,7 @@ async function removeLeftoverTemps(lockPath) {
   }
   for (const entry of entries) {
     if (pattern.test(entry))
-      await rm19(join114(dirname46(lockPath), entry), { force: true });
+      await rm19(join116(dirname47(lockPath), entry), { force: true });
   }
 }
 async function currentRecord(lockPath) {
@@ -173914,7 +174308,7 @@ ${processStart}
     }
   };
 }
-var LockLeaseLostError, leaseTempPrefix = (lockPath) => `.${basename17(lockPath)}.`, LEASE_TEMP_SUFFIX = ".lease", UUID2 = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", escapeRegExp2 = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), leaseTempPattern = (lockPath) => new RegExp(`^\\.${escapeRegExp2(basename17(lockPath))}\\.${UUID2}\\.lease$`);
+var LockLeaseLostError, leaseTempPrefix = (lockPath) => `.${basename18(lockPath)}.`, LEASE_TEMP_SUFFIX = ".lease", UUID2 = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", escapeRegExp2 = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), leaseTempPattern = (lockPath) => new RegExp(`^\\.${escapeRegExp2(basename18(lockPath))}\\.${UUID2}\\.lease$`);
 var init_lock_lease = __esm(() => {
   init_lock_record();
   init_lock_reclaim();
@@ -173990,7 +174384,7 @@ var init_locks = __esm(() => {
 
 // packages/account-core/src/keychain-helper/prompt-lock.ts
 import { mkdir as mkdir11 } from "node:fs/promises";
-import { dirname as dirname47 } from "node:path";
+import { dirname as dirname48 } from "node:path";
 function promptLockAt(path, hooks = {}) {
   return async () => {
     const held = keychainProcessState().heldPromptLocks;
@@ -173999,7 +174393,7 @@ function promptLockAt(path, hooks = {}) {
     held.add(path);
     let granted = false;
     try {
-      await mkdir11(dirname47(path), { recursive: true, mode: 448 });
+      await mkdir11(dirname48(path), { recursive: true, mode: 448 });
       await hooks.beforePublish?.();
       for (let attempt = 0;attempt < 2; attempt++) {
         const record = await buildLockRecord("keychain-prompt");
@@ -174033,7 +174427,7 @@ var init_prompt_lock = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/darwin-backend.ts
-import { join as join115 } from "node:path";
+import { join as join117 } from "node:path";
 function sharedHelperAccess(resolve) {
   const state = keychainProcessState();
   if (state.helperAccess !== undefined)
@@ -174072,7 +174466,7 @@ function createDarwinBackend(options) {
     access: options.access,
     cache: options.cache ?? processApprovalCache(),
     background: options.background,
-    takePromptLock: promptLockAt(join115(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
+    takePromptLock: promptLockAt(join117(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
     ownSilentGet: () => silently(() => options.secrets.get(key)),
     ownOverwrite: (value) => silently(() => options.secrets.set({ ...key, value })),
     ownDelete: (name) => name === options.account ? gatedSecrets(() => options.secrets.delete({ ...key, name })) : silently(() => options.secrets.delete({ ...key, name })),
@@ -174149,9 +174543,9 @@ var init_darwin_backend = __esm(() => {
 
 // packages/account-core/src/keychain-helper/runtime-capabilities.ts
 import { readFile as readFile38 } from "node:fs/promises";
-import { dirname as dirname48, join as join116 } from "node:path";
+import { dirname as dirname49, join as join118 } from "node:path";
 async function runtimeDeclaresKeychainHandoff(runtime) {
-  const text = await readFile38(join116(dirname48(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
+  const text = await readFile38(join118(dirname49(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
   if (text === null)
     return false;
   try {
@@ -174169,7 +174563,7 @@ var init_runtime_capabilities = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/creator-handoff.ts
-import { dirname as dirname49, posix as posix15 } from "node:path";
+import { dirname as dirname50, posix as posix15 } from "node:path";
 function desktopRuntimeCandidates(home, arch = process.arch) {
   const runtimeArch = arch === "arm64" ? "arm64" : "x64";
   return ["/Applications/OmO.app", posix15.join(home, "Applications", "OmO.app")].map((app) => ({
@@ -174215,7 +174609,7 @@ var DEVELOPER_ID_TEAM = 'anchor apple generic and certificate 1[field.1.2.840.11
   });
   return await child.exited === 0;
 }, runBounded = async (path, args, env, deadlineMs) => {
-  const child = spawn([path, ...args], { cwd: dirname49(path), stdin: "ignore", stdout: "ignore", stderr: "ignore", env });
+  const child = spawn([path, ...args], { cwd: dirname50(path), stdin: "ignore", stdout: "ignore", stderr: "ignore", env });
   let killed = false;
   const timer = setTimeout(() => {
     killed = true;
@@ -174447,7 +174841,7 @@ var init_secret_service_lock = __esm(() => {
 import { AsyncLocalStorage as AsyncLocalStorage3 } from "node:async_hooks";
 import { createHash as createHash13 } from "node:crypto";
 import { mkdir as mkdir12 } from "node:fs/promises";
-import { join as join118 } from "node:path";
+import { join as join120 } from "node:path";
 async function takeTurn(lock) {
   const queue = registry2.queues.get(lock) ?? { tail: Promise.resolve(), heldSince: null };
   registry2.queues.set(lock, queue);
@@ -174479,8 +174873,8 @@ function credentialLockPaths(api, home = accountHome()) {
   const directory = lockDirectoryIn(home);
   return {
     directory,
-    lock: join118(directory, `${id}.lock`),
-    desktopRecord: join118(directory, `${id}.desktop-generation.json`)
+    lock: join120(directory, `${id}.lock`),
+    desktopRecord: join120(directory, `${id}.desktop-generation.json`)
   };
 }
 function heldCredentialLease(api, home = accountHome()) {
@@ -174632,7 +175026,7 @@ var init_linux_store_route = __esm(() => {
 import { randomBytes as randomBytes5 } from "node:crypto";
 import { constants as constants15 } from "node:fs";
 import { lstat as lstat20, mkdir as mkdir13, open as open6, readdir as readdir19, rename as rename11, rm as rm20 } from "node:fs/promises";
-import { join as join119 } from "node:path";
+import { join as join121 } from "node:path";
 async function checkDir(dir, uid) {
   const stat = await lstat20(dir).catch((error) => {
     if (errnoCode(error) === "ENOENT")
@@ -174649,7 +175043,7 @@ async function checkDir(dir, uid) {
 async function readStateFile(dir, name, uid) {
   if (!await checkDir(dir, uid))
     return null;
-  const handle = await open6(join119(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
+  const handle = await open6(join121(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
     const code = errnoCode(error);
     if (code === "ENOENT")
       return null;
@@ -174676,13 +175070,13 @@ async function removeTempLeftovers(dir, name) {
   });
   for (const entry of entries)
     if (entry.startsWith(`.${name}.`) && entry.endsWith(".tmp"))
-      await rm20(join119(dir, entry), { force: true });
+      await rm20(join121(dir, entry), { force: true });
 }
 async function writeStateFile(dir, name, contents, uid) {
   await mkdir13(dir, { recursive: true, mode: 448 });
   await checkDir(dir, uid);
   await removeTempLeftovers(dir, name);
-  const temp = join119(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
+  const temp = join121(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
   try {
     const handle = await open6(temp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 384);
     try {
@@ -174691,7 +175085,7 @@ async function writeStateFile(dir, name, contents, uid) {
     } finally {
       await handle.close();
     }
-    await rename11(temp, join119(dir, name));
+    await rename11(temp, join121(dir, name));
   } catch (error) {
     await rm20(temp, { force: true });
     throw error;
@@ -174707,7 +175101,7 @@ async function writeStateFile(dir, name, contents, uid) {
 }
 async function removeStateFile(dir, name) {
   await removeTempLeftovers(dir, name);
-  await rm20(join119(dir, name), { force: true });
+  await rm20(join121(dir, name), { force: true });
 }
 function createStateFileStore(input) {
   const { api, name, codec, failure } = input;
@@ -174736,7 +175130,7 @@ function createStateFileStore(input) {
     readAuthoritative: read,
     text,
     directory,
-    present: async () => await lstat20(join119(directory(), name)).catch(() => null) !== null,
+    present: async () => await lstat20(join121(directory(), name)).catch(() => null) !== null,
     write: (value) => locked(async () => {
       const next = codec.amend === undefined ? value : codec.amend(await text(), value);
       try {
@@ -174754,7 +175148,7 @@ function createStateFileStore(input) {
     })
   };
 }
-var ACCOUNT_STATE_DIR = "account-state", O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY, GROUP_OR_WORLD = 63, StateFileRefused, stateFileDirectory = (home) => join119(omoHomeDir(process.env, home), ACCOUNT_STATE_DIR), errnoCode = (error) => typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : undefined, dirRefusal = (stat, uid) => !stat.isDirectory() ? "dir-not-a-directory" : stat.uid !== uid ? "dir-other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "dir-open" : undefined, fileRefusal = (stat, uid) => !stat.isFile() ? "not-a-file" : stat.uid !== uid ? "other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "open" : undefined;
+var ACCOUNT_STATE_DIR = "account-state", O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY, GROUP_OR_WORLD = 63, StateFileRefused, stateFileDirectory = (home) => join121(omoHomeDir(process.env, home), ACCOUNT_STATE_DIR), errnoCode = (error) => typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : undefined, dirRefusal = (stat, uid) => !stat.isDirectory() ? "dir-not-a-directory" : stat.uid !== uid ? "dir-other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "dir-open" : undefined, fileRefusal = (stat, uid) => !stat.isFile() ? "not-a-file" : stat.uid !== uid ? "other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "open" : undefined;
 var init_state_file_store = __esm(() => {
   init_home_directory();
   init_account_home();
@@ -174771,7 +175165,7 @@ var init_state_file_store = __esm(() => {
 
 // packages/account-core/src/keystore.ts
 import { createHash as createHash14, randomUUID as randomUUID12 } from "node:crypto";
-import { basename as basename18 } from "node:path";
+import { basename as basename19 } from "node:path";
 function credentialId(api) {
   return createHash14("sha256").update(serviceOrigin(api)).digest("hex");
 }
@@ -174906,7 +175300,7 @@ ${key.name}`;
     reads.set(slot, read);
     return read;
   };
-  const waiting = platform === "darwin" ? `macOS Keychain is waiting for your approval: answer the "${basename18(process.execPath)} wants to access key ${namespace}" dialog ("Always Allow" stops it asking again)` : `${platformName} has not answered; it may be waiting for your approval or an unlock in a system dialog`;
+  const waiting = platform === "darwin" ? `macOS Keychain is waiting for your approval: answer the "${basename19(process.execPath)} wants to access key ${namespace}" dialog ("Always Allow" stops it asking again)` : `${platformName} has not answered; it may be waiting for your approval or an unlock in a system dialog`;
   const helperWaiting = `macOS Keychain is waiting for your approval: answer the "OmO's keychain helper wants to access key ${namespace}" dialog`;
   const answered = async (api, fresh = false) => {
     const waitingFor = helper.isHelperReader(api) ? helperWaiting : waiting;
@@ -175455,7 +175849,7 @@ var init_owned_refresh = __esm(() => {
 
 // packages/account-core/src/owed-revoke.ts
 import { mkdir as mkdir14, readFile as readFile40, rename as rename12, rm as rm21, writeFile as writeFile19 } from "node:fs/promises";
-import { dirname as dirname50, join as join120 } from "node:path";
+import { dirname as dirname51, join as join122 } from "node:path";
 async function readOwed(path) {
   const text = await readFile40(path, "utf8").catch(() => null);
   if (text === null)
@@ -175470,7 +175864,7 @@ async function readOwed(path) {
 async function writeOwed(path, owed) {
   if (owed.length === 0)
     return rm21(path, { force: true });
-  await mkdir14(dirname50(path), { recursive: true, mode: 448 });
+  await mkdir14(dirname51(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile19(staging, JSON.stringify({ owed: [...owed] }), { mode: 384 });
   await rename12(staging, path);
@@ -175538,7 +175932,7 @@ async function settleOwedRevokes(options) {
     });
   return { unsent, refused, expired };
 }
-var owedSchema, fileSchema, MAX_OWED = 20, OWED_LIFETIME_MS, listedSchema, owedRevokePath = (home, credential) => join120(omoHomeDir(process.env, home), "account-state", `${credential}.revoke-owed.json`), accountOfCredentials = (credentials) => credentials.owner?.accountId ?? credentials.accountId, transient = (error) => !(error instanceof ApiRefusal) || error.status >= 500 || error.status === 429;
+var owedSchema, fileSchema, MAX_OWED = 20, OWED_LIFETIME_MS, listedSchema, owedRevokePath = (home, credential) => join122(omoHomeDir(process.env, home), "account-state", `${credential}.revoke-owed.json`), accountOfCredentials = (credentials) => credentials.owner?.accountId ?? credentials.accountId, transient = (error) => !(error instanceof ApiRefusal) || error.status >= 500 || error.status === 429;
 var init_owed_revoke = __esm(() => {
   init_home_directory();
   init_zod();
@@ -175630,7 +176024,7 @@ var init_machine_digest = __esm(() => {
 // packages/account-core/src/machine-reconcile.ts
 import { createHash as createHash17, createPrivateKey as createPrivateKey3, sign } from "node:crypto";
 import { mkdir as mkdir15, readFile as readFile41, rename as rename13, rm as rm22, writeFile as writeFile20 } from "node:fs/promises";
-import { dirname as dirname51, join as join121 } from "node:path";
+import { dirname as dirname52, join as join123 } from "node:path";
 function bounded(work, signal) {
   if (signal.aborted)
     return Promise.reject(signal.reason);
@@ -175654,7 +176048,7 @@ async function refusedRecently(path, key, nowMs, signal) {
   return note.success && note.data.key === key && nowMs - note.data.at < MACHINE_EXISTS_RETRY_MS;
 }
 async function rememberRefusal(path, key, nowMs, signal) {
-  await mkdir15(dirname51(path), { recursive: true, mode: 448 });
+  await mkdir15(dirname52(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile20(staging, JSON.stringify({ key, at: nowMs }), { mode: 384, signal });
   if (signal.aborted)
@@ -175752,7 +176146,7 @@ async function bindOnce(options, auth, log) {
     log(`omo: could not bind this device to this computer (${describe4(error)}); the next sign-in refresh retries.`);
   }
 }
-var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join121(omoHomeDir(process.env, home), "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash17("sha256").update(`${deviceId}
+var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join123(omoHomeDir(process.env, home), "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash17("sha256").update(`${deviceId}
 ${digest}`, "utf8").digest("hex");
 var init_machine_reconcile = __esm(() => {
   init_home_directory();
@@ -175775,7 +176169,7 @@ var init_machine_reconcile = __esm(() => {
 
 // packages/account-core/src/signed-out-marker.ts
 import { mkdir as mkdir16, readFile as readFile42, rename as rename14, rm as rm23, writeFile as writeFile21 } from "node:fs/promises";
-import { dirname as dirname52, join as join122 } from "node:path";
+import { dirname as dirname53, join as join124 } from "node:path";
 async function readSignedOutMarker(path) {
   const text = await readFile42(path, "utf8").catch(() => null);
   if (text === null)
@@ -175790,14 +176184,14 @@ async function readSignedOutMarker(path) {
   return parsed.success ? parsed.data : null;
 }
 async function writeSignedOutMarker(path, device) {
-  await mkdir16(dirname52(path), { recursive: true, mode: 448 });
+  await mkdir16(dirname53(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile21(staging, JSON.stringify({ device, at: new Date().toISOString() }), {
     mode: 384
   });
   await rename14(staging, path);
 }
-var markerSchema, signedOutMarkerPath = (home, credential) => join122(omoHomeDir(process.env, home), "account-state", `${credential}.signed-out.json`), clearSignedOutMarker = (path) => rm23(path, { force: true });
+var markerSchema, signedOutMarkerPath = (home, credential) => join124(omoHomeDir(process.env, home), "account-state", `${credential}.signed-out.json`), clearSignedOutMarker = (path) => rm23(path, { force: true });
 var init_signed_out_marker = __esm(() => {
   init_home_directory();
   init_zod();
@@ -176904,15 +177298,15 @@ ConvertTo-Json -Compress -InputObject ([pscustomobject]@{ attributes = $attribut
 import {
   chmodSync as chmodSync8,
   closeSync as closeSync6,
-  lstatSync as lstatSync8,
-  mkdirSync as mkdirSync21,
+  lstatSync as lstatSync10,
+  mkdirSync as mkdirSync22,
   openSync as openSync6,
   readFileSync as readFileSync46,
-  renameSync as renameSync11,
-  rmSync as rmSync10,
-  writeFileSync as writeFileSync17
+  renameSync as renameSync13,
+  rmSync as rmSync12,
+  writeFileSync as writeFileSync18
 } from "node:fs";
-import { dirname as dirname53, join as join123 } from "node:path";
+import { dirname as dirname54, join as join125 } from "node:path";
 var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecure = (detail, cause) => {
   throw new LocalApiError("insecure_state_dir", detail, {
     ...cause === undefined ? {} : { insecure_cause: cause }
@@ -176920,7 +177314,7 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, UNIX_ENDPOINT = "unix", tcpEndpoint = (port) => `tcp:${port}`, isMissing = (error) => typeof error === "object" && error !== null && "code" in error && (error.code === "ENOENT" || error.code === "ENOTDIR"), currentUid = () => process.getuid?.() ?? insecure("this platform has no uid", "unreadable"), privateEntry = (path, kind, uid, checkMode = true) => {
   let stat;
   try {
-    stat = lstatSync8(path);
+    stat = lstatSync10(path);
   } catch (error) {
     if (isMissing(error))
       return insecure(`the ${kind} is missing`, "unreadable");
@@ -176936,8 +177330,8 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, checkPosixAccess = (stateDir) => {
   const uid = currentUid();
   privateEntry(stateDir, "dir", uid);
-  privateEntry(join123(stateDir, SOCKET_FILE), "socket", uid);
-  privateEntry(join123(stateDir, TOKEN_FILE), "file", uid);
+  privateEntry(join125(stateDir, SOCKET_FILE), "socket", uid);
+  privateEntry(join125(stateDir, TOKEN_FILE), "file", uid);
 }, posixSecureFile = async (path, kind) => {
   const uid = currentUid();
   privateEntry(path, kind, uid, false);
@@ -176946,7 +177340,7 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, readToken = (stateDir) => {
   let value;
   try {
-    value = readFileSync46(join123(stateDir, TOKEN_FILE), "utf8");
+    value = readFileSync46(join125(stateDir, TOKEN_FILE), "utf8");
   } catch (error) {
     if (isMissing(error))
       return insecure("the token is missing");
@@ -177184,14 +177578,14 @@ var init_windows_dacl_ffi = __esm(() => {
 // packages/device-service-core/src/owner-only.ts
 import { mkdtemp as mkdtemp3, rm as rm24, writeFile as writeFile22 } from "node:fs/promises";
 import { tmpdir as tmpdir7 } from "node:os";
-import { join as join124 } from "node:path";
+import { join as join126 } from "node:path";
 var chooseInProcessPass = async (load = loadWindowsSecurityApi) => {
   const api = await load();
   if (api === undefined)
     return;
-  const dir = await mkdtemp3(join124(tmpdir7(), "omo-owner-only-"));
+  const dir = await mkdtemp3(join126(tmpdir7(), "omo-owner-only-"));
   try {
-    const file = join124(dir, "self-test");
+    const file = join126(dir, "self-test");
     await writeFile22(file, "");
     ffiOwnerOnlyPass(api, [
       { path: dir, kind: "dir" },
@@ -177408,7 +177802,7 @@ var init_custody_lock = __esm(() => {
 // packages/account-core/src/calls/custody-owner-only.ts
 import { lstat as lstat21, open as open8, readFile as readFile44, realpath as realpath4, rm as rm25, writeFile as writeFile23 } from "node:fs/promises";
 import { userInfo as userInfo4 } from "node:os";
-import { basename as basename19, dirname as dirname54, join as join125 } from "node:path";
+import { basename as basename20, dirname as dirname55, join as join127 } from "node:path";
 function custodyOwnerOnly(options) {
   const account = options.account ?? windowsAccount;
   const now = options.now ?? Date.now;
@@ -177455,16 +177849,16 @@ function custodyOwnerOnly(options) {
         account: verified.account,
         at: new Date(now()).toISOString()
       };
-      await writeFile23(join125(dir, OWNER_ONLY_MARKER), `${JSON.stringify(marker)}
+      await writeFile23(join127(dir, OWNER_ONLY_MARKER), `${JSON.stringify(marker)}
 `, { mode: 384 });
-      await rm25(join125(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+      await rm25(join127(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
         return;
       });
     } catch {
       const id = await identityOf(dir);
       if (id !== undefined) {
         const failure = { dir: id, sid: "", account: account(), at: new Date(now()).toISOString() };
-        await writeFile23(join125(dir, OWNER_ONLY_FAILED), `${JSON.stringify(failure)}
+        await writeFile23(join127(dir, OWNER_ONLY_FAILED), `${JSON.stringify(failure)}
 `, { mode: 384 }).catch(() => {
           return;
         });
@@ -177486,10 +177880,10 @@ function custodyOwnerOnly(options) {
       return pending;
     },
     async forget(dir) {
-      await rm25(join125(dir, OWNER_ONLY_MARKER), { force: true }).catch(() => {
+      await rm25(join127(dir, OWNER_ONLY_MARKER), { force: true }).catch(() => {
         return;
       });
-      await rm25(join125(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+      await rm25(join127(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
         return;
       });
     }
@@ -177509,12 +177903,12 @@ var OWNER_ONLY_MARKER = ".owner-only", OWNER_ONLY_MARKER_MAX_AGE_MS, OWNER_ONLY_
       return false;
     if (kind === "file")
       return entry.isFile();
-    return entry.isDirectory() && samePath(await realpath4(path), join125(await realpath4(dirname54(path)), basename19(path)));
+    return entry.isDirectory() && samePath(await realpath4(path), join127(await realpath4(dirname55(path)), basename20(path)));
   } catch {
     return false;
   }
 }, readMarker = async (dir, name = OWNER_ONLY_MARKER) => {
-  const path = join125(dir, name);
+  const path = join127(dir, name);
   if (!await plainEntry(dir, "dir") || !await plainEntry(path, "file"))
     return;
   try {
@@ -177659,10 +178053,10 @@ var init_custody_recovery = __esm(() => {
 import { randomUUID as randomUUID15 } from "node:crypto";
 import { appendFile as appendFile3, chmod as chmod4, mkdir as mkdir17 } from "node:fs/promises";
 import { userInfo as userInfo5 } from "node:os";
-import { dirname as dirname55, join as join126 } from "node:path";
+import { dirname as dirname56, join as join128 } from "node:path";
 function custodyLog(options) {
   const path = custodyLogPath(options.home);
-  const dir = dirname55(path);
+  const dir = dirname56(path);
   const now = options.now ?? Date.now;
   const wait = options.wait ?? DEFAULT_WAIT;
   const pass = options.ownerOnly?.pass ?? windowsOwnerOnly;
@@ -177752,7 +178146,7 @@ async function audited(log, capability, run, valueOutcome) {
     return outcome;
   return ok({ ...outcome.value, auditUnavailable: true });
 }
-var custodyLogPath = (home) => join126(omoHomeDir(process.env, home), "account-state", "custody.jsonl"), processCustodyLog = () => custodyLog({
+var custodyLogPath = (home) => join128(omoHomeDir(process.env, home), "account-state", "custody.jsonl"), processCustodyLog = () => custodyLog({
   home: accountHome(),
   principal: {
     kind: process.stdin.isTTY === true && process.stdout.isTTY === true ? "person" : "script",
@@ -177945,16 +178339,16 @@ var init_sign_out = __esm(() => {
 });
 
 // packages/memory-core/src/identity/layout.ts
-import { join as join127, resolve as resolve34 } from "node:path";
+import { join as join129, resolve as resolve35 } from "node:path";
 function defaultMemoryRoot() {
-  return join127(omoHomeDir(), "memory");
+  return join129(omoHomeDir(), "memory");
 }
 function resolveMemoryRoot(env, cwd) {
   const override = env[MEMORY_ROOT_ENV_VAR];
   if (override === undefined || override.trim() === "") {
     return defaultMemoryRoot();
   }
-  return resolve34(cwd, override);
+  return resolve35(cwd, override);
 }
 var MEMORY_ROOT_ENV_VAR = "OMO_MEMORY_HOME";
 var init_layout3 = __esm(() => {
@@ -177962,14 +178356,14 @@ var init_layout3 = __esm(() => {
 });
 
 // packages/memory-core/src/sync/pin-dir.ts
-import { join as join128 } from "node:path";
-var syncPinDir = (memoryRoot) => join128(memoryRoot, "sync-device");
+import { join as join130 } from "node:path";
+var syncPinDir = (memoryRoot) => join130(memoryRoot, "sync-device");
 var init_pin_dir = () => {};
 
 // packages/memory-core/src/sync/device-retire.ts
 import { createHash as createHash19, randomBytes as randomBytes10 } from "node:crypto";
-import { join as join129 } from "node:path";
-var trustAnchorRoot = (pinDir) => join129(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash19("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join129(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
+import { join as join131 } from "node:path";
+var trustAnchorRoot = (pinDir) => join131(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash19("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join131(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
   try {
     return (await readdir17(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
   } catch (error) {
@@ -181220,9 +181614,9 @@ var init_client_open = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/transport.ts
-import { lstatSync as lstatSync9, readFileSync as readFileSync47, unlinkSync as unlinkSync11 } from "node:fs";
+import { lstatSync as lstatSync11, readFileSync as readFileSync47, unlinkSync as unlinkSync12 } from "node:fs";
 import { createConnection as createConnection2, createServer as createServer4 } from "node:net";
-import { join as join130 } from "node:path";
+import { join as join132 } from "node:path";
 var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -181255,7 +181649,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
     }
   };
 }, readEndpointPort = (stateDir) => {
-  const parsed = JSON.parse(readFileSync47(join130(stateDir, ENDPOINT_FILE), "utf8"));
+  const parsed = JSON.parse(readFileSync47(join132(stateDir, ENDPOINT_FILE), "utf8"));
   const port = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "port") : undefined;
   if (typeof port !== "number" || !Number.isInteger(port) || port < 1 || port > 65535)
     throw new LocalApiError("insecure_state_dir", "endpoint.json holds no port");
@@ -181263,7 +181657,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
 }, connectLocal = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection2({ path: join130(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection2({ path: join132(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
   socket.once("error", reject);
   socket.once("connect", () => {
     socket.off("error", reject);
@@ -181298,7 +181692,7 @@ var init_client5 = __esm(() => {
 
 // packages/device-service-core/src/background-transport.ts
 import { createConnection as createConnection3 } from "node:net";
-import { join as join131 } from "node:path";
+import { join as join133 } from "node:path";
 var wrap2 = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -181333,7 +181727,7 @@ var wrap2 = (socket, endpoint) => {
 }, connectLocalBackground = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection3({ path: join131(stateDir, SOCKET_FILE) }) : createConnection3({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection3({ path: join133(stateDir, SOCKET_FILE) }) : createConnection3({ host: "127.0.0.1", port });
   socket.unref();
   socket.once("error", reject);
   socket.once("connect", () => {
@@ -181912,15 +182306,15 @@ var init_version2 = __esm(() => {
 
 // packages/device-service-core/src/state-dir.ts
 import { readFileSync as readFileSync48, statSync as statSync11 } from "node:fs";
-import { dirname as dirname56, join as join132, posix as posix17, win32 as win3214 } from "node:path";
+import { dirname as dirname57, join as join134, posix as posix17, win32 as win3214 } from "node:path";
 function defaultStateDir(platform, env, home) {
   if (nonEmpty2(env[OMO_HOME_ENV]?.trim()) !== undefined)
-    return join132(omoHomeDir(env), "device-service");
+    return join134(omoHomeDir(env), "device-service");
   if (platform !== "win32")
-    return home === undefined ? undefined : join132(omoHomeDir(env, home), "device-service");
+    return home === undefined ? undefined : join134(omoHomeDir(env, home), "device-service");
   const given = nonEmpty2(env.LOCALAPPDATA);
-  const localAppData = (given !== undefined && isAbsoluteOn(platform, given) ? given : undefined) ?? (home === undefined ? undefined : join132(home, "AppData", "Local"));
-  return localAppData === undefined ? undefined : join132(localAppData, "OmO", "device-service");
+  const localAppData = (given !== undefined && isAbsoluteOn(platform, given) ? given : undefined) ?? (home === undefined ? undefined : join134(home, "AppData", "Local"));
+  return localAppData === undefined ? undefined : join134(localAppData, "OmO", "device-service");
 }
 function envHome(platform, env) {
   const home = nonEmpty2(platform === "win32" ? env.USERPROFILE : env.HOME);
@@ -181928,7 +182322,7 @@ function envHome(platform, env) {
 }
 function discoveredStateDir(platform, defaultDir) {
   try {
-    const parsed = JSON.parse(readFileSync48(join132(dirname56(defaultDir), LOCATION_FILE), "utf8"));
+    const parsed = JSON.parse(readFileSync48(join134(dirname57(defaultDir), LOCATION_FILE), "utf8"));
     if (typeof parsed !== "object" || parsed === null || !("v" in parsed) || !("state_dir" in parsed))
       return;
     const { v, state_dir: stateDir } = parsed;
@@ -181940,7 +182334,7 @@ function discoveredStateDir(platform, defaultDir) {
   }
 }
 function deviceServiceStateDir(platform = process.platform, env = process.env, home = envHome(platform, env) ?? userHomeDir()) {
-  return deviceServiceStateDirIn(platform, env, home) ?? join132(omoHomeDir(env, home), "device-service");
+  return deviceServiceStateDirIn(platform, env, home) ?? join134(omoHomeDir(env, home), "device-service");
 }
 function deviceServiceStateDirIn(platform, env, home) {
   const explicit = env[DEVICE_SERVICE_STATE_DIR_ENV];
@@ -181988,7 +182382,7 @@ var init_engine_endpoint = __esm(() => {
 });
 
 // packages/device-service-core/src/device-service.ts
-import { join as join133 } from "node:path";
+import { join as join135 } from "node:path";
 import { randomBytes as randomBytes12 } from "node:crypto";
 function sendToEndpoint(client, device, endpoint, rpc, locate, timers, waitMs) {
   return followDelegatedCommand(client, device, timers, (commandId) => {
@@ -182034,7 +182428,7 @@ function followDelegatedCommand(client, device, timers, send, waitMs = ENDPOINT_
   });
 }
 function deviceServiceEndpointPath(stateDir, platform = process.platform) {
-  return join133(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
+  return join135(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
 }
 async function connectDeviceService(options) {
   const stateDir = options.stateDir ?? deviceServiceStateDir();
@@ -182190,7 +182584,7 @@ var init_delivery_consumer = __esm(() => {
 var init_account_state = () => {};
 
 // packages/device-service-core/src/hand-device-keys.ts
-import { existsSync as existsSync65 } from "node:fs";
+import { existsSync as existsSync67 } from "node:fs";
 var DEAD_ENDPOINT_CODES, connectFailure = (error) => {
   const detail = error instanceof Error ? error.message : String(error);
   if (error instanceof LocalApiError) {
@@ -182216,7 +182610,7 @@ var DEAD_ENDPOINT_CODES, connectFailure = (error) => {
     return { notHanded: cause, detail };
   }
 }, adopted = (status) => status.device !== null && status.state !== "sign_in_required", handDeviceKeys = async (options) => {
-  if (!existsSync65(deviceServiceEndpointPath(options.stateDir)))
+  if (!existsSync67(deviceServiceEndpointPath(options.stateDir)))
     return "not_running";
   const service = await connectOrFailure(options.connect, options.log);
   if ("notHanded" in service)
@@ -182241,9 +182635,9 @@ var init_state_dir_owner = __esm(() => {
 });
 
 // packages/device-service-core/src/bootstrap.ts
-import { existsSync as existsSync66 } from "node:fs";
+import { existsSync as existsSync68 } from "node:fs";
 var forgetDeviceService = async (options) => {
-  if (!existsSync66(deviceServiceEndpointPath(options.stateDir)))
+  if (!existsSync68(deviceServiceEndpointPath(options.stateDir)))
     return "not_running";
   const service = await connectOrNotRunning(options.connect, options.log);
   if (service === "not_running")
@@ -182468,7 +182862,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.178",
+    version: "5.1.179",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -182514,7 +182908,7 @@ var init_package3 = __esm(() => {
 });
 
 // packages/omo-native/device-service-handoff.ts
-import { existsSync as existsSync67 } from "node:fs";
+import { existsSync as existsSync69 } from "node:fs";
 async function accountOf(api, credentials, doFetch) {
   if (credentials.accountId !== undefined)
     return credentials.accountId;
@@ -182539,7 +182933,7 @@ function cliDeviceServiceHandoff(options) {
   return {
     adopt: async (credentials) => {
       notHanded = undefined;
-      if (!existsSync67(deviceServiceEndpointPath(stateDir)))
+      if (!existsSync69(deviceServiceEndpointPath(stateDir)))
         return;
       try {
         const account = await accountOf(options.api, credentials, doFetch);
@@ -182564,7 +182958,7 @@ function cliDeviceServiceHandoff(options) {
     },
     notHanded: () => notHanded,
     machineDevice: async () => {
-      if (!existsSync67(deviceServiceEndpointPath(stateDir)))
+      if (!existsSync69(deviceServiceEndpointPath(stateDir)))
         return { kind: "absent" };
       let failure;
       const service = await connectOrNotRunning(connect, (line) => {
@@ -192120,7 +192514,7 @@ import { fileURLToPath } from "node:url";
 import { promisify as promisify2 } from "node:util";
 
 // packages/omo-senpi/src/install/launcher-ownership.ts
-import { closeSync as closeSync4, lstatSync as lstatSync4, openSync as openSync4, readSync } from "node:fs";
+import { closeSync as closeSync4, lstatSync as lstatSync5, openSync as openSync4, readSync } from "node:fs";
 var SHEBANG = `#!/usr/bin/env node
 `;
 var MARKER_TAIL = `: generated by the omo-senpi installer. Delete this file to remove the local launcher.
@@ -192146,7 +192540,7 @@ function readPrefix(path, length) {
 function classify(path, isOwned, prefixBytes, io) {
   let stat;
   try {
-    stat = lstatSync4(path);
+    stat = lstatSync5(path);
   } catch (error) {
     if (error.code === "ENOENT")
       return { kind: "absent" };
@@ -192813,7 +193207,7 @@ async function runNativeDevInstaller(options) {
   return runSenpiInstaller(options);
 }
 // packages/omo-opencode/src/cli/install-native/legacy-omo-bin.ts
-import { lstatSync as lstatSync5, readFileSync as readFileSync16, realpathSync as realpathSync9, statSync as statSync5 } from "node:fs";
+import { lstatSync as lstatSync6, readFileSync as readFileSync16, realpathSync as realpathSync9, statSync as statSync5 } from "node:fs";
 import { dirname as dirname27, isAbsolute as isAbsolute12, join as join72, posix as posix9, win32 as win325 } from "node:path";
 var NATIVE_OMO_PACKAGE = "omo-ai";
 var LEGACY_OMO_BIN_PACKAGES = ["oh-my-openagent", "oh-my-opencode", "lazycodex"];
@@ -192883,7 +193277,7 @@ function omoShimPathsIn(directory, isWindows) {
 }
 function pathExists(path) {
   try {
-    lstatSync5(path);
+    lstatSync6(path);
     return true;
   } catch {
     return false;
@@ -193688,7 +194082,7 @@ function refreshOpenCodePluginSandboxes(options = {}) {
     if (!sandboxDir)
       continue;
     try {
-      if (hasOtherLivePluginSandboxLease(sandboxDir) && markPluginSandboxStale(sandboxDir, cacheDir)) {
+      if (!isPluginSandboxSymlink(sandboxDir) && hasOtherLivePluginSandboxLease(sandboxDir) && markPluginSandboxStale(sandboxDir, cacheDir)) {
         deferred.push(sandboxDir);
         log2(`[install] OpenCode is running from ${sandboxDir}; marked it for refresh when OpenCode exits`);
         continue;
@@ -198895,7 +199289,7 @@ init_agent_display_names();
 
 // packages/omo-opencode/src/hooks/ralph-loop/storage.ts
 init_frontmatter2();
-import { existsSync as existsSync42, readFileSync as readFileSync25, writeFileSync as writeFileSync11, unlinkSync as unlinkSync6, mkdirSync as mkdirSync16 } from "node:fs";
+import { existsSync as existsSync42, readFileSync as readFileSync25, writeFileSync as writeFileSync11, unlinkSync as unlinkSync7, mkdirSync as mkdirSync16 } from "node:fs";
 import { dirname as dirname32, join as join85 } from "node:path";
 
 // packages/omo-opencode/src/hooks/ralph-loop/constants.ts
@@ -200043,14 +200437,14 @@ async function getLocalVersion(options = {}) {
   }
 }
 // packages/omo-opencode/src/cli/doctor/checks/system.ts
-import { existsSync as existsSync53, readFileSync as readFileSync35 } from "node:fs";
+import { existsSync as existsSync55, readFileSync as readFileSync35 } from "node:fs";
 
 // packages/omo-opencode/src/cli/doctor/checks/system-binary.ts
 init_home_directory();
 init_extract_semver();
 init_bun_which_shim();
-import { existsSync as existsSync50, accessSync as accessSync4, constants as constants12 } from "node:fs";
-import { join as join92 } from "node:path";
+import { existsSync as existsSync52, accessSync as accessSync4, constants as constants12 } from "node:fs";
+import { join as join94 } from "node:path";
 
 // packages/omo-opencode/src/cli/doctor/framework/spawn-with-timeout.ts
 init_spawn_with_windows_hide();
@@ -200142,17 +200536,17 @@ function getDesktopAppPaths(platform) {
     case "darwin":
       return [
         "/Applications/OpenCode.app/Contents/MacOS/OpenCode",
-        join92(home, "Applications", "OpenCode.app", "Contents", "MacOS", "OpenCode")
+        join94(home, "Applications", "OpenCode.app", "Contents", "MacOS", "OpenCode")
       ];
     case "win32": {
       const programFiles = process.env.ProgramFiles;
       const localAppData = process.env.LOCALAPPDATA;
       const paths = [];
       if (programFiles) {
-        paths.push(join92(programFiles, "OpenCode", "OpenCode.exe"));
+        paths.push(join94(programFiles, "OpenCode", "OpenCode.exe"));
       }
       if (localAppData) {
-        paths.push(join92(localAppData, "OpenCode", "OpenCode.exe"));
+        paths.push(join94(localAppData, "OpenCode", "OpenCode.exe"));
       }
       return paths;
     }
@@ -200160,8 +200554,8 @@ function getDesktopAppPaths(platform) {
       return [
         "/usr/bin/opencode",
         "/usr/lib/opencode/opencode",
-        join92(home, "Applications", "opencode-desktop-linux-x86_64.AppImage"),
-        join92(home, "Applications", "opencode-desktop-linux-aarch64.AppImage")
+        join94(home, "Applications", "opencode-desktop-linux-x86_64.AppImage"),
+        join94(home, "Applications", "opencode-desktop-linux-aarch64.AppImage")
       ];
     default:
       return [];
@@ -200173,7 +200567,7 @@ function buildVersionCommand(binaryPath, platform) {
   }
   return [binaryPath, "--version"];
 }
-function findDesktopBinary(platform = process.platform, checkExists = existsSync50) {
+function findDesktopBinary(platform = process.platform, checkExists = existsSync52) {
   for (const desktopPath of getDesktopAppPaths(platform)) {
     if (checkExists(desktopPath)) {
       return { binary: "opencode", path: desktopPath };
@@ -200181,7 +200575,7 @@ function findDesktopBinary(platform = process.platform, checkExists = existsSync
   }
   return null;
 }
-async function findOpenCodeBinary(platform = process.platform, checkExists = existsSync50) {
+async function findOpenCodeBinary(platform = process.platform, checkExists = existsSync52) {
   for (const binary of OPENCODE_BINARIES2) {
     const path = bunWhich(binary);
     if (path && checkExists(path)) {
@@ -200193,7 +200587,7 @@ async function findOpenCodeBinary(platform = process.platform, checkExists = exi
   const candidates = getCommandCandidates2(platform);
   for (const entry of pathEnv.split(delimiter).filter(Boolean)) {
     for (const command of candidates) {
-      const fullPath = join92(entry, command);
+      const fullPath = join94(entry, command);
       if (checkExists(fullPath) && isExecutable2(fullPath)) {
         return { binary: command, path: fullPath };
       }
@@ -200239,12 +200633,12 @@ function compareVersions4(current, minimum) {
 
 // packages/omo-opencode/src/cli/doctor/checks/system-plugin.ts
 init_shared();
-import { existsSync as existsSync51, readFileSync as readFileSync33 } from "node:fs";
+import { existsSync as existsSync53, readFileSync as readFileSync33 } from "node:fs";
 function detectConfigPath() {
   const paths = getOpenCodeConfigPaths({ binary: "opencode", version: null });
-  if (existsSync51(paths.configJsonc))
+  if (existsSync53(paths.configJsonc))
     return paths.configJsonc;
-  if (existsSync51(paths.configJson))
+  if (existsSync53(paths.configJson))
     return paths.configJson;
   return null;
 }
@@ -200335,35 +200729,35 @@ init_file_utils2();
 init_checker();
 init_auto_update_checker();
 init_package_json_locator();
-import { existsSync as existsSync52, readFileSync as readFileSync34, readdirSync as readdirSync12 } from "node:fs";
+import { existsSync as existsSync54, readFileSync as readFileSync34, readdirSync as readdirSync13 } from "node:fs";
 import { createRequire as createRequire3 } from "node:module";
-import { join as join93 } from "node:path";
+import { join as join95 } from "node:path";
 import { fileURLToPath as fileURLToPath6 } from "node:url";
 init_shared();
 function getPlatformDefaultCacheDir(platform = process.platform) {
   if (platform === "darwin")
-    return join93(userHomeDir(), "Library", "Caches");
+    return join95(userHomeDir(), "Library", "Caches");
   if (platform === "win32")
-    return process.env.LOCALAPPDATA ?? join93(userHomeDir(), "AppData", "Local");
-  return join93(userHomeDir(), ".cache");
+    return process.env.LOCALAPPDATA ?? join95(userHomeDir(), "AppData", "Local");
+  return join95(userHomeDir(), ".cache");
 }
 function resolveOpenCodeCacheDir() {
   const xdgCacheHome = process.env.XDG_CACHE_HOME;
   if (xdgCacheHome)
-    return join93(xdgCacheHome, "opencode");
+    return join95(xdgCacheHome, "opencode");
   const fromShared = getOpenCodeCacheDir();
-  const platformDefault = join93(getPlatformDefaultCacheDir(), "opencode");
-  if (existsSync52(fromShared) || !existsSync52(platformDefault))
+  const platformDefault = join95(getPlatformDefaultCacheDir(), "opencode");
+  if (existsSync54(fromShared) || !existsSync54(platformDefault))
     return fromShared;
   return platformDefault;
 }
 function resolveExistingDir(dirPath) {
-  if (!existsSync52(dirPath))
+  if (!existsSync54(dirPath))
     return dirPath;
   return resolveSymlink(dirPath);
 }
 function readPackageJson(filePath) {
-  if (!existsSync52(filePath))
+  if (!existsSync54(filePath))
     return null;
   try {
     const content = readFileSync34(filePath, "utf-8");
@@ -200384,26 +200778,26 @@ function normalizeVersion(value) {
 function createPackageCandidates(rootDir) {
   return ACCEPTED_PACKAGE_NAMES.map((packageName) => ({
     packageName,
-    installedPackagePath: join93(rootDir, "node_modules", packageName, "package.json")
+    installedPackagePath: join95(rootDir, "node_modules", packageName, "package.json")
   }));
 }
 function createTaggedInstallCandidates(rootDir) {
-  const packagesDir = join93(rootDir, "packages");
-  if (!existsSync52(packagesDir))
+  const packagesDir = join95(rootDir, "packages");
+  if (!existsSync54(packagesDir))
     return [];
   const candidates = [];
-  for (const entryName of readdirSync12(packagesDir).sort()) {
+  for (const entryName of readdirSync13(packagesDir).sort()) {
     const packageName = ACCEPTED_PACKAGE_NAMES.find((name) => entryName.startsWith(`${name}@`));
     if (packageName === undefined)
       continue;
-    const installDir = join93(packagesDir, entryName);
+    const installDir = join95(packagesDir, entryName);
     candidates.push({
       cacheDir: installDir,
-      cachePackagePath: join93(installDir, "package.json"),
+      cachePackagePath: join95(installDir, "package.json"),
       packageCandidates: [
         {
           packageName,
-          installedPackagePath: join93(installDir, "node_modules", packageName, "package.json")
+          installedPackagePath: join95(installDir, "node_modules", packageName, "package.json")
         }
       ]
     });
@@ -200411,7 +200805,7 @@ function createTaggedInstallCandidates(rootDir) {
   return candidates;
 }
 function selectInstalledPackage(candidate) {
-  return candidate.packageCandidates.find((packageCandidate) => existsSync52(packageCandidate.installedPackagePath)) ?? candidate.packageCandidates[0];
+  return candidate.packageCandidates.find((packageCandidate) => existsSync54(packageCandidate.installedPackagePath)) ?? candidate.packageCandidates[0];
 }
 function getExpectedVersion(cachePackage, packageName) {
   return normalizeVersion(cachePackage?.dependencies?.[packageName]) ?? normalizeVersion(cachePackage?.dependencies?.[PACKAGE_NAME]);
@@ -200422,7 +200816,7 @@ function resolveInstalledPackageJsonPath() {
     for (const packageName of ACCEPTED_PACKAGE_NAMES) {
       try {
         const packageJsonPath = require2.resolve(`${packageName}/package.json`);
-        if (existsSync52(packageJsonPath)) {
+        if (existsSync54(packageJsonPath)) {
           return { packageName, packageJsonPath };
         }
       } catch {
@@ -200448,22 +200842,22 @@ function getLoadedPluginVersion() {
   const candidates = [
     {
       cacheDir: configDir,
-      cachePackagePath: join93(configDir, "package.json"),
+      cachePackagePath: join95(configDir, "package.json"),
       packageCandidates: createPackageCandidates(configDir)
     },
     ...createTaggedInstallCandidates(configDir),
     {
       cacheDir,
-      cachePackagePath: join93(cacheDir, "package.json"),
+      cachePackagePath: join95(cacheDir, "package.json"),
       packageCandidates: createPackageCandidates(cacheDir)
     },
     ...createTaggedInstallCandidates(cacheDir)
   ];
-  const selectedCandidate = candidates.find((candidate) => candidate.packageCandidates.some((packageCandidate) => existsSync52(packageCandidate.installedPackagePath))) ?? candidates[0];
+  const selectedCandidate = candidates.find((candidate) => candidate.packageCandidates.some((packageCandidate) => existsSync54(packageCandidate.installedPackagePath))) ?? candidates[0];
   const { cacheDir: selectedDir, cachePackagePath } = selectedCandidate;
   const selectedPackage = selectInstalledPackage(selectedCandidate);
   const candidateInstalledPath = selectedPackage.installedPackagePath;
-  const candidateExists = existsSync52(candidateInstalledPath);
+  const candidateExists = existsSync54(candidateInstalledPath);
   const resolvedFallback = candidateExists ? null : resolveInstalledPackageJsonPath();
   const installedPackagePath = resolvedFallback?.packageJsonPath ?? candidateInstalledPath;
   const resolvedPackageName = resolvedFallback?.packageName ?? selectedPackage.packageName;
@@ -200489,6 +200883,7 @@ function getSuggestedInstallTag(currentVersion) {
 
 // packages/omo-opencode/src/cli/doctor/checks/system.ts
 init_jsonc_parser2();
+init_opencode_plugin_sandbox();
 init_plugin_identity();
 var runtime5 = globalThis;
 var defaultDeps5 = {
@@ -200499,7 +200894,7 @@ var defaultDeps5 = {
   getLoadedPluginVersion,
   getLatestPluginVersion,
   getSuggestedInstallTag,
-  configExists: existsSync53,
+  configExists: existsSync55,
   readConfigFile: (path) => readFileSync35(path, "utf-8"),
   parseConfigContent: (content) => parseJsonc(content)
 };
@@ -200537,6 +200932,10 @@ function getLoadedPackageName(installedPackagePath) {
   const nodeModulesIndex = parts.lastIndexOf("node_modules");
   const packageName = nodeModulesIndex >= 0 ? parts[nodeModulesIndex + 1] : undefined;
   return packageName !== undefined && ACCEPTED_PACKAGE_NAMES.some((acceptedName) => acceptedName === packageName) ? packageName : PUBLISHED_PACKAGE_NAME;
+}
+function buildManagedSandboxFix(cacheDir, loadedPackageName, installTag) {
+  return `Refresh OpenCode plugin sandbox safely: run \`bunx ${loadedPackageName}@${installTag} install\`
+` + `Or close every OpenCode window, remove "${cacheDir}", and restart OpenCode.`;
 }
 async function gatherSystemInfo(deps = defaultDeps5) {
   const [binaryInfo, pluginInfo] = await Promise.all([deps.findOpenCodeBinary(), Promise.resolve(deps.getPluginInfo())]);
@@ -200602,10 +201001,11 @@ async function checkSystem(deps = defaultDeps5) {
     }
   }
   if (loadedInfo.expectedVersion && loadedInfo.loadedVersion && loadedInfo.expectedVersion !== loadedInfo.loadedVersion) {
+    const loadedPackageName = getLoadedPackageName(loadedInfo.installedPackagePath);
     issues.push({
       title: "Loaded plugin version mismatch",
       description: `Cache expects ${loadedInfo.expectedVersion} but loaded ${loadedInfo.loadedVersion}.`,
-      fix: `Reinstall: cd "${loadedInfo.cacheDir}" && bun install`,
+      fix: isOpenCodeManagedSandboxPath(loadedInfo.cacheDir) ? buildManagedSandboxFix(loadedInfo.cacheDir, loadedPackageName, installTag) : `Reinstall: cd "${loadedInfo.cacheDir}" && bun install`,
       severity: "warning",
       affects: ["plugin loading"]
     });
@@ -200615,7 +201015,7 @@ async function checkSystem(deps = defaultDeps5) {
     issues.push({
       title: "Loaded plugin is outdated",
       description: `Loaded ${systemInfo.loadedVersion}, latest ${latestVersion}.`,
-      fix: `Update: cd "${loadedInfo.cacheDir}" && bun add ${loadedPackageName}@${installTag}
+      fix: isOpenCodeManagedSandboxPath(loadedInfo.cacheDir) ? buildManagedSandboxFix(loadedInfo.cacheDir, loadedPackageName, installTag) : `Update: cd "${loadedInfo.cacheDir}" && bun add ${loadedPackageName}@${installTag}
 ` + `If Bun reports blocked postinstalls, inspect them: cd "${loadedInfo.cacheDir}" && bun pm untrusted
 ` + `Then trust only OMO-related packages from that list: cd "${loadedInfo.cacheDir}" && bun pm trust ${loadedPackageName}`,
       severity: "warning",
@@ -200640,19 +201040,19 @@ async function checkSystem(deps = defaultDeps5) {
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-cache.ts
 init_home_directory();
 init_shared();
-import { existsSync as existsSync54, readFileSync as readFileSync36 } from "node:fs";
-import { join as join94 } from "node:path";
+import { existsSync as existsSync56, readFileSync as readFileSync36 } from "node:fs";
+import { join as join96 } from "node:path";
 function getUserConfigDir2() {
   const xdgConfig = process.env.XDG_CONFIG_HOME;
   if (xdgConfig)
-    return join94(xdgConfig, "opencode");
-  return join94(userHomeDir(), ".config", "opencode");
+    return join96(xdgConfig, "opencode");
+  return join96(userHomeDir(), ".config", "opencode");
 }
 function loadCustomProviderNames() {
   const configDir = getUserConfigDir2();
-  const candidatePaths = [join94(configDir, "opencode.json"), join94(configDir, "opencode.jsonc")];
+  const candidatePaths = [join96(configDir, "opencode.json"), join96(configDir, "opencode.jsonc")];
   for (const configPath of candidatePaths) {
-    if (!existsSync54(configPath))
+    if (!existsSync56(configPath))
       continue;
     try {
       const content = readFileSync36(configPath, "utf-8");
@@ -200670,9 +201070,9 @@ function loadCustomProviderNames() {
   return [];
 }
 function loadAvailableModelsFromCache() {
-  const cacheFile = join94(getOpenCodeCacheDir(), "models.json");
+  const cacheFile = join96(getOpenCodeCacheDir(), "models.json");
   const customProviders = loadCustomProviderNames();
-  if (!existsSync54(cacheFile)) {
+  if (!existsSync56(cacheFile)) {
     if (customProviders.length > 0) {
       return { providers: customProviders, modelCount: 0, cacheExists: true };
     }
@@ -201144,7 +201544,7 @@ function loadOmoConfig2() {
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-details.ts
 init_shared();
-import { join as join95 } from "node:path";
+import { join as join97 } from "node:path";
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-variant.ts
 function formatModelWithVariant(model, variant) {
@@ -201160,7 +201560,7 @@ function formatCapabilityResolutionLabel(mode) {
 }
 function buildModelResolutionDetails(options) {
   const details = [];
-  const cacheFile = join95(getOpenCodeCacheDir(), "models.json");
+  const cacheFile = join97(getOpenCodeCacheDir(), "models.json");
   details.push("═══ Available Models (from cache) ═══");
   details.push("");
   if (options.available.cacheExists) {
@@ -201547,8 +201947,8 @@ init_src4();
 init_main();
 init_home_directory();
 init_config_migration();
-import { existsSync as existsSync55, readFileSync as readFileSync37 } from "node:fs";
-import { join as join96 } from "node:path";
+import { existsSync as existsSync57, readFileSync as readFileSync37 } from "node:fs";
+import { join as join98 } from "node:path";
 var CANONICAL_REPLACEMENT = new Map([
   ["variant", "reasoning"],
   ["reasoningEffort", "reasoning"],
@@ -201610,13 +202010,13 @@ function userConfigPaths() {
   if (home === undefined || home.length === 0)
     return [];
   const omoHome = omoHomeDir(process.env, home);
-  return [join96(omoHome, "omo.jsonc"), join96(omoHome, "omo.json")];
+  return [join98(omoHome, "omo.jsonc"), join98(omoHome, "omo.json")];
 }
 async function checkDeprecatedReasoningKeys() {
   const issues = [];
   const scanned = [];
   for (const configPath of userConfigPaths()) {
-    if (!existsSync55(configPath))
+    if (!existsSync57(configPath))
       continue;
     scanned.push(configPath);
     const parsed = parse2(readFileSync37(configPath, "utf-8"));
@@ -201633,11 +202033,11 @@ async function checkDeprecatedReasoningKeys() {
 
 // packages/omo-opencode/src/cli/doctor/checks/dependencies.ts
 init_home_directory();
-import { existsSync as existsSync56 } from "node:fs";
+import { existsSync as existsSync58 } from "node:fs";
 import { createRequire as createRequire5 } from "node:module";
-import { join as join101 } from "node:path";
+import { join as join103 } from "node:path";
 // packages/comment-checker-core/src/release.ts
-import { join as join97 } from "node:path";
+import { join as join99 } from "node:path";
 var COMMENT_CHECKER_RELEASE_VERSION = "0.8.0";
 function commentCheckerBinaryName(platform) {
   return platform === "win32" ? "comment-checker.exe" : "comment-checker";
@@ -201645,26 +202045,26 @@ function commentCheckerBinaryName(platform) {
 function commentCheckerCacheDir(input) {
   if (input.platform === "win32") {
     const localAppData = input.env.LOCALAPPDATA || input.env.APPDATA;
-    const base = localAppData || join97(input.homedir, "AppData", "Local");
-    return join97(base, input.cacheDirName, "bin");
+    const base = localAppData || join99(input.homedir, "AppData", "Local");
+    return join99(base, input.cacheDirName, "bin");
   }
-  const base = input.env.XDG_CACHE_HOME || join97(input.homedir, ".cache");
-  return join97(base, input.cacheDirName, "bin");
+  const base = input.env.XDG_CACHE_HOME || join99(input.homedir, ".cache");
+  return join99(base, input.cacheDirName, "bin");
 }
 // packages/comment-checker-core/src/cached-release.ts
-import { readFileSync as readFileSync38, writeFileSync as writeFileSync14 } from "node:fs";
-import { join as join98 } from "node:path";
+import { readFileSync as readFileSync38, writeFileSync as writeFileSync15 } from "node:fs";
+import { join as join100 } from "node:path";
 var COMMENT_CHECKER_VERSION_MARKER = "comment-checker.version";
 function isCachedCommentCheckerCurrent(cacheDir, readFile = (path) => readFileSync38(path, "utf-8")) {
   try {
-    return readFile(join98(cacheDir, COMMENT_CHECKER_VERSION_MARKER)).trim() === COMMENT_CHECKER_RELEASE_VERSION;
+    return readFile(join100(cacheDir, COMMENT_CHECKER_VERSION_MARKER)).trim() === COMMENT_CHECKER_RELEASE_VERSION;
   } catch {
     return false;
   }
 }
 // packages/comment-checker-core/src/package-binary.ts
 import { createRequire as createRequire4 } from "node:module";
-import { dirname as dirname37, join as join99 } from "node:path";
+import { dirname as dirname38, join as join101 } from "node:path";
 var COMMENT_CHECKER_PACKAGE_NAME = "@code-yeongyu/comment-checker";
 function isModuleResolutionMiss(error) {
   return error instanceof Error || typeof error === "object" && error !== null && "name" in error && error.name === "ResolveMessage";
@@ -201672,18 +202072,18 @@ function isModuleResolutionMiss(error) {
 function findCommentCheckerPackageBinary(input) {
   const packageName = input.packageName ?? COMMENT_CHECKER_PACKAGE_NAME;
   const platformKey = `${input.platform ?? process.platform}-${input.arch ?? process.arch}`;
-  const packageDir = dirname37(input.packageJsonPath);
+  const packageDir = dirname38(input.packageJsonPath);
   const candidates = [
     resolvePlatformPackageBinary(input.packageJsonPath, `${packageName}-${platformKey}`, input.binaryName),
-    join99(packageDir, "vendor", platformKey, input.binaryName),
-    join99(packageDir, "bin", input.binaryName)
+    join101(packageDir, "vendor", platformKey, input.binaryName),
+    join101(packageDir, "bin", input.binaryName)
   ];
   return candidates.find((candidate) => candidate !== null && input.existsSync(candidate)) ?? null;
 }
 function resolvePlatformPackageBinary(packageJsonPath, platformPackageName, binaryName) {
   try {
     const manifestPath = createRequire4(packageJsonPath).resolve(`${platformPackageName}/package.json`);
-    return join99(dirname37(manifestPath), "bin", binaryName);
+    return join101(dirname38(manifestPath), "bin", binaryName);
   } catch (error) {
     if (isModuleResolutionMiss(error))
       return null;
@@ -201695,13 +202095,13 @@ init_src();
 
 // packages/omo-opencode/src/hooks/comment-checker/downloader.ts
 init_home_directory();
-import { join as join100 } from "path";
+import { join as join102 } from "path";
 import { tmpdir as tmpdir5 } from "os";
 init_binary_downloader();
 init_logger2();
 init_plugin_identity();
 var DEBUG = process.env.COMMENT_CHECKER_DEBUG === "1";
-var DEBUG_FILE = join100(tmpdir5(), "comment-checker-debug.log");
+var DEBUG_FILE = join102(tmpdir5(), "comment-checker-debug.log");
 function getCacheDir2() {
   return commentCheckerCacheDir({
     platform: process.platform,
@@ -201792,8 +202192,8 @@ function resolveCommentCheckerPackageJson() {
 function findCommentCheckerPackageBinary2(baseDirOverride, resolvePackageJsonPath = resolveCommentCheckerPackageJson) {
   const binaryName = process.platform === "win32" ? "comment-checker.exe" : "comment-checker";
   try {
-    const packageJsonPath = baseDirOverride === undefined ? resolvePackageJsonPath() : join101(baseDirOverride, "package.json");
-    return findCommentCheckerPackageBinary({ packageJsonPath, binaryName, existsSync: existsSync56 });
+    const packageJsonPath = baseDirOverride === undefined ? resolvePackageJsonPath() : join103(baseDirOverride, "package.json");
+    return findCommentCheckerPackageBinary({ packageJsonPath, binaryName, existsSync: existsSync58 });
   } catch (error) {
     if (!(error instanceof Error) && !isModuleResolutionFailure(error))
       throw error;
@@ -201942,8 +202342,8 @@ async function getGhCliInfo(dependencies = {}) {
 // packages/omo-opencode/src/mcp/lsp.ts
 init_zod();
 init_opencode_config_dir();
-import { existsSync as existsSync57, readFileSync as readFileSync39 } from "node:fs";
-import { delimiter as delimiter3, dirname as dirname39, resolve as resolve29 } from "node:path";
+import { existsSync as existsSync59, readFileSync as readFileSync39 } from "node:fs";
+import { delimiter as delimiter3, dirname as dirname40, resolve as resolve30 } from "node:path";
 import { fileURLToPath as fileURLToPath7 } from "node:url";
 
 // packages/omo-opencode/src/mcp/cli-suffix.ts
@@ -201956,7 +202356,7 @@ function hasCliSuffix(candidatePath, suffix) {
 
 // packages/omo-opencode/src/mcp/runtime-executable.ts
 init_bun_which_shim();
-import { basename as basename13 } from "node:path";
+import { basename as basename14 } from "node:path";
 var NODE_EXECUTABLE_NAMES = new Set(["node", "node.exe"]);
 function isUnsafeCommandName2(commandName) {
   if (commandName.length === 0)
@@ -201972,7 +202372,7 @@ function isUnsafeCommandName2(commandName) {
   return false;
 }
 function isNodeExecPath(execPath) {
-  return NODE_EXECUTABLE_NAMES.has(basename13(execPath).toLowerCase());
+  return NODE_EXECUTABLE_NAMES.has(basename14(execPath).toLowerCase());
 }
 function resolveRuntimeExecutable(commandName, options = {}) {
   if (isUnsafeCommandName2(commandName)) {
@@ -201990,7 +202390,7 @@ function resolveRuntimeExecutable(commandName, options = {}) {
 }
 
 // packages/omo-opencode/src/mcp/shared/ancestor-cli-resolver.ts
-import { resolve as resolve28 } from "node:path";
+import { resolve as resolve29 } from "node:path";
 function resolveJavaScriptRuntime(resolveExecutable) {
   const node = resolveExecutable("node");
   return node.available ? node : resolveExecutable("bun");
@@ -201998,9 +202398,9 @@ function resolveJavaScriptRuntime(resolveExecutable) {
 function createAncestorCliCandidates(options) {
   const candidates = [];
   const seenPaths = new Set;
-  let currentDirectory = resolve28(options.startDirectory);
+  let currentDirectory = resolve29(options.startDirectory);
   while (true) {
-    const distCliPath = resolve28(currentDirectory, options.packageRel, options.distCliRel);
+    const distCliPath = resolve29(currentDirectory, options.packageRel, options.distCliRel);
     if (!seenPaths.has(distCliPath)) {
       const runtime = resolveJavaScriptRuntime(options.resolveExecutable);
       seenPaths.add(distCliPath);
@@ -202012,7 +202412,7 @@ function createAncestorCliCandidates(options) {
         runtimeAvailable: runtime.available
       });
     }
-    const sourceCliPath = resolve28(currentDirectory, options.packageRel, options.sourceCliRel);
+    const sourceCliPath = resolve29(currentDirectory, options.packageRel, options.sourceCliRel);
     if (!seenPaths.has(sourceCliPath)) {
       const runtime = options.resolveExecutable("bun");
       const sourceCandidateAvailable = options.isSourceCandidateAvailable?.({
@@ -202029,7 +202429,7 @@ function createAncestorCliCandidates(options) {
         runtimeAvailable: runtime.available
       });
     }
-    const parentDirectory = resolve28(currentDirectory, "..");
+    const parentDirectory = resolve29(currentDirectory, "..");
     if (parentDirectory === currentDirectory)
       return candidates;
     currentDirectory = parentDirectory;
@@ -202074,7 +202474,7 @@ var LSP_BOOTSTRAP_SCRIPT = [
 ].join(";");
 function getModuleDirectory(moduleUrl) {
   try {
-    return dirname39(fileURLToPath7(moduleUrl));
+    return dirname40(fileURLToPath7(moduleUrl));
   } catch (error) {
     if (!(error instanceof Error))
       throw error;
@@ -202082,11 +202482,11 @@ function getModuleDirectory(moduleUrl) {
   }
 }
 function findBootstrapRoot(candidates, pathExists) {
-  return candidates.find((candidate) => pathExists(resolve29(candidate.root, "package.json")))?.root ?? process.cwd();
+  return candidates.find((candidate) => pathExists(resolve30(candidate.root, "package.json")))?.root ?? process.cwd();
 }
 function readDaemonPackageVersion(root) {
   try {
-    const packageJson = JSON.parse(readFileSync39(resolve29(root, PACKAGE_REL, "package.json"), "utf-8"));
+    const packageJson = JSON.parse(readFileSync39(resolve30(root, PACKAGE_REL, "package.json"), "utf-8"));
     return DaemonPackageSchema.parse(packageJson).version;
   } catch (error) {
     if (!(error instanceof Error))
@@ -202098,17 +202498,17 @@ function createBootstrapCandidate(root, pathExists, resolveExecutable) {
   const runtime = resolveJavaScriptRuntime(resolveExecutable);
   const bun = resolveExecutable("bun");
   const npm = resolveExecutable("npm");
-  const packageManifestPath = resolve29(root, PACKAGE_REL, "package.json");
+  const packageManifestPath = resolve30(root, PACKAGE_REL, "package.json");
   return {
     command: [runtime.command, "-e", LSP_BOOTSTRAP_SCRIPT, root, npm.command, bun.command],
     root,
-    path: resolve29(root, PACKAGE_REL, DIST_CLI_REL),
+    path: resolve30(root, PACKAGE_REL, DIST_CLI_REL),
     exists: runtime.available && npm.available && pathExists(packageManifestPath),
     runtimeAvailable: runtime.available
   };
 }
 function resolveLspCommand(options = {}) {
-  const pathExists = options.exists ?? existsSync57;
+  const pathExists = options.exists ?? existsSync59;
   const resolveExecutable = options.resolveExecutable ?? resolveRuntimeExecutable;
   const moduleDirectory = getModuleDirectory(options.moduleUrl ?? import.meta.url);
   const candidates = moduleDirectory ? createAncestorCliCandidates({
@@ -202118,7 +202518,7 @@ function resolveLspCommand(options = {}) {
     sourceCliRel: SOURCE_CLI_REL,
     pathExists,
     resolveExecutable,
-    isSourceCandidateAvailable: ({ root }) => pathExists(resolve29(root, LSP_TOOLS_PACKAGE_REL, DIST_CLI_REL)) && readDaemonPackageVersion(root) !== null
+    isSourceCandidateAvailable: ({ root }) => pathExists(resolve30(root, LSP_TOOLS_PACKAGE_REL, DIST_CLI_REL)) && readDaemonPackageVersion(root) !== null
   }) : [];
   const distCandidate = candidates.find((candidate) => hasCliSuffix(candidate.path, DIST_CLI_REL) && candidate.exists);
   if (distCandidate) {
@@ -202132,7 +202532,7 @@ function resolveLspCommand(options = {}) {
 }
 function createLspMcpConfig(options = {}) {
   const resolvedCommand = resolveLspCommand(options);
-  const cwd = resolve29(options.cwd ?? process.cwd());
+  const cwd = resolve30(options.cwd ?? process.cwd());
   const configDir = getOpenCodeConfigDir({ binary: "opencode" });
   const sourceVersion = hasCliSuffix(resolvedCommand.path, SOURCE_CLI_REL) ? readDaemonPackageVersion(resolvedCommand.root) : null;
   return {
@@ -202142,9 +202542,9 @@ function createLspMcpConfig(options = {}) {
     cwd,
     environment: {
       LSP_TOOLS_MCP_CWD: cwd,
-      LSP_TOOLS_MCP_PROJECT_CONFIG: PROJECT_LSP_CONFIGS.map((configPath) => resolve29(cwd, configPath)).join(delimiter3),
-      LSP_TOOLS_MCP_USER_CONFIG: resolve29(configDir, "lsp.json"),
-      LSP_TOOLS_MCP_INSTALL_DECISIONS: resolve29(configDir, "lsp-install-decisions.json"),
+      LSP_TOOLS_MCP_PROJECT_CONFIG: PROJECT_LSP_CONFIGS.map((configPath) => resolve30(cwd, configPath)).join(delimiter3),
+      LSP_TOOLS_MCP_USER_CONFIG: resolve30(configDir, "lsp.json"),
+      LSP_TOOLS_MCP_INSTALL_DECISIONS: resolve30(configDir, "lsp-install-decisions.json"),
       ...sourceVersion ? {
         [OMO_LSP_DAEMON_CLI]: resolvedCommand.path,
         [OMO_LSP_DAEMON_VERSION]: sourceVersion
@@ -202170,20 +202570,20 @@ function getInstalledLspServers(options = {}) {
 // packages/omo-opencode/src/cli/doctor/checks/tools-mcp.ts
 init_home_directory();
 init_shared();
-import { existsSync as existsSync58, readFileSync as readFileSync40 } from "node:fs";
-import { join as join102 } from "node:path";
+import { existsSync as existsSync60, readFileSync as readFileSync40 } from "node:fs";
+import { join as join104 } from "node:path";
 var BUILTIN_MCP_SERVERS = ["websearch", "context7", "grep_app", "lsp"];
 function getMcpConfigPaths() {
   return [
-    join102(userHomeDir(), ".claude", ".mcp.json"),
-    join102(process.cwd(), ".mcp.json"),
-    join102(process.cwd(), ".claude", ".mcp.json")
+    join104(userHomeDir(), ".claude", ".mcp.json"),
+    join104(process.cwd(), ".mcp.json"),
+    join104(process.cwd(), ".claude", ".mcp.json")
   ];
 }
 function loadUserMcpConfig() {
   const servers = {};
   for (const configPath of getMcpConfigPaths()) {
-    if (!existsSync58(configPath))
+    if (!existsSync60(configPath))
       continue;
     try {
       const content = readFileSync40(configPath, "utf-8");
@@ -202321,12 +202721,12 @@ async function checkTools() {
 
 // packages/omo-opencode/src/cli/doctor/checks/telemetry.ts
 init_src5();
-import { existsSync as existsSync59, readFileSync as readFileSync41 } from "node:fs";
+import { existsSync as existsSync61, readFileSync as readFileSync41 } from "node:fs";
 function isTelemetryState(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function readLastActiveDay(stateFilePath) {
-  if (!existsSync59(stateFilePath)) {
+  if (!existsSync61(stateFilePath)) {
     return "never";
   }
   let parsed;
@@ -202457,9 +202857,9 @@ async function pathExists2(dir) {
 // packages/omo-opencode/src/cli/doctor/checks/codex.ts
 init_src();
 init_home_directory();
-import { existsSync as existsSync60 } from "node:fs";
+import { existsSync as existsSync62 } from "node:fs";
 import { lstat as lstat17, readdir as readdir15, readFile as readFile31 } from "node:fs/promises";
-import { basename as basename14, join as join103, resolve as resolve30 } from "node:path";
+import { basename as basename15, join as join105, resolve as resolve31 } from "node:path";
 // packages/omo-opencode/package.json
 var package_default3 = {
   name: "@oh-my-opencode/omo-opencode",
@@ -202533,13 +202933,13 @@ var CODEX_BIN_NAMES = [
   "omo-git-bash-hook"
 ];
 async function gatherCodexSummary(deps = {}) {
-  const codexHome = resolve30(deps.codexHome ?? process.env.CODEX_HOME ?? join103(userHomeDir(), ".codex"));
+  const codexHome = resolve31(deps.codexHome ?? process.env.CODEX_HOME ?? join105(userHomeDir(), ".codex"));
   const binDir = resolveCodexInstallerBinDir({ binDir: deps.binDir, codexHome, env: process.env });
   const detection = await (deps.detectCodexInstallation ?? detectCodexInstallation)();
   const pluginRoot = await resolveInstalledPluginRoot(codexHome);
-  const manifest = pluginRoot === null ? null : await readJson(join103(pluginRoot, ".codex-plugin", "plugin.json"));
-  const installSnapshot = pluginRoot === null ? null : await readJson(join103(pluginRoot, "lazycodex-install.json"));
-  const configPath = join103(codexHome, "config.toml");
+  const manifest = pluginRoot === null ? null : await readJson(join105(pluginRoot, ".codex-plugin", "plugin.json"));
+  const installSnapshot = pluginRoot === null ? null : await readJson(join105(pluginRoot, "lazycodex-install.json"));
+  const configPath = join105(codexHome, "config.toml");
   const pluginVersion = stringField(manifest, "version");
   return {
     codexPath: detection.found && "path" in detection ? detection.path : null,
@@ -202596,7 +202996,7 @@ function buildCodexIssues(summary) {
   if (summary.pluginRoot === null) {
     issues.push({
       title: "OMO Codex plugin is not installed",
-      description: `Expected cached plugin at ${join103("plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3, DEFAULT_PLUGIN_VERSION)} under CODEX_HOME.`,
+      description: `Expected cached plugin at ${join105("plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3, DEFAULT_PLUGIN_VERSION)} under CODEX_HOME.`,
       fix: "Run: npx lazycodex-ai install",
       severity: "error",
       affects: ["plugin loading"]
@@ -202661,15 +203061,15 @@ function buildCodexIssues(summary) {
   return issues;
 }
 async function resolveInstalledPluginRoot(codexHome) {
-  const pluginRoot = join103(codexHome, "plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3);
-  if (!existsSync60(pluginRoot))
+  const pluginRoot = join105(codexHome, "plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3);
+  if (!existsSync62(pluginRoot))
     return null;
   const versions = await readdir15(pluginRoot, { withFileTypes: true });
   const candidates = versions.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compareVersionsDescending);
-  return candidates.length === 0 ? null : join103(pluginRoot, candidates[0] ?? DEFAULT_PLUGIN_VERSION);
+  return candidates.length === 0 ? null : join105(pluginRoot, candidates[0] ?? DEFAULT_PLUGIN_VERSION);
 }
 async function readCodexConfigSummary(configPath) {
-  if (!existsSync60(configPath)) {
+  if (!existsSync62(configPath)) {
     return {
       exists: false,
       marketplaceConfigured: false,
@@ -202694,17 +203094,17 @@ async function readCodexConfigSummary(configPath) {
 async function readLinkedBins(binDir) {
   const linked = [];
   for (const name of CODEX_BIN_NAMES) {
-    if (await pathExists3(join103(binDir, process.platform === "win32" ? `${name}.cmd` : name)))
+    if (await pathExists3(join105(binDir, process.platform === "win32" ? `${name}.cmd` : name)))
       linked.push(name);
   }
   return linked;
 }
 async function readLinkedAgents(codexHome) {
-  const agentsDir = join103(codexHome, "agents");
-  if (!existsSync60(agentsDir))
+  const agentsDir = join105(codexHome, "agents");
+  if (!existsSync62(agentsDir))
     return [];
   const entries = await readdir15(agentsDir, { withFileTypes: true });
-  return entries.filter((entry) => entry.isFile() || entry.isSymbolicLink()).map((entry) => basename14(entry.name, ".toml")).sort();
+  return entries.filter((entry) => entry.isFile() || entry.isSymbolicLink()).map((entry) => basename15(entry.name, ".toml")).sort();
 }
 async function readJson(path) {
   try {
@@ -202834,7 +203234,7 @@ function resolveLatestVersion(input) {
 init_home_directory();
 init_src();
 import { readdir as readdir16, readFile as readFile32, stat as stat8 } from "node:fs/promises";
-import { dirname as dirname40, isAbsolute as isAbsolute15, join as join104, relative as relative10, resolve as resolve31, sep as sep11 } from "node:path";
+import { dirname as dirname41, isAbsolute as isAbsolute15, join as join106, relative as relative10, resolve as resolve32, sep as sep11 } from "node:path";
 var CODEX_COMPONENTS_CHECK_ID = "codex-components";
 var CODEX_COMPONENTS_CHECK_NAME = "codex-components";
 var PLUGIN_DATA_DIR_NAME = "omo-sisyphuslabs";
@@ -202844,7 +203244,7 @@ async function checkCodexComponents(deps = {}) {
   const env = deps.env ?? process.env;
   const platform = deps.platform ?? process.platform;
   const arch = deps.arch ?? process.arch;
-  const codexHome = resolve31(deps.codexHome ?? env["CODEX_HOME"] ?? join104(userHomeDir(), ".codex"));
+  const codexHome = resolve32(deps.codexHome ?? env["CODEX_HOME"] ?? join106(userHomeDir(), ".codex"));
   const summary = await gatherCodexSummary({ ...deps, codexHome });
   if (summary.pluginRoot === null) {
     return {
@@ -202869,7 +203269,7 @@ async function checkCodexComponents(deps = {}) {
     });
   }
   const runtimeSgDir = runtimeSgDirectory(codexHome, platform, arch);
-  const runtimeSgPath = join104(runtimeSgDir, sgBinaryName(platform));
+  const runtimeSgPath = join106(runtimeSgDir, sgBinaryName(platform));
   const sg = findSgBinarySync({
     arch,
     env,
@@ -202908,8 +203308,8 @@ async function auditBundleTargets(pluginRoot) {
     const manifest = await readJson2(manifestPath);
     if (manifest === null || !isRecord18(manifest["mcpServers"]))
       continue;
-    const manifestRoot = dirname40(manifestPath);
-    const isRootManifest = resolve31(manifestRoot) === resolve31(pluginRoot);
+    const manifestRoot = dirname41(manifestPath);
+    const isRootManifest = resolve32(manifestRoot) === resolve32(pluginRoot);
     for (const server of Object.values(manifest["mcpServers"])) {
       if (!isRecord18(server) || !Array.isArray(server["args"]))
         continue;
@@ -202929,7 +203329,7 @@ async function auditBundleTargets(pluginRoot) {
       continue;
     const commands = [];
     collectHookCommands(manifest, commands);
-    const hookPluginRoot = dirname40(dirname40(hookManifestPath));
+    const hookPluginRoot = dirname41(dirname41(hookManifestPath));
     for (const command of commands) {
       for (const relativePath of extractPluginRootPaths(command)) {
         referencedCount += 1;
@@ -202951,8 +203351,8 @@ function recordBrokenTarget(broken, classified, origin) {
   broken.push(entry);
 }
 async function classifyBundleTarget(bundleRoot, baseRoot, relativePath, allowEscape) {
-  const targetPath = resolve31(baseRoot, relativePath);
-  const bundleRootPath = resolve31(bundleRoot);
+  const targetPath = resolve32(baseRoot, relativePath);
+  const bundleRootPath = resolve32(bundleRoot);
   const bundleRootPrefix = bundleRootPath.endsWith(sep11) ? bundleRootPath : `${bundleRootPath}${sep11}`;
   if (targetPath !== bundleRootPath && !targetPath.startsWith(bundleRootPrefix)) {
     if (allowEscape)
@@ -202968,7 +203368,7 @@ async function classifyBundleTarget(bundleRoot, baseRoot, relativePath, allowEsc
 }
 async function findHookManifestPaths(root) {
   const paths = await findManifestPaths(root, "hooks.json");
-  return paths.filter((path) => dirname40(path).endsWith(`${sep11}hooks`));
+  return paths.filter((path) => dirname41(path).endsWith(`${sep11}hooks`));
 }
 async function findManifestPaths(root, manifestName) {
   let entries;
@@ -202981,7 +203381,7 @@ async function findManifestPaths(root, manifestName) {
   for (const entry of entries) {
     if (entry.name === "node_modules" || entry.name === ".git")
       continue;
-    const entryPath = join104(root, entry.name);
+    const entryPath = join106(root, entry.name);
     if (entry.isDirectory()) {
       paths.push(...await findManifestPaths(entryPath, manifestName));
       continue;
@@ -203025,18 +203425,18 @@ function isPluginRuntimePathArg(arg) {
   return normalized.endsWith(".js") && normalized.includes("/dist/") && (normalized.startsWith("./") || normalized.startsWith("../") || normalized.startsWith("components/") || normalized.startsWith("/") || isAbsolute15(arg));
 }
 function runtimeSgDirectory(codexHome, platform, arch) {
-  return join104(codexHome, "runtime", "ast-grep", runtimeSlug(platform, arch));
+  return join106(codexHome, "runtime", "ast-grep", runtimeSlug(platform, arch));
 }
 function describeSgSource(sgPath, env, runtimeSgDir, platform) {
   const override = env[SG_PATH_ENV_KEY]?.trim();
   if (override !== undefined && override.length > 0 && sgPath === override)
     return `env override ${SG_PATH_ENV_KEY}`;
-  if (sgPath === join104(runtimeSgDir, sgBinaryName(platform)))
+  if (sgPath === join106(runtimeSgDir, sgBinaryName(platform)))
     return "runtime dir";
   return "PATH";
 }
 async function readBootstrapStateSummary(codexHome) {
-  const statePath = join104(codexHome, "plugins", "data", PLUGIN_DATA_DIR_NAME, "bootstrap", "state.json");
+  const statePath = join106(codexHome, "plugins", "data", PLUGIN_DATA_DIR_NAME, "bootstrap", "state.json");
   const raw = await readJson2(statePath);
   if (raw === null)
     return null;
@@ -203115,18 +203515,18 @@ function isRecord18(value) {
 
 // packages/omo-opencode/src/cli/doctor/checks/codex-runtime-wrapper.ts
 init_home_directory();
-import { existsSync as existsSync61 } from "node:fs";
+import { existsSync as existsSync63 } from "node:fs";
 import { readFile as readFile33 } from "node:fs/promises";
-import { join as join105, resolve as resolve32 } from "node:path";
+import { join as join107, resolve as resolve33 } from "node:path";
 var RUNTIME_WRAPPER_MARKER2 = "OMO_GENERATED_RUNTIME_WRAPPER";
 var CHECK_NAME = "codex-runtime-wrapper";
 var REINSTALL_COMMAND = "npx --yes lazycodex-ai@latest install --no-tui";
 async function checkCodexRuntimeWrapper(deps = {}) {
-  const codexHome = resolve32(deps.codexHome ?? process.env.CODEX_HOME ?? join105(userHomeDir(), ".codex"));
+  const codexHome = resolve33(deps.codexHome ?? process.env.CODEX_HOME ?? join107(userHomeDir(), ".codex"));
   const binDir = resolveCodexInstallerBinDir({ binDir: deps.binDir, codexHome, env: process.env });
   const platform = deps.platform ?? process.platform;
-  const wrapperPath = join105(binDir, platform === "win32" ? "omo-agent-toolkit.cmd" : "omo-agent-toolkit");
-  const legacyWrapperPath = join105(binDir, platform === "win32" ? "omo.cmd" : "omo");
+  const wrapperPath = join107(binDir, platform === "win32" ? "omo-agent-toolkit.cmd" : "omo-agent-toolkit");
+  const legacyWrapperPath = join107(binDir, platform === "win32" ? "omo.cmd" : "omo");
   const [wrapper, legacyWrapper] = await Promise.all([
     readRuntimeWrapper(wrapperPath),
     readRuntimeWrapper(legacyWrapperPath)
@@ -203134,7 +203534,7 @@ async function checkCodexRuntimeWrapper(deps = {}) {
   const issues = [];
   if (wrapper?.includes(RUNTIME_WRAPPER_MARKER2) === true) {
     const targetPath = parseRuntimeTargetPath(wrapper);
-    if (targetPath !== null && !existsSync61(targetPath)) {
+    if (targetPath !== null && !existsSync63(targetPath)) {
       issues.push({
         title: "omo-agent-toolkit runtime wrapper target is missing",
         description: `Generated omo-agent-toolkit runtime wrapper at ${wrapperPath} points to missing target ${targetPath}.`,
@@ -203693,23 +204093,23 @@ Doctor failed unexpectedly: ${message}`];
 import { createHash as createHash10 } from "node:crypto";
 import {
   chmodSync as chmodSync6,
-  existsSync as existsSync64,
-  mkdirSync as mkdirSync18,
-  readdirSync as readdirSync13,
+  existsSync as existsSync66,
+  mkdirSync as mkdirSync19,
+  readdirSync as readdirSync14,
   readFileSync as readFileSync43,
-  renameSync as renameSync8,
-  unlinkSync as unlinkSync9,
-  writeFileSync as writeFileSync16
+  renameSync as renameSync10,
+  unlinkSync as unlinkSync10,
+  writeFileSync as writeFileSync17
 } from "node:fs";
-import { basename as basename15, dirname as dirname41, join as join108 } from "node:path";
+import { basename as basename16, dirname as dirname42, join as join110 } from "node:path";
 
 // packages/mcp-client-core/src/config-dir.ts
 init_home_directory();
-import { existsSync as existsSync62, realpathSync as realpathSync13 } from "node:fs";
-import { join as join106, resolve as resolve33 } from "node:path";
+import { existsSync as existsSync64, realpathSync as realpathSync13 } from "node:fs";
+import { join as join108, resolve as resolve34 } from "node:path";
 function resolveConfigPath3(pathValue) {
-  const resolvedPath = resolve33(pathValue);
-  if (!existsSync62(resolvedPath))
+  const resolvedPath = resolve34(pathValue);
+  if (!existsSync64(resolvedPath))
     return resolvedPath;
   try {
     return realpathSync13(resolvedPath);
@@ -203724,13 +204124,13 @@ function getOpenCodeCliConfigDir(env = process.env) {
   if (customConfigDir) {
     return resolveConfigPath3(customConfigDir);
   }
-  const xdgConfigDir = env["XDG_CONFIG_HOME"]?.trim() || join106(userHomeDir(), ".config");
-  return resolveConfigPath3(join106(xdgConfigDir, "opencode"));
+  const xdgConfigDir = env["XDG_CONFIG_HOME"]?.trim() || join108(userHomeDir(), ".config");
+  return resolveConfigPath3(join108(xdgConfigDir, "opencode"));
 }
 
 // packages/mcp-client-core/src/mcp-oauth/storage-index.ts
-import { chmodSync as chmodSync5, existsSync as existsSync63, readFileSync as readFileSync42, renameSync as renameSync7, writeFileSync as writeFileSync15 } from "node:fs";
-import { join as join107 } from "node:path";
+import { chmodSync as chmodSync5, existsSync as existsSync65, readFileSync as readFileSync42, renameSync as renameSync9, writeFileSync as writeFileSync16 } from "node:fs";
+import { join as join109 } from "node:path";
 var INDEX_FILE_NAME = "index.json";
 function isTokenIndex(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value))
@@ -203738,11 +204138,11 @@ function isTokenIndex(value) {
   return Object.values(value).every((entry) => typeof entry === "string");
 }
 function getIndexPath(storageDir) {
-  return join107(storageDir, INDEX_FILE_NAME);
+  return join109(storageDir, INDEX_FILE_NAME);
 }
 function readTokenIndex(storageDir) {
   const indexPath = getIndexPath(storageDir);
-  if (!existsSync63(indexPath))
+  if (!existsSync65(indexPath))
     return {};
   try {
     const parsed = JSON.parse(readFileSync42(indexPath, "utf-8"));
@@ -203757,9 +204157,9 @@ function writeTokenIndex(storageDir, index) {
   try {
     const indexPath = getIndexPath(storageDir);
     const tempPath = `${indexPath}.tmp.${Date.now()}`;
-    writeFileSync15(tempPath, JSON.stringify(index, null, 2), { encoding: "utf-8", mode: 384 });
+    writeFileSync16(tempPath, JSON.stringify(index, null, 2), { encoding: "utf-8", mode: 384 });
     chmodSync5(tempPath, 384);
-    renameSync7(tempPath, indexPath);
+    renameSync9(tempPath, indexPath);
     return true;
   } catch (writeError) {
     if (!(writeError instanceof Error))
@@ -203782,16 +204182,16 @@ function deleteTokenIndexEntry(storageDir, hash) {
 var STORAGE_DIR_NAME = "mcp-oauth";
 var LEGACY_STORAGE_FILE_NAME = "mcp-oauth.json";
 function getMcpOauthStorageDir() {
-  return join108(getOpenCodeCliConfigDir(), STORAGE_DIR_NAME);
+  return join110(getOpenCodeCliConfigDir(), STORAGE_DIR_NAME);
 }
 function getMcpOauthServerHash(serverHost, resource) {
   return createHash10("sha256").update(buildKey(serverHost, resource)).digest("hex").slice(0, 32);
 }
 function getMcpOauthStoragePath(serverHost, resource) {
-  return join108(getMcpOauthStorageDir(), `${getMcpOauthServerHash(serverHost, resource)}.json`);
+  return join110(getMcpOauthStorageDir(), `${getMcpOauthServerHash(serverHost, resource)}.json`);
 }
 function getLegacyStoragePath() {
-  return join108(getOpenCodeCliConfigDir(), LEGACY_STORAGE_FILE_NAME);
+  return join110(getOpenCodeCliConfigDir(), LEGACY_STORAGE_FILE_NAME);
 }
 function normalizeHost2(serverHost) {
   let host = serverHost.trim();
@@ -203859,7 +204259,7 @@ function isOAuthTokenData(value) {
   return clientSecret === undefined || typeof clientSecret === "string";
 }
 function readTokenFile(filePath) {
-  if (!existsSync64(filePath))
+  if (!existsSync66(filePath))
     return null;
   try {
     const parsed = JSON.parse(readFileSync43(filePath, "utf-8"));
@@ -203872,7 +204272,7 @@ function readTokenFile(filePath) {
 }
 function readLegacyStore() {
   const filePath = getLegacyStoragePath();
-  if (!existsSync64(filePath))
+  if (!existsSync66(filePath))
     return null;
   try {
     const parsed = JSON.parse(readFileSync43(filePath, "utf-8"));
@@ -203892,14 +204292,14 @@ function readLegacyStore() {
 }
 function writeTokenFile(filePath, token) {
   try {
-    const dir = dirname41(filePath);
-    if (!existsSync64(dir)) {
-      mkdirSync18(dir, { recursive: true });
+    const dir = dirname42(filePath);
+    if (!existsSync66(dir)) {
+      mkdirSync19(dir, { recursive: true });
     }
     const tempPath = `${filePath}.tmp.${Date.now()}`;
-    writeFileSync16(tempPath, JSON.stringify(token, null, 2), { encoding: "utf-8", mode: 384 });
+    writeFileSync17(tempPath, JSON.stringify(token, null, 2), { encoding: "utf-8", mode: 384 });
     chmodSync6(tempPath, 384);
-    renameSync8(tempPath, filePath);
+    renameSync10(tempPath, filePath);
     return true;
   } catch (writeError) {
     if (!(writeError instanceof Error))
@@ -203917,10 +204317,10 @@ function saveToken(serverHost, resource, token) {
 }
 function deleteToken(serverHost, resource) {
   const filePath = getMcpOauthStoragePath(serverHost, resource);
-  if (!existsSync64(filePath))
+  if (!existsSync66(filePath))
     return deleteLegacyToken(serverHost, resource);
   try {
-    unlinkSync9(filePath);
+    unlinkSync10(filePath);
     const indexDeleted = deleteTokenIndexEntry(getMcpOauthStorageDir(), getMcpOauthServerHash(serverHost, resource));
     const legacyDeleted = deleteLegacyToken(serverHost, resource);
     return indexDeleted && legacyDeleted;
@@ -203941,8 +204341,8 @@ function deleteLegacyToken(serverHost, resource) {
   if (Object.keys(store).length === 0) {
     try {
       const filePath = getLegacyStoragePath();
-      if (existsSync64(filePath))
-        unlinkSync9(filePath);
+      if (existsSync66(filePath))
+        unlinkSync10(filePath);
       return true;
     } catch (deleteError) {
       if (!(deleteError instanceof Error))
@@ -203955,7 +204355,7 @@ function deleteLegacyToken(serverHost, resource) {
 function writeLegacyStore(store) {
   try {
     const filePath = getLegacyStoragePath();
-    writeFileSync16(filePath, JSON.stringify(store, null, 2), { encoding: "utf-8", mode: 384 });
+    writeFileSync17(filePath, JSON.stringify(store, null, 2), { encoding: "utf-8", mode: 384 });
     chmodSync6(filePath, 384);
     return true;
   } catch (writeError) {
@@ -203979,7 +204379,7 @@ function listTokensByHost(serverHost) {
   for (const [hash, indexedKey] of Object.entries(index)) {
     if (!indexedKey.startsWith(prefix))
       continue;
-    const indexedToken = readTokenFile(join108(getMcpOauthStorageDir(), `${hash}.json`));
+    const indexedToken = readTokenFile(join110(getMcpOauthStorageDir(), `${hash}.json`));
     if (indexedToken)
       result[indexedKey] = indexedToken;
   }
@@ -203988,14 +204388,14 @@ function listTokensByHost(serverHost) {
 function listAllTokens() {
   const result = { ...readLegacyStore() ?? {} };
   const dir = getMcpOauthStorageDir();
-  if (!existsSync64(dir))
+  if (!existsSync66(dir))
     return result;
   const index = readTokenIndex(dir);
-  for (const entry of readdirSync13(dir, { withFileTypes: true })) {
+  for (const entry of readdirSync14(dir, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".json") || entry.name === "index.json")
       continue;
-    const token = readTokenFile(join108(dir, entry.name));
-    const hash = basename15(entry.name, ".json");
+    const token = readTokenFile(join110(dir, entry.name));
+    const hash = basename16(entry.name, ".json");
     if (token)
       result[index[hash] ?? hash] = token;
   }
@@ -204579,8 +204979,8 @@ async function runAuthorizationCodeRedirect(options) {
 
 // packages/mcp-client-core/src/mcp-oauth/refresh-lock.ts
 var import_proper_lockfile = __toESM(require_proper_lockfile(), 1);
-import { mkdirSync as mkdirSync19 } from "node:fs";
-import { dirname as dirname42 } from "node:path";
+import { mkdirSync as mkdirSync20 } from "node:fs";
+import { dirname as dirname43 } from "node:path";
 class McpOAuthRefreshLockError extends Error {
   constructor(cause) {
     super("Another process holds the OAuth token lock for this server; refresh was not attempted", { cause });
@@ -204588,7 +204988,7 @@ class McpOAuthRefreshLockError extends Error {
   }
 }
 async function withTokenFileLock(tokenPath, run) {
-  mkdirSync19(dirname42(tokenPath), { recursive: true, mode: 448 });
+  mkdirSync20(dirname43(tokenPath), { recursive: true, mode: 448 });
   let release;
   try {
     release = await import_proper_lockfile.default.lock(tokenPath, {
@@ -205061,7 +205461,7 @@ async function loadDeviceKeyring(store) {
 init_home_directory();
 init_secrets_gate();
 import { execFile as execFile5 } from "node:child_process";
-import { join as join109 } from "node:path";
+import { join as join111 } from "node:path";
 var DEFAULT_SERVICE = "omo-cli";
 function defaultRun(argv, input) {
   const [file, ...args] = argv;
@@ -205181,8 +205581,8 @@ function createLibsecretKeyStore(name, run) {
 }
 function createDpapiKeyStore(name, run) {
   const safeName = name.replace(/[^A-Za-z0-9._-]/g, "-");
-  const directory = join109(process.env.LOCALAPPDATA ?? join109(userHomeDir(), "AppData", "Local"), "omo");
-  const file = join109(directory, `device-keys-${safeName}.bin`);
+  const directory = join111(process.env.LOCALAPPDATA ?? join111(userHomeDir(), "AppData", "Local"), "omo");
+  const file = join111(directory, `device-keys-${safeName}.bin`);
   const ps = (literal) => `'${literal.replace(/'/g, "''")}'`;
   const prelude = "Add-Type -AssemblyName System.Security; ";
   const fail = () => new Error("omo account keys: Windows DPAPI is unavailable. Sign in with your Windows account (DPAPI needs the account credential) and try again. " + "Private keys are only ever stored through DPAPI (a per-user encrypted blob).");
@@ -205542,7 +205942,7 @@ function resolveInstallArgs(options, invocationName = process.env.OMO_INVOCATION
 }
 
 // packages/omo-opencode/src/cli/boulder/boulder.ts
-import { existsSync as existsSync68 } from "node:fs";
+import { existsSync as existsSync70 } from "node:fs";
 
 // packages/omo-opencode/src/cli/boulder/formatter.ts
 var import_picocolors22 = __toESM(require_picocolors(), 1);
@@ -205679,10 +206079,10 @@ async function boulder(options) {
   const boulderFilePath = getBoulderFilePath(directory);
   const state = readBoulderState(directory);
   if (!state) {
-    const message = existsSync68(boulderFilePath) ? formatReadErrorMessage(options.json) : formatNoBoulderMessage(options.json);
+    const message = existsSync70(boulderFilePath) ? formatReadErrorMessage(options.json) : formatNoBoulderMessage(options.json);
     process.stderr.write(`${message}
 `);
-    return existsSync68(boulderFilePath) ? 2 : 1;
+    return existsSync70(boulderFilePath) ? 2 : 1;
   }
   const works = getBoulderWorks(state);
   const filteredWorks = options.workId ? works.filter((work) => work.work_id === options.workId) : works;
@@ -205701,7 +206101,7 @@ async function boulder(options) {
 // packages/omo-opencode/src/cli/codex-ulw-loop.ts
 init_home_directory();
 import { spawn as spawn7 } from "node:child_process";
-import { existsSync as existsSync69, readFileSync as readFileSync49, realpathSync as realpathSync15 } from "node:fs";
+import { existsSync as existsSync71, readFileSync as readFileSync49, realpathSync as realpathSync15 } from "node:fs";
 var ULW_LOOP_DELEGATION_SENTINEL = "OMO_ULW_LOOP_DELEGATED";
 function resolveCodexUlwLoopCommand(input = {}) {
   const env = input.env ?? process.env;
@@ -205742,11 +206142,11 @@ async function codexUlwLoop(args) {
 }
 function resolveLocalUlwLoopBin(env, homeDir) {
   const candidates = resolveCodexComponentBinCandidates({ executableName: "omo-ulw-loop", env, homeDir });
-  return candidates.find((candidate) => existsSync69(candidate)) ?? null;
+  return candidates.find((candidate) => existsSync71(candidate)) ?? null;
 }
 function resolveLegacyLocalOmoBin(env, homeDir, currentExecutablePaths) {
   const candidates = resolveCodexComponentBinCandidates({ executableName: "omo", env, homeDir });
-  return candidates.find((candidate) => existsSync69(candidate) && !isCurrentExecutable(candidate, currentExecutablePaths) && !isGeneratedRuntimeWrapper(candidate)) ?? null;
+  return candidates.find((candidate) => existsSync71(candidate) && !isCurrentExecutable(candidate, currentExecutablePaths) && !isGeneratedRuntimeWrapper(candidate)) ?? null;
 }
 function isGeneratedRuntimeWrapper(candidate) {
   try {
@@ -205831,7 +206231,7 @@ function formatResult(result) {
 
 // packages/omo-opencode/src/cli/worktree-sweep/sweep.ts
 init_home_directory();
-import { existsSync as existsSync70 } from "node:fs";
+import { existsSync as existsSync72 } from "node:fs";
 import { stat as stat13 } from "node:fs/promises";
 import { normalize as normalize2 } from "node:path";
 
@@ -206019,7 +206419,7 @@ async function isOlderThan(worktreePath, days, now) {
   }
 }
 async function classifyRecord(repo, record, defaultBranch, options) {
-  const pathExists = existsSync70(record.path);
+  const pathExists = existsSync72(record.path);
   const external = isExcludedPath(record.path, options.excludePrefixes, options.home);
   const current = options.currentWorktree !== undefined && record.path === options.currentWorktree;
   if (record.locked || !pathExists || external || current) {
@@ -206048,7 +206448,7 @@ async function sweepRepo(repo, options) {
   const records = linkedWorktrees(allRecords);
   const startedInLinked = records.some((record) => record.path === toplevel);
   const mainWorktree = allRecords[0]?.path;
-  const root = startedInLinked && mainWorktree !== undefined && existsSync70(mainWorktree) ? mainWorktree : toplevel;
+  const root = startedInLinked && mainWorktree !== undefined && existsSync72(mainWorktree) ? mainWorktree : toplevel;
   const currentWorktree = startedInLinked ? toplevel : undefined;
   const classifications = [];
   for (const record of records) {

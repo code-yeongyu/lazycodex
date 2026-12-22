@@ -78,7 +78,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.176",
+    version: "5.1.177",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -288,7 +288,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.8.1",
-      "@code-yeongyu/senpi": "2026.12.21-11",
+      "@code-yeongyu/senpi": "2026.12.21-13",
       "@modelcontextprotocol/sdk": "^1.30.0",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -362,18 +362,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.176",
-      "oh-my-opencode-darwin-x64": "5.1.176",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.176",
-      "oh-my-opencode-linux-arm64": "5.1.176",
-      "oh-my-opencode-linux-arm64-musl": "5.1.176",
-      "oh-my-opencode-linux-x64": "5.1.176",
-      "oh-my-opencode-linux-x64-baseline": "5.1.176",
-      "oh-my-opencode-linux-x64-musl": "5.1.176",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.176",
-      "oh-my-opencode-windows-arm64": "5.1.176",
-      "oh-my-opencode-windows-x64": "5.1.176",
-      "oh-my-opencode-windows-x64-baseline": "5.1.176"
+      "oh-my-opencode-darwin-arm64": "5.1.177",
+      "oh-my-opencode-darwin-x64": "5.1.177",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.177",
+      "oh-my-opencode-linux-arm64": "5.1.177",
+      "oh-my-opencode-linux-arm64-musl": "5.1.177",
+      "oh-my-opencode-linux-x64": "5.1.177",
+      "oh-my-opencode-linux-x64-baseline": "5.1.177",
+      "oh-my-opencode-linux-x64-musl": "5.1.177",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.177",
+      "oh-my-opencode-windows-arm64": "5.1.177",
+      "oh-my-opencode-windows-x64": "5.1.177",
+      "oh-my-opencode-windows-x64-baseline": "5.1.177"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -144771,7 +144771,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.176",
+    version: "5.1.177",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -182468,7 +182468,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.176",
+    version: "5.1.177",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -182504,7 +182504,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.21-11"
+      "@code-yeongyu/senpi": "2026.12.21-13"
     },
     repository: {
       type: "git",
@@ -202482,8 +202482,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.8.1",
-    "@code-yeongyu/senpi": "2026.12.21-11",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.21-11",
+    "@code-yeongyu/senpi": "2026.12.21-13",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.21-13",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",

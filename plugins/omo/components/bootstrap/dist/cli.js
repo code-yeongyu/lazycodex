@@ -11712,15 +11712,17 @@ import { lstat as lstat5, readFile as readFile8, rm as rm7 } from "node:fs/promi
 import { join as join15 } from "node:path";
 
 // ../src/install/codex-config-atomic-write.ts
-import { lstat as lstat4, readlink, realpath, rename as rename3, unlink, writeFile as writeFile5 } from "node:fs/promises";
+import { chmod as chmod2, lstat as lstat4, readlink, realpath, rename as rename3, unlink, writeFile as writeFile5 } from "node:fs/promises";
 import { basename as basename3, dirname as dirname6, isAbsolute as isAbsolute2, join as join14, resolve as resolve5 } from "node:path";
 var RENAME_RETRY_DELAYS_MS = [10, 25, 50];
 var RETRIABLE_RENAME_CODES = new Set(["EPERM", "EBUSY"]);
-async function writeFileAtomic(targetPath, data) {
+async function writeFileAtomic(targetPath, data, mode) {
   const writeTarget = await resolveSymlinkTarget(targetPath);
   const temporaryPath = join14(dirname6(writeTarget), `.tmp-${basename3(writeTarget)}-${process.pid}-${Date.now()}`);
-  await writeFile5(temporaryPath, data);
+  await writeFile5(temporaryPath, data, { mode });
   try {
+    if (mode !== undefined)
+      await chmod2(temporaryPath, mode);
     await renameWithRetry(temporaryPath, writeTarget);
   } catch (error) {
     await unlink(temporaryPath).catch((unlinkError) => {
@@ -12007,7 +12009,7 @@ function nodeErrorCode3(error) {
 }
 
 // ../src/install/codex-cache-bins.ts
-import { chmod as chmod2, lstat as lstat9, mkdir as mkdir5, readFile as readFile12, readdir as readdir4, readlink as readlink4, rm as rm11, stat as stat4, symlink, writeFile as writeFile7 } from "node:fs/promises";
+import { chmod as chmod3, lstat as lstat9, mkdir as mkdir5, readFile as readFile12, readdir as readdir4, readlink as readlink4, rm as rm11, stat as stat4, symlink, writeFile as writeFile7 } from "node:fs/promises";
 import { basename as basename5, isAbsolute as isAbsolute4, join as join21, relative as relative2, resolve as resolve8, sep } from "node:path";
 
 // ../src/install/codex-cache-command-shim.ts
@@ -12389,7 +12391,7 @@ async function linkRootRuntimeBin(input) {
   }
   const linkPath = join21(input.binDir, binName);
   await replaceRuntimeWrapper(linkPath, posixRuntimeWrapper(binName, cliPath, input.codexHome, input.binDir, nodeCliPath));
-  await chmod2(linkPath, 493);
+  await chmod3(linkPath, 493);
   await removeGeneratedRuntimeWrapper(legacyPath);
   return { name: binName, path: linkPath, target: cliPath };
 }

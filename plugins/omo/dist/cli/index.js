@@ -77,7 +77,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.194",
+    version: "5.1.195",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -287,7 +287,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.9.0",
-      "@code-yeongyu/senpi": "2026.12.26",
+      "@code-yeongyu/senpi": "2026.12.26-5",
       "@modelcontextprotocol/sdk": "^1.32.3",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -360,18 +360,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.194",
-      "oh-my-opencode-darwin-x64": "5.1.194",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.194",
-      "oh-my-opencode-linux-arm64": "5.1.194",
-      "oh-my-opencode-linux-arm64-musl": "5.1.194",
-      "oh-my-opencode-linux-x64": "5.1.194",
-      "oh-my-opencode-linux-x64-baseline": "5.1.194",
-      "oh-my-opencode-linux-x64-musl": "5.1.194",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.194",
-      "oh-my-opencode-windows-arm64": "5.1.194",
-      "oh-my-opencode-windows-x64": "5.1.194",
-      "oh-my-opencode-windows-x64-baseline": "5.1.194"
+      "oh-my-opencode-darwin-arm64": "5.1.195",
+      "oh-my-opencode-darwin-x64": "5.1.195",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.195",
+      "oh-my-opencode-linux-arm64": "5.1.195",
+      "oh-my-opencode-linux-arm64-musl": "5.1.195",
+      "oh-my-opencode-linux-x64": "5.1.195",
+      "oh-my-opencode-linux-x64-baseline": "5.1.195",
+      "oh-my-opencode-linux-x64-musl": "5.1.195",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.195",
+      "oh-my-opencode-windows-arm64": "5.1.195",
+      "oh-my-opencode-windows-x64": "5.1.195",
+      "oh-my-opencode-windows-x64-baseline": "5.1.195"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -147534,7 +147534,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.194",
+    version: "5.1.195",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -177784,11 +177784,120 @@ var init_state_file_store = __esm(() => {
   };
 });
 
+// packages/account-core/src/windows-split-secrets.ts
+import { createHash as createHash14 } from "crypto";
+function splitWindowsSecrets(entries) {
+  const known = wrapped.get(entries);
+  if (known !== undefined)
+    return known;
+  const clearSlot = (key, slot) => clearSlotOf(entries, key, slot);
+  const join = async (key, manifest) => {
+    const parts = [];
+    for (let index = 0;index < manifest.count; index += 1) {
+      const value = await entries.get(part(key, manifest.slot, index));
+      if (value === null)
+        return null;
+      parts.push(value);
+    }
+    const value = Buffer.from(parts.join(""), "base64").toString("utf8");
+    return digest(value) === manifest.sha256 ? value : null;
+  };
+  const split = {
+    async get(key) {
+      let main = await entries.get(key);
+      for (let read = 0;read < MOVED_READS; read += 1) {
+        const manifest = manifestOf(main);
+        if (manifest === null)
+          return main;
+        const value = await join(key, manifest);
+        if (value !== null)
+          return value;
+        const current = await entries.get(key);
+        if (current === main)
+          return main;
+        main = current;
+      }
+      throw new Error("The stored sign-in kept changing while it was read.");
+    },
+    async set({ value, ...key }) {
+      if (Buffer.byteLength(value) <= WINDOWS_ENTRY_BYTES) {
+        await entries.set({ ...key, value });
+        return removeUnused(key, undefined);
+      }
+      await entries.set({ ...writing(key), value: String(Date.now()) });
+      const slot = await freeSlot(key, manifestOf(await entries.get(key))?.slot);
+      await clearSlot(key, slot);
+      const encoded = Buffer.from(value).toString("base64");
+      const count = Math.ceil(encoded.length / WINDOWS_ENTRY_BYTES);
+      for (let index = 0;index < count; index += 1) {
+        const start = index * WINDOWS_ENTRY_BYTES;
+        await entries.set({ ...part(key, slot, index), value: encoded.slice(start, start + WINDOWS_ENTRY_BYTES) });
+      }
+      const manifest = { omoSplit: 1, slot, count, sha256: digest(value) };
+      await entries.set({ ...key, value: JSON.stringify(manifest) });
+      return removeUnused(key, slot);
+    },
+    async delete(key) {
+      const deleted = await entries.delete(key);
+      for (const slot of SLOTS)
+        await clearSlot(key, slot);
+      await entries.delete(writing(key));
+      return deleted;
+    }
+  };
+  const freeSlot = async (key, named) => {
+    const free = SLOTS.filter((slot) => slot !== named);
+    for (const slot of free)
+      if (await entries.get(part(key, slot, 0)) === null)
+        return slot;
+    return free[0] ?? "a";
+  };
+  const removeUnused = async (key, inUse) => {
+    try {
+      for (const slot of SLOTS)
+        if (slot !== inUse)
+          await clearSlot(key, slot);
+      await entries.delete(writing(key));
+    } catch {}
+  };
+  wrapped.set(entries, split);
+  return split;
+}
+async function clearSlotOf(entries, key, slot, free = async () => true) {
+  let count = 0;
+  while (await entries.get(part(key, slot, count)) !== null)
+    count += 1;
+  while (count > 0) {
+    if (!await free())
+      return false;
+    await entries.delete(part(key, slot, --count));
+  }
+  return true;
+}
+function manifestOf(main) {
+  if (main === null || !main.startsWith('{"omoSplit":1,'))
+    return null;
+  try {
+    const { slot, count, sha256 } = JSON.parse(main);
+    if (slot !== "a" && slot !== "b" || !Number.isSafeInteger(count) || typeof sha256 !== "string")
+      return null;
+    return { omoSplit: 1, slot, count, sha256 };
+  } catch {
+    return null;
+  }
+}
+var WINDOWS_ENTRY_BYTES = 2560, SLOTS, MOVED_READS = 5, wrapped, WRITE_MS, writing = (key) => ({ ...key, name: `${key.name}.writing` }), part = (key, slot, index) => ({ ...key, name: `${key.name}.${slot}.${index}` }), digest = (value) => createHash14("sha256").update(value).digest("hex");
+var init_windows_split_secrets = __esm(() => {
+  SLOTS = ["a", "b"];
+  wrapped = new WeakMap;
+  WRITE_MS = 10 * 60000;
+});
+
 // packages/account-core/src/keystore.ts
-import { createHash as createHash14, randomUUID as randomUUID12 } from "crypto";
+import { createHash as createHash15, randomUUID as randomUUID12 } from "crypto";
 import { basename as basename19 } from "path";
 function credentialId(api) {
-  return createHash14("sha256").update(serviceOrigin(api)).digest("hex");
+  return createHash15("sha256").update(serviceOrigin(api)).digest("hex");
 }
 function createCredentialStore(api, options = {}) {
   const store = createSealedStore(api, "omo-cli", credentialSchema, options.secrets, options.platform, options.lockProbe, options.notice, options.wait, (current, value) => {
@@ -177895,7 +178004,7 @@ ${key.name}`;
     pending: (message) => new KeychainApprovalPendingError(message),
     ...keychainHelper === undefined ? {} : { options: keychainHelper }
   });
-  secrets = helper.secrets;
+  secrets = platform === "win32" ? splitWindowsSecrets(helper.secrets) : helper.secrets;
   const readsOf = (api) => {
     const known = processReads.get(api);
     if (known !== undefined)
@@ -177941,7 +178050,7 @@ ${key.name}`;
     }
   };
   const lockedHint = platform === "darwin" ? " On an unattended Mac, omo account store enable keeps the sign-in in OmO's own keychain." : "";
-  const unavailable = (error) => isLocked(error) ? new KeychainLockedError(`${platformName} is locked. Unlock it, then try again.${neverInAFile}${lockedHint}`) : new CredentialStoreError(`Cannot access ${platformName}. Unlock or enable the OS credential store and try again.${neverInAFile}`);
+  const unavailable = (error) => isLocked(error) ? new KeychainLockedError(`${platformName} is locked. Unlock it, then try again.${neverInAFile}${lockedHint}`) : new CredentialStoreError(`Cannot access ${platformName}${reasonOf(error)}. Unlock or enable the OS credential store and try again.${neverInAFile}`);
   let unlockedUntil = 0;
   const keyringState = async () => {
     if (Date.now() < unlockedUntil)
@@ -178083,6 +178192,10 @@ var CredentialStoreError, KeychainLockedError, KeychainDeleteRefusedError, Keych
     return status;
   const found = /\(code: (-?\d+)\)/.exec(error.message) ?? /\((-\d+)\)/.exec(error.message);
   return found?.[1] === undefined ? undefined : Number(found[1]);
+}, reasonOf = (error) => {
+  const code = error instanceof Error ? String(error.code ?? "") : "";
+  const parts = [/^ERR_SECRETS_[A-Z_]+$/.test(code) ? code : "", osStatusOf(error) ?? ""].filter((part) => part !== "");
+  return parts.length === 0 ? "" : ` (${parts.join(", ")})`;
 }, isRefusal = (error) => osStatusOf(error) !== undefined || error instanceof Error && REFUSED.test(String(error.code ?? "")), sameCredentialIdentity = (current, value) => current.device.id === value.device.id && current.signingPrivateKey === value.signingPrivateKey && current.sealingPrivateKey === value.sealingPrivateKey && (value.accountId === undefined || current.accountId === undefined || current.accountId === value.accountId), relateCredentials = (keyring, file) => !sameCredentialIdentity(keyring, file) || keyring.credentialGeneration !== undefined && file.credentialGeneration !== undefined && keyring.credentialGeneration !== file.credentialGeneration ? "other" : Date.parse(keyring.accessTokenExpiresAt) <= Date.parse(file.accessTokenExpiresAt) ? "older" : "newer";
 var init_keystore = __esm(() => {
   init_accounts_gate();
@@ -178094,6 +178207,7 @@ var init_keystore = __esm(() => {
   init_credential_lock();
   init_linux_store_route();
   init_state_file_store();
+  init_windows_split_secrets();
   CredentialStoreError = class CredentialStoreError extends SignInError {
   };
   KeychainLockedError = class KeychainLockedError extends CredentialStoreError {
@@ -178296,7 +178410,7 @@ var init_protocol_request = __esm(() => {
 });
 
 // packages/account-core/src/refresh-attempt.ts
-import { createHash as createHash15, randomBytes as randomBytes6 } from "crypto";
+import { createHash as createHash16, randomBytes as randomBytes6 } from "crypto";
 function proof(origin, token, reading, key = randomBytes6(32).toString("base64url")) {
   return {
     origin,
@@ -178336,7 +178450,7 @@ function eligibleProof(attempt, origin, token, reading, budget = REFRESH_SEND_BU
     return null;
   return attempt;
 }
-var REFRESH_SEND_BUDGET_MS, LOOKUP_TIMEOUT_MS = 1e4, LOOKUP_BUDGET_MS, clockSchema, proofSchema, legacySchema, refreshAttemptSchema, refreshTokenHash = (token) => createHash15("sha256").update(token).digest("hex");
+var REFRESH_SEND_BUDGET_MS, LOOKUP_TIMEOUT_MS = 1e4, LOOKUP_BUDGET_MS, clockSchema, proofSchema, legacySchema, refreshAttemptSchema, refreshTokenHash = (token) => createHash16("sha256").update(token).digest("hex");
 var init_refresh_attempt = __esm(() => {
   init_zod();
   init_credential_owner();
@@ -178623,9 +178737,9 @@ var init_machine_id2 = __esm(() => {
 });
 
 // packages/account-core/src/machine-digest.ts
-import { createHash as createHash16 } from "crypto";
+import { createHash as createHash17 } from "crypto";
 function machineDigestOf(hardwareId) {
-  return createHash16("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
+  return createHash17("sha256").update(`omo-machine-v1${hardwareId}`, "utf8").digest("hex");
 }
 async function readMachineDigest(read = readHardwareId) {
   const id = await read();
@@ -178643,7 +178757,7 @@ var init_machine_digest = __esm(() => {
 });
 
 // packages/account-core/src/machine-reconcile.ts
-import { createHash as createHash17, createPrivateKey as createPrivateKey3, sign } from "crypto";
+import { createHash as createHash18, createPrivateKey as createPrivateKey3, sign } from "crypto";
 import { mkdir as mkdir15, readFile as readFile43, rename as rename13, rm as rm22, writeFile as writeFile21 } from "fs/promises";
 import { dirname as dirname52, join as join124 } from "path";
 function bounded(work, signal) {
@@ -178767,7 +178881,7 @@ async function bindOnce(options, auth, log) {
     log(`omo: could not bind this device to this computer (${describe4(error)}); the next sign-in refresh retries.`);
   }
 }
-var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join124(omoHomeDir(process.env, home), "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash17("sha256").update(`${deviceId}
+var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join124(omoHomeDir(process.env, home), "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash18("sha256").update(`${deviceId}
 ${digest}`, "utf8").digest("hex");
 var init_machine_reconcile = __esm(() => {
   init_home_directory();
@@ -179460,7 +179574,7 @@ var init_device_flow = __esm(() => {
 });
 
 // packages/account-core/src/loopback.ts
-import { createHash as createHash18, randomBytes as randomBytes8, timingSafeEqual } from "crypto";
+import { createHash as createHash19, randomBytes as randomBytes8, timingSafeEqual } from "crypto";
 import { createServer as createServer3 } from "http";
 async function authorize(options) {
   const verifier = randomBytes8(32).toString("base64url");
@@ -179504,7 +179618,7 @@ async function authorize(options) {
     const url = new URL(serviceOrigin(options.accounts));
     url.search = new URLSearchParams({
       redirect_uri: `${origin}/callback`,
-      code_challenge: createHash18("sha256").update(verifier).digest("base64url"),
+      code_challenge: createHash19("sha256").update(verifier).digest("base64url"),
       code_challenge_method: "S256",
       state
     }).toString();
@@ -180983,9 +181097,9 @@ var syncPinDir = (memoryRoot) => join131(memoryRoot, "sync-device");
 var init_pin_dir = () => {};
 
 // packages/memory-core/src/sync/device-retire.ts
-import { createHash as createHash19, randomBytes as randomBytes10 } from "crypto";
+import { createHash as createHash20, randomBytes as randomBytes10 } from "crypto";
 import { join as join132 } from "path";
-var trustAnchorRoot = (pinDir) => join132(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash19("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join132(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
+var trustAnchorRoot = (pinDir) => join132(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash20("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join132(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
   try {
     return (await readdir18(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
   } catch (error) {
@@ -181060,8 +181174,8 @@ var init_spec_proto = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/limits.ts
-import { createHash as createHash20 } from "crypto";
-var LOCAL_INLINE_MAX = 524288, LOCAL_CHUNK_MAX = 262144, LOCAL_JSON_EXPANSION_MAX = 6, LOCAL_BLOB_MAX, MACHINE_UPLOAD_MAX_BYTES = 3840000, MACHINE_UPLOAD_PARTS_MAX, grouped = (n) => n.toLocaleString("en-US"), MACHINE_UPLOAD_LIMIT, encoder2, lineBytes = (value) => encoder2.encode(JSON.stringify(value)).length + 1, sha256Hex = (data) => createHash20("sha256").update(data).digest("hex"), chunkPayload = (data) => {
+import { createHash as createHash21 } from "crypto";
+var LOCAL_INLINE_MAX = 524288, LOCAL_CHUNK_MAX = 262144, LOCAL_JSON_EXPANSION_MAX = 6, LOCAL_BLOB_MAX, MACHINE_UPLOAD_MAX_BYTES = 3840000, MACHINE_UPLOAD_PARTS_MAX, grouped = (n) => n.toLocaleString("en-US"), MACHINE_UPLOAD_LIMIT, encoder2, lineBytes = (value) => encoder2.encode(JSON.stringify(value)).length + 1, sha256Hex = (data) => createHash21("sha256").update(data).digest("hex"), chunkPayload = (data) => {
   const chunks = [];
   for (let off = 0;off < data.length; off += LOCAL_CHUNK_MAX)
     chunks.push({
@@ -184417,7 +184531,7 @@ var init_not_sent_error = __esm(() => {
 });
 
 // packages/device-service-core/src/delegated-channel.ts
-import { createHash as createHash21 } from "crypto";
+import { createHash as createHash22 } from "crypto";
 function followDelegatedChannel(device) {
   const replies = new Map;
   const locateds = new Map;
@@ -184495,7 +184609,7 @@ function followDelegatedChannel(device) {
           return;
         blobs.delete(event.id);
         const bytes = Buffer.concat(blob.parts);
-        if (bytes.length !== blob.ref.bytes || createHash21("sha256").update(bytes).digest("hex") !== blob.ref.sha256)
+        if (bytes.length !== blob.ref.bytes || createHash22("sha256").update(bytes).digest("hex") !== blob.ref.sha256)
           return lost("a command event blob failed its length or sha256 check");
         let parsed;
         try {
@@ -184767,10 +184881,17 @@ function openAttach(client, device, sessionId, timers = realTimers) {
           reject(error);
         });
       }),
-      read: (options = {}) => withDeadline(client.read(attach, {
-        ...options.before === undefined ? {} : { before_entry_id: options.before },
-        ...options.tail === undefined ? {} : { tail: options.tail }
-      }), timers, ATTACH_READ_WAIT_MS, () => new LocalApiError("request_timeout", "session read timed out")),
+      read: (options = {}) => {
+        const controller = new AbortController;
+        return withDeadline(client.read(attach, {
+          ...options.before === undefined ? {} : { before_entry_id: options.before },
+          ...options.tail === undefined ? {} : { tail: options.tail },
+          signal: controller.signal
+        }), timers, ATTACH_READ_WAIT_MS, () => {
+          controller.abort();
+          return new LocalApiError("request_timeout", "session read timed out");
+        });
+      },
       detach: async () => {
         try {
           await client.request("session.detach", { attach });
@@ -184867,10 +184988,10 @@ var init_refused_before_sending = __esm(() => {
 // packages/device-service-core/src/listing-rows.ts
 function newestRowsListing(client) {
   let rows = 7;
-  return async function list(filter, onRevision) {
+  return async function list(filter, onRevision, signal) {
     for (;; ) {
       try {
-        return await client.list(filter, onRevision, rows);
+        return await client.list(filter, onRevision, rows, undefined, signal);
       } catch (error) {
         if (rows === undefined || !(error instanceof LocalApiError) || error.code !== "invalid_request")
           throw error;
@@ -185113,7 +185234,13 @@ async function connectDeviceService(options) {
     },
     thisDevice: async () => (await client.request("device.info", {})).device,
     devices: async () => (await client.request("devices.list", {})).devices,
-    sessions: (filter, onRevision) => withDeadline(listRows(filter, onRevision), timers, LISTING_ROUND_WAIT_MS, () => new LocalApiError("request_timeout", "listing round timed out")),
+    sessions: (filter, onRevision) => {
+      const controller = new AbortController;
+      return withDeadline(listRows(filter, onRevision, controller.signal), timers, LISTING_ROUND_WAIT_MS, () => {
+        controller.abort();
+        return new LocalApiError("request_timeout", "listing round timed out");
+      });
+    },
     attach: async (device, sessionId) => {
       const attached = await openAttach(client, device, sessionId, timers);
       return carriesWakeMark ? attached : {
@@ -185491,7 +185618,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.194",
+    version: "5.1.195",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -185527,7 +185654,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.26"
+      "@code-yeongyu/senpi": "2026.12.26-5"
     },
     repository: {
       type: "git",
@@ -186119,7 +186246,6 @@ var init_wait_settled = __esm(() => {
     "auto_retry_end"
   ]);
 });
-
 // packages/omo-senpi/src/components/thread/initial-skills.ts
 var init_initial_skills = () => {};
 
@@ -205800,8 +205926,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.9.0",
-    "@code-yeongyu/senpi": "2026.12.26",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.26",
+    "@code-yeongyu/senpi": "2026.12.26-5",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.26-5",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",

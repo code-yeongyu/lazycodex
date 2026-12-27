@@ -8094,7 +8094,7 @@ async function readOptionalFile(path) {
 
 // components/bootstrap/src/worker.ts
 import { appendFile as appendFile2, mkdir as mkdir7, readFile as readFile16 } from "node:fs/promises";
-import { dirname as dirname11, join as join27, resolve as resolve10 } from "node:path";
+import { dirname as dirname12, join as join28, resolve as resolve10 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // components/bootstrap/src/provision.ts
@@ -8655,7 +8655,7 @@ async function defaultVersionProbe2(binaryPath) {
 
 // components/bootstrap/src/setup.ts
 import { copyFile as copyFile2, mkdir as mkdir6, readFile as readFile15, readdir as readdir5, rm as rm12, stat as stat5 } from "node:fs/promises";
-import { join as join26 } from "node:path";
+import { join as join27 } from "node:path";
 
 // ../../omo-config-core/src/schema/lazy-schema.ts
 var LAZY_UNWRAP = Symbol.for("omo.configCore.unwrapLazySchema");
@@ -10509,8 +10509,8 @@ function recordAt(value, key) {
 }
 
 // ../src/install/link-cached-plugin-agents.ts
-import { copyFile, lstat as lstat5, mkdir as mkdir4, readdir as readdir2, readFile as readFile9, rm as rm8, writeFile as writeFile5 } from "node:fs/promises";
-import { basename as basename4, join as join16 } from "node:path";
+import { lstat as lstat5, mkdir as mkdir4, readdir as readdir2, readFile as readFile9, writeFile as writeFile6 } from "node:fs/promises";
+import { basename as basename5, join as join17 } from "node:path";
 
 // ../src/install/agent-model-overrides.ts
 import { readFile as readFile6, rm as rm5, writeFile as writeFile4 } from "node:fs/promises";
@@ -11612,104 +11612,9 @@ function handEditedAgentModel(installedModel, receipt) {
   return PREVIOUSLY_BUNDLED_AGENT_MODELS.has(installedModel) ? null : installedModel;
 }
 
-// ../src/install/retired-managed-agent-purge.ts
-import { lstat as lstat3, readFile as readFile7, rm as rm6 } from "node:fs/promises";
-import { join as join13 } from "node:path";
-import { createHash as createHash4 } from "node:crypto";
-var librarianDigests = new Set([
-  "8ad6aa534bc942e0d4acd43c16aab56f47ed8a90610f3459dc8a70d977d91cd7",
-  "065e11abd54ef008c1abd62d3bba9a9a3301a3bf6c7a56d599d8b06311657213",
-  "c4b3db5b0b3da941a3b401285e5252911eac5b7959f83c24ca390f8a3884b07e",
-  "ee2518fcbe107028a64ee851d5acdef009482cacfdf2e7442265d4cc88d0355e",
-  "30ad8466e73c6c14256f4aa4086a830929f0af78ba26cc75adb94d803b81c6e8",
-  "208badb2edf81875145419f5080df747a318616bc803f8027c4ce26b8f11e67c",
-  "59b0e8a9b82c9beab4f6527ff8c1174aefaa8c46ef6d34abb613cea5232b79dd",
-  "e1805bb992efa8888f7585de810aa958810e6fe80693dbdff4f72fceb35009c4",
-  "2fbbe21fedee671a590e648019d967b4a189ba94eb41abdac2721c26ad055c29"
-]);
-async function planLibrarianRetirement(config, codexHome) {
-  const section = findTomlSection(config, "agents.librarian");
-  const registration = `[agents.librarian]
-config_file = "./agents/librarian.toml"`;
-  if (section && section.text.trim().replaceAll(`\r
-`, `
-`) !== registration)
-    return { config };
-  const agents = join13(codexHome, "agents");
-  const path = join13(agents, "librarian.toml");
-  const cleaned = section ? config.slice(0, section.start) + config.slice(section.end) : config;
-  if (await exists2(agents) && !(await lstat3(agents)).isDirectory())
-    return { config };
-  if (!await exists2(path))
-    return { config: cleaned };
-  if (!(await lstat3(path)).isFile())
-    return { config };
-  const content = (await readFile7(path, "utf8")).replaceAll(`\r
-`, `
-`);
-  if (!librarianDigests.has(createHash4("sha256").update(content).digest("hex")))
-    return { config };
-  return { config: cleaned, removeAfterWrite: path };
-}
-var RETIRED_MANAGED_AGENT_FILES = [
-  {
-    fileName: "codex-ultrawork-reviewer.toml",
-    requiredMarkers: [
-      'name = "codex-ultrawork-reviewer"',
-      'description = "Strict ultrawork verification reviewer.',
-      'developer_instructions = """You are the ultrawork verification reviewer.'
-    ]
-  }
-];
-async function purgeRetiredManagedAgentFiles(input) {
-  const agentsDir = join13(input.codexHome, "agents");
-  if (!await exists2(agentsDir))
-    return;
-  for (const retiredAgent of RETIRED_MANAGED_AGENT_FILES) {
-    const agentPath = join13(agentsDir, retiredAgent.fileName);
-    if (!await exists2(agentPath))
-      continue;
-    const agentStat = await lstat3(agentPath);
-    if (agentStat.isDirectory() && !agentStat.isSymbolicLink())
-      continue;
-    const content = await readTextIfExists2(agentPath);
-    if (content === null || !hasRequiredMarkers(content, retiredAgent.requiredMarkers))
-      continue;
-    await rm6(agentPath, { force: true });
-  }
-}
-function hasRequiredMarkers(content, markers) {
-  return markers.every((marker) => content.includes(marker));
-}
-async function readTextIfExists2(path) {
-  try {
-    return await readFile7(path, "utf8");
-  } catch (error) {
-    if (nodeErrorCode2(error) === "ENOENT")
-      return null;
-    throw error;
-  }
-}
-async function exists2(path) {
-  try {
-    await lstat3(path);
-    return true;
-  } catch (error) {
-    if (nodeErrorCode2(error) !== "ENOENT")
-      throw error;
-    return false;
-  }
-}
-function nodeErrorCode2(error) {
-  if (!(error instanceof Error) || !("code" in error))
-    return null;
-  return typeof error.code === "string" ? error.code : null;
-}
-
-// ../src/install/default-agent-role.ts
-import { createHash as createHash5 } from "node:crypto";
-import { lstat as lstat4, readFile as readFile8, rm as rm7 } from "node:fs/promises";
-import { join as join15 } from "node:path";
+// ../src/install/file-replace.ts
+import { chmod as chmod2, copyFile, rm as rm6, symlink, writeFile as writeFile5 } from "node:fs/promises";
+import { basename as basename4, dirname as dirname8, join as join14 } from "node:path";
 
 // ../src/install/codex-config-atomic-write.ts
 import {
@@ -11730,7 +11635,7 @@ import {
   unlinkSync,
   writeFileSync
 } from "node:fs";
-import { basename as basename3, dirname as dirname7, isAbsolute as isAbsolute2, join as join14, resolve as resolve5 } from "node:path";
+import { basename as basename3, dirname as dirname7, isAbsolute as isAbsolute2, join as join13, resolve as resolve5 } from "node:path";
 
 // ../src/install/as-home-owner.ts
 import { existsSync as existsSync3, statSync as statSync2 } from "node:fs";
@@ -11828,7 +11733,7 @@ function writeCodexConfig(configPath, content, backup) {
     for (const name of readdirSync(directory)) {
       if (!name.startsWith(basename3(configPath)) || !BACKUP_SUFFIX.test(name.slice(basename3(configPath).length)))
         continue;
-      ensureOwnerOnly(join14(directory, name));
+      ensureOwnerOnly(join13(directory, name));
     }
   });
 }
@@ -11875,7 +11780,7 @@ async function writeFileAtomic(targetPath, data, mode) {
 }
 function writeFileAtomicSync(targetPath, data, mode) {
   const writeTarget = resolveSymlinkTarget(targetPath);
-  const temporaryPath = join14(dirname7(writeTarget), `.tmp-${basename3(writeTarget)}-${process.pid}-${Date.now()}`);
+  const temporaryPath = join13(dirname7(writeTarget), `.tmp-${basename3(writeTarget)}-${process.pid}-${Date.now()}`);
   writeFileSync(temporaryPath, data, { mode, flag: "wx" });
   try {
     if (mode !== undefined)
@@ -11908,6 +11813,134 @@ function renameWithRetry(fromPath, toPath) {
   }
   renameSync(fromPath, toPath);
 }
+
+// ../src/install/file-replace.ts
+var nextTemporary = 0;
+async function replaceEntry(targetPath, stage) {
+  nextTemporary += 1;
+  const temporaryPath = join14(dirname8(targetPath), `.${basename4(targetPath)}.omo-${process.pid}-${Date.now()}-${nextTemporary}`);
+  try {
+    await stage(temporaryPath);
+    renameWithRetry(temporaryPath, targetPath);
+  } catch (error) {
+    await rm6(temporaryPath, { force: true }).catch(() => {
+      return;
+    });
+    throw error;
+  }
+}
+function replaceFileWithCopy(targetPath, sourcePath) {
+  return replaceEntry(targetPath, (temporaryPath) => copyFile(sourcePath, temporaryPath));
+}
+function replaceFileWithContent(targetPath, content, mode) {
+  return replaceEntry(targetPath, async (temporaryPath) => {
+    await writeFile5(temporaryPath, content);
+    if (mode !== undefined)
+      await chmod2(temporaryPath, mode);
+  });
+}
+function replaceWithSymlink(targetPath, linkTarget) {
+  return replaceEntry(targetPath, (temporaryPath) => symlink(linkTarget, temporaryPath));
+}
+
+// ../src/install/retired-managed-agent-purge.ts
+import { lstat as lstat3, readFile as readFile7, rm as rm7 } from "node:fs/promises";
+import { join as join15 } from "node:path";
+import { createHash as createHash4 } from "node:crypto";
+var librarianDigests = new Set([
+  "8ad6aa534bc942e0d4acd43c16aab56f47ed8a90610f3459dc8a70d977d91cd7",
+  "065e11abd54ef008c1abd62d3bba9a9a3301a3bf6c7a56d599d8b06311657213",
+  "c4b3db5b0b3da941a3b401285e5252911eac5b7959f83c24ca390f8a3884b07e",
+  "ee2518fcbe107028a64ee851d5acdef009482cacfdf2e7442265d4cc88d0355e",
+  "30ad8466e73c6c14256f4aa4086a830929f0af78ba26cc75adb94d803b81c6e8",
+  "208badb2edf81875145419f5080df747a318616bc803f8027c4ce26b8f11e67c",
+  "59b0e8a9b82c9beab4f6527ff8c1174aefaa8c46ef6d34abb613cea5232b79dd",
+  "e1805bb992efa8888f7585de810aa958810e6fe80693dbdff4f72fceb35009c4",
+  "2fbbe21fedee671a590e648019d967b4a189ba94eb41abdac2721c26ad055c29"
+]);
+async function planLibrarianRetirement(config, codexHome) {
+  const section = findTomlSection(config, "agents.librarian");
+  const registration = `[agents.librarian]
+config_file = "./agents/librarian.toml"`;
+  if (section && section.text.trim().replaceAll(`\r
+`, `
+`) !== registration)
+    return { config };
+  const agents = join15(codexHome, "agents");
+  const path = join15(agents, "librarian.toml");
+  const cleaned = section ? config.slice(0, section.start) + config.slice(section.end) : config;
+  if (await exists2(agents) && !(await lstat3(agents)).isDirectory())
+    return { config };
+  if (!await exists2(path))
+    return { config: cleaned };
+  if (!(await lstat3(path)).isFile())
+    return { config };
+  const content = (await readFile7(path, "utf8")).replaceAll(`\r
+`, `
+`);
+  if (!librarianDigests.has(createHash4("sha256").update(content).digest("hex")))
+    return { config };
+  return { config: cleaned, removeAfterWrite: path };
+}
+var RETIRED_MANAGED_AGENT_FILES = [
+  {
+    fileName: "codex-ultrawork-reviewer.toml",
+    requiredMarkers: [
+      'name = "codex-ultrawork-reviewer"',
+      'description = "Strict ultrawork verification reviewer.',
+      'developer_instructions = """You are the ultrawork verification reviewer.'
+    ]
+  }
+];
+async function purgeRetiredManagedAgentFiles(input) {
+  const agentsDir = join15(input.codexHome, "agents");
+  if (!await exists2(agentsDir))
+    return;
+  for (const retiredAgent of RETIRED_MANAGED_AGENT_FILES) {
+    const agentPath = join15(agentsDir, retiredAgent.fileName);
+    if (!await exists2(agentPath))
+      continue;
+    const agentStat = await lstat3(agentPath);
+    if (agentStat.isDirectory() && !agentStat.isSymbolicLink())
+      continue;
+    const content = await readTextIfExists2(agentPath);
+    if (content === null || !hasRequiredMarkers(content, retiredAgent.requiredMarkers))
+      continue;
+    await rm7(agentPath, { force: true });
+  }
+}
+function hasRequiredMarkers(content, markers) {
+  return markers.every((marker) => content.includes(marker));
+}
+async function readTextIfExists2(path) {
+  try {
+    return await readFile7(path, "utf8");
+  } catch (error) {
+    if (nodeErrorCode2(error) === "ENOENT")
+      return null;
+    throw error;
+  }
+}
+async function exists2(path) {
+  try {
+    await lstat3(path);
+    return true;
+  } catch (error) {
+    if (nodeErrorCode2(error) !== "ENOENT")
+      throw error;
+    return false;
+  }
+}
+function nodeErrorCode2(error) {
+  if (!(error instanceof Error) || !("code" in error))
+    return null;
+  return typeof error.code === "string" ? error.code : null;
+}
+
+// ../src/install/default-agent-role.ts
+import { createHash as createHash5 } from "node:crypto";
+import { lstat as lstat4, readFile as readFile8, rm as rm8 } from "node:fs/promises";
+import { join as join16 } from "node:path";
 
 // ../src/install/codex-config-agents.ts
 var LEGACY_MANAGED_CODEX_AGENT_NAMES_TO_PURGE = ["codex-ultrawork-reviewer"];
@@ -11959,8 +11992,8 @@ function tomlKeySegment(value) {
 
 // ../src/install/default-agent-role.ts
 var REGISTRATION = { name: "default", configFile: "./agents/default.toml" };
-var defaultAgentRolePath = (codexHome) => join15(codexHome, "agents", "default.toml");
-var receiptPath2 = (codexHome) => join15(codexHome, "agents", ".lazycodex-default.sha256");
+var defaultAgentRolePath = (codexHome) => join16(codexHome, "agents", "default.toml");
+var receiptPath2 = (codexHome) => join16(codexHome, "agents", ".lazycodex-default.sha256");
 async function defaultAgentRoleOwner(codexHome) {
   const digest = await readIfPresent(receiptPath2(codexHome));
   const entry = await lstat4(defaultAgentRolePath(codexHome)).catch((error) => {
@@ -11980,12 +12013,12 @@ function withoutDefaultAgentRole(config) {
   return splitTomlSections(config).filter((section) => section.header === null || parseAgentHeaderName(section.header) !== REGISTRATION.name).map((section) => section.text).join("");
 }
 async function removeDefaultAgentRole(codexHome) {
-  await rm7(defaultAgentRolePath(codexHome), { force: true });
-  await rm7(receiptPath2(codexHome), { force: true });
+  await rm8(defaultAgentRolePath(codexHome), { force: true });
+  await rm8(receiptPath2(codexHome), { force: true });
 }
 async function installDefaultAgentRole(input) {
   const target = defaultAgentRolePath(input.codexHome);
-  const configPath = join15(input.codexHome, "config.toml");
+  const configPath = join16(input.codexHome, "config.toml");
   const config = readCodexConfig(configPath) ?? "";
   const owner = await defaultAgentRoleOwner(input.codexHome);
   if (!input.enabled) {
@@ -12030,15 +12063,15 @@ async function linkCachedPluginAgents(input) {
     await writeManifest(input.pluginRoot, []);
     return [];
   }
-  const agentsDir = join16(input.codexHome, "agents");
+  const agentsDir = join17(input.codexHome, "agents");
   await mkdir4(agentsDir, { recursive: true });
   const previousReceipts = await readAgentModelReceipts(input.codexHome);
   const receipts = new Map;
   const linked = [];
   for (const agentPath of bundledAgents) {
-    const agentFileName = basename4(agentPath);
+    const agentFileName = basename5(agentPath);
     const agentName = agentNameFromToml2(agentFileName);
-    const linkPath = join16(agentsDir, agentFileName);
+    const linkPath = join17(agentsDir, agentFileName);
     receipts.set(agentName, await syncAgentFile({
       ...input,
       agentName,
@@ -12091,7 +12124,7 @@ async function syncAgentFile(input) {
   };
 }
 async function discoverBundledAgents(pluginRoot) {
-  const componentsRoot = join16(pluginRoot, "components");
+  const componentsRoot = join17(pluginRoot, "components");
   if (!await exists3(componentsRoot))
     return [];
   const componentEntries = await readdir2(componentsRoot, { withFileTypes: true });
@@ -12099,36 +12132,35 @@ async function discoverBundledAgents(pluginRoot) {
   for (const entry of componentEntries) {
     if (!entry.isDirectory())
       continue;
-    const agentsRoot = join16(componentsRoot, entry.name, "agents");
+    const agentsRoot = join17(componentsRoot, entry.name, "agents");
     if (!await exists3(agentsRoot))
       continue;
     const agentEntries = await readdir2(agentsRoot, { withFileTypes: true });
     for (const file of agentEntries) {
       if (!file.isFile() || !file.name.endsWith(".toml"))
         continue;
-      agents.push(join16(agentsRoot, file.name));
+      agents.push(join17(agentsRoot, file.name));
     }
   }
   agents.sort();
   return agents;
 }
 async function replaceWithCopy(linkPath, target) {
-  await prepareReplacement(linkPath);
-  await copyFile(target, linkPath);
+  await assertReplaceable(linkPath);
+  await replaceFileWithCopy(linkPath, target);
 }
-async function prepareReplacement(linkPath) {
+async function assertReplaceable(linkPath) {
   if (!await exists3(linkPath))
     return;
   const entryStat = await lstat5(linkPath);
   if (entryStat.isDirectory() && !entryStat.isSymbolicLink()) {
     throw new Error(`${linkPath} already exists and is a directory; refusing to replace`);
   }
-  await rm8(linkPath, { force: true });
 }
 async function writeManifest(pluginRoot, agentPaths) {
-  const manifestPath = join16(pluginRoot, MANIFEST_FILE);
+  const manifestPath = join17(pluginRoot, MANIFEST_FILE);
   const payload = { agents: [...agentPaths].sort() };
-  await writeFile5(manifestPath, `${JSON.stringify(payload, null, "\t")}
+  await writeFile6(manifestPath, `${JSON.stringify(payload, null, "\t")}
 `);
 }
 function agentNameFromToml2(fileName) {
@@ -12151,8 +12183,8 @@ function nodeErrorCode3(error) {
 }
 
 // ../src/install/codex-cache-bins.ts
-import { chmod as chmod2, lstat as lstat8, mkdir as mkdir5, readFile as readFile12, readdir as readdir4, readlink as readlink3, rm as rm11, stat as stat4, symlink, writeFile as writeFile6 } from "node:fs/promises";
-import { basename as basename5, isAbsolute as isAbsolute4, join as join21, relative as relative2, resolve as resolve8, sep } from "node:path";
+import { lstat as lstat8, mkdir as mkdir5, readFile as readFile12, readdir as readdir4, readlink as readlink3, rm as rm11, stat as stat4, writeFile as writeFile7 } from "node:fs/promises";
+import { basename as basename6, isAbsolute as isAbsolute4, join as join22, relative as relative2, resolve as resolve8, sep } from "node:path";
 
 // ../src/install/codex-cache-command-shim.ts
 var COMMAND_SHIM_MARKER = ":: generated by oh-my-openagent Codex installer";
@@ -12204,14 +12236,14 @@ function windowsCommandShim(targetPath) {
 
 // ../src/install/codex-cache-dangling-bins.ts
 import { lstat as lstat6, readFile as readFile10, readdir as readdir3, readlink, rm as rm9, stat as stat3 } from "node:fs/promises";
-import { dirname as dirname8, isAbsolute as isAbsolute3, join as join17, resolve as resolve6 } from "node:path";
+import { dirname as dirname9, isAbsolute as isAbsolute3, join as join18, resolve as resolve6 } from "node:path";
 async function removeDanglingManagedComponentBins(binDir, platform, managedBinNames) {
   const entries = await readdir3(binDir, { withFileTypes: true });
   for (const entry of entries) {
     const binName = managedBinNameForEntry(entry.name, platform);
     if (binName === null || !managedBinNames.has(binName))
       continue;
-    const linkPath = join17(binDir, entry.name);
+    const linkPath = join18(binDir, entry.name);
     if (platform === "win32") {
       await removeDanglingGeneratedCommandShim(linkPath);
       continue;
@@ -12230,7 +12262,7 @@ async function removeDanglingManagedSymlink(linkPath) {
     if (!linkStat.isSymbolicLink())
       return;
     const linkTarget = await readlink(linkPath);
-    const target = isAbsolute3(linkTarget) ? linkTarget : resolve6(dirname8(linkPath), linkTarget);
+    const target = isAbsolute3(linkTarget) ? linkTarget : resolve6(dirname9(linkPath), linkTarget);
     if (!await isFileSystemEntry(target) && isManagedComponentBinTarget(target))
       await rm9(linkPath, { force: true });
   } catch (error) {
@@ -12293,11 +12325,11 @@ function hasOmoCodexPluginPrefix(parts, endExclusive) {
 
 // ../src/install/codex-cache-legacy-bins.ts
 import { lstat as lstat7, readlink as readlink2, rm as rm10 } from "node:fs/promises";
-import { join as join19 } from "node:path";
+import { join as join20 } from "node:path";
 
 // ../src/install/codex-generated-file.ts
 import { open as open3, readFile as readFile11 } from "node:fs/promises";
-import { join as join18, resolve as resolve7 } from "node:path";
+import { join as join19, resolve as resolve7 } from "node:path";
 var HEADER_BYTES = 4096;
 var EXECUTABLE_MAGIC = [
   [127, 69, 76, 70],
@@ -12328,7 +12360,7 @@ async function readGeneratedFileHead(path, homeDir = userHomeDir()) {
 async function isNativeInstallTarget(path, homeDir) {
   let record;
   try {
-    record = JSON.parse(await readFile11(join18(omoHomeDir(process.env, homeDir), "install.json"), "utf8"));
+    record = JSON.parse(await readFile11(join19(omoHomeDir(process.env, homeDir), "install.json"), "utf8"));
   } catch {
     return false;
   }
@@ -12349,7 +12381,7 @@ var LEGACY_CODEX_COMPONENT_BINS = [
 var LEGACY_CODEX_COMPONENT_BIN_NAMES = LEGACY_CODEX_COMPONENT_BINS.map((entry) => entry.name);
 async function removeLegacyCodexComponentBins(binDir, platform) {
   for (const entry of LEGACY_CODEX_COMPONENT_BINS) {
-    const linkPath = join19(binDir, platform === "win32" ? `${entry.name}.cmd` : entry.name);
+    const linkPath = join20(binDir, platform === "win32" ? `${entry.name}.cmd` : entry.name);
     await removeLegacyCodexComponentBin(linkPath, entry.component, platform);
   }
 }
@@ -12400,7 +12432,7 @@ function isNodeErrorWithCode2(error) {
 }
 
 // ../src/install/codex-cache-runtime-wrapper.ts
-import { join as join20 } from "node:path";
+import { join as join21 } from "node:path";
 var RUNTIME_WRAPPER_MARKER = "OMO_GENERATED_RUNTIME_WRAPPER";
 function hasRuntimeWrapperHeader(content) {
   const markerLine = content.split(`
@@ -12408,7 +12440,7 @@ function hasRuntimeWrapperHeader(content) {
   return markerLine === `# ${RUNTIME_WRAPPER_MARKER}` || markerLine === `rem ${RUNTIME_WRAPPER_MARKER}`;
 }
 function posixRuntimeWrapper(binName, cliPath, codexHome, binDir, nodeCliPath) {
-  const ulwLoopBin = toPosixPath2(join20(binDir, "omo-ulw-loop"));
+  const ulwLoopBin = toPosixPath2(join21(binDir, "omo-ulw-loop"));
   const nodeCli = escapePosixDoubleQuoted(toPosixPath2(nodeCliPath));
   const escapedCliPath = escapePosixDoubleQuoted(toPosixPath2(cliPath));
   const escapedCodexHome = escapePosixDoubleQuoted(toPosixPath2(codexHome));
@@ -12455,7 +12487,7 @@ function posixRuntimeWrapper(binName, cliPath, codexHome, binDir, nodeCliPath) {
 `);
 }
 function windowsRuntimeWrapper(binName, cliPath, codexHome, binDir, nodeCliPath) {
-  const ulwLoopBin = join20(binDir, "omo-ulw-loop.cmd");
+  const ulwLoopBin = join21(binDir, "omo-ulw-loop.cmd");
   return [
     "@echo off",
     `rem ${RUNTIME_WRAPPER_MARKER}`,
@@ -12515,35 +12547,34 @@ async function linkCachedPluginBins(input) {
   return linked;
 }
 async function linkRootRuntimeBin(input) {
-  const cliPath = join21(input.repoRoot, "dist", "cli", "index.js");
+  const cliPath = join22(input.repoRoot, "dist", "cli", "index.js");
   const platform = input.platform ?? process.platform;
-  const legacyPath = join21(input.binDir, platform === "win32" ? "omo.cmd" : "omo");
+  const legacyPath = join22(input.binDir, platform === "win32" ? "omo.cmd" : "omo");
   if (!await isFile2(cliPath)) {
     await removeGeneratedRuntimeWrapper(legacyPath);
     return null;
   }
   const binName = "omo-agent-toolkit";
-  const nodeCliPath = join21(input.repoRoot, "dist", "cli-node", "index.js");
+  const nodeCliPath = join22(input.repoRoot, "dist", "cli-node", "index.js");
   await mkdir5(input.binDir, { recursive: true });
   if (platform === "win32") {
-    const linkPath = join21(input.binDir, `${binName}.cmd`);
+    const linkPath = join22(input.binDir, `${binName}.cmd`);
     await replaceRuntimeWrapper(linkPath, windowsRuntimeWrapper(binName, cliPath, input.codexHome, input.binDir, nodeCliPath));
     await removeGeneratedRuntimeWrapper(legacyPath);
     return { name: binName, path: linkPath, target: cliPath };
   }
-  const linkPath = join21(input.binDir, binName);
-  await replaceRuntimeWrapper(linkPath, posixRuntimeWrapper(binName, cliPath, input.codexHome, input.binDir, nodeCliPath));
-  await chmod2(linkPath, 493);
+  const linkPath = join22(input.binDir, binName);
+  await replaceRuntimeWrapper(linkPath, posixRuntimeWrapper(binName, cliPath, input.codexHome, input.binDir, nodeCliPath), 493);
   await removeGeneratedRuntimeWrapper(legacyPath);
   return { name: binName, path: linkPath, target: cliPath };
 }
 async function linkCachedPluginBin(binDir, link, platform) {
   if (platform === "win32") {
-    const linkPath = join21(binDir, `${link.name}.cmd`);
+    const linkPath = join22(binDir, `${link.name}.cmd`);
     await replaceCommandShim(linkPath, link.target);
     return linkPath;
   }
-  const linkPath = join21(binDir, link.name);
+  const linkPath = join22(binDir, link.name);
   await replaceSymlink(linkPath, link.target);
   return linkPath;
 }
@@ -12564,14 +12595,14 @@ async function discoverPackageBins(root) {
 async function collectPackageBins(directory, root, links) {
   const entries = await readdir4(directory, { withFileTypes: true });
   if (entries.some((entry) => entry.isFile() && entry.name === "package.json")) {
-    await appendPackageBinLinks(join21(directory, "package.json"), directory, root, links);
+    await appendPackageBinLinks(join22(directory, "package.json"), directory, root, links);
   }
   for (const entry of entries) {
     if (!entry.isDirectory())
       continue;
     if (entry.name === "node_modules" || entry.name === ".git" || entry.name === "dist")
       continue;
-    const childPath = join21(directory, entry.name);
+    const childPath = join22(directory, entry.name);
     if (!childPath.startsWith(root))
       continue;
     await collectPackageBins(childPath, root, links);
@@ -12584,7 +12615,7 @@ async function appendPackageBinLinks(packageJsonPath, packageRoot, root, links) 
   const packageName = packageJson.name;
   const packageBin = packageJson.bin;
   if (typeof packageBin === "string" && typeof packageName === "string") {
-    const name = assertSafeCommandName(basename5(packageName));
+    const name = assertSafeCommandName(basename6(packageName));
     if (!isReservedNestedBinName(name, packageRoot, root)) {
       links.push({ name, target: resolvePackageBinTarget(packageRoot, packageBin) });
     }
@@ -12624,19 +12655,17 @@ function resolvePackageBinTarget(packageRoot, target) {
 async function replaceSymlink(linkPath, targetPath) {
   if (await existingNonSymlink(linkPath))
     throw new Error(`${linkPath} already exists and is not a symlink`);
-  await rm11(linkPath, { force: true });
-  await symlink(targetPath, linkPath);
+  await replaceWithSymlink(linkPath, targetPath);
 }
 async function replaceCommandShim(linkPath, targetPath) {
   if (await existingNonShim(linkPath))
     throw new Error(`${linkPath} already exists and is not a command shim`);
-  await writeFile6(linkPath, windowsCommandShim(targetPath));
+  await writeFile7(linkPath, windowsCommandShim(targetPath));
 }
-async function replaceRuntimeWrapper(linkPath, content) {
+async function replaceRuntimeWrapper(linkPath, content, mode) {
   if (await existingNonRuntimeWrapper(linkPath))
     throw new Error(`${linkPath} already exists and is not a generated OMO runtime wrapper`);
-  await rm11(linkPath, { force: true });
-  await writeFile6(linkPath, content);
+  await replaceFileWithContent(linkPath, content, mode);
 }
 async function removeGeneratedRuntimeWrapper(path) {
   try {
@@ -12707,7 +12736,7 @@ async function existingNonSymlink(path) {
 
 // ../src/install/codex-config-toml.ts
 import { rmSync } from "node:fs";
-import { dirname as dirname10 } from "node:path";
+import { dirname as dirname11 } from "node:path";
 
 // ../src/install/toml-setting-reader.ts
 function hasTomlSetting(config, keyPath) {
@@ -13239,7 +13268,7 @@ function isRootSetting2(line, key) {
 
 // ../src/install/codex-multi-agent-v2-config.ts
 import { readFileSync as readFileSync3 } from "node:fs";
-import { dirname as dirname9, isAbsolute as isAbsolute5, join as join22 } from "node:path";
+import { dirname as dirname10, isAbsolute as isAbsolute5, join as join23 } from "node:path";
 var CODEX_AGENTS_HEADER = "agents";
 var CODEX_MULTI_AGENT_V2_HEADER = "features.multi_agent_v2";
 function ensureCodexMultiAgentV2Config(config, options = {}) {
@@ -13267,8 +13296,8 @@ function resolveCodexMultiAgentVersion(config, configPath) {
 }
 function resolveCatalogPath(configuredPath, configPath) {
   if (configuredPath === null)
-    return join22(dirname9(configPath), "models_cache.json");
-  return isAbsolute5(configuredPath) ? configuredPath : join22(dirname9(configPath), configuredPath);
+    return join23(dirname10(configPath), "models_cache.json");
+  return isAbsolute5(configuredPath) ? configuredPath : join23(dirname10(configPath), configuredPath);
 }
 function readCatalogMultiAgentVersion(model, cachePath) {
   let raw;
@@ -13414,20 +13443,20 @@ async function updateCodexConfig(input) {
   for (const agentConfig of input.agentConfigs ?? []) {
     config = ensureAgentConfig(config, agentConfig);
   }
-  const retirement = input.marketplaceName === "sisyphuslabs" && pluginSet.has("omo") && roles.has("explorer") && !roles.has("librarian") ? await planLibrarianRetirement(config, dirname10(input.configPath)) : undefined;
+  const retirement = input.marketplaceName === "sisyphuslabs" && pluginSet.has("omo") && roles.has("explorer") && !roles.has("librarian") ? await planLibrarianRetirement(config, dirname11(input.configPath)) : undefined;
   writeCodexConfig(input.configPath, `${(retirement?.config ?? config).trimEnd()}
 `);
   const retired = retirement?.removeAfterWrite;
   if (retired)
-    asHomeOwner(dirname10(input.configPath), () => rmSync(retired, { force: true }));
+    asHomeOwner(dirname11(input.configPath), () => rmSync(retired, { force: true }));
 }
 
 // ../src/install/codex-git-bash-mcp-env.ts
-import { readFile as readFile13, writeFile as writeFile7 } from "node:fs/promises";
-import { join as join23 } from "node:path";
+import { readFile as readFile13, writeFile as writeFile8 } from "node:fs/promises";
+import { join as join24 } from "node:path";
 var GIT_BASH_ENV_KEY = "OMO_CODEX_GIT_BASH_PATH";
 async function stampGitBashMcpEnv(input) {
-  const manifestPath = join23(input.pluginRoot, ".mcp.json");
+  const manifestPath = join24(input.pluginRoot, ".mcp.json");
   if (!await fileExistsStrict(manifestPath))
     return false;
   const parsed = JSON.parse(await readFile13(manifestPath, "utf8"));
@@ -13448,7 +13477,7 @@ async function stampGitBashMcpEnv(input) {
   }
   if (!changed)
     return false;
-  await writeFile7(manifestPath, `${JSON.stringify(parsed, null, "\t")}
+  await writeFile8(manifestPath, `${JSON.stringify(parsed, null, "\t")}
 `);
   return true;
 }
@@ -13456,7 +13485,7 @@ async function stampGitBashMcpEnv(input) {
 // ../src/install/codex-hook-trust.ts
 import { createHash as createHash6 } from "node:crypto";
 import { readFile as readFile14 } from "node:fs/promises";
-import { join as join24 } from "node:path";
+import { join as join25 } from "node:path";
 var EVENT_LABELS = new Map([
   ["PreToolUse", "pre_tool_use"],
   ["PermissionRequest", "permission_request"],
@@ -13470,7 +13499,7 @@ var EVENT_LABELS = new Map([
   ["Stop", "stop"]
 ]);
 async function trustedHookStatesForPlugin(input) {
-  const manifestPath = join24(input.pluginRoot, ".codex-plugin", "plugin.json");
+  const manifestPath = join25(input.pluginRoot, ".codex-plugin", "plugin.json");
   if (!await exists4(manifestPath))
     return [];
   const manifest = JSON.parse(await readFile14(manifestPath, "utf8"));
@@ -13478,7 +13507,7 @@ async function trustedHookStatesForPlugin(input) {
     return [];
   const states = [];
   for (const hookPath of hookManifestPaths(manifest.hooks)) {
-    const hooksPath = join24(input.pluginRoot, hookPath);
+    const hooksPath = join25(input.pluginRoot, hookPath);
     if (!await exists4(hooksPath))
       continue;
     const parsed = JSON.parse(await readFile14(hooksPath, "utf8"));
@@ -13574,7 +13603,7 @@ async function exists4(path) {
 }
 
 // ../src/install/codex-installer-bin-dir.ts
-import { join as join25, resolve as resolve9 } from "node:path";
+import { join as join26, resolve as resolve9 } from "node:path";
 function resolveCodexInstallerBinDir(input) {
   const explicitBinDir = input.binDir ?? input.env?.CODEX_LOCAL_BIN_DIR;
   if (explicitBinDir !== undefined && explicitBinDir.trim().length > 0)
@@ -13583,7 +13612,7 @@ function resolveCodexInstallerBinDir(input) {
   const defaultCodexHome = resolve9(homeDir, ".codex");
   const resolvedCodexHome = resolve9(input.codexHome);
   if (resolvedCodexHome !== defaultCodexHome)
-    return join25(resolvedCodexHome, "bin");
+    return join26(resolvedCodexHome, "bin");
   return resolve9(homeDir, ".local", "bin");
 }
 
@@ -13739,9 +13768,9 @@ async function resolveGitBashStep(options, degraded) {
   return false;
 }
 async function linkBundledAgentsStep(options) {
-  const agentsTarget = join26(options.codexHome, "agents");
+  const agentsTarget = join27(options.codexHome, "agents");
   try {
-    const stageRoot = join26(options.pluginData, "bootstrap", "agents-stage");
+    const stageRoot = join27(options.pluginData, "bootstrap", "agents-stage");
     await stageBundledAgents(options.pluginRoot, stageRoot);
     const preservedReasoning = await capturePreservedAgentReasoning({ codexHome: options.codexHome });
     const preservedServiceTier = await capturePreservedAgentServiceTier({ codexHome: options.codexHome });
@@ -13777,21 +13806,21 @@ async function linkBundledAgentsStep(options) {
 async function stageBundledAgents(pluginRoot, stageRoot) {
   await rm12(stageRoot, { force: true, recursive: true });
   await mkdir6(stageRoot, { recursive: true });
-  const componentsRoot = join26(pluginRoot, "components");
+  const componentsRoot = join27(pluginRoot, "components");
   for (const componentName of await directoryNames(componentsRoot)) {
-    const agentsDir = join26(componentsRoot, componentName, "agents");
+    const agentsDir = join27(componentsRoot, componentName, "agents");
     const agentFiles = (await fileNames(agentsDir)).filter((name) => name.endsWith(".toml"));
     if (agentFiles.length === 0)
       continue;
-    const stagedAgentsDir = join26(stageRoot, "components", componentName, "agents");
+    const stagedAgentsDir = join27(stageRoot, "components", componentName, "agents");
     await mkdir6(stagedAgentsDir, { recursive: true });
     for (const agentFile of agentFiles) {
-      await copyFile2(join26(agentsDir, agentFile), join26(stagedAgentsDir, agentFile));
+      await copyFile2(join27(agentsDir, agentFile), join27(stagedAgentsDir, agentFile));
     }
   }
 }
 async function updateConfigStep(options, inputs, degraded) {
-  const configPath = join26(options.codexHome, "config.toml");
+  const configPath = join27(options.codexHome, "config.toml");
   try {
     await assertWritableConfigIfPresent(configPath);
     const existingConfig = await readConfigIfPresent(configPath);
@@ -13858,7 +13887,7 @@ async function linkComponentBinsStep(options, degraded) {
   await linkRuntimeWrapperStep(options, binDir, degraded);
 }
 async function linkRuntimeWrapperStep(options, binDir, degraded) {
-  const cliPath = join26(options.pluginRoot, "dist", "cli", "index.js");
+  const cliPath = join27(options.pluginRoot, "dist", "cli", "index.js");
   try {
     const linked = await linkRootRuntimeBin({
       binDir,
@@ -13891,7 +13920,7 @@ async function stampGitBashEnvStep(options, degraded) {
     degraded.push({
       component: "git-bash-env",
       hint: BOOTSTRAP_DOCTOR_HINT,
-      reason: `failed to stamp ${join26(options.pluginRoot, ".mcp.json")}: ${errorMessage(error)}`
+      reason: `failed to stamp ${join27(options.pluginRoot, ".mcp.json")}: ${errorMessage(error)}`
     });
   }
 }
@@ -13959,11 +13988,11 @@ function resolvePluginDataRoot(env) {
   const fromEnv = env["PLUGIN_DATA"]?.trim();
   if (fromEnv !== undefined && fromEnv.length > 0)
     return fromEnv;
-  return join27(userHomeDir(), ".local", "share", "lazycodex");
+  return join28(userHomeDir(), ".local", "share", "lazycodex");
 }
 async function readPluginVersion(pluginRoot) {
   try {
-    const parsed = JSON.parse(await readFile16(join27(pluginRoot, ".codex-plugin", "plugin.json"), "utf8"));
+    const parsed = JSON.parse(await readFile16(join28(pluginRoot, ".codex-plugin", "plugin.json"), "utf8"));
     if (typeof parsed !== "object" || parsed === null)
       return;
     const version = parsed["version"];
@@ -14045,7 +14074,7 @@ async function runBootstrapWorker(options = {}) {
       degraded.push({
         component: "bootstrap",
         hint: BOOTSTRAP_DOCTOR_HINT,
-        reason: `plugin version unresolved from ${join27(pluginRoot, ".codex-plugin", "plugin.json")}`
+        reason: `plugin version unresolved from ${join28(pluginRoot, ".codex-plugin", "plugin.json")}`
       });
     }
     for (const step of steps) {
@@ -14084,12 +14113,12 @@ function resolvePluginRoot(env) {
   const fromEnv = env["PLUGIN_ROOT"]?.trim();
   if (fromEnv !== undefined && fromEnv.length > 0)
     return fromEnv;
-  return resolve10(dirname11(fileURLToPath2(import.meta.url)), "..", "..", "..");
+  return resolve10(dirname12(fileURLToPath2(import.meta.url)), "..", "..", "..");
 }
 async function appendBootstrapLog(pluginData, now, event, details) {
   try {
-    const logPath = join27(pluginData, "bootstrap", "bootstrap.log");
-    await mkdir7(dirname11(logPath), { recursive: true });
+    const logPath = join28(pluginData, "bootstrap", "bootstrap.log");
+    await mkdir7(dirname12(logPath), { recursive: true });
     await appendFile2(logPath, `${JSON.stringify({ timestamp: new Date(now).toISOString(), event, ...details })}
 `);
   } catch {}

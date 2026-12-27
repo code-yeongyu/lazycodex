@@ -7639,7 +7639,7 @@ var init_eager = __esm(() => {
 });
 
 // components/bootstrap/src/cli.ts
-import { realpathSync as realpathSync2 } from "node:fs";
+import { realpathSync as realpathSync3 } from "node:fs";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 
 // components/bootstrap/src/download.ts
@@ -7785,7 +7785,7 @@ async function downloadFromManifest(options) {
 
 // components/bootstrap/src/hook.ts
 import { spawn } from "node:child_process";
-import { stat as stat7 } from "node:fs/promises";
+import { stat as stat6 } from "node:fs/promises";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // scripts/auto-update-state.mjs
@@ -8093,8 +8093,8 @@ async function readOptionalFile(path) {
 }
 
 // components/bootstrap/src/worker.ts
-import { appendFile as appendFile2, mkdir as mkdir8, readFile as readFile18 } from "node:fs/promises";
-import { dirname as dirname10, join as join27, resolve as resolve10 } from "node:path";
+import { appendFile as appendFile2, mkdir as mkdir7, readFile as readFile16 } from "node:fs/promises";
+import { dirname as dirname11, join as join27, resolve as resolve10 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // components/bootstrap/src/provision.ts
@@ -8654,7 +8654,7 @@ async function defaultVersionProbe2(binaryPath) {
 }
 
 // components/bootstrap/src/setup.ts
-import { copyFile as copyFile2, mkdir as mkdir7, readFile as readFile17, readdir as readdir6, rm as rm13, stat as stat6 } from "node:fs/promises";
+import { copyFile as copyFile2, mkdir as mkdir6, readFile as readFile15, readdir as readdir5, rm as rm12, stat as stat5 } from "node:fs/promises";
 import { join as join26 } from "node:path";
 
 // ../../omo-config-core/src/schema/lazy-schema.ts
@@ -10509,7 +10509,7 @@ function recordAt(value, key) {
 }
 
 // ../src/install/link-cached-plugin-agents.ts
-import { copyFile, lstat as lstat6, mkdir as mkdir4, readdir as readdir3, readFile as readFile10, rm as rm8, writeFile as writeFile6 } from "node:fs/promises";
+import { copyFile, lstat as lstat5, mkdir as mkdir4, readdir as readdir2, readFile as readFile9, rm as rm8, writeFile as writeFile5 } from "node:fs/promises";
 import { basename as basename4, join as join16 } from "node:path";
 
 // ../src/install/agent-model-overrides.ts
@@ -11708,132 +11708,205 @@ function nodeErrorCode2(error) {
 
 // ../src/install/default-agent-role.ts
 import { createHash as createHash5 } from "node:crypto";
-import { lstat as lstat5, readFile as readFile9, rm as rm7 } from "node:fs/promises";
+import { lstat as lstat4, readFile as readFile8, rm as rm7 } from "node:fs/promises";
 import { join as join15 } from "node:path";
 
 // ../src/install/codex-config-atomic-write.ts
 import {
-  chmod as chmod2,
-  lchown,
-  lstat as lstat4,
-  readdir as readdir2,
-  readFile as readFile8,
-  readlink,
-  realpath,
-  rename as rename3,
-  stat as stat3,
-  unlink,
-  writeFile as writeFile5
-} from "node:fs/promises";
-import { basename as basename3, dirname as dirname6, isAbsolute as isAbsolute2, join as join14, resolve as resolve5 } from "node:path";
-var RENAME_RETRY_DELAYS_MS = [10, 25, 50];
-var RETRIABLE_RENAME_CODES = new Set(["EPERM", "EBUSY"]);
-var CODEX_CONFIG_MODE = 384;
-var BACKUP_SUFFIX = /^\.backup-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-\d{3}Z$/;
-async function writeCodexConfig(configPath, content) {
-  const target = await resolveSymlinkTarget(configPath);
-  const mode = await stat3(target).then((stats) => stats.mode, unless("ENOENT"));
-  if (mode === undefined || await readFile8(target, "utf8") !== content) {
-    const ownedLike = mode === undefined ? dirname6(target) : target;
-    await writeFileAtomic(target, content, CODEX_CONFIG_MODE, ownedLike);
-  } else {
-    await ensureOwnerOnly(target);
-  }
-  const directory = dirname6(configPath);
-  for (const name of await readdir2(directory)) {
-    if (!name.startsWith(basename3(configPath)) || !BACKUP_SUFFIX.test(name.slice(basename3(configPath).length)))
-      continue;
-    await ensureOwnerOnly(join14(directory, name));
-  }
-}
-async function ensureOwnerOnly(path) {
-  const stats = await lstat4(path);
-  if (!stats.isFile() || stats.uid === 0 && stats.nlink > 1)
-    return;
-  try {
-    if (stats.uid === 0)
-      await keepOwnerAsRoot(path, path);
-    if ((stats.mode & 63) !== 0)
-      await chmod2(path, CODEX_CONFIG_MODE);
-  } catch (error) {
-    unless("EPERM", "EROFS")(error);
-  }
-}
-async function keepOwnerAsRoot(path, like) {
+  chmodSync,
+  closeSync,
+  constants as constants2,
+  fchmodSync,
+  fstatSync,
+  lstatSync as lstatSync2,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync as readFileSync2,
+  readlinkSync,
+  realpathSync as realpathSync2,
+  renameSync,
+  statSync as statSync3,
+  unlinkSync,
+  writeFileSync
+} from "node:fs";
+import { basename as basename3, dirname as dirname7, isAbsolute as isAbsolute2, join as join14, resolve as resolve5 } from "node:path";
+
+// ../src/install/as-home-owner.ts
+import { existsSync as existsSync3, statSync as statSync2 } from "node:fs";
+import { dirname as dirname6 } from "node:path";
+function asHomeOwner(codexHome, work) {
   if (process.getuid?.() !== 0)
-    return;
-  const existing = await stat3(like);
-  const { uid, gid } = isLeftover(existing) ? await stat3(dirname6(like)) : existing;
-  await lchown(path, uid, gid);
+    return work();
+  const { uid, gid } = statSync2(nearestFolder(dirname6(codexHome)));
+  if (uid === 0)
+    return work();
+  const identity = superuserIdentity(codexHome);
+  let result;
+  try {
+    identity.become(uid, gid);
+    result = work();
+    if (goesOn(result)) {
+      identity.restore();
+      stop("work on a person's Codex home has to be synchronous");
+    }
+  } catch (error) {
+    throw isRefusal(error) ? new Error(refusal(codexHome, uid), { cause: error }) : error;
+  } finally {
+    identity.restore();
+  }
+  return result;
 }
-function isLeftover(stats) {
-  return stats.uid === 0 && stats.nlink === 1 && (stats.mode & 4) !== 0;
+function nearestFolder(path) {
+  return existsSync3(path) || dirname6(path) === path ? path : nearestFolder(dirname6(path));
 }
-function unless(...codes) {
-  return (error) => {
-    if (error instanceof Error && "code" in error && codes.includes(String(error.code)))
-      return;
-    throw error;
+function superuserIdentity(codexHome) {
+  const { getgroups, setgroups, getegid, setegid, geteuid, seteuid } = process;
+  if (!getgroups || !setgroups || !getegid || !setegid || !geteuid || !seteuid) {
+    throw new Error(`This runtime cannot change ${codexHome} as the superuser. Run the command again without sudo.`);
+  }
+  const groups = getgroups();
+  const gid = getegid();
+  return {
+    become(ownerUid, ownerGid) {
+      setgroups([ownerGid]);
+      setegid(ownerGid);
+      seteuid(ownerUid);
+      if (geteuid() !== ownerUid || getegid() !== ownerGid)
+        throw new Error("the owner's rights were not taken on");
+    },
+    restore() {
+      try {
+        seteuid(0);
+        setegid(gid);
+        setgroups(groups);
+        if (geteuid() === 0 && getegid() === gid)
+          return;
+      } catch {}
+      stop("the superuser's rights could not be restored");
+    }
   };
 }
-async function writeFileAtomic(targetPath, data, mode, ownedLike) {
-  const writeTarget = await resolveSymlinkTarget(targetPath);
-  const temporaryPath = join14(dirname6(writeTarget), `.tmp-${basename3(writeTarget)}-${process.pid}-${Date.now()}`);
-  await writeFile5(temporaryPath, data, { mode, flag: "wx" });
+function goesOn(result) {
+  return typeof result?.then === "function";
+}
+function stop(reason) {
+  process.stderr.write(`omo: ${reason}; stopping here
+`);
+  process.exit(1);
+}
+function isRefusal(error) {
+  return error instanceof Error && "code" in error && (error.code === "EACCES" || error.code === "EPERM");
+}
+function refusal(codexHome, uid) {
+  return `${codexHome} holds something that its owner may not change, and it is not changed as the superuser either. Run "sudo chown -R ${uid} ${codexHome}", then run this command again without sudo.`;
+}
+
+// ../src/install/codex-config-atomic-write.ts
+var RENAME_RETRY_DELAYS_MS = [10, 25, 50];
+var RETRIABLE_RENAME_CODES = new Set(["EPERM", "EBUSY"]);
+var OPEN_NO_LINK = constants2.O_RDONLY | (constants2.O_NOFOLLOW ?? 0) | (constants2.O_NONBLOCK ?? 0);
+var CODEX_CONFIG_MODE = 384;
+var BACKUP_SUFFIX = /^\.backup-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-\d{3}Z$/;
+function readCodexConfig(configPath, options = {}) {
+  return asHomeOwner(dirname7(configPath), () => {
+    if (options.create === true)
+      mkdirSync(dirname7(configPath), { recursive: true });
+    return ignoring(["ENOENT"], () => readFileSync2(configPath, "utf8"));
+  });
+}
+function writeCodexConfig(configPath, content, backup) {
+  asHomeOwner(dirname7(configPath), () => {
+    if (backup !== undefined)
+      writeFileSync(backup.path, backup.content, { mode: CODEX_CONFIG_MODE });
+    const target = resolveSymlinkTarget(configPath);
+    if (ignoring(["ENOENT"], () => readFileSync2(target, "utf8")) === content)
+      ensureOwnerOnly(target);
+    else
+      writeFileAtomicSync(target, content, CODEX_CONFIG_MODE);
+    const directory = dirname7(configPath);
+    for (const name of readdirSync(directory)) {
+      if (!name.startsWith(basename3(configPath)) || !BACKUP_SUFFIX.test(name.slice(basename3(configPath).length)))
+        continue;
+      ensureOwnerOnly(join14(directory, name));
+    }
+  });
+}
+function ensureOwnerOnly(path) {
+  if (!lstatSync2(path).isFile())
+    return;
+  const file = ignoring(["ELOOP", "EACCES", "ENOENT"], () => openSync(path, OPEN_NO_LINK));
+  if (file === undefined)
+    return;
   try {
-    if (mode !== undefined)
-      await chmod2(temporaryPath, mode);
-    if (ownedLike !== undefined)
-      await keepOwnerAsRoot(temporaryPath, ownedLike);
-    await renameWithRetry(temporaryPath, writeTarget);
-  } catch (error) {
-    await unlink(temporaryPath).catch((unlinkError) => {
-      if (unlinkError instanceof Error)
-        return;
+    const stats = fstatSync(file);
+    if (!stats.isFile() || (stats.mode & 63) === 0)
       return;
+    ignoring(["EROFS"], () => {
+      try {
+        fchmodSync(file, CODEX_CONFIG_MODE);
+      } catch (error) {
+        if (stats.uid !== 0 || process.geteuid?.() === 0 || !hasCode(error, ["EPERM"]))
+          throw error;
+        writeFileAtomicSync(path, readFileSync2(file, "utf8"), CODEX_CONFIG_MODE);
+      }
     });
+  } catch (error) {
+    if (!hasCode(error, ["EPERM", "EACCES"]))
+      throw error;
+  } finally {
+    closeSync(file);
+  }
+}
+function hasCode(error, codes) {
+  return error instanceof Error && "code" in error && codes.includes(String(error.code));
+}
+function ignoring(codes, work) {
+  try {
+    return work();
+  } catch (error) {
+    if (hasCode(error, codes))
+      return;
     throw error;
   }
 }
-async function resolveSymlinkTarget(targetPath) {
+async function writeFileAtomic(targetPath, data, mode) {
+  writeFileAtomicSync(targetPath, data, mode);
+}
+function writeFileAtomicSync(targetPath, data, mode) {
+  const writeTarget = resolveSymlinkTarget(targetPath);
+  const temporaryPath = join14(dirname7(writeTarget), `.tmp-${basename3(writeTarget)}-${process.pid}-${Date.now()}`);
+  writeFileSync(temporaryPath, data, { mode, flag: "wx" });
   try {
-    const linkStats = await lstat4(targetPath);
-    if (!linkStats.isSymbolicLink())
-      return targetPath;
+    if (mode !== undefined)
+      chmodSync(temporaryPath, mode);
+    renameWithRetry(temporaryPath, writeTarget);
   } catch (error) {
-    if (error instanceof Error)
-      return targetPath;
-    return targetPath;
-  }
-  try {
-    return await realpath(targetPath);
-  } catch (error) {
-    if (!(error instanceof Error))
-      throw error;
-    const linkValue = await readlink(targetPath);
-    return isAbsolute2(linkValue) ? linkValue : resolve5(dirname6(targetPath), linkValue);
+    ignoring(["ENOENT", "EACCES", "EPERM", "EBUSY"], () => unlinkSync(temporaryPath));
+    throw error;
   }
 }
-async function renameWithRetry(fromPath, toPath) {
-  for (let attempt = 0;; attempt += 1) {
+function resolveSymlinkTarget(targetPath) {
+  const stats = ignoring(["ENOENT", "ENOTDIR"], () => lstatSync2(targetPath));
+  if (stats === undefined || !stats.isSymbolicLink())
+    return targetPath;
+  const real = ignoring(["ENOENT"], () => realpathSync2(targetPath));
+  if (real !== undefined)
+    return real;
+  const linkValue = readlinkSync(targetPath);
+  return isAbsolute2(linkValue) ? linkValue : resolve5(dirname7(targetPath), linkValue);
+}
+function renameWithRetry(fromPath, toPath) {
+  for (const delayMs of RENAME_RETRY_DELAYS_MS) {
     try {
-      await rename3(fromPath, toPath);
-      return;
+      return renameSync(fromPath, toPath);
     } catch (error) {
-      if (!isRetriableRenameError(error) || attempt >= RENAME_RETRY_DELAYS_MS.length) {
+      if (!hasCode(error, [...RETRIABLE_RENAME_CODES]))
         throw error;
-      }
-      await delay(RENAME_RETRY_DELAYS_MS[attempt] ?? 0);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delayMs);
     }
   }
-}
-function isRetriableRenameError(error) {
-  if (!(error instanceof Error) || !("code" in error))
-    return false;
-  return typeof error.code === "string" && RETRIABLE_RENAME_CODES.has(error.code);
-}
-function delay(milliseconds) {
-  return new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));
+  renameSync(fromPath, toPath);
 }
 
 // ../src/install/codex-config-agents.ts
@@ -11886,51 +11959,58 @@ function tomlKeySegment(value) {
 
 // ../src/install/default-agent-role.ts
 var REGISTRATION = { name: "default", configFile: "./agents/default.toml" };
-async function installDefaultAgentRole(input) {
-  const target = join15(input.codexHome, "agents", "default.toml");
-  const receipt = join15(input.codexHome, "agents", ".lazycodex-default.sha256");
-  const configPath = join15(input.codexHome, "config.toml");
-  const config = await readIfPresent(configPath);
-  const entry = await lstat5(target).catch((error) => {
+var defaultAgentRolePath = (codexHome) => join15(codexHome, "agents", "default.toml");
+var receiptPath2 = (codexHome) => join15(codexHome, "agents", ".lazycodex-default.sha256");
+async function defaultAgentRoleOwner(codexHome) {
+  const digest = await readIfPresent(receiptPath2(codexHome));
+  const entry = await lstat4(defaultAgentRolePath(codexHome)).catch((error) => {
     if (error instanceof Error && "code" in error && error.code === "ENOENT")
       return null;
     throw error;
   });
-  if (entry !== null && !entry.isFile()) {
-    if (!input.enabled)
-      return null;
-    throw new Error("Preserved user-owned agents/default.toml: refusing to replace a symlink or directory");
-  }
-  const existing = await readIfPresent(target);
-  const digest = await readIfPresent(receipt);
-  const owned = existing !== null && digest === hash(existing);
-  const foreign = hasForeignAgentRegistration(config ?? "", REGISTRATION);
+  if (entry === null)
+    return digest === null ? "nobody" : "installer";
+  if (!entry.isFile())
+    return "user";
+  return digest === hash(await readFile8(defaultAgentRolePath(codexHome), "utf8")) ? "installer" : "user";
+}
+function withoutDefaultAgentRole(config) {
+  if (hasForeignAgentRegistration(config, REGISTRATION))
+    return config;
+  return splitTomlSections(config).filter((section) => section.header === null || parseAgentHeaderName(section.header) !== REGISTRATION.name).map((section) => section.text).join("");
+}
+async function removeDefaultAgentRole(codexHome) {
+  await rm7(defaultAgentRolePath(codexHome), { force: true });
+  await rm7(receiptPath2(codexHome), { force: true });
+}
+async function installDefaultAgentRole(input) {
+  const target = defaultAgentRolePath(input.codexHome);
+  const configPath = join15(input.codexHome, "config.toml");
+  const config = readCodexConfig(configPath) ?? "";
+  const owner = await defaultAgentRoleOwner(input.codexHome);
   if (!input.enabled) {
-    if (owned) {
-      if (!foreign && config !== null) {
-        const next = splitTomlSections(config).filter((section) => section.header === null || parseAgentHeaderName(section.header) !== "default").map((section) => section.text).join("");
-        if (next !== config)
-          await writeCodexConfig(configPath, next);
-      }
-      await rm7(target);
-      await rm7(receipt);
+    if (owner === "installer") {
+      const next = withoutDefaultAgentRole(config);
+      if (next !== config)
+        writeCodexConfig(configPath, next);
+      await removeDefaultAgentRole(input.codexHome);
     }
     return null;
   }
-  if (foreign || existing !== null && !owned) {
+  if (owner === "user" || hasForeignAgentRegistration(config, REGISTRATION)) {
     throw new Error("Preserved user-owned agents.default / agents/default.toml. Move it aside to install the LazyCodex fallback, or set [codex].agents.default.disable = true in omo.jsonc. Explicit LazyCodex roles remain required.");
   }
-  const worker = await readFile9(input.worker.path, "utf8");
+  const worker = await readFile8(input.worker.path, "utf8");
   const content = worker.replace(/^name\s*=\s*["']lazycodex-worker-medium["']\s*$/m, 'name = "default"');
   if (content === worker)
     throw new Error("Cannot derive default: medium worker has no matching internal name");
   await writeFileAtomic(target, content);
-  await writeFileAtomic(receipt, hash(content));
+  await writeFileAtomic(receiptPath2(input.codexHome), hash(content));
   return { name: "default.toml", path: target, target: input.worker.target };
 }
 async function readIfPresent(path) {
   try {
-    return await readFile9(path, "utf8");
+    return await readFile8(path, "utf8");
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT")
       return null;
@@ -12004,7 +12084,7 @@ async function syncAgentFile(input) {
     value: input.preservedServiceTier?.get(input.agentName) ?? null
   });
   await applyAgentOverride({ linkPath: input.linkPath, override });
-  const model = override?.model ?? extractModel(await readFile10(input.agentPath, "utf8"));
+  const model = override?.model ?? extractModel(await readFile9(input.agentPath, "utf8"));
   return {
     ...model === null ? {} : { model },
     ...override?.reasoningEffort === undefined ? {} : { reasoningEffort: override.reasoningEffort }
@@ -12014,7 +12094,7 @@ async function discoverBundledAgents(pluginRoot) {
   const componentsRoot = join16(pluginRoot, "components");
   if (!await exists3(componentsRoot))
     return [];
-  const componentEntries = await readdir3(componentsRoot, { withFileTypes: true });
+  const componentEntries = await readdir2(componentsRoot, { withFileTypes: true });
   const agents = [];
   for (const entry of componentEntries) {
     if (!entry.isDirectory())
@@ -12022,7 +12102,7 @@ async function discoverBundledAgents(pluginRoot) {
     const agentsRoot = join16(componentsRoot, entry.name, "agents");
     if (!await exists3(agentsRoot))
       continue;
-    const agentEntries = await readdir3(agentsRoot, { withFileTypes: true });
+    const agentEntries = await readdir2(agentsRoot, { withFileTypes: true });
     for (const file of agentEntries) {
       if (!file.isFile() || !file.name.endsWith(".toml"))
         continue;
@@ -12039,7 +12119,7 @@ async function replaceWithCopy(linkPath, target) {
 async function prepareReplacement(linkPath) {
   if (!await exists3(linkPath))
     return;
-  const entryStat = await lstat6(linkPath);
+  const entryStat = await lstat5(linkPath);
   if (entryStat.isDirectory() && !entryStat.isSymbolicLink()) {
     throw new Error(`${linkPath} already exists and is a directory; refusing to replace`);
   }
@@ -12048,7 +12128,7 @@ async function prepareReplacement(linkPath) {
 async function writeManifest(pluginRoot, agentPaths) {
   const manifestPath = join16(pluginRoot, MANIFEST_FILE);
   const payload = { agents: [...agentPaths].sort() };
-  await writeFile6(manifestPath, `${JSON.stringify(payload, null, "\t")}
+  await writeFile5(manifestPath, `${JSON.stringify(payload, null, "\t")}
 `);
 }
 function agentNameFromToml2(fileName) {
@@ -12056,7 +12136,7 @@ function agentNameFromToml2(fileName) {
 }
 async function exists3(path) {
   try {
-    await lstat6(path);
+    await lstat5(path);
     return true;
   } catch (error) {
     if (nodeErrorCode3(error) !== "ENOENT")
@@ -12071,7 +12151,7 @@ function nodeErrorCode3(error) {
 }
 
 // ../src/install/codex-cache-bins.ts
-import { chmod as chmod3, lstat as lstat9, mkdir as mkdir5, readFile as readFile13, readdir as readdir5, readlink as readlink4, rm as rm11, stat as stat5, symlink, writeFile as writeFile7 } from "node:fs/promises";
+import { chmod as chmod2, lstat as lstat8, mkdir as mkdir5, readFile as readFile12, readdir as readdir4, readlink as readlink3, rm as rm11, stat as stat4, symlink, writeFile as writeFile6 } from "node:fs/promises";
 import { basename as basename5, isAbsolute as isAbsolute4, join as join21, relative as relative2, resolve as resolve8, sep } from "node:path";
 
 // ../src/install/codex-cache-command-shim.ts
@@ -12123,10 +12203,10 @@ function windowsCommandShim(targetPath) {
 }
 
 // ../src/install/codex-cache-dangling-bins.ts
-import { lstat as lstat7, readFile as readFile11, readdir as readdir4, readlink as readlink2, rm as rm9, stat as stat4 } from "node:fs/promises";
-import { dirname as dirname7, isAbsolute as isAbsolute3, join as join17, resolve as resolve6 } from "node:path";
+import { lstat as lstat6, readFile as readFile10, readdir as readdir3, readlink, rm as rm9, stat as stat3 } from "node:fs/promises";
+import { dirname as dirname8, isAbsolute as isAbsolute3, join as join17, resolve as resolve6 } from "node:path";
 async function removeDanglingManagedComponentBins(binDir, platform, managedBinNames) {
-  const entries = await readdir4(binDir, { withFileTypes: true });
+  const entries = await readdir3(binDir, { withFileTypes: true });
   for (const entry of entries) {
     const binName = managedBinNameForEntry(entry.name, platform);
     if (binName === null || !managedBinNames.has(binName))
@@ -12146,11 +12226,11 @@ function managedBinNameForEntry(name, platform) {
 }
 async function removeDanglingManagedSymlink(linkPath) {
   try {
-    const linkStat = await lstat7(linkPath);
+    const linkStat = await lstat6(linkPath);
     if (!linkStat.isSymbolicLink())
       return;
-    const linkTarget = await readlink2(linkPath);
-    const target = isAbsolute3(linkTarget) ? linkTarget : resolve6(dirname7(linkPath), linkTarget);
+    const linkTarget = await readlink(linkPath);
+    const target = isAbsolute3(linkTarget) ? linkTarget : resolve6(dirname8(linkPath), linkTarget);
     if (!await isFileSystemEntry(target) && isManagedComponentBinTarget(target))
       await rm9(linkPath, { force: true });
   } catch (error) {
@@ -12161,10 +12241,10 @@ async function removeDanglingManagedSymlink(linkPath) {
 }
 async function removeDanglingGeneratedCommandShim(linkPath) {
   try {
-    const linkStat = await lstat7(linkPath);
+    const linkStat = await lstat6(linkPath);
     if (!linkStat.isFile())
       return;
-    const content = await readFile11(linkPath, "utf8");
+    const content = await readFile10(linkPath, "utf8");
     if (!content.includes(COMMAND_SHIM_MARKER))
       return;
     const target = extractCommandShimTarget(content);
@@ -12178,7 +12258,7 @@ async function removeDanglingGeneratedCommandShim(linkPath) {
 }
 async function isFileSystemEntry(path) {
   try {
-    await stat4(path);
+    await stat3(path);
     return true;
   } catch (error) {
     if (isNodeErrorWithCode(error) && error.code === "ENOENT")
@@ -12212,11 +12292,11 @@ function hasOmoCodexPluginPrefix(parts, endExclusive) {
 }
 
 // ../src/install/codex-cache-legacy-bins.ts
-import { lstat as lstat8, readlink as readlink3, rm as rm10 } from "node:fs/promises";
+import { lstat as lstat7, readlink as readlink2, rm as rm10 } from "node:fs/promises";
 import { join as join19 } from "node:path";
 
 // ../src/install/codex-generated-file.ts
-import { open as open3, readFile as readFile12 } from "node:fs/promises";
+import { open as open3, readFile as readFile11 } from "node:fs/promises";
 import { join as join18, resolve as resolve7 } from "node:path";
 var HEADER_BYTES = 4096;
 var EXECUTABLE_MAGIC = [
@@ -12248,7 +12328,7 @@ async function readGeneratedFileHead(path, homeDir = userHomeDir()) {
 async function isNativeInstallTarget(path, homeDir) {
   let record;
   try {
-    record = JSON.parse(await readFile12(join18(omoHomeDir(process.env, homeDir), "install.json"), "utf8"));
+    record = JSON.parse(await readFile11(join18(omoHomeDir(process.env, homeDir), "install.json"), "utf8"));
   } catch {
     return false;
   }
@@ -12275,11 +12355,11 @@ async function removeLegacyCodexComponentBins(binDir, platform) {
 }
 async function removeLegacyCodexComponentBin(linkPath, component, platform) {
   try {
-    const stat = await lstat8(linkPath);
+    const stat = await lstat7(linkPath);
     if (platform !== "win32") {
       if (!stat.isSymbolicLink())
         return;
-      const target = await readlink3(linkPath);
+      const target = await readlink2(linkPath);
       if (isManagedLegacyComponentTarget(target, component))
         await rm10(linkPath, { force: true });
       return;
@@ -12453,7 +12533,7 @@ async function linkRootRuntimeBin(input) {
   }
   const linkPath = join21(input.binDir, binName);
   await replaceRuntimeWrapper(linkPath, posixRuntimeWrapper(binName, cliPath, input.codexHome, input.binDir, nodeCliPath));
-  await chmod3(linkPath, 493);
+  await chmod2(linkPath, 493);
   await removeGeneratedRuntimeWrapper(legacyPath);
   return { name: binName, path: linkPath, target: cliPath };
 }
@@ -12469,7 +12549,7 @@ async function linkCachedPluginBin(binDir, link, platform) {
 }
 async function isFile2(path) {
   try {
-    return (await stat5(path)).isFile();
+    return (await stat4(path)).isFile();
   } catch (error) {
     if (isNodeErrorWithCode(error) && error.code === "ENOENT")
       return false;
@@ -12482,7 +12562,7 @@ async function discoverPackageBins(root) {
   return links;
 }
 async function collectPackageBins(directory, root, links) {
-  const entries = await readdir5(directory, { withFileTypes: true });
+  const entries = await readdir4(directory, { withFileTypes: true });
   if (entries.some((entry) => entry.isFile() && entry.name === "package.json")) {
     await appendPackageBinLinks(join21(directory, "package.json"), directory, root, links);
   }
@@ -12498,7 +12578,7 @@ async function collectPackageBins(directory, root, links) {
   }
 }
 async function appendPackageBinLinks(packageJsonPath, packageRoot, root, links) {
-  const packageJson = JSON.parse(await readFile13(packageJsonPath, "utf8"));
+  const packageJson = JSON.parse(await readFile12(packageJsonPath, "utf8"));
   if (!isPlainRecord(packageJson))
     return;
   const packageName = packageJson.name;
@@ -12550,17 +12630,17 @@ async function replaceSymlink(linkPath, targetPath) {
 async function replaceCommandShim(linkPath, targetPath) {
   if (await existingNonShim(linkPath))
     throw new Error(`${linkPath} already exists and is not a command shim`);
-  await writeFile7(linkPath, windowsCommandShim(targetPath));
+  await writeFile6(linkPath, windowsCommandShim(targetPath));
 }
 async function replaceRuntimeWrapper(linkPath, content) {
   if (await existingNonRuntimeWrapper(linkPath))
     throw new Error(`${linkPath} already exists and is not a generated OMO runtime wrapper`);
   await rm11(linkPath, { force: true });
-  await writeFile7(linkPath, content);
+  await writeFile6(linkPath, content);
 }
 async function removeGeneratedRuntimeWrapper(path) {
   try {
-    const entry = await lstat9(path);
+    const entry = await lstat8(path);
     if (!entry.isFile() && !entry.isSymbolicLink())
       return;
     const head = await readGeneratedWrapperHead(path);
@@ -12583,7 +12663,7 @@ async function readGeneratedWrapperHead(path) {
 }
 async function existingNonRuntimeWrapper(path) {
   try {
-    const stat = await lstat9(path);
+    const stat = await lstat8(path);
     if (stat.isSymbolicLink())
       return false;
     if (!stat.isFile())
@@ -12598,7 +12678,7 @@ async function existingNonRuntimeWrapper(path) {
 }
 async function existingNonShim(path) {
   try {
-    const stat = await lstat9(path);
+    const stat = await lstat8(path);
     if (!stat.isFile())
       return true;
     const head = await readGeneratedFileHead(path);
@@ -12613,10 +12693,10 @@ async function existingNonShim(path) {
 }
 async function existingNonSymlink(path) {
   try {
-    const stat = await lstat9(path);
+    const stat = await lstat8(path);
     if (!stat.isSymbolicLink())
       return true;
-    await readlink4(path);
+    await readlink3(path);
     return false;
   } catch (error) {
     if (isNodeErrorWithCode(error) && error.code === "ENOENT")
@@ -12626,8 +12706,8 @@ async function existingNonSymlink(path) {
 }
 
 // ../src/install/codex-config-toml.ts
-import { mkdir as mkdir6, readFile as readFile14, rm as rm12 } from "node:fs/promises";
-import { dirname as dirname9 } from "node:path";
+import { rmSync } from "node:fs";
+import { dirname as dirname10 } from "node:path";
 
 // ../src/install/toml-setting-reader.ts
 function hasTomlSetting(config, keyPath) {
@@ -13158,8 +13238,8 @@ function isRootSetting2(line, key) {
 }
 
 // ../src/install/codex-multi-agent-v2-config.ts
-import { readFileSync as readFileSync2 } from "node:fs";
-import { dirname as dirname8, isAbsolute as isAbsolute5, join as join22 } from "node:path";
+import { readFileSync as readFileSync3 } from "node:fs";
+import { dirname as dirname9, isAbsolute as isAbsolute5, join as join22 } from "node:path";
 var CODEX_AGENTS_HEADER = "agents";
 var CODEX_MULTI_AGENT_V2_HEADER = "features.multi_agent_v2";
 function ensureCodexMultiAgentV2Config(config, options = {}) {
@@ -13187,13 +13267,13 @@ function resolveCodexMultiAgentVersion(config, configPath) {
 }
 function resolveCatalogPath(configuredPath, configPath) {
   if (configuredPath === null)
-    return join22(dirname8(configPath), "models_cache.json");
-  return isAbsolute5(configuredPath) ? configuredPath : join22(dirname8(configPath), configuredPath);
+    return join22(dirname9(configPath), "models_cache.json");
+  return isAbsolute5(configuredPath) ? configuredPath : join22(dirname9(configPath), configuredPath);
 }
 function readCatalogMultiAgentVersion(model, cachePath) {
   let raw;
   try {
-    raw = readFileSync2(cachePath, "utf8");
+    raw = readFileSync3(cachePath, "utf8");
   } catch {
     return null;
   }
@@ -13299,15 +13379,7 @@ function readBooleanSetting(sectionText, key) {
 
 // ../src/install/codex-config-toml.ts
 async function updateCodexConfig(input) {
-  await mkdir6(dirname9(input.configPath), { recursive: true });
-  let config;
-  try {
-    config = await readFile14(input.configPath, "utf8");
-  } catch (error) {
-    if (!isMissingFileError(error))
-      throw error;
-    config = "";
-  }
+  let config = readCodexConfig(input.configPath, { create: true }) ?? "";
   const pluginSet = new Set(input.pluginNames);
   for (const legacyMarketplaceName of legacyMarketplaceNames(input.marketplaceName)) {
     config = removeMarketplaceBlock(config, legacyMarketplaceName);
@@ -13342,25 +13414,23 @@ async function updateCodexConfig(input) {
   for (const agentConfig of input.agentConfigs ?? []) {
     config = ensureAgentConfig(config, agentConfig);
   }
-  const retirement = input.marketplaceName === "sisyphuslabs" && pluginSet.has("omo") && roles.has("explorer") && !roles.has("librarian") ? await planLibrarianRetirement(config, dirname9(input.configPath)) : undefined;
-  await writeCodexConfig(input.configPath, `${(retirement?.config ?? config).trimEnd()}
+  const retirement = input.marketplaceName === "sisyphuslabs" && pluginSet.has("omo") && roles.has("explorer") && !roles.has("librarian") ? await planLibrarianRetirement(config, dirname10(input.configPath)) : undefined;
+  writeCodexConfig(input.configPath, `${(retirement?.config ?? config).trimEnd()}
 `);
-  if (retirement?.removeAfterWrite)
-    await rm12(retirement.removeAfterWrite, { force: true });
-}
-function isMissingFileError(error) {
-  return error instanceof Error && "code" in error && error.code === "ENOENT";
+  const retired = retirement?.removeAfterWrite;
+  if (retired)
+    asHomeOwner(dirname10(input.configPath), () => rmSync(retired, { force: true }));
 }
 
 // ../src/install/codex-git-bash-mcp-env.ts
-import { readFile as readFile15, writeFile as writeFile8 } from "node:fs/promises";
+import { readFile as readFile13, writeFile as writeFile7 } from "node:fs/promises";
 import { join as join23 } from "node:path";
 var GIT_BASH_ENV_KEY = "OMO_CODEX_GIT_BASH_PATH";
 async function stampGitBashMcpEnv(input) {
   const manifestPath = join23(input.pluginRoot, ".mcp.json");
   if (!await fileExistsStrict(manifestPath))
     return false;
-  const parsed = JSON.parse(await readFile15(manifestPath, "utf8"));
+  const parsed = JSON.parse(await readFile13(manifestPath, "utf8"));
   if (!isPlainRecord(parsed) || !isPlainRecord(parsed["mcpServers"]))
     return false;
   let changed = false;
@@ -13378,14 +13448,14 @@ async function stampGitBashMcpEnv(input) {
   }
   if (!changed)
     return false;
-  await writeFile8(manifestPath, `${JSON.stringify(parsed, null, "\t")}
+  await writeFile7(manifestPath, `${JSON.stringify(parsed, null, "\t")}
 `);
   return true;
 }
 
 // ../src/install/codex-hook-trust.ts
 import { createHash as createHash6 } from "node:crypto";
-import { readFile as readFile16 } from "node:fs/promises";
+import { readFile as readFile14 } from "node:fs/promises";
 import { join as join24 } from "node:path";
 var EVENT_LABELS = new Map([
   ["PreToolUse", "pre_tool_use"],
@@ -13403,7 +13473,7 @@ async function trustedHookStatesForPlugin(input) {
   const manifestPath = join24(input.pluginRoot, ".codex-plugin", "plugin.json");
   if (!await exists4(manifestPath))
     return [];
-  const manifest = JSON.parse(await readFile16(manifestPath, "utf8"));
+  const manifest = JSON.parse(await readFile14(manifestPath, "utf8"));
   if (!isPlainRecord(manifest))
     return [];
   const states = [];
@@ -13411,7 +13481,7 @@ async function trustedHookStatesForPlugin(input) {
     const hooksPath = join24(input.pluginRoot, hookPath);
     if (!await exists4(hooksPath))
       continue;
-    const parsed = JSON.parse(await readFile16(hooksPath, "utf8"));
+    const parsed = JSON.parse(await readFile14(hooksPath, "utf8"));
     if (!isPlainRecord(parsed) || !isPlainRecord(parsed.hooks))
       continue;
     states.push(...trustedHookStatesForHooksFile({
@@ -13494,7 +13564,7 @@ function stripDotSlash(value) {
 }
 async function exists4(path) {
   try {
-    await readFile16(path, "utf8");
+    await readFile14(path, "utf8");
     return true;
   } catch (error) {
     if (error instanceof Error)
@@ -13519,7 +13589,7 @@ function resolveCodexInstallerBinDir(input) {
 
 // ../../utils/src/runtime/git-bash.ts
 import { execFileSync as execFileSync2 } from "node:child_process";
-import { existsSync as existsSync3 } from "node:fs";
+import { existsSync as existsSync4 } from "node:fs";
 var GIT_BASH_ENV_KEY2 = "OMO_CODEX_GIT_BASH_PATH";
 var PROGRAM_FILES_GIT_BASH = "C:\\Program Files\\Git\\bin\\bash.exe";
 var PROGRAM_FILES_X86_GIT_BASH = "C:\\Program Files (x86)\\Git\\bin\\bash.exe";
@@ -13560,7 +13630,7 @@ var resolveGitBashForCurrentProcess = (input = {}) => {
   return resolveGitBash({
     platform: input.platform ?? process.platform,
     env: input.env ?? process.env,
-    exists: existsSync3,
+    exists: existsSync4,
     where: whereCommand
   });
 };
@@ -13705,8 +13775,8 @@ async function linkBundledAgentsStep(options) {
   }
 }
 async function stageBundledAgents(pluginRoot, stageRoot) {
-  await rm13(stageRoot, { force: true, recursive: true });
-  await mkdir7(stageRoot, { recursive: true });
+  await rm12(stageRoot, { force: true, recursive: true });
+  await mkdir6(stageRoot, { recursive: true });
   const componentsRoot = join26(pluginRoot, "components");
   for (const componentName of await directoryNames(componentsRoot)) {
     const agentsDir = join26(componentsRoot, componentName, "agents");
@@ -13714,7 +13784,7 @@ async function stageBundledAgents(pluginRoot, stageRoot) {
     if (agentFiles.length === 0)
       continue;
     const stagedAgentsDir = join26(stageRoot, "components", componentName, "agents");
-    await mkdir7(stagedAgentsDir, { recursive: true });
+    await mkdir6(stagedAgentsDir, { recursive: true });
     for (const agentFile of agentFiles) {
       await copyFile2(join26(agentsDir, agentFile), join26(stagedAgentsDir, agentFile));
     }
@@ -13754,7 +13824,7 @@ async function updateConfigStep(options, inputs, degraded) {
 }
 async function assertWritableConfigIfPresent(configPath) {
   try {
-    if (((await stat6(configPath)).mode & 146) === 0)
+    if (((await stat5(configPath)).mode & 146) === 0)
       throw new Error(`${configPath} has no write permission bits set`);
   } catch (error) {
     if (errorCode(error) === "ENOENT")
@@ -13767,7 +13837,7 @@ function errorCode(error) {
 }
 async function readConfigIfPresent(configPath) {
   try {
-    return await readFile17(configPath, "utf8");
+    return await readFile15(configPath, "utf8");
   } catch (error) {
     if (errorCode(error) === "ENOENT")
       return "";
@@ -13833,7 +13903,7 @@ async function fileNames(root) {
 }
 async function entryNames(root, keep) {
   try {
-    const entries = await readdir6(root, { withFileTypes: true });
+    const entries = await readdir5(root, { withFileTypes: true });
     return entries.filter((entry) => keep(entry)).map((entry) => entry.name).sort();
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT")
@@ -13893,7 +13963,7 @@ function resolvePluginDataRoot(env) {
 }
 async function readPluginVersion(pluginRoot) {
   try {
-    const parsed = JSON.parse(await readFile18(join27(pluginRoot, ".codex-plugin", "plugin.json"), "utf8"));
+    const parsed = JSON.parse(await readFile16(join27(pluginRoot, ".codex-plugin", "plugin.json"), "utf8"));
     if (typeof parsed !== "object" || parsed === null)
       return;
     const version = parsed["version"];
@@ -14014,12 +14084,12 @@ function resolvePluginRoot(env) {
   const fromEnv = env["PLUGIN_ROOT"]?.trim();
   if (fromEnv !== undefined && fromEnv.length > 0)
     return fromEnv;
-  return resolve10(dirname10(fileURLToPath2(import.meta.url)), "..", "..", "..");
+  return resolve10(dirname11(fileURLToPath2(import.meta.url)), "..", "..", "..");
 }
 async function appendBootstrapLog(pluginData, now, event, details) {
   try {
     const logPath = join27(pluginData, "bootstrap", "bootstrap.log");
-    await mkdir8(dirname10(logPath), { recursive: true });
+    await mkdir7(dirname11(logPath), { recursive: true });
     await appendFile2(logPath, `${JSON.stringify({ timestamp: new Date(now).toISOString(), event, ...details })}
 `);
   } catch {}
@@ -14102,7 +14172,7 @@ function defaultWorkerCliPath() {
 }
 async function isLockFresh(lockPath, now) {
   try {
-    const lockStat = await stat7(lockPath);
+    const lockStat = await stat6(lockPath);
     return now - lockStat.mtimeMs < DEFAULT_LOCK_STALE_MS;
   } catch {
     return false;
@@ -14184,7 +14254,7 @@ function isProcessEntry() {
   if (entry === undefined)
     return false;
   try {
-    return realpathSync2(entry) === realpathSync2(fileURLToPath4(import.meta.url));
+    return realpathSync3(entry) === realpathSync3(fileURLToPath4(import.meta.url));
   } catch {
     return false;
   }

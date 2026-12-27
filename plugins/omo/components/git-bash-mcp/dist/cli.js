@@ -434,7 +434,8 @@ async function runGitBashCommand(input) {
     let timedOut = false;
     const timeout = setTimeout(() => {
       timedOut = true;
-      child.kill();
+      if (child.pid !== undefined)
+        child.kill();
     }, input.timeoutMs);
     timeout.unref();
     child.on("error", (error) => {

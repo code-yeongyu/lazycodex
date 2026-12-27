@@ -561,7 +561,9 @@ function wrap(proc) {
   };
 }
 function killProcessTree(proc, signal) {
-  if (process.platform === "win32" && proc.pid) {
+  if (proc.pid === undefined)
+    return;
+  if (process.platform === "win32") {
     const result = spawnSync("taskkill", ["/pid", String(proc.pid), "/f", "/t"], {
       stdio: "ignore",
       windowsHide: true
@@ -571,7 +573,7 @@ function killProcessTree(proc, signal) {
     if (result.error)
       reportKillError("windows process tree kill", result.error);
   }
-  if (process.platform !== "win32" && proc.pid) {
+  if (process.platform !== "win32") {
     try {
       process.kill(-proc.pid, signal);
       return;
@@ -4111,7 +4113,15 @@ function mergeInitialization(builtin, entry) {
     return entry;
   if (entry === undefined)
     return builtin;
-  return { ...builtin, ...entry };
+  return mergeOptions(builtin, entry);
+}
+function mergeOptions(builtin, entry) {
+  const merged = new Map(Object.entries(builtin));
+  for (const [key, value] of Object.entries(entry)) {
+    const inherited = merged.get(key);
+    merged.set(key, isRecord7(inherited) && isRecord7(value) ? mergeOptions(inherited, value) : value);
+  }
+  return Object.fromEntries(merged);
 }
 function createServer(input) {
   const server = {

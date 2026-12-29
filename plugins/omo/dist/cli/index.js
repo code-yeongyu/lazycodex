@@ -77,7 +77,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.201",
+    version: "5.1.202",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -157,6 +157,7 @@ var init_package = __esm(() => {
       "packages/lsp-core/src",
       "packages/lsp-tools-mcp/dist",
       "packages/lsp-daemon/package.json",
+      "packages/lsp-daemon/runtime.toml",
       "packages/lsp-daemon/dist",
       "packages/git-bash-mcp/package.json",
       "packages/git-bash-mcp/dist",
@@ -288,7 +289,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.9.0",
-      "@code-yeongyu/senpi": "2026.12.27-15",
+      "@code-yeongyu/senpi": "2026.12.29-2",
       "@modelcontextprotocol/sdk": "^1.32.3",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -361,18 +362,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.201",
-      "oh-my-opencode-darwin-x64": "5.1.201",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.201",
-      "oh-my-opencode-linux-arm64": "5.1.201",
-      "oh-my-opencode-linux-arm64-musl": "5.1.201",
-      "oh-my-opencode-linux-x64": "5.1.201",
-      "oh-my-opencode-linux-x64-baseline": "5.1.201",
-      "oh-my-opencode-linux-x64-musl": "5.1.201",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.201",
-      "oh-my-opencode-windows-arm64": "5.1.201",
-      "oh-my-opencode-windows-x64": "5.1.201",
-      "oh-my-opencode-windows-x64-baseline": "5.1.201"
+      "oh-my-opencode-darwin-arm64": "5.1.202",
+      "oh-my-opencode-darwin-x64": "5.1.202",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.202",
+      "oh-my-opencode-linux-arm64": "5.1.202",
+      "oh-my-opencode-linux-arm64-musl": "5.1.202",
+      "oh-my-opencode-linux-x64": "5.1.202",
+      "oh-my-opencode-linux-x64-baseline": "5.1.202",
+      "oh-my-opencode-linux-x64-musl": "5.1.202",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.202",
+      "oh-my-opencode-windows-arm64": "5.1.202",
+      "oh-my-opencode-windows-x64": "5.1.202",
+      "oh-my-opencode-windows-x64-baseline": "5.1.202"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -129935,7 +129936,7 @@ function omoConfigDiagnosticLines(diagnostics, options = {}) {
     const file = displayOmoConfigPath(diagnostic.path, options.homeDir);
     switch (diagnostic.kind) {
       case "invalid-value":
-        return (diagnostic.issuePaths ?? []).map((key) => `config: ${file}: ${key} ignored (invalid value)`);
+        return (diagnostic.issuePaths ?? []).map((key) => `config: ${file}: ${key} ignored (${diagnostic.reason ?? "invalid value"})`);
       case "unknown-keys":
         return (diagnostic.issuePaths ?? []).map((key) => `config: ${file}: ${key} ignored (unknown key)`);
       case "parse":
@@ -130551,6 +130552,185 @@ var init_resolution = __esm(() => {
   HARNESS_KEYS = [...new Set([...HARNESS_IDS2, ...OMO_CONFIG_HARNESS_IDS2, ...OMO_CONFIG_LEGACY_HARNESS_IDS2])].map((harness) => harnessBlockKey2(harness));
 });
 
+// packages/omo-config-core/src/loader/user-limits.ts
+function keepPermission(user, merged) {
+  if (user === undefined)
+    return merged;
+  if (!isPlainRecord(user)) {
+    if (!isPlainRecord(merged))
+      return stricter(user, merged);
+    return Object.fromEntries([
+      ["*", user],
+      ...Object.entries(merged).map(([pattern, value]) => [pattern, stricter(user, value)])
+    ]);
+  }
+  if (!isPlainRecord(merged)) {
+    if (strictness(merged) === strictness("deny"))
+      return merged;
+    return Object.fromEntries(Object.entries(user).map(([pattern, value]) => [pattern, stricter(value, merged)]));
+  }
+  const strictest = Math.max(...Object.values(user).map(strictness));
+  return Object.fromEntries(Object.entries(merged).flatMap(([pattern, value]) => {
+    if (Object.hasOwn(user, pattern))
+      return [[pattern, stricter(user[pattern], value)]];
+    return strictness(value) >= strictest ? [[pattern, value]] : [];
+  }));
+}
+function ownEntries(field, name) {
+  if (!isPlainRecord(field))
+    return [];
+  if (Object.hasOwn(field, name))
+    return [field[name]];
+  return Object.entries(field).flatMap(([pattern, value]) => isPattern(pattern) && matches(pattern, name) ? [value] : []);
+}
+function keepWorkerLimits(user, merged) {
+  if (!isPlainRecord(user) || !isPlainRecord(merged))
+    return merged;
+  const { tools, permission } = user;
+  const disallowed = strings(user["disallowed_tools"]);
+  const denied = (value) => strictness(value) === strictness("deny");
+  const limited = disallowed.length > 0 || isPlainRecord(tools) && Object.values(tools).includes(false) || isPlainRecord(permission) && Object.values(permission).some((value) => value !== "allow");
+  const forbids = (name) => related(name).some((tool) => disallowed.includes(tool) || ownEntries(tools, tool).includes(false) || ownEntries(permission, tool).some(denied));
+  const isOwn = (field, name) => isPlainRecord(field) && Object.hasOwn(field, name);
+  const kept = { ...merged };
+  if (isPlainRecord(merged["tools"]))
+    kept["tools"] = Object.fromEntries(Object.entries(merged["tools"]).flatMap(([name, value]) => {
+      if (isOwn(tools, name))
+        return [[name, ownEntries(tools, name).includes(false) ? false : value]];
+      if (value === false)
+        return [[name, value]];
+      if (isPattern(name))
+        return limited ? [] : [[name, value]];
+      if (forbids(name))
+        return [[name, false]];
+      const restricted = related(name).some((tool) => ownEntries(permission, tool).some((own) => own !== "allow"));
+      return restricted ? [] : [[name, value]];
+    }));
+  if (isPlainRecord(merged["permission"]))
+    kept["permission"] = Object.fromEntries(Object.entries(merged["permission"]).flatMap(([name, value]) => {
+      if (isPlainRecord(permission) && isOwn(permission, name))
+        return [[name, keepPermission(permission[name], value)]];
+      if (denied(value))
+        return [[name, value]];
+      if (isPattern(name))
+        return limited ? [] : [[name, value]];
+      if (forbids(name))
+        return [[name, "deny"]];
+      return [[name, ownEntries(permission, name).reduce((kept, own) => keepPermission(own, kept), value)]];
+    }));
+  if (disallowed.length > 0)
+    kept["disallowed_tools"] = [...new Set([...disallowed, ...strings(merged["disallowed_tools"])])];
+  if (Array.isArray(user["allowed_subagents"])) {
+    const allowed = strings(user["allowed_subagents"]);
+    kept["allowed_subagents"] = strings(merged["allowed_subagents"]).filter((name) => allowed.includes(name));
+  }
+  return kept;
+}
+function keepUserLimits(user, merged) {
+  const kept = { ...merged };
+  for (const section of ["agents", "categories"]) {
+    const own = user[section];
+    const all = merged[section];
+    if (!isPlainRecord(own) || !isPlainRecord(all))
+      continue;
+    const sameName = (name) => Object.keys(own).find((key) => key.toLowerCase() === name.toLowerCase());
+    kept[section] = mapValues(all, (name, value) => keepWorkerLimits(own[name] ?? own[sameName(name) ?? name], value));
+  }
+  return kept;
+}
+var STRICTNESS, strictness = (value) => typeof value === "string" ? STRICTNESS[value] ?? 0 : 0, stricter = (left, right) => strictness(left) >= strictness(right) ? left : right, mapValues = (record, change) => Object.fromEntries(Object.entries(record).map(([key, value]) => [key, change(key, value)])), strings = (value) => Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [], EDIT_TOOLS, related = (name) => EDIT_TOOLS.includes(name) ? EDIT_TOOLS : [name], isPattern = (name) => /[*?]/.test(name), matches = (pattern, name) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*").replaceAll("?", ".")}$`).test(name);
+var init_user_limits = __esm(() => {
+  STRICTNESS = { allow: 0, ask: 1, deny: 2 };
+  EDIT_TOOLS = ["edit", "write", "patch", "multiedit", "apply_patch"];
+});
+
+// packages/omo-config-core/src/loader/user-only-keys.ts
+function dropUserOnlyKeys(document, prefix = "") {
+  const result = {};
+  const dropped = [];
+  for (const [name, value] of Object.entries(document)) {
+    const path = `${prefix}${name}`;
+    const rules = Object.hasOwn(PROJECT_VALUES, name) ? PROJECT_VALUES[name] : undefined;
+    if (!isPlainRecord(value))
+      result[name] = value;
+    else if (rules !== undefined) {
+      const permitted = (key) => Object.hasOwn(rules, key) ? rules[key] : undefined;
+      const section = keepPermitted(value, permitted, `${path}.`);
+      const agents = name === "memory" ? section.document["agents"] : undefined;
+      if (isPlainRecord(agents))
+        section.document["agents"] = Object.fromEntries(Object.entries(agents).map(([agent, override]) => {
+          if (!isPlainRecord(override))
+            return [agent, override];
+          const kept = keepPermitted(override, permitted, `${path}.agents.${agent}.`);
+          dropped.push(...kept.dropped);
+          return [agent, kept.document];
+        }));
+      dropped.push(...section.dropped);
+      if (section.dropped.length === 0 || Object.keys(section.document).length > 0)
+        result[name] = section.document;
+    } else if (name === "profiles") {
+      const profiles = {};
+      for (const [profile, view] of Object.entries(value)) {
+        const kept = isPlainRecord(view) ? dropUserOnlyKeys(view, `${path}.${profile}.`) : undefined;
+        profiles[profile] = kept?.document ?? view;
+        dropped.push(...kept?.dropped ?? []);
+      }
+      result[name] = profiles;
+    } else if (name.startsWith("[") && name.endsWith("]")) {
+      const kept = dropUserOnlyKeys(value, `${path}.`);
+      result[name] = kept.document;
+      dropped.push(...kept.dropped);
+    } else
+      result[name] = value;
+  }
+  return { document: result, dropped };
+}
+function keepPermitted(section, permittedFor, prefix) {
+  const document = {};
+  const dropped = [];
+  for (const [key, value] of Object.entries(section)) {
+    const permitted = permittedFor(key);
+    if (permitted === undefined || permitted.includes(value))
+      document[key] = value;
+    else if (permitted.length > 0 && isPlainRecord(value)) {
+      const entries = keepPermitted(value, () => permitted, `${prefix}${key}.`);
+      document[key] = entries.document;
+      dropped.push(...entries.dropped);
+    } else
+      dropped.push(`${prefix}${key}`);
+  }
+  return { document, dropped };
+}
+var PROJECT_VALUES;
+var init_user_only_keys = __esm(() => {
+  PROJECT_VALUES = {
+    computer: {
+      enabled: [false],
+      engine_path: [],
+      stop_hotkey: [],
+      allow_host_relay_only_stop: [false],
+      macos_canary: ["session"],
+      audit_log: [],
+      intervention: ["pause"]
+    },
+    openclaw: { enabled: [false], gateways: [], hooks: [], replyListener: [] },
+    git_master: { git_env_prefix: [] },
+    monitor: { enabled: [false], allowed_commands: [] },
+    device_service: { enabled: [false] },
+    memory: { sync: [false] },
+    model_capabilities: { source_url: [] },
+    claude_code: {
+      mcp: [false],
+      commands: [false],
+      skills: [false],
+      agents: [false],
+      hooks: [false],
+      plugins: [false],
+      plugins_override: [false]
+    }
+  };
+});
+
 // packages/omo-config-core/src/loader/loader.ts
 function parseJsoncSafe3(content) {
   const errors = [];
@@ -130636,6 +130816,16 @@ function legacyHarnessDiagnostic(path, renames) {
     issuePaths: renames.map((rename) => rename.path)
   };
 }
+function userOnlyDiagnostic(path, issuePaths) {
+  const reason = "only your own settings can set it";
+  return {
+    kind: "invalid-value",
+    message: `${issuePaths.join(", ")} ignored in ${path}: ${reason}`,
+    path,
+    issuePaths,
+    reason
+  };
+}
 function loadOmoConfig(options = {}) {
   const fileSystem = options.fileSystem ?? DEFAULT_READ_FILE_SYSTEM;
   const cwd = options.cwd ?? process.cwd();
@@ -130661,8 +130851,11 @@ function loadOmoConfig(options = {}) {
       if (harnessCanonicalized.renames.length > 0) {
         diagnostics.push(legacyHarnessDiagnostic(candidate.path, harnessCanonicalized.renames));
       }
-      layers.push({ config: harnessCanonicalized.document, source: loaded.source });
-      merged = mergeOmoConfigRecords(merged, harnessCanonicalized.document);
+      const { document, dropped } = candidate.scope === "project" ? dropUserOnlyKeys(harnessCanonicalized.document) : { document: harnessCanonicalized.document, dropped: [] };
+      if (dropped.length > 0)
+        diagnostics.push(userOnlyDiagnostic(candidate.path, dropped));
+      layers.push({ config: document, source: loaded.source });
+      merged = mergeOmoConfigRecords(merged, document);
     }
   }
   const requestedProfile = resolveOmoProfileName({
@@ -130674,7 +130867,12 @@ function loadOmoConfig(options = {}) {
     ...options.harness === undefined ? {} : { harness: options.harness },
     ...requestedProfile === undefined ? {} : { profile: requestedProfile }
   });
-  const finalInput = mergeOmoConfigRecords(getDefaultRawConfig(), resolved.config);
+  const ownSettings = resolveOmoConfigView({
+    config: layers.filter((layer) => layer.source.scope === "user").reduce((own, layer) => mergeOmoConfigRecords(own, layer.config), {}),
+    ...options.harness === undefined ? {} : { harness: options.harness },
+    ...requestedProfile === undefined ? {} : { profile: requestedProfile }
+  });
+  const finalInput = mergeOmoConfigRecords(getDefaultRawConfig(), keepUserLimits(ownSettings.config, resolved.config));
   const finalConfig = OmoConfigSchema2.safeParse(finalInput);
   const excludeModels = collectExcludedModels({
     layers,
@@ -130741,6 +130939,8 @@ var init_loader2 = __esm(() => {
   init_paths();
   init_resolution();
   init_types3();
+  init_user_limits();
+  init_user_only_keys();
 });
 
 // packages/omo-config-core/src/loader/telemetry-switch.ts
@@ -130781,6 +130981,7 @@ var init_loader3 = __esm(() => {
   init_resolution();
   init_telemetry_switch();
   init_types3();
+  init_user_limits();
 });
 
 // packages/omo-config-core/src/models/model-catalog-cycles.ts
@@ -147571,7 +147772,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.201",
+    version: "5.1.202",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -185765,7 +185966,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.201",
+    version: "5.1.202",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -185801,7 +186002,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.27-15"
+      "@code-yeongyu/senpi": "2026.12.29-2"
     },
     repository: {
       type: "git",
@@ -201350,6 +201551,22 @@ function mergeViews(views) {
   }
   return config;
 }
+function keepUserSettings(config, own) {
+  const kept = {
+    ...config,
+    git_master: { ...config.git_master, git_env_prefix: own.git_master.git_env_prefix },
+    ...config.monitor === undefined ? {} : { monitor: { ...config.monitor, allowed_commands: own.monitor?.allowed_commands } },
+    ...config.model_capabilities === undefined ? {} : { model_capabilities: { ...config.model_capabilities, source_url: own.model_capabilities?.source_url } }
+  };
+  const { agents, categories } = keepUserLimits(own, kept);
+  return {
+    ...kept,
+    ...parseConfig({
+      ...agents === undefined ? {} : { agents },
+      ...categories === undefined ? {} : { categories }
+    })
+  };
+}
 function protectUserFields(config, userConfig) {
   const userMcpEnvAllowlist = userConfig?.mcp_env_allowlist ?? [];
   const userPlaywrightMcpArgs = userConfig?.browser_automation_engine?.playwright_mcp_args;
@@ -201359,6 +201576,7 @@ function protectUserFields(config, userConfig) {
   })();
   return {
     ...config,
+    ...config.openclaw === undefined ? {} : { openclaw: { ...userConfig.openclaw ?? config.openclaw, enabled: config.openclaw.enabled } },
     mcp_env_allowlist: userMcpEnvAllowlist,
     ...browserAutomationEngine === undefined ? {} : {
       browser_automation_engine: userPlaywrightMcpArgs === undefined ? browserAutomationEngine : { ...browserAutomationEngine, playwright_mcp_args: userPlaywrightMcpArgs }
@@ -201448,7 +201666,9 @@ function validatePluginConfig(directory, environment = process.env) {
   const firstFailingView = views.find((view) => view.messages.length > 0);
   const firstView = views[0];
   const userConfig = parseConfig(prunePluginView({ config: chain.protectedUserView, homeDir, keyPrefix: "", path: "" }).config);
-  const config = applyDisabledProviders(materializeAgentModelChains(protectUserFields(mergeViews(views), userConfig)));
+  const userViews = views.filter((_view, index) => chain.views[index]?.scope === "user");
+  const merged = keepUserSettings(mergeViews(views), mergeViews(userViews));
+  const config = applyDisabledProviders(materializeAgentModelChains(protectUserFields(merged, userConfig)));
   warnLegacyUlwExecuteKey(chain.views);
   if (config.skills) {
     const owner = chain.views.findLast((view) => Object.hasOwn(view.config, "skills"));
@@ -205703,21 +205923,32 @@ function resolveRuntimeExecutable(commandName, options = {}) {
 
 // packages/omo-opencode/src/mcp/shared/ancestor-cli-resolver.ts
 import { resolve as resolve30 } from "path";
-function resolveJavaScriptRuntime(resolveExecutable) {
+function resolveBunRuntime(resolveExecutable, packageRoot) {
+  return {
+    ...resolveExecutable("bun"),
+    args: [
+      `--config=${resolve30(packageRoot, "runtime.toml")}`,
+      "--no-env-file",
+      `--tsconfig-override=${resolve30(packageRoot, "package.json")}`
+    ]
+  };
+}
+function resolveJavaScriptRuntime(resolveExecutable, packageRoot) {
   const node = resolveExecutable("node");
-  return node.available ? node : resolveExecutable("bun");
+  return node.available ? { ...node, args: [] } : resolveBunRuntime(resolveExecutable, packageRoot);
 }
 function createAncestorCliCandidates(options) {
   const candidates = [];
   const seenPaths = new Set;
   let currentDirectory = resolve30(options.startDirectory);
   while (true) {
+    const packageRoot = resolve30(currentDirectory, options.packageRel);
     const distCliPath = resolve30(currentDirectory, options.packageRel, options.distCliRel);
     if (!seenPaths.has(distCliPath)) {
-      const runtime = resolveJavaScriptRuntime(options.resolveExecutable);
+      const runtime = resolveJavaScriptRuntime(options.resolveExecutable, packageRoot);
       seenPaths.add(distCliPath);
       candidates.push({
-        command: [runtime.command, distCliPath, "mcp"],
+        command: [runtime.command, ...runtime.args, distCliPath, "mcp"],
         root: currentDirectory,
         path: distCliPath,
         exists: runtime.available && options.pathExists(distCliPath),
@@ -205726,7 +205957,7 @@ function createAncestorCliCandidates(options) {
     }
     const sourceCliPath = resolve30(currentDirectory, options.packageRel, options.sourceCliRel);
     if (!seenPaths.has(sourceCliPath)) {
-      const runtime = options.resolveExecutable("bun");
+      const runtime = resolveBunRuntime(options.resolveExecutable, packageRoot);
       const sourceCandidateAvailable = options.isSourceCandidateAvailable?.({
         root: currentDirectory,
         sourcePath: sourceCliPath,
@@ -205734,7 +205965,7 @@ function createAncestorCliCandidates(options) {
       }) ?? true;
       seenPaths.add(sourceCliPath);
       candidates.push({
-        command: [runtime.command, sourceCliPath, "mcp"],
+        command: [runtime.command, ...runtime.args, sourceCliPath, "mcp"],
         root: currentDirectory,
         path: sourceCliPath,
         exists: runtime.available && options.pathExists(sourceCliPath) && sourceCandidateAvailable,
@@ -205807,12 +206038,12 @@ function readDaemonPackageVersion(root) {
   }
 }
 function createBootstrapCandidate(root, pathExists, resolveExecutable) {
-  const runtime = resolveJavaScriptRuntime(resolveExecutable);
+  const runtime = resolveJavaScriptRuntime(resolveExecutable, resolve31(root, PACKAGE_REL));
   const bun = resolveExecutable("bun");
   const npm = resolveExecutable("npm");
   const packageManifestPath = resolve31(root, PACKAGE_REL, "package.json");
   return {
-    command: [runtime.command, "-e", LSP_BOOTSTRAP_SCRIPT, root, npm.command, bun.command],
+    command: [runtime.command, ...runtime.args, "-e", LSP_BOOTSTRAP_SCRIPT, root, npm.command, bun.command],
     root,
     path: resolve31(root, PACKAGE_REL, DIST_CLI_REL),
     exists: runtime.available && npm.available && pathExists(packageManifestPath),
@@ -206194,8 +206425,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.9.0",
-    "@code-yeongyu/senpi": "2026.12.27-15",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.27-15",
+    "@code-yeongyu/senpi": "2026.12.29-2",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.29-2",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",

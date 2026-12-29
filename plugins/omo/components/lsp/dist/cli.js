@@ -6201,6 +6201,7 @@ function spawnDaemonProcess(paths, deps = {}) {
     const spawnDaemonChild = deps.spawn ?? spawn3;
     const executable = deps.resolveExecutable?.() ?? resolveDaemonNodeExecutable();
     const child = spawnDaemonChild(executable, [paths.cliPath, "daemon"], {
+      cwd: dirname13(paths.log),
       detached: true,
       stdio: ["ignore", logFd, logFd],
       windowsHide: true,

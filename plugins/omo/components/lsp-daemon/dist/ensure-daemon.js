@@ -102,6 +102,8 @@ export function spawnDaemonProcess(paths, deps = {}) {
         const spawnDaemonChild = deps.spawn ?? spawn;
         const executable = deps.resolveExecutable?.() ?? resolveDaemonNodeExecutable();
         const child = spawnDaemonChild(executable, [paths.cliPath, "daemon"], {
+            // The runtime reads its own configuration from the folder it starts in, and the daemon serves many projects.
+            cwd: dirname(paths.log),
             detached: true,
             stdio: ["ignore", logFd, logFd],
             windowsHide: true,

@@ -10246,6 +10246,191 @@ function resolveOmoConfigView(options) {
   };
 }
 
+// ../../utils/src/record-type-guard.ts
+function isPlainRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// ../../omo-config-core/src/loader/user-limits.ts
+var STRICTNESS = { allow: 0, ask: 1, deny: 2 };
+var strictness = (value) => typeof value === "string" ? STRICTNESS[value] ?? 0 : 0;
+var stricter = (left, right) => strictness(left) >= strictness(right) ? left : right;
+function keepPermission(user, merged) {
+  if (user === undefined)
+    return merged;
+  if (!isPlainRecord(user)) {
+    if (!isPlainRecord(merged))
+      return stricter(user, merged);
+    return Object.fromEntries([
+      ["*", user],
+      ...Object.entries(merged).map(([pattern, value]) => [pattern, stricter(user, value)])
+    ]);
+  }
+  if (!isPlainRecord(merged)) {
+    if (strictness(merged) === strictness("deny"))
+      return merged;
+    return Object.fromEntries(Object.entries(user).map(([pattern, value]) => [pattern, stricter(value, merged)]));
+  }
+  const strictest = Math.max(...Object.values(user).map(strictness));
+  return Object.fromEntries(Object.entries(merged).flatMap(([pattern, value]) => {
+    if (Object.hasOwn(user, pattern))
+      return [[pattern, stricter(user[pattern], value)]];
+    return strictness(value) >= strictest ? [[pattern, value]] : [];
+  }));
+}
+var mapValues = (record, change) => Object.fromEntries(Object.entries(record).map(([key, value]) => [key, change(key, value)]));
+var strings = (value) => Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [];
+var EDIT_TOOLS = ["edit", "write", "patch", "multiedit", "apply_patch"];
+var related = (name) => EDIT_TOOLS.includes(name) ? EDIT_TOOLS : [name];
+var isPattern = (name) => /[*?]/.test(name);
+var matches = (pattern, name) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*").replaceAll("?", ".")}$`).test(name);
+function ownEntries(field, name) {
+  if (!isPlainRecord(field))
+    return [];
+  if (Object.hasOwn(field, name))
+    return [field[name]];
+  return Object.entries(field).flatMap(([pattern, value]) => isPattern(pattern) && matches(pattern, name) ? [value] : []);
+}
+function keepWorkerLimits(user, merged) {
+  if (!isPlainRecord(user) || !isPlainRecord(merged))
+    return merged;
+  const { tools, permission } = user;
+  const disallowed = strings(user["disallowed_tools"]);
+  const denied = (value) => strictness(value) === strictness("deny");
+  const limited = disallowed.length > 0 || isPlainRecord(tools) && Object.values(tools).includes(false) || isPlainRecord(permission) && Object.values(permission).some((value) => value !== "allow");
+  const forbids = (name) => related(name).some((tool) => disallowed.includes(tool) || ownEntries(tools, tool).includes(false) || ownEntries(permission, tool).some(denied));
+  const isOwn = (field, name) => isPlainRecord(field) && Object.hasOwn(field, name);
+  const kept = { ...merged };
+  if (isPlainRecord(merged["tools"]))
+    kept["tools"] = Object.fromEntries(Object.entries(merged["tools"]).flatMap(([name, value]) => {
+      if (isOwn(tools, name))
+        return [[name, ownEntries(tools, name).includes(false) ? false : value]];
+      if (value === false)
+        return [[name, value]];
+      if (isPattern(name))
+        return limited ? [] : [[name, value]];
+      if (forbids(name))
+        return [[name, false]];
+      const restricted = related(name).some((tool) => ownEntries(permission, tool).some((own) => own !== "allow"));
+      return restricted ? [] : [[name, value]];
+    }));
+  if (isPlainRecord(merged["permission"]))
+    kept["permission"] = Object.fromEntries(Object.entries(merged["permission"]).flatMap(([name, value]) => {
+      if (isPlainRecord(permission) && isOwn(permission, name))
+        return [[name, keepPermission(permission[name], value)]];
+      if (denied(value))
+        return [[name, value]];
+      if (isPattern(name))
+        return limited ? [] : [[name, value]];
+      if (forbids(name))
+        return [[name, "deny"]];
+      return [[name, ownEntries(permission, name).reduce((kept, own) => keepPermission(own, kept), value)]];
+    }));
+  if (disallowed.length > 0)
+    kept["disallowed_tools"] = [...new Set([...disallowed, ...strings(merged["disallowed_tools"])])];
+  if (Array.isArray(user["allowed_subagents"])) {
+    const allowed = strings(user["allowed_subagents"]);
+    kept["allowed_subagents"] = strings(merged["allowed_subagents"]).filter((name) => allowed.includes(name));
+  }
+  return kept;
+}
+function keepUserLimits(user, merged) {
+  const kept = { ...merged };
+  for (const section of ["agents", "categories"]) {
+    const own = user[section];
+    const all = merged[section];
+    if (!isPlainRecord(own) || !isPlainRecord(all))
+      continue;
+    const sameName = (name) => Object.keys(own).find((key) => key.toLowerCase() === name.toLowerCase());
+    kept[section] = mapValues(all, (name, value) => keepWorkerLimits(own[name] ?? own[sameName(name) ?? name], value));
+  }
+  return kept;
+}
+
+// ../../omo-config-core/src/loader/user-only-keys.ts
+var PROJECT_VALUES = {
+  computer: {
+    enabled: [false],
+    engine_path: [],
+    stop_hotkey: [],
+    allow_host_relay_only_stop: [false],
+    macos_canary: ["session"],
+    audit_log: [],
+    intervention: ["pause"]
+  },
+  openclaw: { enabled: [false], gateways: [], hooks: [], replyListener: [] },
+  git_master: { git_env_prefix: [] },
+  monitor: { enabled: [false], allowed_commands: [] },
+  device_service: { enabled: [false] },
+  memory: { sync: [false] },
+  model_capabilities: { source_url: [] },
+  claude_code: {
+    mcp: [false],
+    commands: [false],
+    skills: [false],
+    agents: [false],
+    hooks: [false],
+    plugins: [false],
+    plugins_override: [false]
+  }
+};
+function dropUserOnlyKeys(document, prefix = "") {
+  const result = {};
+  const dropped = [];
+  for (const [name, value] of Object.entries(document)) {
+    const path = `${prefix}${name}`;
+    const rules = Object.hasOwn(PROJECT_VALUES, name) ? PROJECT_VALUES[name] : undefined;
+    if (!isPlainRecord(value))
+      result[name] = value;
+    else if (rules !== undefined) {
+      const permitted = (key) => Object.hasOwn(rules, key) ? rules[key] : undefined;
+      const section = keepPermitted(value, permitted, `${path}.`);
+      const agents = name === "memory" ? section.document["agents"] : undefined;
+      if (isPlainRecord(agents))
+        section.document["agents"] = Object.fromEntries(Object.entries(agents).map(([agent, override]) => {
+          if (!isPlainRecord(override))
+            return [agent, override];
+          const kept = keepPermitted(override, permitted, `${path}.agents.${agent}.`);
+          dropped.push(...kept.dropped);
+          return [agent, kept.document];
+        }));
+      dropped.push(...section.dropped);
+      if (section.dropped.length === 0 || Object.keys(section.document).length > 0)
+        result[name] = section.document;
+    } else if (name === "profiles") {
+      const profiles = {};
+      for (const [profile, view] of Object.entries(value)) {
+        const kept = isPlainRecord(view) ? dropUserOnlyKeys(view, `${path}.${profile}.`) : undefined;
+        profiles[profile] = kept?.document ?? view;
+        dropped.push(...kept?.dropped ?? []);
+      }
+      result[name] = profiles;
+    } else if (name.startsWith("[") && name.endsWith("]")) {
+      const kept = dropUserOnlyKeys(value, `${path}.`);
+      result[name] = kept.document;
+      dropped.push(...kept.dropped);
+    } else
+      result[name] = value;
+  }
+  return { document: result, dropped };
+}
+function keepPermitted(section, permittedFor, prefix) {
+  const document = {};
+  const dropped = [];
+  for (const [key, value] of Object.entries(section)) {
+    const permitted = permittedFor(key);
+    if (permitted === undefined || permitted.includes(value))
+      document[key] = value;
+    else if (permitted.length > 0 && isPlainRecord(value)) {
+      const entries = keepPermitted(value, () => permitted, `${prefix}${key}.`);
+      document[key] = entries.document;
+      dropped.push(...entries.dropped);
+    } else
+      dropped.push(`${prefix}${key}`);
+  }
+  return { document, dropped };
+}
+
 // ../../omo-config-core/src/loader/loader.ts
 function parseJsoncSafe2(content) {
   const errors = [];
@@ -10332,6 +10517,16 @@ function legacyHarnessDiagnostic(path, renames) {
     issuePaths: renames.map((rename) => rename.path)
   };
 }
+function userOnlyDiagnostic(path, issuePaths) {
+  const reason = "only your own settings can set it";
+  return {
+    kind: "invalid-value",
+    message: `${issuePaths.join(", ")} ignored in ${path}: ${reason}`,
+    path,
+    issuePaths,
+    reason
+  };
+}
 function loadOmoConfig(options = {}) {
   const fileSystem = options.fileSystem ?? DEFAULT_READ_FILE_SYSTEM;
   const cwd = options.cwd ?? process.cwd();
@@ -10357,8 +10552,11 @@ function loadOmoConfig(options = {}) {
       if (harnessCanonicalized.renames.length > 0) {
         diagnostics.push(legacyHarnessDiagnostic(candidate.path, harnessCanonicalized.renames));
       }
-      layers.push({ config: harnessCanonicalized.document, source: loaded.source });
-      merged = mergeOmoConfigRecords(merged, harnessCanonicalized.document);
+      const { document, dropped } = candidate.scope === "project" ? dropUserOnlyKeys(harnessCanonicalized.document) : { document: harnessCanonicalized.document, dropped: [] };
+      if (dropped.length > 0)
+        diagnostics.push(userOnlyDiagnostic(candidate.path, dropped));
+      layers.push({ config: document, source: loaded.source });
+      merged = mergeOmoConfigRecords(merged, document);
     }
   }
   const requestedProfile = resolveOmoProfileName({
@@ -10370,7 +10568,12 @@ function loadOmoConfig(options = {}) {
     ...options.harness === undefined ? {} : { harness: options.harness },
     ...requestedProfile === undefined ? {} : { profile: requestedProfile }
   });
-  const finalInput = mergeOmoConfigRecords(getDefaultRawConfig(), resolved.config);
+  const ownSettings = resolveOmoConfigView({
+    config: layers.filter((layer) => layer.source.scope === "user").reduce((own, layer) => mergeOmoConfigRecords(own, layer.config), {}),
+    ...options.harness === undefined ? {} : { harness: options.harness },
+    ...requestedProfile === undefined ? {} : { profile: requestedProfile }
+  });
+  const finalInput = mergeOmoConfigRecords(getDefaultRawConfig(), keepUserLimits(ownSettings.config, resolved.config));
   const finalConfig = OmoConfigSchema2.safeParse(finalInput);
   const excludeModels = collectExcludedModels({
     layers,
@@ -10443,7 +10646,7 @@ async function fileExistsStrict(path) {
     throw error;
   }
 }
-function isPlainRecord(value) {
+function isPlainRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isNodeErrorWithCode(error) {
@@ -10502,10 +10705,10 @@ function codexReasoningEffort(reasoning) {
   return reasoning === "off" ? "none" : reasoning;
 }
 function recordAt(value, key) {
-  if (!isPlainRecord(value))
+  if (!isPlainRecord2(value))
     return;
   const child = value[key];
-  return isPlainRecord(child) ? child : undefined;
+  return isPlainRecord2(child) ? child : undefined;
 }
 
 // ../src/install/link-cached-plugin-agents.ts
@@ -11121,11 +11324,11 @@ async function readCodexModelCatalog(codexPackageRoot) {
   }
 }
 function parseCodexModelCatalog(value) {
-  if (!isPlainRecord(value))
+  if (!isPlainRecord2(value))
     return null;
   const current = value["current"];
   const managedProfiles = value["managedProfiles"];
-  if (!isPlainRecord(current) || !Array.isArray(managedProfiles))
+  if (!isPlainRecord2(current) || !Array.isArray(managedProfiles))
     return null;
   const model = current["model"];
   const modelContextWindow = current["model_context_window"];
@@ -11136,10 +11339,10 @@ function parseCodexModelCatalog(value) {
   }
   const parsedManagedProfiles = [];
   for (const profile of managedProfiles) {
-    if (!isPlainRecord(profile))
+    if (!isPlainRecord2(profile))
       return null;
     const match = profile["match"];
-    if (!isPlainRecord(match))
+    if (!isPlainRecord2(match))
       return null;
     parsedManagedProfiles.push(parseProfileMatch(match));
   }
@@ -11542,11 +11745,11 @@ async function readAgentModelReceipts(codexHome) {
   if (content === null)
     return new Map;
   const parsed = parseJson(content);
-  if (!isPlainRecord(parsed))
+  if (!isPlainRecord2(parsed))
     return new Map;
   const receipts = new Map;
   for (const [name, value] of Object.entries(parsed)) {
-    if (!isPlainRecord(value))
+    if (!isPlainRecord2(value))
       continue;
     const model = value["model"];
     const reasoningEffort = value["reasoningEffort"];
@@ -12610,7 +12813,7 @@ async function collectPackageBins(directory, root, links) {
 }
 async function appendPackageBinLinks(packageJsonPath, packageRoot, root, links) {
   const packageJson = JSON.parse(await readFile12(packageJsonPath, "utf8"));
-  if (!isPlainRecord(packageJson))
+  if (!isPlainRecord2(packageJson))
     return;
   const packageName = packageJson.name;
   const packageBin = packageJson.bin;
@@ -12621,7 +12824,7 @@ async function appendPackageBinLinks(packageJsonPath, packageRoot, root, links) 
     }
     return;
   }
-  if (!isPlainRecord(packageBin))
+  if (!isPlainRecord2(packageBin))
     return;
   for (const [name, target] of Object.entries(packageBin)) {
     if (typeof target !== "string")
@@ -13460,15 +13663,15 @@ async function stampGitBashMcpEnv(input) {
   if (!await fileExistsStrict(manifestPath))
     return false;
   const parsed = JSON.parse(await readFile13(manifestPath, "utf8"));
-  if (!isPlainRecord(parsed) || !isPlainRecord(parsed["mcpServers"]))
+  if (!isPlainRecord2(parsed) || !isPlainRecord2(parsed["mcpServers"]))
     return false;
   let changed = false;
   if (input.platform === "win32") {
     const rawOverride = input.env?.[GIT_BASH_ENV_KEY];
     const override = typeof rawOverride === "string" ? rawOverride.trim() : "";
     const gitBashServer = parsed["mcpServers"]["git_bash"];
-    if (override !== "" && isPlainRecord(gitBashServer)) {
-      const serverEnv = isPlainRecord(gitBashServer["env"]) ? gitBashServer["env"] : {};
+    if (override !== "" && isPlainRecord2(gitBashServer)) {
+      const serverEnv = isPlainRecord2(gitBashServer["env"]) ? gitBashServer["env"] : {};
       if (serverEnv[GIT_BASH_ENV_KEY] !== override) {
         gitBashServer["env"] = { ...serverEnv, [GIT_BASH_ENV_KEY]: override };
         changed = true;
@@ -13503,7 +13706,7 @@ async function trustedHookStatesForPlugin(input) {
   if (!await exists4(manifestPath))
     return [];
   const manifest = JSON.parse(await readFile14(manifestPath, "utf8"));
-  if (!isPlainRecord(manifest))
+  if (!isPlainRecord2(manifest))
     return [];
   const states = [];
   for (const hookPath of hookManifestPaths(manifest.hooks)) {
@@ -13511,7 +13714,7 @@ async function trustedHookStatesForPlugin(input) {
     if (!await exists4(hooksPath))
       continue;
     const parsed = JSON.parse(await readFile14(hooksPath, "utf8"));
-    if (!isPlainRecord(parsed) || !isPlainRecord(parsed.hooks))
+    if (!isPlainRecord2(parsed) || !isPlainRecord2(parsed.hooks))
       continue;
     states.push(...trustedHookStatesForHooksFile({
       keySource: `${input.pluginName}@${input.marketplaceName}:${hookPath}`,
@@ -13537,10 +13740,10 @@ function trustedHookStatesForHooksFile(input) {
     if (eventLabel === undefined)
       continue;
     for (const [groupIndex, group] of groups.entries()) {
-      if (!isPlainRecord(group) || !Array.isArray(group.hooks))
+      if (!isPlainRecord2(group) || !Array.isArray(group.hooks))
         continue;
       for (const [handlerIndex, handler] of group.hooks.entries()) {
-        if (!isPlainRecord(handler) || handler.type !== "command")
+        if (!isPlainRecord2(handler) || handler.type !== "command")
           continue;
         if (handler.async === true)
           continue;
@@ -13580,7 +13783,7 @@ function commandHookHash(eventName, matcher, handler, command) {
 function canonicalJson(value) {
   if (Array.isArray(value))
     return value.map(canonicalJson);
-  if (!isPlainRecord(value))
+  if (!isPlainRecord2(value))
     return value;
   const result = {};
   for (const key of Object.keys(value).sort()) {

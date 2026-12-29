@@ -1,8 +1,8 @@
 {
-  "version": "0.5.4",
-  "sourceDigest": "efb861da5f55bd59c624d44af2cf7e731276ded13fd75a5ac0658400fef97c39",
+  "version": "0.5.5",
+  "sourceDigest": "c3195273b74117ac7fc5a04b5120aacc63afdcff704da3e86cf23655199005f3",
   "files": {
-    "index.js": "a2576b19adcec4b0032bf0769c71337501eb39c210e91f45c5c4a50fe442da4b",
+    "index.js": "a2bdbf48ba7e27cc526f30cc4f80016178ca0e676dc5d144bcbafa91f3c03beb",
     "page-bundle.js": "89e5e3e372d312822bbca8df3d6adabcbc0636cbdddda548821845b0e6976151",
     "LICENSE": "b083425948376611de9b92b0aeb7377e604505756ea427e541a34d9b030d4dc1"
   }

@@ -1,68 +1,11 @@
-name: Publish NPM Package
-
+name: Release runner probe
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Package version to publish"
-        required: true
-        default: "0.2.2"
-
-permissions:
-  contents: write
-  id-token: write
-
-concurrency:
-  group: npm-publish-${{ inputs.version }}
-  cancel-in-progress: false
-
+permissions: {}
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  probe:
+    if: github.repository == 'code-yeongyu/lazycodex'
+    runs-on: ${{ 'instabox-medium' }}
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Use Node.js 24.x
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-          registry-url: "https://registry.npmjs.org"
-          package-manager-cache: false
-
-      - name: Use latest npm for trusted publishing
-        run: |
-          set -euo pipefail
-          npm install -g npm@latest
-          node --version
-          npm --version
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Verify requested version
-        run: |
-          set -euo pipefail
-          actual="$(node -p "require('./package.json').version")"
-          test "$actual" = "${{ inputs.version }}"
-
-      - name: Test
-        run: npm test
-
-      - name: Dry-run package
-        run: npm pack --dry-run --json
-
-      - name: Publish to npm
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag="v${{ inputs.version }}"
-          git tag "$tag"
-          git push origin "$tag"
-          gh release create "$tag" --title "$tag" --notes "Release lazycodex-ai@${{ inputs.version }}"
+      - run: echo 'Release runner started' >> "$GITHUB_STEP_SUMMARY"

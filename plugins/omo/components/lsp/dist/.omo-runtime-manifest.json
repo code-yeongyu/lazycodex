@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "5.1.203",
-  "inputDigest": "sha256:6954a5ba9a0cdff8334183f8f25dfd1015a4cacd4db5152063532eb113596e56",
+  "version": "5.1.205",
+  "inputDigest": "sha256:edc1110bb0193695382a972a7422aa22eb4c1598bcfea24541fb39996431aca1",
   "outputs": [
     {
       "path": "cli.d.ts",

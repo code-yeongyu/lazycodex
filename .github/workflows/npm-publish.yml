@@ -1,11 +1,212 @@
-name: Release runner probe
+name: Publish NPM Package
+
 on:
   workflow_dispatch:
-permissions: {}
+    inputs:
+      version:
+        description: "Package version to publish"
+        required: true
+        type: string
+        default: "0.2.2"
+      dry_run:
+        description: Rehearse the upload offline without publishing
+        type: boolean
+        default: true
+      hosted_fallback:
+        description: Use GitHub after the InstaBox queue deadline
+        type: boolean
+        default: false
+      expected_sha:
+        description: Commit pinned by the queue fallback
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+
 jobs:
-  probe:
-    if: github.repository == 'code-yeongyu/lazycodex'
-    runs-on: ${{ 'instabox-medium' }}
-    timeout-minutes: 3
+  # This check runs beside preparation. Publish never waits for it. A queued
+  # job has no execution timeout and GitHub can only cancel the whole run.
+  fallback:
+    if: github.repository == 'code-yeongyu/lazycodex' && !inputs.hosted_fallback && github.run_attempt == 1
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      actions: write
     steps:
-      - run: echo 'Release runner started' >> "$GITHUB_STEP_SUMMARY"
+      - name: Select the pool from GitHub's preparation start time
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with: &queue
+          script: |
+            const actions = github.rest.actions
+            const run = { ...context.repo, run_id: context.runId }
+            const { data } = await actions.listJobsForWorkflowRunAttempt({ ...run, attempt_number: 1 })
+            let job = data.jobs.find(j => j.name === 'prepare')
+            if (!job) throw Error('Missing preparation job')
+            const deadline = Date.parse(job.created_at) + 180000
+            if (!Number.isFinite(deadline)) throw Error('Missing queue timestamp')
+            const started = () => ['in_progress', 'completed'].includes(job.status) && job.started_at
+            // Both jobs compare the same server timestamps, even if both start late.
+            if (context.job === 'fallback') {
+              for (const delay of [10000, 20000, 40000, 110000]) {
+                if (started() || Date.now() >= deadline) break
+                await new Promise(resolve => setTimeout(resolve, Math.min(delay, deadline - Date.now())))
+                job = (await actions.getJobForWorkflowRun({ ...context.repo, job_id: job.id })).data
+              }
+            }
+            if (started() && Date.parse(job.started_at) <= deadline) return
+            if (context.job === 'prepare') throw Error('InstaBox missed the queue deadline')
+            await actions.createWorkflowDispatch({
+              ...context.repo, workflow_id: 'npm-publish.yml', ref: process.env.GITHUB_REF_NAME,
+              inputs: { ...context.payload.inputs, expected_sha: context.sha,
+                        dry_run: process.env.DRY_RUN, hosted_fallback: 'true' }
+            })
+            await core.summary.addRaw('InstaBox missed the three-minute deadline. Dispatched hosted preparation.').write()
+            await actions.cancelWorkflowRun(run)
+
+  prepare:
+    if: github.repository == 'code-yeongyu/lazycodex' && (!inputs.expected_sha || inputs.expected_sha == github.sha)
+    outputs:
+      manifest: ${{ steps.pack.outputs.manifest }}
+      artifact: ${{ steps.pack.outputs.artifact }}
+    runs-on: ${{ (inputs.hosted_fallback || github.run_attempt > 1) && 'ubuntu-latest' || 'instabox-medium' }}
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 15
+    steps:
+      - name: Reject a late InstaBox assignment before checkout
+        if: ${{ !inputs.hosted_fallback && github.run_attempt == 1 }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with: *queue
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify requested version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          actual="$(node -p "require('./package.json').version")"
+          test "$actual" = "$VERSION"
+
+      - name: Test
+        run: npm test
+
+      - name: Dry-run package
+        run: npm pack --dry-run --json
+
+      - name: Pack and checksum
+        id: pack
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm"
+          npm pack --pack-destination "$RUNNER_TEMP/npm"
+          cd "$RUNNER_TEMP/npm"
+          mv ./*.tgz package.tgz
+          sha256sum package.tgz > SHA256SUMS
+          echo "manifest=$(cat SHA256SUMS)" >> "$GITHUB_OUTPUT"
+          echo "artifact=npm-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.pack.outputs.artifact }}
+          path: ${{ runner.temp }}/npm/
+          if-no-files-found: error
+
+      - name: Preparation summary
+        if: always()
+        run: echo "Preparation on ${{ runner.environment == 'self-hosted' && 'InstaBox' || 'GitHub hosted' }} (${{ job.status }})" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ needs.prepare.outputs.artifact }}
+
+      - name: Verify the exact package before upload
+        shell: bash
+        env:
+          MANIFEST: ${{ needs.prepare.outputs.manifest }}
+        run: |
+          file=package.tgz
+          printf '%s\n' "$MANIFEST" | cmp - SHA256SUMS
+          test "$(sha256sum "$file")" = "$MANIFEST"
+          tar -xOf "$file" package/package.json > metadata.json
+          jq -e '.name == "lazycodex-ai"' metadata.json
+          version=$(jq -er .version metadata.json)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          # Use Node 24 and its OIDC-capable npm from the hosted image.
+          node_bin=$(find "$RUNNER_TOOL_CACHE/node" -path '*/24.*/x64/bin' -type d | sort -V | tail -1)
+          test -x "$node_bin/npm"
+          echo "$node_bin" >> "$GITHUB_PATH"
+
+      - name: Rehearse upload offline
+        if: inputs.dry_run
+        shell: bash
+        run: |
+          unset ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN
+          npm publish package.tgz --ignore-scripts --access public \
+            --dry-run --offline --cache="$RUNNER_TEMP/empty-cache"
+
+      - name: Publish or resume an identical upload
+        if: ${{ !inputs.dry_run && github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # Check once here because a failed-job retry reuses the prepared artifact.
+          status=$(curl -sS -o registry.json -w '%{http_code}' "https://registry.npmjs.org/lazycodex-ai/$VERSION")
+          case "$status" in
+            200)
+              integrity="sha512-$(openssl dgst -sha512 -binary package.tgz | openssl base64 -A)"
+              test "$(jq -er .dist.integrity registry.json)" = "$integrity" ||
+                { echo "::error::Existing version has different contents"; exit 1; }
+              echo "Identical version already on npm" >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              if [[ -n "$NODE_AUTH_TOKEN" ]]; then
+                echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > .npmrc
+              fi
+              npm publish package.tgz --ignore-scripts --access public
+              ;;
+            *) echo "::error::npm lookup returned $status"; exit 1 ;;
+          esac
+
+      - name: Create GitHub release
+        if: ${{ !inputs.dry_run && github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$VERSION"
+          ref=$(git ls-remote --tags "$GITHUB_SERVER_URL/$GH_REPO.git" "refs/tags/$tag")
+          if [[ -z "$ref" ]]; then
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          else
+            test "${ref%%[[:space:]]*}" = "$GITHUB_SHA"
+            if gh release view "$tag" >/dev/null; then exit 0; fi
+          fi
+          gh release create "$tag" --verify-tag --title "$tag" --notes "Release lazycodex-ai@$VERSION"

@@ -9,7 +9,8 @@ on:
       - "plugins/omo/**"
       - "package.json"
       - "package-lock.json"
-      - ".github/workflows/npm-ci.yml"
+      - ".github/workflows/**"
+      - ".github/check-runners.rb"
   pull_request:
     branches: [main]
     paths:
@@ -18,7 +19,8 @@ on:
       - "plugins/omo/**"
       - "package.json"
       - "package-lock.json"
-      - ".github/workflows/npm-ci.yml"
+      - ".github/workflows/**"
+      - ".github/check-runners.rb"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -30,6 +32,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check release and CI runner policy
+        if: runner.os == 'Linux'
+        run: |
+          ruby .github/check-runners.rb
+          echo "Runner policy passed" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Use Node.js 24.x
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

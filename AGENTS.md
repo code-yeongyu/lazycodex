@@ -20,3 +20,7 @@ Junk patterns (reject unless the retention bar below applies): assertion-free pr
 Retention bar: keep a pattern match only when it independently guards a public API, protocol, config, migration, storage, security, platform, default, prompt-byte, generated or cross-language, package, release, or architecture contract, and say which one in the test. Static or slow is never a deletion reason. A retained test that fails on the base is a product bug to fix at its owner, never a test to delete.
 A bug regression test must fail on the pre-fix code for the intended reason; an existing owner test that already fails may serve as that proof.
 Method source: openclaw test-audit skill.
+
+## Release runners
+
+Keep ordinary CI, pull requests, forks and issue events on free GitHub-hosted runners. Only release preparation in this repository may use InstaBox. After three minutes in queue the fallback requests hosted preparation at the same commit. Keep credentials and signing on GitHub. Upload only verified tarballs without checking out or building source. Use manual dispatch with dry run enabled to rehearse offline.

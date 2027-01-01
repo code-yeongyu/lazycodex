@@ -77,7 +77,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.207",
+    version: "5.1.208",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -289,7 +289,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.9.0",
-      "@code-yeongyu/senpi": "2026.12.30-9",
+      "@code-yeongyu/senpi": "2027.1.1",
       "@modelcontextprotocol/sdk": "^1.32.3",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -362,18 +362,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.207",
-      "oh-my-opencode-darwin-x64": "5.1.207",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.207",
-      "oh-my-opencode-linux-arm64": "5.1.207",
-      "oh-my-opencode-linux-arm64-musl": "5.1.207",
-      "oh-my-opencode-linux-x64": "5.1.207",
-      "oh-my-opencode-linux-x64-baseline": "5.1.207",
-      "oh-my-opencode-linux-x64-musl": "5.1.207",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.207",
-      "oh-my-opencode-windows-arm64": "5.1.207",
-      "oh-my-opencode-windows-x64": "5.1.207",
-      "oh-my-opencode-windows-x64-baseline": "5.1.207"
+      "oh-my-opencode-darwin-arm64": "5.1.208",
+      "oh-my-opencode-darwin-x64": "5.1.208",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.208",
+      "oh-my-opencode-linux-arm64": "5.1.208",
+      "oh-my-opencode-linux-arm64-musl": "5.1.208",
+      "oh-my-opencode-linux-x64": "5.1.208",
+      "oh-my-opencode-linux-x64-baseline": "5.1.208",
+      "oh-my-opencode-linux-x64-musl": "5.1.208",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.208",
+      "oh-my-opencode-windows-arm64": "5.1.208",
+      "oh-my-opencode-windows-x64": "5.1.208",
+      "oh-my-opencode-windows-x64-baseline": "5.1.208"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -135041,40 +135041,6 @@ var init_config_manager = __esm(() => {
   init_bun_install();
 });
 
-// packages/omo-opencode/src/hooks/auto-update-checker/checker/bundled-version.ts
-function getBundledVersion() {
-  return package_default.version;
-}
-var init_bundled_version = __esm(() => {
-  init_package();
-});
-
-// packages/omo-opencode/src/hooks/auto-update-checker/version-channel.ts
-function isPrereleaseVersion(version) {
-  return version.includes("-");
-}
-function isDistTag(version) {
-  const startsWithDigit = /^\d/.test(version);
-  return !startsWithDigit;
-}
-function extractChannel(version) {
-  if (!version)
-    return "latest";
-  if (isDistTag(version)) {
-    return version;
-  }
-  if (isPrereleaseVersion(version)) {
-    const prereleasePart = version.split("-")[1];
-    if (prereleasePart) {
-      const channelMatch = prereleasePart.match(/^(alpha|beta|rc|canary|next)/);
-      if (channelMatch) {
-        return channelMatch[1];
-      }
-    }
-  }
-  return "latest";
-}
-
 // packages/telemetry-core/src/day-claim.ts
 import { closeSync as closeSync4, mkdirSync as mkdirSync10, openSync as openSync4, readdirSync as readdirSync9, rmSync as rmSync5 } from "fs";
 import { join as join59 } from "path";
@@ -147772,7 +147738,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.207",
+    version: "5.1.208",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -148027,6 +147993,40 @@ var init_manifest = __esm(() => {
     PERSONA_ASSET_FILENAMES.kibitzer
   ];
 });
+
+// packages/omo-opencode/src/hooks/auto-update-checker/checker/bundled-version.ts
+function getBundledVersion() {
+  return package_default.version;
+}
+var init_bundled_version = __esm(() => {
+  init_package();
+});
+
+// packages/omo-opencode/src/hooks/auto-update-checker/version-channel.ts
+function isPrereleaseVersion(version) {
+  return version.includes("-");
+}
+function isDistTag(version) {
+  const startsWithDigit = /^\d/.test(version);
+  return !startsWithDigit;
+}
+function extractChannel(version) {
+  if (!version)
+    return "latest";
+  if (isDistTag(version)) {
+    return version;
+  }
+  if (isPrereleaseVersion(version)) {
+    const prereleasePart = version.split("-")[1];
+    if (prereleasePart) {
+      const channelMatch = prereleasePart.match(/^(alpha|beta|rc|canary|next)/);
+      if (channelMatch) {
+        return channelMatch[1];
+      }
+    }
+  }
+  return "latest";
+}
 
 // node_modules/.bun/zod@4.6.7/node_modules/zod/v4/core/util.cjs
 var require_util = __commonJS(function(exports) {
@@ -171935,18 +171935,18 @@ var init_cache = __esm(() => {
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/checker/module-hosting-workspace.ts
-import { basename as basename14, dirname as dirname37 } from "path";
+import { basename as basename14, dirname as dirname38 } from "path";
 import { fileURLToPath as fileURLToPath5 } from "url";
 function findModuleHostingWorkspace(moduleUrl) {
-  const packageJsonPath = findPackageJsonUp(dirname37(fileURLToPath5(moduleUrl)));
+  const packageJsonPath = findPackageJsonUp(dirname38(fileURLToPath5(moduleUrl)));
   if (!packageJsonPath)
     return null;
-  const nodeModulesDir = dirname37(dirname37(packageJsonPath));
+  const nodeModulesDir = dirname38(dirname38(packageJsonPath));
   if (basename14(nodeModulesDir) !== NODE_MODULES)
     return null;
-  const owner = dirname37(nodeModulesDir);
-  if (basename14(owner) === PACKAGE_NAME3 && basename14(dirname37(owner)) === NODE_MODULES)
-    return dirname37(dirname37(owner));
+  const owner = dirname38(nodeModulesDir);
+  if (basename14(owner) === PACKAGE_NAME3 && basename14(dirname38(owner)) === NODE_MODULES)
+    return dirname38(dirname38(owner));
   return owner;
 }
 var NODE_MODULES = "node_modules";
@@ -171956,8 +171956,8 @@ var init_module_hosting_workspace = __esm(() => {
 });
 
 // packages/omo-opencode/src/shared/opencode-plugin-sandbox-generations.ts
-import { existsSync as existsSync50, lstatSync as lstatSync8, readdirSync as readdirSync13, readlinkSync as readlinkSync2, renameSync as renameSync8, rmSync as rmSync10, symlinkSync } from "fs";
-import { basename as basename15, dirname as dirname38, join as join93, resolve as resolve29 } from "path";
+import { existsSync as existsSync50, lstatSync as lstatSync8, readdirSync as readdirSync13, readlinkSync as readlinkSync2, renameSync as renameSync8, rmSync as rmSync11, symlinkSync } from "fs";
+import { basename as basename15, dirname as dirname39, join as join95, resolve as resolve30 } from "path";
 function createSandboxLink(targetDir, linkPath) {
   if (process.platform === "win32") {
     symlinkSync(targetDir, linkPath, "junction");
@@ -171968,7 +171968,7 @@ function createSandboxLink(targetDir, linkPath) {
 function readSymlinkTargetPath(linkPath) {
   try {
     const target = readlinkSync2(linkPath);
-    return resolve29(dirname38(linkPath), target);
+    return resolve30(dirname39(linkPath), target);
   } catch {
     return null;
   }
@@ -172016,18 +172016,18 @@ function activateStagedPluginSandbox(entryDir, stagedDir, cacheDir, pid = proces
         return { activated: false, reason: message };
       }
     }
-    const tempLink = join93(dirname38(entryDir), `.${entrySpec}.link-${pid}-${Date.now()}`);
+    const tempLink = join95(dirname39(entryDir), `.${entrySpec}.link-${pid}-${Date.now()}`);
     try {
       createSandboxLink(stagedDir, tempLink);
       renameSync8(tempLink, entryDir);
       return { activated: true, ...previousTarget ? { retiredDir: previousTarget } : {} };
     } catch (error) {
-      rmSync10(tempLink, { force: true });
+      rmSync11(tempLink, { force: true });
       const message = error instanceof Error ? error.message : String(error);
       return { activated: false, reason: message };
     }
   }
-  const retiredDir = join93(dirname38(entryDir), `.${entrySpec}.retired-${pid}-${Date.now()}`);
+  const retiredDir = join95(dirname39(entryDir), `.${entrySpec}.retired-${pid}-${Date.now()}`);
   try {
     renameSync8(entryDir, retiredDir);
   } catch (error) {
@@ -172053,11 +172053,11 @@ function pruneRetiredPluginSandboxes(cacheDir, spec, options = {}) {
   const packagesDir = getPluginSandboxRoot(cacheDir);
   if (!existsSync50(packagesDir))
     return [];
-  const entryDir = join93(packagesDir, spec);
+  const entryDir = join95(packagesDir, spec);
   const activeRealPath = existsSync50(entryDir) ? canonicalizeSandboxPath(entryDir) : null;
   const removed = [];
   for (const name of readdirSync13(packagesDir)) {
-    const candidateDir = join93(packagesDir, name);
+    const candidateDir = join95(packagesDir, name);
     const parsed = parseVersionedPluginSandboxName(name);
     if (parsed && parsed.spec === spec) {
       if (activeRealPath !== null && canonicalizeSandboxPath(candidateDir) === activeRealPath) {
@@ -172073,7 +172073,7 @@ function pruneRetiredPluginSandboxes(cacheDir, spec, options = {}) {
       if (hasAnyLivePluginSandboxLease(candidateDir))
         continue;
       try {
-        rmSync10(candidateDir, { recursive: true, force: true });
+        rmSync11(candidateDir, { recursive: true, force: true });
         removed.push(candidateDir);
       } catch (error) {
         log2(`[plugin-sandbox] Could not prune retired sandbox ${candidateDir}:`, error);
@@ -172086,7 +172086,7 @@ function pruneRetiredPluginSandboxes(cacheDir, spec, options = {}) {
       if (Number.isInteger(ownerPid) && ownerPid > 0 && isProcessAlive(ownerPid))
         continue;
       try {
-        rmSync10(candidateDir, { recursive: true, force: true });
+        rmSync11(candidateDir, { recursive: true, force: true });
         removed.push(candidateDir);
       } catch (error) {
         log2(`[plugin-sandbox] Could not prune orphaned staging dir ${candidateDir}:`, error);
@@ -172247,8 +172247,8 @@ var init_semver_compare = __esm(() => {
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/checker/sandbox-stage.ts
-import { existsSync as existsSync51, mkdirSync as mkdirSync19, renameSync as renameSync9, rmSync as rmSync11, writeFileSync as writeFileSync15 } from "fs";
-import { join as join94 } from "path";
+import { existsSync as existsSync51, mkdirSync as mkdirSync19, renameSync as renameSync9, rmSync as rmSync12, writeFileSync as writeFileSync16 } from "fs";
+import { join as join96 } from "path";
 function getSpecPackageName(spec) {
   const separatorIndex = spec.indexOf("@");
   if (separatorIndex <= 0)
@@ -172257,7 +172257,7 @@ function getSpecPackageName(spec) {
 }
 function removeDirBestEffort(dir) {
   try {
-    rmSync11(dir, { recursive: true, force: true });
+    rmSync12(dir, { recursive: true, force: true });
   } catch {
     return;
   }
@@ -172272,7 +172272,7 @@ async function stagePluginSandboxUpdate(options) {
     return { status: "not-sandbox" };
   }
   const packagesDir = getPluginSandboxRoot(cacheDir);
-  const entryDir = join94(packagesDir, spec);
+  const entryDir = join96(packagesDir, spec);
   if (!existsSync51(entryDir) && !existsSync51(options.sandboxDir)) {
     return { status: "failed", reason: "sandbox directory does not exist" };
   }
@@ -172286,10 +172286,10 @@ async function stagePluginSandboxUpdate(options) {
     return { status: "failed", reason: `invalid sandbox spec: ${spec}` };
   }
   const nonce = `${pid}-${Date.now()}-${stagingNonce += 1}`;
-  const stagingDir = join94(packagesDir, `.${spec}.staging-${nonce}`);
+  const stagingDir = join96(packagesDir, `.${spec}.staging-${nonce}`);
   try {
     mkdirSync19(stagingDir, { recursive: true });
-    writeFileSync15(join94(stagingDir, "package.json"), JSON.stringify({ dependencies: { [specPackageName]: options.targetVersion } }, null, 2));
+    writeFileSync16(join96(stagingDir, "package.json"), JSON.stringify({ dependencies: { [specPackageName]: options.targetVersion } }, null, 2));
     const installResult = await runBunInstall({ outputMode: "pipe", workspaceDir: stagingDir });
     if (!installResult.success) {
       removeDirBestEffort(stagingDir);
@@ -172309,7 +172309,7 @@ async function stagePluginSandboxUpdate(options) {
       pruneRetiredPluginSandboxes(cacheDir, spec);
       return { status: "already-staged", installedVersion: latestOnDisk };
     }
-    const generationDir = join94(packagesDir, `.${spec}.gen-${installedVersion}-${nonce}`);
+    const generationDir = join96(packagesDir, `.${spec}.gen-${installedVersion}-${nonce}`);
     renameSync9(stagingDir, generationDir);
     const activation = activateStagedPluginSandbox(entryDir, generationDir, cacheDir, pid);
     if (!activation.activated) {
@@ -172377,7 +172377,7 @@ var init_update_toasts = __esm(() => {
 
 // packages/omo-opencode/src/hooks/auto-update-checker/hook/background-update-check.ts
 import { existsSync as existsSync52 } from "fs";
-import { join as join95 } from "path";
+import { join as join97 } from "path";
 function defaultGetModuleHostingWorkspace() {
   try {
     return findModuleHostingWorkspace(import.meta.url);
@@ -172571,7 +172571,7 @@ var init_background_update_check = __esm(() => {
   init_update_toasts();
   defaultDeps4 = {
     existsSync: existsSync52,
-    join: join95,
+    join: join97,
     runBunInstallWithDetails,
     log: log2,
     getOpenCodeCacheDir,
@@ -175309,8 +175309,8 @@ var init_device_name = __esm(() => {
 
 // packages/account-core/src/account-home.ts
 import { execFileSync as execFileSync6 } from "child_process";
-import { accessSync as accessSync5, constants as constants14, mkdirSync as mkdirSync22, readFileSync as readFileSync45, realpathSync as realpathSync15, statSync as statSync10 } from "fs";
-import { basename as basename19, dirname as dirname45, join as join114, posix as posix13, win32 as win3210 } from "path";
+import { accessSync as accessSync5, constants as constants14, mkdirSync as mkdirSync22, readFileSync as readFileSync46, realpathSync as realpathSync15, statSync as statSync10 } from "fs";
+import { basename as basename19, dirname as dirname46, join as join116, posix as posix13, win32 as win3210 } from "path";
 function ownOmoHome(home) {
   const named = omoHomeDir(process.env, home);
   const usual = omoHomeDir({}, home);
@@ -175323,10 +175323,10 @@ function realDirectory(directory) {
   try {
     return realpathSync15.native(directory);
   } catch (error) {
-    const parent = dirname45(directory);
+    const parent = dirname46(directory);
     if (!(error instanceof Error && ("code" in error) && error.code === "ENOENT") || parent === directory)
       throw error;
-    return join114(realDirectory(parent), basename19(directory));
+    return join116(realDirectory(parent), basename19(directory));
   }
 }
 function userRecordHome(facts) {
@@ -175402,14 +175402,14 @@ function accountHome() {
   chosen ??= testLockHome(process.env, typeof Bun === "undefined" ? undefined : Bun.secrets) ?? chooseLockHome(facts);
   return chosen;
 }
-var lockDirectoryIn = (home) => join114(omoHomeDir(process.env, home), "session-locks"), systemPlatformFacts, systemAccountFacts, TEST_LOCK_HOME_ENV = "OMO_TEST_CREDENTIAL_LOCK_HOME", INJECTED_SECRETS, facts, chosen;
+var lockDirectoryIn = (home) => join116(omoHomeDir(process.env, home), "session-locks"), systemPlatformFacts, systemAccountFacts, TEST_LOCK_HOME_ENV = "OMO_TEST_CREDENTIAL_LOCK_HOME", INJECTED_SECRETS, facts, chosen;
 var init_account_home = __esm(() => {
   init_home_directory();
   systemPlatformFacts = {
     platform: process.platform,
     uid: process.getuid?.(),
     env: process.env,
-    readFile: (path) => readFileSync45(path, "utf8"),
+    readFile: (path) => readFileSync46(path, "utf8"),
     isFile: (path) => statSync10(path, { throwIfNoEntry: false })?.isFile() ?? false,
     run: (command, args) => execFileSync6(command, args, {
       encoding: "utf8",
@@ -175563,17 +175563,17 @@ var init_client4 = __esm(() => {
 
 // packages/account-core/src/keychain-helper/location.ts
 import { readdirSync as readdirSync16 } from "fs";
-import { basename as basename20, dirname as dirname46, join as join115, posix as posix14 } from "path";
+import { basename as basename20, dirname as dirname47, join as join117, posix as posix14 } from "path";
 import { fileURLToPath as fileURLToPath8 } from "url";
 function bundleCandidates(moduleUrl) {
-  const root = dirname46(dirname46(dirname46(fileURLToPath8(moduleUrl))));
-  return [join115(root, "bin", "darwin", "omo-keychain"), join115(root, "omo-keychain")];
+  const root = dirname47(dirname47(dirname47(fileURLToPath8(moduleUrl))));
+  return [join117(root, "bin", "darwin", "omo-keychain"), join117(root, "omo-keychain")];
 }
 function storeCandidates(input) {
   return [
     ...input.registered,
     ...bundleCandidates(input.moduleUrl),
-    ...basename20(input.execPath) === "omo" || new URL(input.moduleUrl).pathname.startsWith("/$bunfs/") ? [join115(dirname46(input.execPath), "omo-keychain")] : [],
+    ...basename20(input.execPath) === "omo" || new URL(input.moduleUrl).pathname.startsWith("/$bunfs/") ? [join117(dirname47(input.execPath), "omo-keychain")] : [],
     ...machineCandidates(input.home)
   ];
 }
@@ -175628,8 +175628,8 @@ var init_location = __esm(() => {
 // packages/account-core/src/keychain-helper/pin.ts
 import { randomUUID as randomUUID7 } from "crypto";
 import { chmod as chmod2, copyFile as copyFile3, constants as constants15, lstat as lstat16, mkdir as mkdir8, readFile as readFile32, realpath as realpath2, rename as rename6, rm as rm16 } from "fs/promises";
-import { tmpdir as tmpdir6 } from "os";
-import { dirname as dirname47, isAbsolute as isAbsolute17, join as join116, relative as relative11, sep as sep12 } from "path";
+import { tmpdir as tmpdir7 } from "os";
+import { dirname as dirname48, isAbsolute as isAbsolute17, join as join118, relative as relative11, sep as sep12 } from "path";
 function outsideTemp(path, roots) {
   for (const root of roots) {
     const rel = relative11(root, path);
@@ -175647,10 +175647,10 @@ async function privatePath(path, kind) {
 }
 async function defaultPinDir() {
   const custom = process.env.OMO_HOME?.trim();
-  const root = custom ? omoHomeDir() : join116(userHomeDir(), "Library", "Application Support", "omo");
+  const root = custom ? omoHomeDir() : join118(userHomeDir(), "Library", "Application Support", "omo");
   if (!isAbsolute17(root))
     throw new Error("The keychain helper needs an absolute home directory");
-  const forbidden = ["/tmp", "/private/tmp", tmpdir6()];
+  const forbidden = ["/tmp", "/private/tmp", tmpdir7()];
   outsideTemp(root, forbidden);
   let existing = root;
   for (;; ) {
@@ -175660,26 +175660,26 @@ async function defaultPinDir() {
     } catch (error) {
       if (error.code !== "ENOENT")
         throw error;
-      existing = dirname47(existing);
+      existing = dirname48(existing);
     }
   }
   await mkdir8(root, { recursive: true, mode: 448 });
   await privatePath(root, "parent");
-  const dir = join116(root, "keychain-helper");
+  const dir = join118(root, "keychain-helper");
   await mkdir8(dir, { recursive: true, mode: 448 });
   return dir;
 }
 async function checkPinnedPath(path) {
-  await privatePath(dirname47(dirname47(path)), "parent");
-  await privatePath(dirname47(path), "directory");
+  await privatePath(dirname48(dirname48(path)), "parent");
+  await privatePath(dirname48(path), "directory");
   await privatePath(path, "file");
 }
 async function pinVerifiedCopy(source, verify, dir) {
   try {
     dir ??= await defaultPinDir();
-    await privatePath(dirname47(dir), "parent");
+    await privatePath(dirname48(dir), "parent");
     await privatePath(dir, "directory");
-    const path = join116(dir, "omo-keychain");
+    const path = join118(dir, "omo-keychain");
     const pinned = { kind: "pinned", path };
     try {
       await privatePath(path, "file");
@@ -175954,14 +175954,14 @@ var init_approval_cache = __esm(() => {
 // packages/account-core/src/keychain-helper/dedicated-store.ts
 import { lstatSync as lstatSync9 } from "fs";
 import { userInfo as userInfo3 } from "os";
-import { join as join117 } from "path";
+import { join as join119 } from "path";
 function dedicatedStoreState(home) {
   const root = dedicatedStoreRoot(home);
   let missing = "absent";
   try {
     lstatSync9(root);
     missing = "inactive";
-    lstatSync9(join117(root, "active"));
+    lstatSync9(join119(root, "active"));
     return "active";
   } catch (error) {
     return error instanceof Error && "code" in error && error.code === "ENOENT" ? missing : "unreadable";
@@ -175975,10 +175975,10 @@ function dedicatedStoreRefusal(reply) {
   const known = reply.reason === undefined ? undefined : REFUSAL_MESSAGES[reply.reason];
   return known ?? folderRefusal(`was refused (${reply.reason ?? "unknown"})`);
 }
-var DEDICATED_STORE_DIRECTORY, dedicatedStoreRoot = (home = userInfo3().homedir) => join117(home, DEDICATED_STORE_DIRECTORY), signInKeychainState = () => ownOmoHome(accountHome()) === undefined ? dedicatedStoreState() : "absent", folderRefusal = (reason) => `OmO's own keychain at ${dedicatedStoreRoot()} ${reason}. omo never repairs it or falls back to the login keychain. Check ownership and restore owner-only permissions (chmod 700 on the folder, 600 on files).`, dedicatedStoreUnreadable = () => `${folderRefusal("cannot be read; sign-in status is unknown and nothing was changed")} Retry. If still damaged, run omo account store disable --discard and sign in again.`, REFUSAL_MESSAGES;
+var DEDICATED_STORE_DIRECTORY, dedicatedStoreRoot = (home = userInfo3().homedir) => join119(home, DEDICATED_STORE_DIRECTORY), signInKeychainState = () => ownOmoHome(accountHome()) === undefined ? dedicatedStoreState() : "absent", folderRefusal = (reason) => `OmO's own keychain at ${dedicatedStoreRoot()} ${reason}. omo never repairs it or falls back to the login keychain. Check ownership and restore owner-only permissions (chmod 700 on the folder, 600 on files).`, dedicatedStoreUnreadable = () => `${folderRefusal("cannot be read; sign-in status is unknown and nothing was changed")} Retry. If still damaged, run omo account store disable --discard and sign in again.`, REFUSAL_MESSAGES;
 var init_dedicated_store = __esm(() => {
   init_account_home();
-  DEDICATED_STORE_DIRECTORY = join117("Library", "Application Support", "OmO", "credential-keychain");
+  DEDICATED_STORE_DIRECTORY = join119("Library", "Application Support", "OmO", "credential-keychain");
   REFUSAL_MESSAGES = {
     "store-required": "OmO's own keychain was turned on while this command was running. Run the command again; if this keeps happening, update omo and the OmO desktop app.",
     "store-inactive": "OmO's own keychain was turned off while omo was using it. Run the command again.",
@@ -176367,7 +176367,7 @@ function rename8(from, to, admit) {
     ...admit === undefined ? {} : { admit }
   });
 }
-var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile4, cp5, link, lstat17, mkdtemp2, readFile33, readdir17, readlink6, realpath3, rm17, rmdir2, stat11, statfs, unlink3, accessSync6, fstatSync2, fsyncSync3, linkSync2, lstatSync10, readFileSync46, readSync2, readdirSync17, realpathSync16, renameSync13, rmSync12, statSync12, unlinkSync12, writeSync, chmod3, chmodSync8;
+var IDEMPOTENT_HANDLE_METHODS, promises, sync, access4, copyFile4, cp5, link, lstat17, mkdtemp2, readFile33, readdir17, readlink6, realpath3, rm17, rmdir2, stat11, statfs, unlink3, accessSync6, fstatSync2, fsyncSync3, linkSync2, lstatSync10, readFileSync47, readSync2, readdirSync17, realpathSync16, renameSync13, rmSync13, statSync12, unlinkSync12, writeSync, chmod3, chmodSync8;
 var init_resilient = __esm(() => {
   init_rename_contention();
   init_write_all();
@@ -176398,12 +176398,12 @@ var init_resilient = __esm(() => {
     fsyncSync: fsyncSync3,
     linkSync: linkSync2,
     lstatSync: lstatSync10,
-    readFileSync: readFileSync46,
+    readFileSync: readFileSync47,
     readSync: readSync2,
     readdirSync: readdirSync17,
     realpathSync: realpathSync16,
     renameSync: renameSync13,
-    rmSync: rmSync12,
+    rmSync: rmSync13,
     statSync: statSync12,
     unlinkSync: unlinkSync12,
     writeSync
@@ -176976,7 +176976,7 @@ var init_lock_record = __esm(() => {
 // packages/team-core/src/team-state-store/lock-publish.ts
 import { randomUUID as randomUUID10 } from "crypto";
 import { access as access5, link as link2, open as open4, unlink as unlink4 } from "fs/promises";
-import { dirname as dirname48 } from "path";
+import { dirname as dirname49 } from "path";
 async function pathMayExist(path, deps = {}) {
   const accessPath = deps.access ?? access5;
   try {
@@ -176995,7 +176995,7 @@ async function assertRetryableLockOpenError(lockPath, error, deps) {
   if (code === "EPERM") {
     if (await pathMayExist(lockPath, deps))
       return;
-    if ((deps?.platform ?? process.platform) === "win32" && await pathMayExist(dirname48(lockPath), deps))
+    if ((deps?.platform ?? process.platform) === "win32" && await pathMayExist(dirname49(lockPath), deps))
       return;
   }
   throw error;
@@ -177107,9 +177107,9 @@ var init_lock_reclaim = __esm(() => {
 // packages/team-core/src/team-state-store/lock-lease.ts
 import { randomUUID as randomUUID11 } from "crypto";
 import { open as open5, readdir as readdir18, readFile as readFile35, rename as rename9, rm as rm18 } from "fs/promises";
-import { basename as basename21, dirname as dirname49, join as join118 } from "path";
+import { basename as basename21, dirname as dirname50, join as join120 } from "path";
 async function replaceRecord(lockPath, content) {
-  const temporary = join118(dirname49(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID11()}${LEASE_TEMP_SUFFIX}`);
+  const temporary = join120(dirname50(lockPath), `${leaseTempPrefix(lockPath)}${randomUUID11()}${LEASE_TEMP_SUFFIX}`);
   try {
     const handle = await open5(temporary, "wx", 384);
     try {
@@ -177127,7 +177127,7 @@ async function removeLeftoverTemps(lockPath) {
   const pattern = leaseTempPattern(lockPath);
   let entries;
   try {
-    entries = await readdir18(dirname49(lockPath));
+    entries = await readdir18(dirname50(lockPath));
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT")
       return;
@@ -177135,7 +177135,7 @@ async function removeLeftoverTemps(lockPath) {
   }
   for (const entry of entries) {
     if (pattern.test(entry))
-      await rm18(join118(dirname49(lockPath), entry), { force: true });
+      await rm18(join120(dirname50(lockPath), entry), { force: true });
   }
 }
 async function currentRecord(lockPath) {
@@ -177262,7 +177262,7 @@ var init_locks = __esm(() => {
 
 // packages/account-core/src/keychain-helper/prompt-lock.ts
 import { mkdir as mkdir9 } from "fs/promises";
-import { dirname as dirname50 } from "path";
+import { dirname as dirname51 } from "path";
 function promptLockAt(path, hooks = {}) {
   return async () => {
     const held = keychainProcessState().heldPromptLocks;
@@ -177271,7 +177271,7 @@ function promptLockAt(path, hooks = {}) {
     held.add(path);
     let granted = false;
     try {
-      await mkdir9(dirname50(path), { recursive: true, mode: 448 });
+      await mkdir9(dirname51(path), { recursive: true, mode: 448 });
       await hooks.beforePublish?.();
       for (let attempt = 0;attempt < 2; attempt++) {
         const record = await buildLockRecord("keychain-prompt");
@@ -177305,7 +177305,7 @@ var init_prompt_lock = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/darwin-backend.ts
-import { join as join119 } from "path";
+import { join as join121 } from "path";
 function sharedHelperAccess(resolve) {
   const state = keychainProcessState();
   if (state.helperAccess !== undefined)
@@ -177344,7 +177344,7 @@ function createDarwinBackend(options) {
     access: options.access,
     cache: options.cache ?? processApprovalCache(),
     background: options.background,
-    takePromptLock: promptLockAt(join119(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
+    takePromptLock: promptLockAt(join121(lockDirectoryIn(options.home ?? accountHome()), `${options.account}.keychain-prompt`)),
     ownSilentGet: () => silently(() => options.secrets.get(key)),
     ownOverwrite: (value) => silently(() => options.secrets.set({ ...key, value })),
     ownDelete: (name) => name === options.account ? gatedSecrets(() => options.secrets.delete({ ...key, name })) : silently(() => options.secrets.delete({ ...key, name })),
@@ -177421,9 +177421,9 @@ var init_darwin_backend = __esm(() => {
 
 // packages/account-core/src/keychain-helper/runtime-capabilities.ts
 import { readFile as readFile36 } from "fs/promises";
-import { dirname as dirname51, join as join120 } from "path";
+import { dirname as dirname52, join as join122 } from "path";
 async function runtimeDeclaresKeychainHandoff(runtime) {
-  const text = await readFile36(join120(dirname51(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
+  const text = await readFile36(join122(dirname52(runtime), RUNTIME_CAPABILITIES_FILE), "utf8").catch(() => null);
   if (text === null)
     return false;
   try {
@@ -177441,7 +177441,7 @@ var init_runtime_capabilities = __esm(() => {
 });
 
 // packages/account-core/src/keychain-helper/creator-handoff.ts
-import { dirname as dirname52, posix as posix15 } from "path";
+import { dirname as dirname53, posix as posix15 } from "path";
 function desktopRuntimeCandidates(home, arch = process.arch) {
   const runtimeArch = arch === "arm64" ? "arm64" : "x64";
   return ["/Applications/OmO.app", posix15.join(home, "Applications", "OmO.app")].map((app) => ({
@@ -177487,7 +177487,7 @@ var DEVELOPER_ID_TEAM = 'anchor apple generic and certificate 1[field.1.2.840.11
   });
   return await child.exited === 0;
 }, runBounded = async (path, args, env, deadlineMs) => {
-  const child = spawn([path, ...args], { cwd: dirname52(path), stdin: "ignore", stdout: "ignore", stderr: "ignore", env });
+  const child = spawn([path, ...args], { cwd: dirname53(path), stdin: "ignore", stdout: "ignore", stderr: "ignore", env });
   let killed = false;
   const timer = setTimeout(() => {
     killed = true;
@@ -177721,7 +177721,7 @@ var init_secret_service_lock = __esm(() => {
 import { AsyncLocalStorage as AsyncLocalStorage3 } from "async_hooks";
 import { createHash as createHash13 } from "crypto";
 import { mkdir as mkdir10 } from "fs/promises";
-import { join as join122 } from "path";
+import { join as join124 } from "path";
 async function takeTurn(lock) {
   const queue = registry2.queues.get(lock) ?? { tail: Promise.resolve(), heldSince: null };
   registry2.queues.set(lock, queue);
@@ -177753,8 +177753,8 @@ function credentialLockPaths(api, home = accountHome()) {
   const directory = lockDirectoryIn(home);
   return {
     directory,
-    lock: join122(directory, `${id}.lock`),
-    desktopRecord: join122(directory, `${id}.desktop-generation.json`)
+    lock: join124(directory, `${id}.lock`),
+    desktopRecord: join124(directory, `${id}.desktop-generation.json`)
   };
 }
 function heldCredentialLease(api, home = accountHome()) {
@@ -177906,7 +177906,7 @@ var init_linux_store_route = __esm(() => {
 import { randomBytes as randomBytes5 } from "crypto";
 import { constants as constants16 } from "fs";
 import { lstat as lstat18, mkdir as mkdir11, open as open6, readdir as readdir19, rename as rename10, rm as rm19 } from "fs/promises";
-import { join as join123 } from "path";
+import { join as join125 } from "path";
 async function checkDir(dir, uid) {
   const stat = await lstat18(dir).catch((error) => {
     if (errnoCode(error) === "ENOENT")
@@ -177923,7 +177923,7 @@ async function checkDir(dir, uid) {
 async function readStateFile(dir, name, uid) {
   if (!await checkDir(dir, uid))
     return null;
-  const handle = await open6(join123(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
+  const handle = await open6(join125(dir, name), O_RDONLY | O_NOFOLLOW | O_NONBLOCK).catch((error) => {
     const code = errnoCode(error);
     if (code === "ENOENT")
       return null;
@@ -177950,13 +177950,13 @@ async function removeTempLeftovers(dir, name) {
   });
   for (const entry of entries)
     if (entry.startsWith(`.${name}.`) && entry.endsWith(".tmp"))
-      await rm19(join123(dir, entry), { force: true });
+      await rm19(join125(dir, entry), { force: true });
 }
 async function writeStateFile(dir, name, contents, uid) {
   await mkdir11(dir, { recursive: true, mode: 448 });
   await checkDir(dir, uid);
   await removeTempLeftovers(dir, name);
-  const temp = join123(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
+  const temp = join125(dir, `.${name}.${randomBytes5(8).toString("hex")}.tmp`);
   try {
     const handle = await open6(temp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 384);
     try {
@@ -177965,7 +177965,7 @@ async function writeStateFile(dir, name, contents, uid) {
     } finally {
       await handle.close();
     }
-    await rename10(temp, join123(dir, name));
+    await rename10(temp, join125(dir, name));
   } catch (error) {
     await rm19(temp, { force: true });
     throw error;
@@ -177981,7 +177981,7 @@ async function writeStateFile(dir, name, contents, uid) {
 }
 async function removeStateFile(dir, name) {
   await removeTempLeftovers(dir, name);
-  await rm19(join123(dir, name), { force: true });
+  await rm19(join125(dir, name), { force: true });
 }
 function createStateFileStore(input) {
   const { api, name, codec, failure } = input;
@@ -178010,7 +178010,7 @@ function createStateFileStore(input) {
     readAuthoritative: read,
     text,
     directory,
-    present: async () => await lstat18(join123(directory(), name)).catch(() => null) !== null,
+    present: async () => await lstat18(join125(directory(), name)).catch(() => null) !== null,
     write: (value) => locked(async () => {
       const next = codec.amend === undefined ? value : codec.amend(await text(), value);
       try {
@@ -178028,7 +178028,7 @@ function createStateFileStore(input) {
     })
   };
 }
-var ACCOUNT_STATE_DIR = "account-state", O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY, GROUP_OR_WORLD = 63, StateFileRefused, stateFileDirectory = (home) => join123(omoHomeDir(process.env, home), ACCOUNT_STATE_DIR), errnoCode = (error) => typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : undefined, dirRefusal = (stat, uid) => !stat.isDirectory() ? "dir-not-a-directory" : stat.uid !== uid ? "dir-other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "dir-open" : undefined, fileRefusal = (stat, uid) => !stat.isFile() ? "not-a-file" : stat.uid !== uid ? "other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "open" : undefined;
+var ACCOUNT_STATE_DIR = "account-state", O_RDONLY, O_WRONLY, O_CREAT, O_EXCL, O_NOFOLLOW, O_NONBLOCK, O_DIRECTORY, GROUP_OR_WORLD = 63, StateFileRefused, stateFileDirectory = (home) => join125(omoHomeDir(process.env, home), ACCOUNT_STATE_DIR), errnoCode = (error) => typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : undefined, dirRefusal = (stat, uid) => !stat.isDirectory() ? "dir-not-a-directory" : stat.uid !== uid ? "dir-other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "dir-open" : undefined, fileRefusal = (stat, uid) => !stat.isFile() ? "not-a-file" : stat.uid !== uid ? "other-owner" : (stat.mode & GROUP_OR_WORLD) !== 0 ? "open" : undefined;
 var init_state_file_store = __esm(() => {
   init_home_directory();
   init_account_home();
@@ -178860,7 +178860,7 @@ var init_owned_refresh = __esm(() => {
 
 // packages/account-core/src/owed-revoke.ts
 import { mkdir as mkdir12, readFile as readFile38, rename as rename11, rm as rm20, writeFile as writeFile18 } from "fs/promises";
-import { dirname as dirname53, join as join124 } from "path";
+import { dirname as dirname54, join as join126 } from "path";
 async function readOwed(path) {
   const text = await readFile38(path, "utf8").catch(() => null);
   if (text === null)
@@ -178875,7 +178875,7 @@ async function readOwed(path) {
 async function writeOwed(path, owed) {
   if (owed.length === 0)
     return rm20(path, { force: true });
-  await mkdir12(dirname53(path), { recursive: true, mode: 448 });
+  await mkdir12(dirname54(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile18(staging, JSON.stringify({ owed: [...owed] }), { mode: 384 });
   await rename11(staging, path);
@@ -178943,7 +178943,7 @@ async function settleOwedRevokes(options) {
     });
   return { unsent, refused, expired };
 }
-var owedSchema, fileSchema, MAX_OWED = 20, OWED_LIFETIME_MS, listedSchema, owedRevokePath = (home, credential) => join124(omoHomeDir(process.env, home), "account-state", `${credential}.revoke-owed.json`), accountOfCredentials = (credentials) => credentials.owner?.accountId ?? credentials.accountId, transient = (error) => !(error instanceof ApiRefusal) || error.status >= 500 || error.status === 429;
+var owedSchema, fileSchema, MAX_OWED = 20, OWED_LIFETIME_MS, listedSchema, owedRevokePath = (home, credential) => join126(omoHomeDir(process.env, home), "account-state", `${credential}.revoke-owed.json`), accountOfCredentials = (credentials) => credentials.owner?.accountId ?? credentials.accountId, transient = (error) => !(error instanceof ApiRefusal) || error.status >= 500 || error.status === 429;
 var init_owed_revoke = __esm(() => {
   init_home_directory();
   init_zod();
@@ -179035,7 +179035,7 @@ var init_machine_digest = __esm(() => {
 // packages/account-core/src/machine-reconcile.ts
 import { createHash as createHash18, createPrivateKey as createPrivateKey3, sign } from "crypto";
 import { mkdir as mkdir13, readFile as readFile39, rename as rename12, rm as rm21, writeFile as writeFile19 } from "fs/promises";
-import { dirname as dirname54, join as join125 } from "path";
+import { dirname as dirname55, join as join127 } from "path";
 function bounded(work, signal) {
   if (signal.aborted)
     return Promise.reject(signal.reason);
@@ -179059,7 +179059,7 @@ async function refusedRecently(path, key, nowMs, signal) {
   return note.success && note.data.key === key && nowMs - note.data.at < MACHINE_EXISTS_RETRY_MS;
 }
 async function rememberRefusal(path, key, nowMs, signal) {
-  await mkdir13(dirname54(path), { recursive: true, mode: 448 });
+  await mkdir13(dirname55(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile19(staging, JSON.stringify({ key, at: nowMs }), { mode: 384, signal });
   if (signal.aborted)
@@ -179157,7 +179157,7 @@ async function bindOnce(options, auth, log) {
     log(`omo: could not bind this device to this computer (${describe4(error)}); the next sign-in refresh retries.`);
   }
 }
-var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join125(omoHomeDir(process.env, home), "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash18("sha256").update(`${deviceId}
+var MACHINE_BIND_CONTEXT = "omo-machine-bind-v1", DEVICE_FIXUP_BUDGET_MS = 5000, MACHINE_EXISTS_RETRY_MS, deviceListSchema2, ownDeviceSchema, refusalNoteSchema, thisMachine, machineRefusalPath = (home, credential) => join127(omoHomeDir(process.env, home), "account-state", `${credential}.machine-exists.json`), describe4 = (error) => error instanceof Error ? error.message : String(error), refusalKey = (deviceId, digest) => createHash18("sha256").update(`${deviceId}
 ${digest}`, "utf8").digest("hex");
 var init_machine_reconcile = __esm(() => {
   init_home_directory();
@@ -179180,7 +179180,7 @@ var init_machine_reconcile = __esm(() => {
 
 // packages/account-core/src/signed-out-marker.ts
 import { mkdir as mkdir14, readFile as readFile40, rename as rename13, rm as rm22, writeFile as writeFile20 } from "fs/promises";
-import { dirname as dirname55, join as join126 } from "path";
+import { dirname as dirname56, join as join128 } from "path";
 async function readSignedOutMarker(path) {
   const text = await readFile40(path, "utf8").catch(() => null);
   if (text === null)
@@ -179195,14 +179195,14 @@ async function readSignedOutMarker(path) {
   return parsed.success ? parsed.data : null;
 }
 async function writeSignedOutMarker(path, device) {
-  await mkdir14(dirname55(path), { recursive: true, mode: 448 });
+  await mkdir14(dirname56(path), { recursive: true, mode: 448 });
   const staging = `${path}.${process.pid}.tmp`;
   await writeFile20(staging, JSON.stringify({ device, at: new Date().toISOString() }), {
     mode: 384
   });
   await rename13(staging, path);
 }
-var markerSchema, signedOutMarkerPath = (home, credential) => join126(omoHomeDir(process.env, home), "account-state", `${credential}.signed-out.json`), clearSignedOutMarker = (path) => rm22(path, { force: true });
+var markerSchema, signedOutMarkerPath = (home, credential) => join128(omoHomeDir(process.env, home), "account-state", `${credential}.signed-out.json`), clearSignedOutMarker = (path) => rm22(path, { force: true });
 var init_signed_out_marker = __esm(() => {
   init_home_directory();
   init_zod();
@@ -180312,12 +180312,12 @@ import {
   lstatSync as lstatSync11,
   mkdirSync as mkdirSync23,
   openSync as openSync7,
-  readFileSync as readFileSync47,
+  readFileSync as readFileSync48,
   renameSync as renameSync14,
-  rmSync as rmSync13,
-  writeFileSync as writeFileSync19
+  rmSync as rmSync14,
+  writeFileSync as writeFileSync20
 } from "fs";
-import { dirname as dirname56, join as join127 } from "path";
+import { dirname as dirname57, join as join129 } from "path";
 var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecure = (detail, cause) => {
   throw new LocalApiError("insecure_state_dir", detail, {
     ...cause === undefined ? {} : { insecure_cause: cause }
@@ -180341,8 +180341,8 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, checkPosixAccess = (stateDir) => {
   const uid = currentUid();
   privateEntry(stateDir, "dir", uid);
-  privateEntry(join127(stateDir, SOCKET_FILE), "socket", uid);
-  privateEntry(join127(stateDir, TOKEN_FILE), "file", uid);
+  privateEntry(join129(stateDir, SOCKET_FILE), "socket", uid);
+  privateEntry(join129(stateDir, TOKEN_FILE), "file", uid);
 }, posixSecureFile = async (path, kind) => {
   const uid = currentUid();
   privateEntry(path, kind, uid, false);
@@ -180351,7 +180351,7 @@ var TOKEN_FILE = "token", TOKEN_BYTES = 32, SOCKET_FILE = "service.sock", insecu
 }, readToken = (stateDir) => {
   let value;
   try {
-    value = readFileSync47(join127(stateDir, TOKEN_FILE), "utf8");
+    value = readFileSync48(join129(stateDir, TOKEN_FILE), "utf8");
   } catch (error) {
     if (isMissing(error))
       return insecure("the token is missing");
@@ -180588,15 +180588,15 @@ var init_windows_dacl_ffi = __esm(() => {
 
 // packages/device-service-core/src/owner-only.ts
 import { mkdtemp as mkdtemp3, rm as rm23, writeFile as writeFile21 } from "fs/promises";
-import { tmpdir as tmpdir7 } from "os";
-import { join as join128 } from "path";
+import { tmpdir as tmpdir8 } from "os";
+import { join as join130 } from "path";
 var chooseInProcessPass = async (load = loadWindowsSecurityApi) => {
   const api = await load();
   if (api === undefined)
     return;
-  const dir = await mkdtemp3(join128(tmpdir7(), "omo-owner-only-"));
+  const dir = await mkdtemp3(join130(tmpdir8(), "omo-owner-only-"));
   try {
-    const file = join128(dir, "self-test");
+    const file = join130(dir, "self-test");
     await writeFile21(file, "");
     ffiOwnerOnlyPass(api, [
       { path: dir, kind: "dir" },
@@ -180810,7 +180810,7 @@ var init_custody_lock = __esm(() => {
 // packages/account-core/src/calls/custody-owner-only.ts
 import { lstat as lstat19, open as open8, readFile as readFile42, realpath as realpath4, rm as rm24, writeFile as writeFile22 } from "fs/promises";
 import { userInfo as userInfo4 } from "os";
-import { basename as basename23, dirname as dirname57, join as join129 } from "path";
+import { basename as basename23, dirname as dirname58, join as join131 } from "path";
 function custodyOwnerOnly(options) {
   const account = options.account ?? windowsAccount;
   const now = options.now ?? Date.now;
@@ -180857,16 +180857,16 @@ function custodyOwnerOnly(options) {
         account: verified.account,
         at: new Date(now()).toISOString()
       };
-      await writeFile22(join129(dir, OWNER_ONLY_MARKER), `${JSON.stringify(marker)}
+      await writeFile22(join131(dir, OWNER_ONLY_MARKER), `${JSON.stringify(marker)}
 `, { mode: 384 });
-      await rm24(join129(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+      await rm24(join131(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
         return;
       });
     } catch {
       const id = await identityOf(dir);
       if (id !== undefined) {
         const failure = { dir: id, sid: "", account: account(), at: new Date(now()).toISOString() };
-        await writeFile22(join129(dir, OWNER_ONLY_FAILED), `${JSON.stringify(failure)}
+        await writeFile22(join131(dir, OWNER_ONLY_FAILED), `${JSON.stringify(failure)}
 `, { mode: 384 }).catch(() => {
           return;
         });
@@ -180888,10 +180888,10 @@ function custodyOwnerOnly(options) {
       return pending;
     },
     async forget(dir) {
-      await rm24(join129(dir, OWNER_ONLY_MARKER), { force: true }).catch(() => {
+      await rm24(join131(dir, OWNER_ONLY_MARKER), { force: true }).catch(() => {
         return;
       });
-      await rm24(join129(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
+      await rm24(join131(dir, OWNER_ONLY_FAILED), { force: true }).catch(() => {
         return;
       });
     }
@@ -180904,19 +180904,19 @@ var OWNER_ONLY_MARKER = ".owner-only", OWNER_ONLY_MARKER_MAX_AGE_MS, OWNER_ONLY_
   } catch {
     return;
   }
-}, samePath = (a, b) => process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b, plainEntry = async (path, kind) => {
+}, samePath2 = (a, b) => process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b, plainEntry = async (path, kind) => {
   try {
     const entry = await lstat19(path);
     if (entry.isSymbolicLink())
       return false;
     if (kind === "file")
       return entry.isFile();
-    return entry.isDirectory() && samePath(await realpath4(path), join129(await realpath4(dirname57(path)), basename23(path)));
+    return entry.isDirectory() && samePath2(await realpath4(path), join131(await realpath4(dirname58(path)), basename23(path)));
   } catch {
     return false;
   }
 }, readMarker = async (dir, name = OWNER_ONLY_MARKER) => {
-  const path = join129(dir, name);
+  const path = join131(dir, name);
   if (!await plainEntry(dir, "dir") || !await plainEntry(path, "file"))
     return;
   try {
@@ -181061,10 +181061,10 @@ var init_custody_recovery = __esm(() => {
 import { randomUUID as randomUUID15 } from "crypto";
 import { appendFile as appendFile3, chmod as chmod4, mkdir as mkdir15 } from "fs/promises";
 import { userInfo as userInfo5 } from "os";
-import { dirname as dirname58, join as join130 } from "path";
+import { dirname as dirname59, join as join132 } from "path";
 function custodyLog(options) {
   const path = custodyLogPath(options.home);
-  const dir = dirname58(path);
+  const dir = dirname59(path);
   const now = options.now ?? Date.now;
   const wait = options.wait ?? DEFAULT_WAIT;
   const pass = options.ownerOnly?.pass ?? windowsOwnerOnly;
@@ -181154,7 +181154,7 @@ async function audited(log, capability, run, valueOutcome) {
     return outcome;
   return ok({ ...outcome.value, auditUnavailable: true });
 }
-var custodyLogPath = (home) => join130(omoHomeDir(process.env, home), "account-state", "custody.jsonl"), processCustodyLog = () => custodyLog({
+var custodyLogPath = (home) => join132(omoHomeDir(process.env, home), "account-state", "custody.jsonl"), processCustodyLog = () => custodyLog({
   home: accountHome(),
   principal: {
     kind: process.stdin.isTTY === true && process.stdout.isTTY === true ? "person" : "script",
@@ -181348,16 +181348,16 @@ var init_sign_out = __esm(() => {
 });
 
 // packages/memory-core/src/identity/layout.ts
-import { join as join131, resolve as resolve36 } from "path";
+import { join as join133, resolve as resolve37 } from "path";
 function defaultMemoryRoot() {
-  return join131(omoHomeDir(), "memory");
+  return join133(omoHomeDir(), "memory");
 }
 function resolveMemoryRoot(env, cwd) {
   const override = env[MEMORY_ROOT_ENV_VAR];
   if (override === undefined || override.trim() === "") {
     return defaultMemoryRoot();
   }
-  return resolve36(cwd, override);
+  return resolve37(cwd, override);
 }
 var MEMORY_ROOT_ENV_VAR = "OMO_MEMORY_HOME";
 var init_layout3 = __esm(() => {
@@ -181365,14 +181365,14 @@ var init_layout3 = __esm(() => {
 });
 
 // packages/memory-core/src/sync/pin-dir.ts
-import { join as join132 } from "path";
-var syncPinDir = (memoryRoot) => join132(memoryRoot, "sync-device");
+import { join as join134 } from "path";
+var syncPinDir = (memoryRoot) => join134(memoryRoot, "sync-device");
 var init_pin_dir = () => {};
 
 // packages/memory-core/src/sync/device-retire.ts
 import { createHash as createHash20, randomBytes as randomBytes10 } from "crypto";
-import { join as join133 } from "path";
-var trustAnchorRoot = (pinDir) => join133(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash20("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join133(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
+import { join as join135 } from "path";
+var trustAnchorRoot = (pinDir) => join135(pinDir, "trust-anchor"), trustAnchorKey = (account) => createHash20("sha256").update(account, "utf8").digest("base64url"), trustAnchorDir = (pinDir, account) => join135(trustAnchorRoot(pinDir), trustAnchorKey(account)), hasLiveTrustAnchor = async (pinDir) => {
   try {
     return (await readdir17(trustAnchorRoot(pinDir))).some((name) => !name.includes(".retired-"));
   } catch (error) {
@@ -184623,9 +184623,9 @@ var init_client_open = __esm(() => {
 });
 
 // packages/device-service-core/src/local-api/transport.ts
-import { lstatSync as lstatSync12, readFileSync as readFileSync48, unlinkSync as unlinkSync13 } from "fs";
+import { lstatSync as lstatSync12, readFileSync as readFileSync49, unlinkSync as unlinkSync13 } from "fs";
 import { createConnection as createConnection2, createServer as createServer4 } from "net";
-import { join as join134 } from "path";
+import { join as join136 } from "path";
 var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -184658,7 +184658,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
     }
   };
 }, readEndpointPort = (stateDir) => {
-  const parsed = JSON.parse(readFileSync48(join134(stateDir, ENDPOINT_FILE), "utf8"));
+  const parsed = JSON.parse(readFileSync49(join136(stateDir, ENDPOINT_FILE), "utf8"));
   const port = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "port") : undefined;
   if (typeof port !== "number" || !Number.isInteger(port) || port < 1 || port > 65535)
     throw new LocalApiError("insecure_state_dir", "endpoint.json holds no port");
@@ -184666,7 +184666,7 @@ var ENDPOINT_FILE = "endpoint.json", wrap = (socket, endpoint) => {
 }, connectLocal = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection2({ path: join134(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection2({ path: join136(stateDir, SOCKET_FILE) }) : createConnection2({ host: "127.0.0.1", port });
   socket.once("error", reject);
   socket.once("connect", () => {
     socket.off("error", reject);
@@ -184701,7 +184701,7 @@ var init_client5 = __esm(() => {
 
 // packages/device-service-core/src/background-transport.ts
 import { createConnection as createConnection3 } from "net";
-import { join as join135 } from "path";
+import { join as join137 } from "path";
 var wrap2 = (socket, endpoint) => {
   const closeListeners = [];
   let closed = false;
@@ -184736,7 +184736,7 @@ var wrap2 = (socket, endpoint) => {
 }, connectLocalBackground = (stateDir) => new Promise((resolve, reject) => {
   const port = process.platform === "win32" ? readEndpointPort(stateDir) : undefined;
   const endpoint = port === undefined ? UNIX_ENDPOINT : tcpEndpoint(port);
-  const socket = port === undefined ? createConnection3({ path: join135(stateDir, SOCKET_FILE) }) : createConnection3({ host: "127.0.0.1", port });
+  const socket = port === undefined ? createConnection3({ path: join137(stateDir, SOCKET_FILE) }) : createConnection3({ host: "127.0.0.1", port });
   socket.unref();
   socket.once("error", reject);
   socket.once("connect", () => {
@@ -184966,7 +184966,7 @@ var HELD_FRAMES_MAX = 64, FORGOTTEN_MAX = 1024, BLOBS_MAX = 64, evict = (c, max)
 var init_delegated_channel = () => {};
 
 // packages/device-service-core/src/timers.ts
-var realTimers, deadlineTimerOf = (timers) => (expire, ms) => timers.after(ms, expire), withDeadline = (work, timers, waitMs, onTimeout) => new Promise((resolve, reject) => {
+var LONGEST_WAIT_MS, realTimers, deadlineTimerOf = (timers) => (expire, ms) => timers.after(ms, expire), withDeadline = (work, timers, waitMs, onTimeout) => new Promise((resolve, reject) => {
   const cancel = timers.after(waitMs, () => {
     work.catch(() => {
       return;
@@ -184976,9 +184976,10 @@ var realTimers, deadlineTimerOf = (timers) => (expire, ms) => timers.after(ms, e
   work.then((value) => (cancel(), resolve(value)), (error) => (cancel(), reject(error)));
 });
 var init_timers = __esm(() => {
+  LONGEST_WAIT_MS = 2 ** 31 - 1;
   realTimers = {
     after: (ms, fn) => {
-      const timer = setTimeout(fn, ms);
+      const timer = setTimeout(fn, Math.min(ms, LONGEST_WAIT_MS));
       timer.unref?.();
       return () => clearTimeout(timer);
     },
@@ -185321,16 +185322,16 @@ var init_version2 = __esm(() => {
 });
 
 // packages/device-service-core/src/state-dir.ts
-import { readFileSync as readFileSync49, statSync as statSync13 } from "fs";
-import { dirname as dirname59, join as join136, posix as posix17, win32 as win3214 } from "path";
+import { readFileSync as readFileSync50, statSync as statSync13 } from "fs";
+import { dirname as dirname60, join as join138, posix as posix17, win32 as win3214 } from "path";
 function defaultStateDir(platform, env, home) {
   if (nonEmpty2(env[OMO_HOME_ENV]?.trim()) !== undefined)
-    return join136(omoHomeDir(env), "device-service");
+    return join138(omoHomeDir(env), "device-service");
   if (platform !== "win32")
-    return home === undefined ? undefined : join136(omoHomeDir(env, home), "device-service");
+    return home === undefined ? undefined : join138(omoHomeDir(env, home), "device-service");
   const given = nonEmpty2(env.LOCALAPPDATA);
-  const localAppData = (given !== undefined && isAbsoluteOn(platform, given) ? given : undefined) ?? (home === undefined ? undefined : join136(home, "AppData", "Local"));
-  return localAppData === undefined ? undefined : join136(localAppData, "OmO", "device-service");
+  const localAppData = (given !== undefined && isAbsoluteOn(platform, given) ? given : undefined) ?? (home === undefined ? undefined : join138(home, "AppData", "Local"));
+  return localAppData === undefined ? undefined : join138(localAppData, "OmO", "device-service");
 }
 function envHome(platform, env) {
   const home = nonEmpty2(platform === "win32" ? env.USERPROFILE : env.HOME);
@@ -185338,7 +185339,7 @@ function envHome(platform, env) {
 }
 function discoveredStateDir(platform, defaultDir) {
   try {
-    const parsed = JSON.parse(readFileSync49(join136(dirname59(defaultDir), LOCATION_FILE), "utf8"));
+    const parsed = JSON.parse(readFileSync50(join138(dirname60(defaultDir), LOCATION_FILE), "utf8"));
     if (typeof parsed !== "object" || parsed === null || !("v" in parsed) || !("state_dir" in parsed))
       return;
     const { v, state_dir: stateDir } = parsed;
@@ -185350,7 +185351,7 @@ function discoveredStateDir(platform, defaultDir) {
   }
 }
 function deviceServiceStateDir(platform = process.platform, env = process.env, home = envHome(platform, env) ?? userHomeDir()) {
-  return deviceServiceStateDirIn(platform, env, home) ?? join136(omoHomeDir(env, home), "device-service");
+  return deviceServiceStateDirIn(platform, env, home) ?? join138(omoHomeDir(env, home), "device-service");
 }
 function deviceServiceStateDirIn(platform, env, home) {
   const explicit = env[DEVICE_SERVICE_STATE_DIR_ENV];
@@ -185398,7 +185399,7 @@ var init_engine_endpoint = __esm(() => {
 });
 
 // packages/device-service-core/src/device-service.ts
-import { join as join137 } from "path";
+import { join as join139 } from "path";
 import { randomBytes as randomBytes12 } from "crypto";
 function sendToEndpoint(client, device, endpoint, rpc, locate, timers, waitMs) {
   return followDelegatedCommand(client, device, timers, (commandId) => {
@@ -185444,7 +185445,7 @@ function followDelegatedCommand(client, device, timers, send, waitMs = ENDPOINT_
   });
 }
 function deviceServiceEndpointPath(stateDir, platform = process.platform) {
-  return join137(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
+  return join139(stateDir, platform === "win32" ? ENDPOINT_FILE : SOCKET_FILE);
 }
 async function connectDeviceService(options) {
   const stateDir = options.stateDir ?? deviceServiceStateDir();
@@ -185625,21 +185626,21 @@ var init_run_command = () => {};
 
 // packages/device-service-core/src/forget-stopped-service.ts
 import { existsSync as existsSync68, readdirSync as readdirSync18 } from "fs";
-import { join as join138 } from "path";
+import { join as join140 } from "path";
 var IDENTITY_FILES, PROGRAM, installedProgram = (stateDir) => {
-  const bin = join138(stateDir, "bin");
+  const bin = join140(stateDir, "bin");
   if (!existsSync68(bin))
     return;
   const versions = readdirSync18(bin).filter(isSemver).sort((a, b) => compareVersions5(b, a));
   for (const version of versions) {
-    const name = readdirSync18(join138(bin, version)).find((file) => PROGRAM.test(file));
+    const name = readdirSync18(join140(bin, version)).find((file) => PROGRAM.test(file));
     if (name !== undefined)
-      return join138(bin, version, name);
+      return join140(bin, version, name);
   }
   return;
 }, forgetStoppedService = async (options) => {
   const { stateDir, log } = options;
-  const left = IDENTITY_FILES.map((file) => join138(stateDir, file)).filter((path) => existsSync68(path));
+  const left = IDENTITY_FILES.map((file) => join140(stateDir, file)).filter((path) => existsSync68(path));
   if (left.length === 0)
     return "not_running";
   const kept = "OmO device service: it still holds the device you signed out.";
@@ -185966,7 +185967,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.207",
+    version: "5.1.208",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -186002,7 +186003,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2026.12.30-9"
+      "@code-yeongyu/senpi": "2027.1.1"
     },
     repository: {
       type: "git",
@@ -186194,7 +186195,7 @@ var init_errors6 = __esm(() => {
 });
 
 // packages/omo-senpi/src/components/remote/codes.ts
-var REMOTE_CODES, ENGINE_CODES;
+var REMOTE_CODES, LEAVING_ENGINE, ENGINE_CODES;
 var init_codes = __esm(() => {
   init_wire();
   init_errors6();
@@ -186211,11 +186212,13 @@ var init_codes = __esm(() => {
     "unconfirmed",
     "host_error"
   ];
+  LEAVING_ENGINE = ["host_stopping", "host_draining"];
   ENGINE_CODES = new Map([
     ["model_unavailable", { code: "model_not_found" }],
     ["invalid_level", { code: "thinking_level_unsupported" }],
     ["worktree_failed", { code: "unsupported", details: { feature: "worktree" } }],
     ["not_running", { code: "not_resumable" }],
+    ...LEAVING_ENGINE.map((reason) => [reason, { code: "device_unavailable", details: { reason } }]),
     ["handle_lost", { code: "not_found", details: { kind: "handle" } }]
   ]);
 });
@@ -186233,6 +186236,12 @@ var init_connection_of = __esm(() => {
 var init_deadlines = __esm(() => {
   init_codes();
 });
+// packages/omo-senpi/src/components/remote/device-connection.ts
+var init_device_connection = __esm(() => {
+  init_device_service2();
+  init_codes();
+  init_deadlines();
+});
 
 // packages/omo-senpi/src/components/thread/remote/held-answers.ts
 var init_held_answers = () => {};
@@ -186243,12 +186252,28 @@ var init_seams = __esm(() => {
   init_held_answers();
 });
 
+// packages/omo-senpi/src/components/remote/unknown-device.ts
+var init_unknown_device = __esm(() => {
+  init_codes();
+});
+
+// packages/omo-senpi/src/components/remote/sessions-list.ts
+var init_sessions_list = __esm(() => {
+  init_deadlines();
+  init_device_connection();
+  init_resolve();
+  init_seams();
+  init_unknown_device();
+});
+
 // packages/omo-senpi/src/components/remote/resolve.ts
 var init_resolve = __esm(() => {
   init_client6();
+  init_device_connection();
   init_deadlines();
   init_codes();
   init_seams();
+  init_sessions_list();
   init_held_answers();
 });
 
@@ -186324,6 +186349,17 @@ var init_outcome = __esm(() => {
   ]);
   NOT_SIGNED_IN = new Set(["sign_in_required", "signed_out"]);
   ENGINE_NOT_READY = new Set(["attach_required", "daemon_unavailable"]);
+});
+
+// packages/omo-senpi/src/components/remote/attach.ts
+var DIALOG_KINDS, TRUST_COMMANDS;
+var init_attach = __esm(() => {
+  init_outcome();
+  init_client6();
+  init_codes();
+  init_deadlines();
+  DIALOG_KINDS = new Set(["select", "confirm", "input", "editor", "question"]);
+  TRUST_COMMANDS = new Set(["set_project_trust", "set_project_setting"]);
 });
 
 // packages/omo-senpi/src/components/thread/remote/attach-pool.ts
@@ -186409,25 +186445,16 @@ var init_device_service3 = __esm(() => {
   LOOKUP_NONE = new Set(["session_not_found", "peer_not_found", "peer_not_session_client"]);
 });
 
-// packages/omo-senpi/src/components/remote/attach.ts
-var DIALOG_KINDS, TRUST_COMMANDS;
-var init_attach = __esm(() => {
+// packages/omo-senpi/src/components/remote/attach-open.ts
+var init_attach_open = __esm(() => {
   init_device_service2();
-  init_outcome();
+  init_attach();
   init_client6();
   init_codes();
   init_deadlines();
   init_device_service3();
   init_resolve();
   init_seams();
-  DIALOG_KINDS = new Set(["select", "confirm", "input", "editor", "question"]);
-  TRUST_COMMANDS = new Set(["set_project_trust", "set_project_setting"]);
-});
-// packages/omo-senpi/src/components/remote/device-connection.ts
-var init_device_connection = __esm(() => {
-  init_device_service2();
-  init_codes();
-  init_deadlines();
 });
 
 // packages/omo-senpi/src/components/thread/remote/address-book.ts
@@ -187010,6 +187037,7 @@ var init_sessions = __esm(() => {
   init_this_device();
   init_client6();
   init_codes();
+  init_device_connection();
   init_deadlines();
   init_device_service3();
   init_resolve();
@@ -187020,25 +187048,19 @@ var init_sessions = __esm(() => {
   NO_SESSION = new Set(["unknown_session", "session_not_found"]);
 });
 
-// packages/omo-senpi/src/components/remote/unknown-device.ts
-var init_unknown_device = __esm(() => {
-  init_codes();
-});
-
 // packages/omo-senpi/src/components/remote/client.ts
 var init_client6 = __esm(() => {
   init_connection_of();
   init_device_service2();
   init_aliases();
-  init_attach();
+  init_attach_open();
   init_codes();
   init_deadlines();
   init_device_connection();
   init_follow();
   init_resolve();
-  init_seams();
   init_sessions();
-  init_unknown_device();
+  init_sessions_list();
 });
 
 // packages/omo-senpi/src/components/remote/factories.ts
@@ -189499,33 +189521,6 @@ init_config_manager();
 
 // packages/omo-opencode/src/cli/install-validators.ts
 var import_picocolors = __toESM(require_picocolors(), 1);
-
-// packages/omo-opencode/src/cli/install-native/plan.ts
-init_shared();
-init_bundled_version();
-function nativePackageSpec(pluginVersion = getBundledVersion()) {
-  return isPrereleaseVersion(pluginVersion) ? "omo-ai@beta" : "omo-ai";
-}
-var NATIVE_PACKAGE_SPEC = nativePackageSpec();
-var NATIVE_SETUP_COMMAND = "omo setup";
-var NATIVE_RECOMMENDED_RUNTIME_NOTE = "bun is the recommended runtime for OmO Native; npm works, but bun is what OmO Native is tested on.";
-var PLANS = {
-  bun: { packageManager: "bun", command: "bun", args: ["add", "-g", "--trust", NATIVE_PACKAGE_SPEC] },
-  npm: { packageManager: "npm", command: "npm", args: ["i", "-g", NATIVE_PACKAGE_SPEC] }
-};
-function resolveNativeInstallPlan(bunAvailable) {
-  return bunAvailable ? PLANS.bun : PLANS.npm;
-}
-function formatNativeInstallCommand(plan) {
-  return [plan.command, ...plan.args].join(" ");
-}
-function formatNativeInstallEntryCommand(plan, pluginVersion = getBundledVersion()) {
-  const runner = plan.packageManager === "bun" ? "bunx" : "npx";
-  const tag = isPrereleaseVersion(pluginVersion) ? "@beta" : "";
-  return `${runner} ${PUBLISHED_PACKAGE_NAME}${tag} install --platform=native`;
-}
-
-// packages/omo-opencode/src/cli/install-validators.ts
 var SYMBOLS = {
   check: import_picocolors.default.green("[OK]"),
   cross: import_picocolors.default.red("[X]"),
@@ -189551,7 +189546,7 @@ function formatConfigSummary(config) {
     lines.push(`  ${SYMBOLS.info} Codex autonomous mode: ${config.codexAutonomous ? "enabled" : "disabled"}`);
   }
   if (config.hasNative) {
-    lines.push(`  ${SYMBOLS.info} OmO Native: installing from ${NATIVE_PACKAGE_SPEC}`);
+    lines.push(`  ${SYMBOLS.info} OmO Native: the standalone omo from get.omo.dev`);
   }
   if (config.hasNativeDev) {
     lines.push(`  ${SYMBOLS.info} OmO Native development adapter: enabled`);
@@ -196422,6 +196417,7 @@ var REQUIRED_PLUGIN_ARTIFACTS = [
   SDK_RUNTIME_STAMP,
   RUNTIME_IMPORT_MAP,
   join72("runtime", "thread-sdk", "sdk.js"),
+  join72("runtime", "remote-sdk", "sdk.js"),
   join72("runtime", "ast-grep-mcp", "cli.js"),
   join72("runtime", "lsp-daemon", "dist", "cli.js"),
   join72("runtime", "lsp-daemon", "dist", "index.js"),
@@ -196645,6 +196641,899 @@ function leftAloneReport(homeDir, platform) {
 async function runNativeDevInstaller(options) {
   return runSenpiInstaller(options);
 }
+
+// packages/get-worker/scripts/install.ps1
+var install_default = `# OmO native installer for Windows (Windows PowerShell 5.1 and PowerShell 7+):
+#   irm https://get.omo.dev/install.ps1 | iex
+#   & ([scriptblock]::Create((irm https://get.omo.dev/install.ps1))) beta      # latest | beta | X.Y.Z
+#   OMO_INSTALL_DIR           install directory (default $HOME\\.local\\bin)
+#   OMO_NO_MODIFY_PATH=1      never edit the User PATH
+#   OMO_INSTALL_BASE_URL      mirror base (default https://get.omo.dev); GitHub is the fallback
+#   OMO_INSTALL_ALLOW_SUDO=1  allow running elevated (as Administrator)
+# The whole body runs from Install-Omo on the last line, so a truncated download never runs half a script.
+param([Parameter(Position = 0)][string]$OmoTarget = 'latest')
+
+function Install-Omo {
+  param([string]$Target)
+  $ErrorActionPreference = 'Stop'
+  $ProgressPreference = 'SilentlyContinue' # Invoke-WebRequest is many times slower with the progress bar on 5.1
+  $GitHubDownload = 'https://github.com/code-yeongyu/oh-my-openagent/releases/download'
+  $UserAgent = 'omo-install.ps1/1'
+  if ($env:OMO_INSTALL_QA -eq '1') { $UserAgent += ' omo-install-qa' } # QA runs stay out of the public count
+
+  function Write-OmoSay([string]$Message) { Write-Host $Message }
+  function Stop-OmoInstall([string]$Message) { throw "omo installer: $Message" }
+
+  function Test-OmoVersion([string]$Value) {
+    # \\z, not $: .NET's $ also matches before a trailing newline
+    return $Value -cmatch '^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?\\z'
+  }
+
+  function Get-OmoExpectedHash([string]$Sums, [string]$Asset) {
+    foreach ($line in ($Sums -split "\`r?\`n")) {
+      $fields = $line.Trim() -split '\\s+', 2
+      if ($fields.Count -ne 2) { continue }
+      $name = $fields[1]
+      if ($name.StartsWith('*')) { $name = $name.Substring(1) }
+      if ($name -ceq $Asset -and $fields[0] -match '^[0-9A-Fa-f]{64}$') { return $fields[0].ToLowerInvariant() }
+    }
+    return ''
+  }
+
+  function Get-OmoSha256([string]$Path) {
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+  }
+
+  function Initialize-OmoNative {
+    $type = 'OmoInstall.Native' -as [type]
+    if ($null -eq $type) {
+      Add-Type -Namespace OmoInstall -Name Native -MemberDefinition @'
+[DllImport("kernel32.dll")]
+public static extern bool IsProcessorFeaturePresent(uint feature);
+[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, UIntPtr wParam, string lParam, uint flags, uint timeout, out UIntPtr result);
+'@
+      $type = 'OmoInstall.Native' -as [type]
+    }
+    return $type
+  }
+
+  function Test-OmoAvx2 {
+    try {
+      $native = Initialize-OmoNative
+      return [bool]$native::IsProcessorFeaturePresent(40) # PF_AVX2_INSTRUCTIONS_AVAILABLE
+    } catch {
+      Write-OmoSay "  could not detect AVX2 ($($_.Exception.Message)); using the baseline build"
+      return $false
+    }
+  }
+
+  function Get-OmoAsset {
+    if (-not [Environment]::Is64BitOperatingSystem) { Stop-OmoInstall 'omo needs 64-bit Windows' }
+    # The registry holds the native CPU, so x64 PowerShell emulated on ARM64 still gets the arm64 build.
+    $envKey = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment'
+    $arch = [string](Get-ItemProperty -LiteralPath $envKey -Name PROCESSOR_ARCHITECTURE -ErrorAction SilentlyContinue).PROCESSOR_ARCHITECTURE
+    if (-not $arch) { $arch = [string]$env:PROCESSOR_ARCHITEW6432 }
+    if (-not $arch) { $arch = [string]$env:PROCESSOR_ARCHITECTURE }
+    switch ($arch.ToUpperInvariant()) {
+      'ARM64' { return 'omo-windows-arm64.exe' }
+      'AMD64' {
+        if (Test-OmoAvx2) { return 'omo-windows-x64.exe' }
+        return 'omo-windows-x64-baseline.exe'
+      }
+      default { Stop-OmoInstall "unsupported architecture '$arch'" }
+    }
+  }
+
+  function Invoke-OmoFetch([string]$Url, [string]$OutFile, [switch]$Progress) {
+    $curl = Get-Command curl.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($null -ne $curl) {
+      # A connected transfer under 1 KB/s for 60 s is a stall, not a download (#12344): curl aborts
+      # with exit 28, and --retry counts that abort as transient, so every stall is retried before failing.
+      # Continue while curl runs: on 5.1, redirected native stderr under 'Stop' throws on the first line.
+      $ErrorActionPreference = 'Continue'
+      if ($Progress) {
+        # -s would silence the bar; --progress-bar needs the error stream left on the console.
+        & $curl.Path --proto '=https' --tlsv1.2 -f --show-error -L --retry 2 --connect-timeout 15 --speed-limit 1024 --speed-time 60 --progress-bar -A $UserAgent -o $OutFile $Url
+        $log = ''
+      } else {
+        $log = & $curl.Path --proto '=https' --tlsv1.2 -fsSL --retry 2 --connect-timeout 15 --speed-limit 1024 --speed-time 60 -A $UserAgent -o $OutFile $Url 2>&1
+      }
+      $code = $LASTEXITCODE
+      $ErrorActionPreference = 'Stop'
+      if ($code -eq 0) { return }
+      Remove-Item -LiteralPath $OutFile -Force -ErrorAction SilentlyContinue
+      if ($code -eq 28) { throw "download of $Url stalled (under 1 KB/s for 60 s) or timed out after retries; check the connection and try again" }
+      throw "curl.exe exited $code for \${Url}: $(($log | Out-String).Trim())"
+    }
+    # No curl.exe: stream over HttpWebRequest with an inactivity bound, not a total-duration cutoff,
+    # so a healthy but slow transfer (the reported ~144 kbps case) finishes while a stall aborts (#12344).
+    $stalled = $false
+    $response = $null
+    $out = $null
+    try {
+      try {
+        $request = [Net.HttpWebRequest]::Create($Url)
+        $request.UserAgent = $UserAgent
+        $request.AllowAutoRedirect = $true
+        $request.MaximumAutomaticRedirections = 10
+        $request.Timeout = 15000 # connect and response headers only
+        $response = $request.GetResponse()
+        $stream = $response.GetResponseStream()
+        $out = [IO.File]::Create($OutFile)
+        $buffer = New-Object byte[] 65536
+        $total = [long]$response.ContentLength # -1 when the server does not say
+        $received = [long]0
+        $lastNote = [long]0
+        $idle = [Diagnostics.Stopwatch]::StartNew()
+        $pending = $null
+        while ($true) {
+          if ($null -eq $pending) { $pending = $stream.ReadAsync($buffer, 0, $buffer.Length) }
+          if (-not $pending.Wait(1000)) {
+            if ($idle.ElapsedMilliseconds -ge 60000) { $stalled = $true; throw 'no data received for 60 s' }
+            continue
+          }
+          $read = $pending.Result
+          $pending = $null
+          if ($read -le 0) { break }
+          $out.Write($buffer, 0, $read)
+          $received += $read
+          $idle.Restart()
+          if ($received - $lastNote -ge 1048576) {
+            if ($total -gt 0) { Write-OmoSay ("  {0:N1} of {1:N1} MB received" -f ([double]$received / 1MB), ([double]$total / 1MB)) }
+            else { Write-OmoSay ("  {0:N1} MB received" -f ([double]$received / 1MB)) }
+            $lastNote = $received
+          }
+        }
+      } finally {
+        if ($null -ne $out) { $out.Dispose() }
+        if ($null -ne $response) { $response.Close() }
+      }
+    } catch {
+      Remove-Item -LiteralPath $OutFile -Force -ErrorAction SilentlyContinue
+      if ($stalled) { throw "download of $Url stalled (no data received for 60 s); check the connection and try again" }
+      throw "download of $Url failed: $($_.Exception.Message)"
+    }
+  }
+
+  function Get-OmoFileSize([string]$Version, [string]$Name, [string]$Base) {
+    # Best-effort Content-Length for the pre-download line (#12344); 0 when no mirror answers.
+    $curl = Get-Command curl.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    foreach ($url in @("$Base/v/$Version/$Name", "$GitHubDownload/v$Version/$Name")) {
+      try {
+        if ($null -ne $curl) {
+          $ErrorActionPreference = 'Continue'
+          # -L follows the mirror's redirects; curl then prints one header block per hop, and only
+          # the last block's Content-Length is the final asset's (#12344).
+          $head = & $curl.Path --proto '=https' --tlsv1.2 -fsSIL --connect-timeout 15 --max-time 20 -A $UserAgent $url 2>$null
+          $code = $LASTEXITCODE
+          $ErrorActionPreference = 'Stop'
+          if ($code -eq 0) {
+            $lengths = [regex]::Matches(($head | Out-String), '(?im)^\\s*content-length:\\s*(\\d+)')
+            if ($lengths.Count -gt 0) { return [long]$lengths[$lengths.Count - 1].Groups[1].Value }
+          }
+        } else {
+          $response = Invoke-WebRequest -UseBasicParsing -Method Head -Uri $url -UserAgent $UserAgent -TimeoutSec 20 -MaximumRedirection 10
+          $len = @($response.Headers['Content-Length'])[0]
+          if ($len) { return [long]$len }
+        }
+      } catch { }
+    }
+    return [long]0
+  }
+
+  function Resolve-OmoVersion([string]$Want, [string]$Base, [string]$Work) {
+    if (Test-OmoVersion $Want) { return $Want }
+    $file = Join-Path $Work "channel-$Want"
+    $got = ''
+    try {
+      Invoke-OmoFetch "$Base/channels/$Want" $file
+      $got = ([string](Get-Content -LiteralPath $file -Raw)) -replace '\\s', ''
+    } catch {
+      $got = ''
+    }
+    # No second source: any other could name an older release and install it without a word.
+    if (-not (Test-OmoVersion $got)) {
+      Stop-OmoInstall "$Base does not name the $Want version right now. Nothing was installed. Try again later"
+    }
+    return $got
+  }
+
+  function Save-OmoReleaseFile([string]$Version, [string]$Name, [string]$OutFile, [string]$Base, [switch]$Progress) {
+    try {
+      Invoke-OmoFetch "$Base/v/$Version/$Name" $OutFile -Progress:$Progress
+      return
+    } catch {
+      Write-OmoSay "  mirror download of $Name failed; falling back to GitHub releases ($($_.Exception.Message))"
+    }
+    try {
+      Invoke-OmoFetch "$GitHubDownload/v$Version/$Name" $OutFile -Progress:$Progress
+    } catch {
+      Stop-OmoInstall "could not download $Name $Version from the mirror or GitHub ($($_.Exception.Message))"
+    }
+  }
+
+  function Install-OmoBinary([string]$Source, [string]$Target) {
+    $staged = "$Target.new"
+    Copy-Item -LiteralPath $Source -Destination $staged -Force
+    $old = "$Target.old"
+    if (Test-Path -LiteralPath $Target) {
+      # A running omo.exe cannot be overwritten or deleted, but it can be renamed out of the way.
+      if (Test-Path -LiteralPath $old) {
+        try { Remove-Item -LiteralPath $old -Force -ErrorAction Stop } catch { $old = "$Target.old-$([guid]::NewGuid().ToString('N').Substring(0, 8))" }
+      }
+      Move-Item -LiteralPath $Target -Destination $old -Force
+    }
+    try {
+      Move-Item -LiteralPath $staged -Destination $Target -Force
+    } catch {
+      if ((Test-Path -LiteralPath $old) -and -not (Test-Path -LiteralPath $Target)) { Move-Item -LiteralPath $old -Destination $Target }
+      throw
+    }
+  }
+
+  function Test-OmoPathHas([string]$PathValue, [string]$Dir) {
+    $want = $Dir.TrimEnd('\\')
+    foreach ($entry in ($PathValue -split ';')) {
+      if ($entry -and [Environment]::ExpandEnvironmentVariables($entry).TrimEnd('\\') -eq $want) { return $true }
+    }
+    return $false
+  }
+
+  function Send-OmoEnvironmentChange {
+    try {
+      $native = Initialize-OmoNative
+      $result = [UIntPtr]::Zero
+      # HWND_BROADCAST, WM_SETTINGCHANGE, SMTO_ABORTIFHUNG, 5 s
+      [void]$native::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
+    } catch {
+      Write-OmoSay "  could not announce the PATH change ($($_.Exception.Message)); sign out and back in if a new terminal cannot find omo"
+    }
+  }
+
+  function Update-OmoPath([string]$Dir) { # returns $true when the User PATH was edited
+    $onSession = Test-OmoPathHas $env:Path $Dir
+    if (-not $onSession -and $env:GITHUB_PATH) { [IO.File]::AppendAllText($env:GITHUB_PATH, "$Dir\`n") }
+    if ($env:OMO_NO_MODIFY_PATH -eq '1') { return $false }
+    $edited = $false
+    # Raw registry access keeps %VAR% entries unexpanded and the value REG_EXPAND_SZ;
+    # [Environment]::SetEnvironmentVariable would write them back expanded.
+    $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+    try {
+      $userPath = [string]$key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+      if (-not (Test-OmoPathHas $userPath $Dir)) {
+        $rest = $userPath.Trim(';')
+        $newPath = $Dir
+        if ($rest) { $newPath = "$Dir;$rest" }
+        $key.SetValue('Path', $newPath, [Microsoft.Win32.RegistryValueKind]::ExpandString)
+        $edited = $true
+      }
+    } finally {
+      $key.Close()
+    }
+    if ($edited) { Send-OmoEnvironmentChange }
+    if (-not $onSession) { $env:Path = "$Dir;$env:Path" }
+    return $edited
+  }
+
+  # The receipt is what a client reads to learn where the launcher is and what runs there
+  # (docs/reference/omo-install-contract.md). One is written beside the launcher, for this install alone; the copy
+  # in ~\\.omo records the most recent run. Both are written last and swapped in whole.
+  function Write-OmoReceipt([string]$Channel, [string]$Version, [string]$Asset, [string]$BinPath) {
+    $stateDir = Join-Path $HOME '.omo'
+    New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+    $receipt = [ordered]@{
+      schema       = 1
+      method       = 'standalone'
+      channel      = $Channel
+      version      = $Version
+      asset        = $Asset
+      binPath      = $BinPath
+      profileEdits = @()
+      installedAt  = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [Globalization.CultureInfo]::InvariantCulture)
+    }
+    $record = (ConvertTo-Json -InputObject $receipt) + "\`n"
+    foreach ($path in @((Join-Path (Split-Path -Parent $BinPath) '.omo-install.json'), (Join-Path $stateDir 'install.json'))) {
+      $tmp = "$path.$([guid]::NewGuid().ToString('N'))"
+      [IO.File]::WriteAllText($tmp, $record, (New-Object Text.UTF8Encoding $false))
+      Move-Item -LiteralPath $tmp -Destination $path -Force
+    }
+  }
+
+  function Get-OmoInstallOwner([string]$Path) {
+    # npm/bun shims (omo.cmd, omo.ps1, bun's omo.exe + omo.bunx) name the package they launch.
+    $text = $Path
+    foreach ($file in @($Path, [IO.Path]::ChangeExtension($Path, '.bunx'))) {
+      $item = Get-Item -LiteralPath $file -ErrorAction SilentlyContinue
+      if ($null -ne $item -and $item.Length -lt 65536) {
+        $bytes = [IO.File]::ReadAllBytes($item.FullName)
+        $text += [Text.Encoding]::UTF8.GetString($bytes) + [Text.Encoding]::Unicode.GetString($bytes)
+      }
+    }
+    if ($text -match 'node_modules[\\\\/]omo-ai([\\\\/]|$)') { return 'omo-ai (npm or bun global install)' }
+    if ($text -match 'node_modules[\\\\/]oh-my-(opencode|openagent)([\\\\/]|$)') { return 'the legacy oh-my-openagent package' }
+    return 'another omo binary'
+  }
+
+  function Show-OmoOtherInstalls([string]$Launcher) {
+    $found = @(Get-Command omo -All -CommandType Application, ExternalScript -ErrorAction SilentlyContinue)
+    if ($found.Count -eq 0) { return }
+    $winner = [string]$found[0].Path
+    $seen = @{ (Split-Path -Parent $Launcher) = $true }
+    foreach ($command in $found) {
+      $candidate = [string]$command.Path
+      $dir = Split-Path -Parent $candidate
+      if ($seen.ContainsKey($dir)) { continue }
+      $seen[$dir] = $true
+      $owner = Get-OmoInstallOwner $candidate
+      Write-OmoSay ''
+      Write-OmoSay "Note: $candidate is $owner."
+      if ((Split-Path -Parent $winner) -eq $dir) {
+        Write-OmoSay "  It comes first on PATH, so typing 'omo' still runs it instead of $Launcher."
+      } elseif ($winner -eq $Launcher) {
+        Write-OmoSay "  $Launcher comes first on PATH; that one is not used."
+      } else {
+        Write-OmoSay "  It is not the first omo on PATH; $winner is."
+      }
+      if ($owner.StartsWith('omo-ai')) {
+        Write-OmoSay '  Nothing was removed. To keep only this install: bun remove -g omo-ai  (or: npm uninstall -g omo-ai)'
+      } else {
+        Write-OmoSay '  Nothing was removed. Remove it yourself if you no longer need it.'
+      }
+    }
+  }
+
+  function Test-OmoElevated {
+    $principal = New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())
+    return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+  }
+
+  function Invoke-OmoVersionCheck([string]$FilePath, [string[]]$ArgumentList, [string]$OutFile) {
+    try {
+      $proc = Start-Process -FilePath $FilePath -ArgumentList $ArgumentList -NoNewWindow -PassThru -RedirectStandardOutput $OutFile
+    } catch {
+      Stop-OmoInstall "$FilePath --version failed to start: $($_.Exception.Message)"
+    }
+    # Windows PowerShell 5.1 reports a null ExitCode for a -PassThru process waited on without -Wait unless its
+    # handle was opened before it exited (PowerShell #20400), so read it before the bounded wait.
+    $null = $proc.Handle
+    try {
+      if (-not $proc.WaitForExit(60000)) {
+        try { $proc.Kill() } catch { }
+        Stop-OmoInstall "$FilePath --version did not answer within 60 s (likely an antivirus scan holding a first run); wait for the scan to finish and install again"
+      }
+      $proc.WaitForExit()
+      if ($proc.ExitCode -ne 0) { Stop-OmoInstall "$FilePath --version failed (exit code $($proc.ExitCode))" }
+    } finally {
+      $proc.Dispose()
+    }
+  }
+
+  $want = $Target
+  if (-not $want) { $want = 'latest' }
+  if ($want -cne 'latest' -and $want -cne 'beta' -and -not (Test-OmoVersion $want)) {
+    Stop-OmoInstall "usage: install.ps1 [latest|beta|X.Y.Z] (got '$want')"
+  }
+  if ($PSVersionTable.PSVersion.Major -ge 6 -and -not $IsWindows) {
+    Stop-OmoInstall 'this installer is for Windows; elsewhere run: curl -fsSL https://get.omo.dev/install.sh | bash'
+  }
+  if ((Test-OmoElevated) -and $env:OMO_INSTALL_ALLOW_SUDO -ne '1') {
+    Stop-OmoInstall 'refusing to run as Administrator; run it from a normal PowerShell (set OMO_INSTALL_ALLOW_SUDO=1 to override)'
+  }
+  if (-not $HOME) { Stop-OmoInstall 'HOME is not set' }
+  if ($PSVersionTable.PSVersion.Major -lt 6) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  }
+
+  $base = [string]$env:OMO_INSTALL_BASE_URL
+  if (-not $base) { $base = 'https://get.omo.dev' }
+  $base = $base.TrimEnd('/')
+  $dir = [string]$env:OMO_INSTALL_DIR
+  if (-not $dir) { $dir = Join-Path $HOME '.local\\bin' }
+  $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($dir)
+  $exe = Join-Path $dir 'omo.exe'
+  $work = Join-Path ([IO.Path]::GetTempPath()) "omo-install.$([guid]::NewGuid().ToString('N'))"
+  New-Item -ItemType Directory -Path $work | Out-Null
+  try {
+    $asset = Get-OmoAsset
+    $version = Resolve-OmoVersion $want $base $work
+    $channel = $want
+    if (Test-OmoVersion $want) { $channel = 'pinned' }
+    Write-OmoSay "Installing omo $version ($asset) into $dir"
+
+    $sums = Join-Path $work 'SHA256SUMS'
+    Save-OmoReleaseFile $version 'SHA256SUMS' $sums $base
+    $expected = Get-OmoExpectedHash ([string](Get-Content -LiteralPath $sums -Raw)) $asset
+    if (-not $expected) { Stop-OmoInstall "SHA256SUMS for $version has no entry for $asset" }
+
+    if ((Test-Path -LiteralPath $exe) -and (Get-OmoSha256 $exe) -eq $expected) {
+      Write-OmoSay "  omo $version is already installed at $exe"
+    } else {
+      $size = Get-OmoFileSize $version $asset $base
+      $sizeNote = ' (size unavailable)'
+      if ($size -gt 0) { $sizeNote = " ($([math]::Round([double]$size / 1MB, 1)) MB)" }
+      Write-OmoSay "  Downloading $asset$sizeNote"
+      $download = Join-Path $work $asset
+      Save-OmoReleaseFile $version $asset $download $base -Progress
+      $actual = Get-OmoSha256 $download
+      if ($actual -ne $expected) {
+        Remove-Item -LiteralPath $download -Force
+        Stop-OmoInstall "checksum mismatch for \${asset}: expected $expected, got $actual"
+      }
+      Write-OmoSay "  checksum verified (sha256 $expected)"
+      New-Item -ItemType Directory -Force -Path $dir | Out-Null
+      Install-OmoBinary $download $exe
+    }
+
+    Write-OmoSay '  Verifying the binary (--version); a first run can pause for an antivirus scan'
+    $versionOut = Join-Path $work 'version.txt'
+    Invoke-OmoVersionCheck $exe @('--version') $versionOut
+    $firstVersionLine = @((Get-Content -LiteralPath $versionOut -ErrorAction SilentlyContinue))[0]
+    if ($firstVersionLine) { Write-OmoSay "  $firstVersionLine" }
+
+    $pathEdited = Update-OmoPath $dir
+    Write-OmoReceipt $channel $version $asset $exe
+    Show-OmoOtherInstalls $exe
+    Write-OmoSay ''
+    Write-OmoSay "omo $version is installed at $exe."
+    if ($pathEdited) {
+      Write-OmoSay "Added $dir to your User PATH. This window can run omo now; other terminals see it after a restart."
+    } elseif (-not (Test-OmoPathHas $env:Path $dir)) {
+      Write-OmoSay "$dir is not on PATH (OMO_NO_MODIFY_PATH=1). Add it yourself, or run: & '$exe'"
+    } else {
+      Write-OmoSay 'Run: omo'
+    }
+    Write-OmoSay ''
+    Write-OmoSay 'OmO sends anonymous usage telemetry (no prompts, code, file paths, or account data) to improve the product.'
+    Write-OmoSay 'The data goes to PostHog in the United States (https://us.i.posthog.com) and the OmO telemetry collector (https://t.omo.dev).'
+    Write-OmoSay 'Turn it off with DO_NOT_TRACK=1 (or OMO_DISABLE_TELEMETRY=1).'
+    Write-OmoSay 'Details: https://github.com/code-yeongyu/oh-my-openagent/blob/dev/docs/legal/privacy-policy.md'
+  } finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
+
+Install-Omo -Target $OmoTarget
+`;
+
+// packages/get-worker/scripts/install.sh
+var install_default2 = `#!/bin/sh
+# Keep this wrapper POSIX-sh parseable: the Bash program is data until Bash reads the temp file.
+omo_sourced=
+if [ -n "\${BASH_VERSION:-}" ] && eval '[ -n "\${BASH_SOURCE[0]:-}" ] && [ "\${BASH_SOURCE[0]}" != "$0" ]'; then omo_sourced=1; fi
+omo_bash="$(command -v bash 2>/dev/null || true)"
+if [ -z "$omo_bash" ]; then
+  printf '%s\\n' 'omo installer: bash is required; run with: curl -fsSL https://get.omo.dev/install.sh | bash' >&2
+  exit 1
+fi
+omo_bash_script="$(mktemp "\${TMPDIR:-/tmp}/omo-install-bash.XXXXXX")" || exit 1
+trap 'rm -f "$omo_bash_script"' EXIT HUP INT TERM
+cat >"$omo_bash_script" <<'OMO_INSTALL_BASH'
+#!/usr/bin/env bash
+# OmO native installer: curl -fsSL https://get.omo.dev/install.sh | bash [-s -- latest|beta|X.Y.Z]
+#   OMO_INSTALL_DIR        launcher directory (default ~/.local/bin)
+#   OMO_NO_MODIFY_PATH=1   never edit shell profiles
+#   OMO_INSTALL_BASE_URL   mirror base (default https://get.omo.dev); GitHub is the fallback
+#   OMO_INSTALL_ALLOW_SUDO=1  allow installing into root's home from sudo/doas (a plain root shell needs no override)
+# The whole body runs from main() on the last line, so a truncated download never runs half a script.
+set -euo pipefail
+
+REPO="code-yeongyu/oh-my-openagent"
+GITHUB_DOWNLOAD="https://github.com/\${REPO}/releases/download"
+VERSION_RE='^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z]+(\\.[0-9A-Za-z]+)*)?$'
+MARK_BEGIN="# >>> omo installer >>>"
+MARK_END="# <<< omo installer <<<"
+USER_AGENT="omo-install.sh/1"
+[ "\${OMO_INSTALL_QA:-}" = 1 ] && USER_AGENT="\${USER_AGENT} omo-install-qa" # QA runs stay out of the public count
+
+say() { printf '%s\\n' "$*" >&2; }
+fail() { say "omo installer: $*"; exit 1; }
+
+fetch() { # fetch <url> <output file|->
+  if command -v curl >/dev/null 2>&1; then
+    curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --connect-timeout 15 -A "$USER_AGENT" -o "$2" "$1"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q --https-only -U "$USER_AGENT" -O "$2" "$1"
+  else
+    fail "curl or wget is required"
+  fi
+}
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | awk '{print $1}'
+  elif command -v openssl >/dev/null 2>&1; then openssl dgst -sha256 "$1" | awk '{print $NF}'
+  else fail "sha256sum, shasum or openssl is required to verify the download"
+  fi
+}
+
+is_musl_libc() { # the system libc, not whether a musl loader happens to be installed (#10562)
+  # musl's ldd exits 1 after printing its version, which pipefail would turn into a miss.
+  case "$(ldd --version 2>&1 || true)" in *[Mm][Uu][Ss][Ll]*) return 0 ;; esac
+  # Debian/Ubuntu's optional \`musl\` package ships /lib/ld-musl-*.so.1 next to glibc,
+  # so the loader file only counts when the system libc is not glibc.
+  if getconf GNU_LIBC_VERSION >/dev/null 2>&1; then return 1; fi
+  [ -f /etc/alpine-release ] || ls /lib/ld-musl-*.so.1 >/dev/null 2>&1
+}
+
+detect_asset() {
+  local os arch libc="" cpu=""
+  case "$(uname -s)" in
+    Darwin) os=darwin ;;
+    Linux) os=linux ;;
+    MINGW* | MSYS* | CYGWIN*) fail "on Windows run in PowerShell: irm https://get.omo.dev/install.ps1 | iex" ;;
+    *) fail "unsupported operating system $(uname -s)" ;;
+  esac
+  case "$(uname -m)" in
+    x86_64 | amd64) arch=x64 ;;
+    arm64 | aarch64) arch=arm64 ;;
+    *) fail "unsupported architecture $(uname -m)" ;;
+  esac
+  if [ "$os" = darwin ] && [ "$arch" = x64 ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || echo 0)" = 1 ]; then
+    arch=arm64 # a Rosetta shell on Apple silicon gets the native build
+  fi
+  if [ "$os" = linux ] && is_musl_libc; then libc="-musl"; fi
+  if [ "$arch" = x64 ]; then
+    if [ "$os" = linux ] && ! grep -qwi avx2 /proc/cpuinfo 2>/dev/null; then cpu="-baseline"; fi
+    if [ "$os" = darwin ] && [ "$(sysctl -n hw.optional.avx2_0 2>/dev/null || echo 0)" != 1 ]; then cpu="-baseline"; fi
+  fi
+  printf 'omo-%s-%s%s%s\\n' "$os" "$arch" "$libc" "$cpu"
+}
+
+resolve_version() { # resolve_version <latest|beta|X.Y.Z> <base url>
+  local want="$1" base="$2" got=""
+  if [[ "$want" =~ $VERSION_RE ]]; then printf '%s\\n' "$want"; return; fi
+  got="$(fetch "\${base}/channels/\${want}" - 2>/dev/null | tr -d '[:space:]' || true)"
+  # No second source: any other could name an older release and install it without a word.
+  [[ "$got" =~ $VERSION_RE ]] || fail "\${base} does not name the \${want} version right now. Nothing was installed. Try again later"
+  printf '%s\\n' "$got"
+}
+
+download() { # download <version> <asset> <dest> <base>: mirror first, GitHub release asset second
+  if fetch "\${4}/v/\${1}/\${2}" "$3" 2>/dev/null; then return 0; fi
+  say "  mirror download of \${2} failed; falling back to GitHub releases"
+  fetch "\${GITHUB_DOWNLOAD}/v\${1}/\${2}" "$3" || fail "could not download \${2} \${1} from the mirror or GitHub"
+}
+
+profile_file() {
+  case "$(basename "\${SHELL:-sh}")" in
+    zsh) printf '%s\\n' "\${ZDOTDIR:-$HOME}/.zshrc" ;;
+    bash) if [ "$(uname -s)" = Darwin ]; then printf '%s\\n' "$HOME/.bash_profile"; else printf '%s\\n' "$HOME/.bashrc"; fi ;;
+    fish) printf '%s\\n' "\${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/omo.fish" ;;
+    *) printf '%s\\n' "$HOME/.profile" ;;
+  esac
+}
+
+# The managed block is the last PATH prepend in the profile, re-placed there on every run (an existing block is
+# moved, never duplicated), even when <dir> is already on this process's PATH: a line added after it, such as a
+# bun or asdf setup that prepends ~/.bun/bin, would otherwise put an older omo ahead of this one in a new shell.
+ensure_path() { # ensure_path <dir>; prints the profile that puts <dir> on PATH, or nothing
+  local dir="$1" profile line tmp
+  case ":\${PATH}:" in *":\${dir}:"*) ;; *) [ -z "\${GITHUB_PATH:-}" ] || printf '%s\\n' "$dir" >>"$GITHUB_PATH" ;; esac
+  [ "\${OMO_NO_MODIFY_PATH:-}" = 1 ] && return 0
+  profile="$(profile_file)"
+  if [[ "$profile" == *.fish ]]; then line="fish_add_path -gm \\"\${dir}\\""; else line="export PATH=\\"\${dir}:\\$PATH\\""; fi
+  mkdir -p "$(dirname "$profile")"
+  touch "$profile"
+  tmp="$(mktemp "\${profile}.omo.XXXXXX")"
+  awk -v b="$MARK_BEGIN" -v e="$MARK_END" '$0==b{skip=1;next} $0==e{skip=0;next} !skip' "$profile" >"$tmp"
+  printf '%s\\n%s\\n%s\\n' "$MARK_BEGIN" "$line" "$MARK_END" >>"$tmp"
+  if cmp -s "$tmp" "$profile"; then rm -f "$tmp"; else cat "$tmp" >"$profile" && rm -f "$tmp"; fi
+  printf '%s\\n' "$profile"
+}
+
+new_shell_path() { # new_shell_path <work dir>; prints the PATH a new terminal of the user's $SHELL builds, or nothing
+  local shell="\${SHELL:-}" out="$1/new-shell-path" pid tries=0
+  [ -n "$shell" ] && [ -x "$shell" ] || return 0
+  local -a args
+  case "$(basename "$shell")" in
+    zsh) args=(+m -lic) ;;
+    bash) if [ "$(uname -s)" = Darwin ]; then args=(+m -lic); else args=(+m -ic); fi ;; # a Linux terminal's bash is a non-login shell
+    *) args=(-lc) ;; # fish reads conf.d and config.fish without -i; sh reads ~/.profile as a login shell
+  esac
+  "$shell" "\${args[@]}" 'echo __OMO_PATH__; printenv PATH' </dev/null >"$out" 2>/dev/null &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do # a profile that waits for input must never hold the install
+    if [ "$tries" -ge 50 ]; then kill -9 "$pid" 2>/dev/null || true; break; fi
+    tries=$((tries + 1)); sleep 0.1
+  done
+  wait "$pid" 2>/dev/null || true
+  awk 'f{print; exit} $0=="__OMO_PATH__"{f=1}' "$out"
+}
+
+first_omo_on() { # first_omo_on <path list>; prints the omo a lookup on that PATH runs, or nothing
+  local dir
+  IFS=:
+  for dir in $1; do
+    [ -n "$dir" ] || dir=.
+    if [ -f "\${dir%/}/omo" ] && [ -x "\${dir%/}/omo" ]; then unset IFS; printf '%s\\n' "\${dir%/}/omo"; return 0; fi
+  done
+  unset IFS
+}
+
+real_path() { # real_path <path>
+  local path="$1" target dir
+  if [ -L "$path" ]; then
+    target="$(readlink "$path")" || return 1
+    case "$target" in
+      /*) path="$target" ;;
+      *) dir="$(cd "$(dirname "$path")" && pwd -P)" || return 1; path="\${dir}/\${target}" ;;
+    esac
+  fi
+  dir="$(cd "$(dirname "$path")" 2>/dev/null && pwd -P)" || return 1
+  printf '%s/%s\\n' "$dir" "$(basename "$path")"
+}
+
+shell_quote() { printf '%q' "$1"; }
+
+json_string() { # json_string <value>; prints it as a JSON string, so a receipt parses whatever a path contains
+  local value="$1" code char
+  value="\${value//\\\\/\\\\\\\\}"
+  value="\${value//\\"/\\\\\\"}"
+  if [[ "$value" == *[[:cntrl:]]* ]]; then # rare, and each code costs two subshells
+    for code in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31; do
+      printf -v char "\\\\$(printf '%03o' "$code")"
+      value="\${value//"$char"/$(printf '\\\\u%04x' "$code")}"
+    done
+  fi
+  printf '"%s"' "$value"
+}
+
+receipt_bin_path() { # receipt_bin_path <receipt>; prints the launcher it records, or nothing
+  local value
+  value="$(sed -n -E 's/.*"binPath"[[:space:]]*:[[:space:]]*"((\\\\.|[^"\\\\])*)".*/\\1/p' "$1" | head -n1)"
+  # A quote is always written after an odd run of backslashes, so undoing it first leaves only pairs.
+  value="\${value//\\\\\\"/\\"}"
+  printf '%s\\n' "\${value//\\\\\\\\/\\\\}"
+}
+
+classify_other_install() { # classify_other_install <candidate> <prior standalone launcher>; prints kind, target, command
+  local candidate="$1" prior="$2" real package_root package_name manager root command
+  real="$(real_path "$candidate")" || return 1
+  case "$real" in
+    */node_modules/omo-ai/*) package_name="omo-ai" ;;
+    */node_modules/oh-my-openagent/*) package_name="oh-my-openagent" ;;
+    */node_modules/oh-my-opencode/*) package_name="oh-my-opencode" ;;
+    *) package_name="" ;;
+  esac
+  if [ -n "$package_name" ]; then
+    package_root="\${real%%/node_modules/"\${package_name}"/*}/node_modules/\${package_name}"
+    [ -f "$package_root/package.json" ] || return 1
+    grep -Eq '"name"[[:space:]]*:[[:space:]]*"'"\${package_name}"'"' "$package_root/package.json" || return 1
+    case "$package_root" in
+      */install/global/node_modules/\${package_name})
+        manager="bun"; root="\${package_root%/install/global/node_modules/"\${package_name}"}"
+        command="BUN_INSTALL=$(shell_quote "$root") bun remove -g \${package_name}"
+        ;;
+      */lib/node_modules/\${package_name})
+        manager="npm"; root="\${package_root%/lib/node_modules/"\${package_name}"}"
+        command="npm uninstall -g \${package_name} --prefix $(shell_quote "$root")"
+        ;;
+      *) return 1 ;;
+    esac
+    printf 'package\\t%s\\t%s\\t%s\\t%s\\t%s\\n' "$candidate" "$real" "$manager" "$root" "$package_name|$command"
+    return 0
+  fi
+  if [ -n "$prior" ] && [ "$candidate" = "$prior" ] && "$candidate" --version 2>/dev/null | grep -Eq '^omo([[:space:]]|$)'; then
+    printf 'standalone\\t%s\\t%s\\t-\\t-\\t%s\\n' "$candidate" "$real" "standalone|rm -f -- $(shell_quote "$candidate")"
+    return 0
+  fi
+  return 1
+}
+
+find_other_installs() { # find_other_installs <launcher> <output file> <search PATH>
+  local launcher="$1" output="$2" search="$3" prior="" dir candidate seen=""
+  if [ -f "$HOME/.omo/install.json" ]; then prior="$(receipt_bin_path "$HOME/.omo/install.json")"; fi
+  : >"$output"
+  IFS=:
+  for dir in $search; do
+    [ -n "$dir" ] || dir=.
+    candidate="\${dir%/}/omo"
+    [ -f "$candidate" ] || [ -L "$candidate" ] || continue
+    [ "$candidate" = "$launcher" ] && continue
+    case "\\n$seen" in *"\\n$candidate\\n"*) continue ;; esac
+    seen="\${seen}\${candidate}\\n"
+    classify_other_install "$candidate" "$prior" >>"$output" || {
+      say ""
+      say "Note: \${candidate} is another omo command, but its installation could not be verified, so nothing was removed."
+    }
+  done
+  unset IFS
+}
+
+is_interactive() { [ -t 0 ] && [ -t 2 ]; }
+
+remove_detected_install() { # remove_detected_install <record>
+  local record="$1" kind candidate real manager root details name command current
+  IFS=$'\\t' read -r kind candidate real manager root details <<<"$record"
+  unset IFS
+  name="\${details%%|*}"; command="\${details#*|}"
+  current="$(real_path "$candidate" 2>/dev/null || true)"
+  if [ "$current" != "$real" ]; then say "  Removal refused because \${candidate} changed after detection. Remove it with: \${command}"; return 1; fi
+  if [ "$kind" = package ]; then
+    if [ "$manager" = bun ]; then BUN_INSTALL="$root" bun remove -g "$name" >/dev/null 2>&1 || true
+    else npm uninstall -g "$name" --prefix "$root" >/dev/null 2>&1 || true
+    fi
+  else
+    rm -f -- "$candidate" || true
+  fi
+  if [ -e "$candidate" ] || [ -L "$candidate" ]; then
+    say "  Could not remove \${candidate}; the new install still works. Remove the other install with: \${command}"
+    return 1
+  fi
+  say "  Removed the other omo install at \${candidate}."
+}
+
+report_other_installs() { # report_other_installs <launcher> <remove flag> <work dir>
+  local launcher="$1" remove_flag="$2" work="$3" shell_path first record candidate command answer
+  shell_path="$(new_shell_path "$work")"
+  find_other_installs "$launcher" "$work/other-installs" "\${shell_path:+\${shell_path}:}\${PATH}"
+  first="$(first_omo_on "\${shell_path:-$PATH}")"
+  exec 3<&0
+  while IFS= read -r record; do
+    candidate="$(printf '%s' "$record" | cut -f2)"
+    command="$(printf '%s' "$record" | cut -f6- | cut -d'|' -f2-)"
+    say ""
+    say "Another omo install was found at \${candidate}."
+    if [ "$first" = "$candidate" ]; then say "  It comes before \${launcher} on PATH, so omo in a new terminal runs it instead."
+    else say "  \${launcher} wins on PATH; \${candidate} is not used."; fi
+    if [ "$remove_flag" = 1 ]; then remove_detected_install "$record" || true; continue; fi
+    if is_interactive; then
+      printf 'Remove the other omo install at %s? [y/N] ' "$candidate" >&2
+      IFS= read -r answer <&3 || answer=""
+      case "$answer" in y | Y | yes | YES | Yes) remove_detected_install "$record" || true ;; *) say "  Kept it. Remove it later with: \${command}" ;; esac
+    else
+      say "  Nothing was removed in this non-interactive run. Re-run with --remove-other-installs, or run: \${command}"
+    fi
+  done <"$work/other-installs"
+  exec 3<&-
+  # Only a probed new shell is evidence: this process's PATH (the desktop app's, a CI runner's) is not the user's.
+  if [ -n "$shell_path" ] && [ -n "$first" ] && [ "$first" != "$launcher" ] && { [ -e "$first" ] || [ -L "$first" ]; }; then
+    say ""
+    say "Warning: omo in a new terminal still runs \${first}, not \${launcher}."
+    say "  Remove that install (re-run with --remove-other-installs), or put $(dirname "$launcher") ahead of $(dirname "$first") on PATH."
+  fi
+}
+
+# The receipt is what a client reads to learn where the launcher is and what runs there
+# (docs/reference/omo-install-contract.md). One is written beside the launcher, for this install alone; the copy in
+# ~/.omo records the most recent run. Both are written last and swapped in whole, so a reader sees a launcher that
+# has already run or the receipt from before. The launcher keeps them true when the binary is replaced later.
+write_receipt() { # write_receipt <channel> <version> <asset> <launcher> <profile>
+  local edits="" record receipt tmp
+  [ -z "$5" ] || edits="$(json_string "$5")"
+  record="$(printf '{\\n  "schema": 1,\\n  "method": "standalone",\\n  "channel": %s,\\n  "version": %s,\\n  "asset": %s,\\n  "binPath": %s,\\n  "profileEdits": [%s],\\n  "installedAt": "%s"\\n}' \\
+    "$(json_string "$1")" "$(json_string "$2")" "$(json_string "$3")" "$(json_string "$4")" "$edits" "$(date -u +%Y-%m-%dT%H:%M:%SZ)")"
+  mkdir -p "$HOME/.omo"
+  for receipt in "$(dirname "$4")/.omo-install.json" "$HOME/.omo/install.json"; do
+    tmp="$(mktemp "\${receipt}.XXXXXX")"
+    printf '%s\\n' "$record" >"$tmp"
+    mv -f "$tmp" "$receipt"
+  done
+}
+
+refuse_sudo_install() { # sudo/doas from a user would install into root's home; a root-only shell (proot-distro, containers) is its own user (#14344)
+  local invoker="\${SUDO_USER:-\${DOAS_USER:-root}}"
+  [ "$(id -u)" = 0 ] && [ "$invoker" != root ] && [ "\${OMO_INSTALL_ALLOW_SUDO:-}" != 1 ] || return 0
+  fail "refusing to install into root's home from sudo/doas started by \${invoker}.
+  Run it as \${invoker}: curl -fsSL https://get.omo.dev/install.sh | bash
+  To install for root anyway: curl -fsSL https://get.omo.dev/install.sh | OMO_INSTALL_ALLOW_SUDO=1 bash"
+}
+
+main() {
+  local want="" remove_other_installs=0 arg base="\${OMO_INSTALL_BASE_URL:-https://get.omo.dev}"
+  for arg in "$@"; do
+    case "$arg" in
+      --remove-other-installs) remove_other_installs=1 ;;
+      latest | beta) [ -z "$want" ] || fail "usage: install.sh [--remove-other-installs] [latest|beta|X.Y.Z]"; want="$arg" ;;
+      *)
+        if [[ "$arg" =~ $VERSION_RE ]] && [ -z "$want" ]; then want="$arg"
+        else fail "usage: install.sh [--remove-other-installs] [latest|beta|X.Y.Z]"
+        fi
+        ;;
+    esac
+  done
+  want="\${want:-latest}"
+  base="\${base%/}"
+  refuse_sudo_install
+  [ -n "\${HOME:-}" ] || fail "HOME is not set"
+
+  local asset version dir launcher work expected actual profile channel
+  asset="$(detect_asset)"
+  version="$(resolve_version "$want" "$base")"
+  channel="$want"; [[ "$want" =~ $VERSION_RE ]] && channel="pinned"
+  dir="\${OMO_INSTALL_DIR:-$HOME/.local/bin}"
+  launcher="\${dir}/omo"
+  say "Installing omo \${version} (\${asset}) into \${dir}"
+
+  work="$(mktemp -d "\${TMPDIR:-/tmp}/omo-install.XXXXXX")"
+  # shellcheck disable=SC2064 # expand now: the local is gone when the EXIT trap fires after main returns
+  trap "rm -rf '\${work}'" EXIT
+  download "$version" SHA256SUMS "$work/SHA256SUMS" "$base"
+  expected="$(awk -v a="$asset" '$2==a || $2=="*"a {print $1}' "$work/SHA256SUMS" | head -n1)"
+  [ -n "$expected" ] || fail "SHA256SUMS for \${version} has no entry for \${asset}"
+
+  if [ -x "$launcher" ] && [ "$(sha256_of "$launcher")" = "$expected" ]; then
+    say "  omo \${version} is already installed at \${launcher}"
+  else
+    download "$version" "$asset" "$work/omo" "$base"
+    actual="$(sha256_of "$work/omo")"
+    [ "$actual" = "$expected" ] || fail "checksum mismatch for \${asset}: expected \${expected}, got \${actual}"
+    say "  checksum verified (sha256 \${expected})"
+    chmod +x "$work/omo"
+    mkdir -p "$dir"
+    cp "$work/omo" "\${launcher}.new.$$"
+    mv -f "\${launcher}.new.$$" "$launcher"
+  fi
+
+  if [ "\${asset#*-musl}" != "$asset" ] && ! ls /usr/lib/libstdc++.so.6 /lib/libstdc++.so.6 >/dev/null 2>&1; then
+    say "  musl build needs libstdc++: apk add libstdc++ libgcc"
+  fi
+  "$launcher" --version >&2 || fail "\${launcher} --version failed"
+
+  profile="$(ensure_path "$dir")"
+  report_other_installs "$launcher" "$remove_other_installs" "$work"
+  write_receipt "$channel" "$version" "$asset" "$launcher" "$profile"
+  say ""
+  say "omo \${version} is installed at \${launcher}."
+  if [ -n "$profile" ]; then
+    say "\${profile} puts \${dir} on PATH; open a new shell (or run: export PATH=\\"\${dir}:\\$PATH\\") and run: omo"
+  else
+    say "Run: omo"
+  fi
+  say ""
+  say "OmO sends anonymous usage telemetry (no prompts, code, file paths, or account data) to improve the product."
+  say "The data goes to PostHog in the United States (https://us.i.posthog.com) and the OmO telemetry collector (https://t.omo.dev)."
+  say "Turn it off with DO_NOT_TRACK=1 (or OMO_DISABLE_TELEMETRY=1)."
+  say "Details: https://github.com/code-yeongyu/oh-my-openagent/blob/dev/docs/legal/privacy-policy.md"
+}
+
+if [[ "\${BASH_SOURCE[0]}" == "$0" ]]; then main "$@"; fi
+OMO_INSTALL_BASH
+if [ -n "$omo_sourced" ]; then
+  # Sourced by Bash (the installer tests): define the installer functions here without running main.
+  trap - EXIT HUP INT TERM
+  # shellcheck source=/dev/null
+  . "$omo_bash_script"
+  rm -f "$omo_bash_script"
+  return 0
+fi
+"$omo_bash" "$omo_bash_script" "$@"
+omo_bash_status=$?
+rm -f "$omo_bash_script"
+trap - EXIT HUP INT TERM
+exit "$omo_bash_status"
+`;
+
+// packages/omo-opencode/src/cli/install-native/plan.ts
+init_shared();
+init_bundled_version();
+var NATIVE_SETUP_COMMAND = "omo setup";
+var SCRIPT_SH = "https://get.omo.dev/install.sh";
+var SCRIPT_PS1 = "https://get.omo.dev/install.ps1";
+function resolveNativeInstallPlan(isWindows, pluginVersion = getBundledVersion(), environment = process.env) {
+  const beta = isPrereleaseVersion(pluginVersion);
+  const scriptArgs = beta ? ["beta"] : [];
+  if (isWindows)
+    return {
+      command: windowsPowerShellPath(environment),
+      args: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"],
+      scriptArgs,
+      script: { fileName: "install.ps1", text: install_default },
+      manualCommand: beta ? `& ([scriptblock]::Create((irm ${SCRIPT_PS1}))) beta` : `irm ${SCRIPT_PS1} | iex`
+    };
+  return {
+    command: "bash",
+    args: [],
+    scriptArgs,
+    script: { fileName: "install.sh", text: install_default2 },
+    manualCommand: `curl -fsSL ${SCRIPT_SH} | bash${beta ? " -s -- beta" : ""}`
+  };
+}
+function formatNativeInstallEntryCommand(bunAvailable, pluginVersion = getBundledVersion()) {
+  const tag = isPrereleaseVersion(pluginVersion) ? "@beta" : "";
+  return `${bunAvailable ? "bunx" : "npx"} ${PUBLISHED_PACKAGE_NAME}${tag} install --platform=native`;
+}
 // packages/omo-opencode/src/cli/install-native/legacy-omo-bin.ts
 import { lstatSync as lstatSync7, readFileSync as readFileSync17, realpathSync as realpathSync10, statSync as statSync7 } from "fs";
 import { dirname as dirname28, isAbsolute as isAbsolute13, join as join74, posix as posix9, win32 as win325 } from "path";
@@ -196694,14 +197583,11 @@ function scanOmoBins(environment) {
     visit(directory, false);
   return entries;
 }
+function samePath(left, right, isWindows) {
+  return isWindows ? left.toLowerCase() === right.toLowerCase() : left === right;
+}
 function legacyOmoBins(entries) {
   return entries.filter((entry) => entry.kind === "legacy");
-}
-function nativeOmoBin(entries) {
-  return entries.find((entry) => entry.kind === "native") ?? null;
-}
-function firstOmoBinOnPath(entries) {
-  return entries.find((entry) => entry.onPath) ?? null;
 }
 function classify2(owner) {
   if (owner === null)
@@ -196827,8 +197713,10 @@ function readWholeFile(path) {
 }
 // packages/omo-opencode/src/cli/install-native/run-native-install.ts
 init_home_directory();
-init_bun_which_shim();
 init_spawn_with_windows_hide();
+import { mkdtempSync as mkdtempSync2, rmSync as rmSync8, writeFileSync as writeFileSync11 } from "fs";
+import { tmpdir as tmpdir5 } from "os";
+import { join as join76, resolve as resolve25 } from "path";
 
 // packages/omo-opencode/src/cli/install-native/repair-legacy-omo-bin.ts
 import { rmSync as rmSync7 } from "fs";
@@ -196854,7 +197742,7 @@ function repairLegacyOmoBins(entries, options) {
         packageName: entry.packageName ?? "",
         packageVersion: entry.packageVersion
       });
-      notes.push(`Removed the stale omo command left by ${owner} (${entry.binPath}). That package and its other commands are untouched; reinstalling it would put its omo back in front of omo-ai.`);
+      notes.push(`Removed the stale omo command left by ${owner} (${entry.binPath}). That package and its other commands are untouched; reinstalling it would bring its omo back.`);
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       failures.push({ binPath: entry.binPath, reason });
@@ -196865,117 +197753,122 @@ function repairLegacyOmoBins(entries, options) {
 }
 
 // packages/omo-opencode/src/cli/install-native/verify-omo-command.ts
-function pathOrderFix(directory, isWindows) {
-  return isWindows ? `set PATH=${directory};%PATH%` : `export PATH="${directory}:$PATH"`;
+init_home_directory();
+import { readFileSync as readFileSync18 } from "fs";
+import { dirname as dirname29, join as join75 } from "path";
+function installedOmo(homeDir) {
+  try {
+    const receipt = JSON.parse(readFileSync18(join75(omoHomeDir({}, homeDir), "install.json"), "utf8"));
+    const { schema, binPath } = Object.fromEntries(Object.entries(Object(receipt)));
+    return schema === 1 && typeof binPath === "string" ? binPath : null;
+  } catch {
+    return null;
+  }
 }
 async function verifyOmoCommand(options) {
-  const entries = scanOmoBins(options.environment);
-  const native = nativeOmoBin(entries);
-  const resolved = firstOmoBinOnPath(entries);
-  if (native === null) {
+  const binPath = installedOmo(options.homeDir);
+  if (binPath === null) {
     return {
       ok: false,
-      notes: [],
-      warnings: [
-        "Could not find an omo command owned by omo-ai after the install. Run omo --version yourself to check."
-      ]
+      warnings: ["Could not find the omo that was installed. Open a new terminal and run omo --version to check."]
     };
   }
-  if (!native.onPath) {
-    return {
-      ok: false,
-      notes: [],
-      warnings: [
-        `omo-ai installed ${native.binPath}, but ${native.directory} is not on PATH. Add it: ${pathOrderFix(native.directory, options.environment.isWindows)}`
-      ]
-    };
-  }
-  if (resolved !== null && resolved.binPath !== native.binPath) {
-    return { ok: false, notes: [], warnings: [shadowWarning(resolved, native, options.environment.isWindows)] };
-  }
-  const probe = await options.probeVersion(native.binPath, ["--version"]);
+  const probe = await options.probeVersion(binPath, ["--version"]);
   const printed = probe.stdout.trim().split(`
 `)[0] ?? "";
   if (probe.exitCode !== 0 || !printed.startsWith("omo ")) {
     return {
       ok: false,
-      notes: [],
-      warnings: [`omo --version did not report omo-ai (exit ${probe.exitCode}): ${printed || "no output"}`]
+      warnings: [`${binPath} --version did not answer (exit ${probe.exitCode}): ${printed || "no output"}`]
     };
   }
-  return { ok: true, binPath: native.binPath, notes: [`omo --version reports ${printed}`], warnings: [] };
-}
-function shadowWarning(resolved, native, isWindows) {
-  return `omo on PATH still resolves to ${resolved.binPath} (${describePackage(resolved)}), not to the omo-ai command at ${native.binPath}. Put omo-ai first: ${pathOrderFix(native.directory, isWindows)}`;
+  const notes = [`${binPath} is ${printed}`];
+  const { isWindows, pathDirectories } = options.environment;
+  if (!pathDirectories.some((directory) => samePath(directory, dirname29(binPath), isWindows)))
+    notes.push("Open a new terminal to use omo there.");
+  return { ok: true, binPath, notes };
 }
 
 // packages/omo-opencode/src/cli/install-native/run-native-install.ts
-function describeExit(plan, result) {
+function describeExit(result) {
   const stderr = result.stderr?.trim();
-  const head = `${plan.packageManager} exited with code ${result.exitCode}`;
+  const head = `the install script exited with code ${result.exitCode}`;
   return stderr ? `${head}: ${stderr.split(`
 `).slice(-3).join(" ")}` : head;
 }
 async function runNativeInstall(dependencies = defaultNativeInstallDependencies()) {
-  const plan = resolveNativeInstallPlan(await dependencies.isBunAvailable());
-  const environment = dependencies.environment;
-  const notes = plan.packageManager === "npm" ? [NATIVE_RECOMMENDED_RUNTIME_NOTE] : [];
-  const warnings = [];
-  const manualCommand = formatNativeInstallCommand(plan);
-  const repair = repairLegacyOmoBins(legacyOmoBins(scanOmoBins(environment)), { isWindows: environment.isWindows });
-  notes.push(...repair.notes);
-  warnings.push(...repair.warnings);
-  const hints = repair.failures.map((failure) => `Remove the stale omo command first: ${removeFileCommand(failure.binPath, environment.isWindows)}`);
+  const { environment } = dependencies;
+  const plan = resolveNativeInstallPlan(environment.isWindows);
   const failed = (reason) => ({
     ok: false,
     verified: false,
+    setupCommand: NATIVE_SETUP_COMMAND,
     plan,
-    notes,
-    warnings,
-    failure: hints.length > 0 ? { reason, manualCommand, hints } : { reason, manualCommand }
+    notes: [],
+    warnings: [],
+    failure: { reason, manualCommand: plan.manualCommand }
   });
   try {
-    const result = await dependencies.spawn(plan.command, plan.args);
+    const result = await withScriptFile(plan.script, (path) => dependencies.spawn(plan.command, [...plan.args, path, ...plan.scriptArgs]));
     if (result.exitCode !== 0)
-      return failed(describeExit(plan, result));
+      return failed(describeExit(result));
   } catch (error) {
     return failed(error instanceof Error ? error.message : String(error));
   }
-  if (plan.packageManager === "npm") {
-    for (const name of new Set(repair.removed.map((removal) => removal.packageName))) {
-      if (NPM_LEGACY_OMO_PACKAGES.includes(name))
-        notes.push(npmUninstallNote(name, manualCommand));
-    }
+  const verification = await verifyOmoCommand(dependencies);
+  if (!verification.ok) {
+    const { warnings } = verification;
+    return { ok: true, verified: false, setupCommand: NATIVE_SETUP_COMMAND, plan, notes: [], warnings };
   }
-  const verification = await verifyOmoCommand({ environment, probeVersion: dependencies.probeVersion });
-  notes.push(...verification.notes);
-  warnings.push(...verification.warnings);
-  return verification.ok ? { ok: true, verified: true, omoBinPath: verification.binPath, plan, notes, warnings } : { ok: true, verified: false, plan, notes, warnings };
+  const { binPath } = verification;
+  const repair = repairLegacyOmoBins(legacyOmoBins(scanOmoBins(environment)), { isWindows: environment.isWindows });
+  const first = scanOmoBins(environment).find((entry) => entry.onPath);
+  const inFront = first === undefined || samePath(first.binPath, binPath, environment.isWindows) ? undefined : first;
+  return {
+    ok: true,
+    verified: true,
+    omoBinPath: binPath,
+    setupCommand: inFront === undefined ? NATIVE_SETUP_COMMAND : `${binPath} setup`,
+    plan,
+    notes: [...verification.notes, ...repair.notes],
+    warnings: inFront === undefined ? repair.warnings : [...repair.warnings, inFrontWarning(inFront, binPath)]
+  };
 }
-var NPM_LEGACY_OMO_PACKAGES = ["oh-my-openagent", "oh-my-opencode"];
-function npmUninstallNote(packageName, installCommand) {
-  return `If you later run npm uninstall -g ${packageName}, npm also deletes the omo command omo-ai now owns. Run ${installCommand} again afterwards to restore it.`;
-}
-function nativeInstallSuccessLine(verified) {
-  if (!verified) {
-    return `OmO Native installed, but omo on your PATH is not omo-ai yet. Apply the fix above, then run ${NATIVE_SETUP_COMMAND}.`;
+async function withScriptFile(script, use) {
+  const directory = mkdtempSync2(join76(resolve25(tmpdir5()), "omo-install-"));
+  try {
+    const path = join76(directory, script.fileName);
+    writeFileSync11(path, script.text, { mode: 384, flag: "wx" });
+    return await use(path);
+  } finally {
+    rmSync8(directory, { recursive: true, force: true });
   }
-  return `OmO Native installed. Run ${NATIVE_SETUP_COMMAND} to finish onboarding.`;
+}
+function inFrontWarning(entry, binPath) {
+  const owner = entry.packageName === null ? "" : ` (${[entry.packageName, entry.packageVersion].filter(Boolean).join("@")})`;
+  const cure = entry.packageName === "omo-ai" ? "Remove that package with bun remove -g omo-ai (or npm uninstall -g omo-ai), then delete the file if it is still there" : "Remove it, or put the new one first on PATH";
+  return `Typing omo still starts ${entry.binPath}${owner}, not the new ${binPath}. ${cure}.`;
+}
+function nativeInstallSuccessLine(outcome) {
+  if (!outcome.verified)
+    return `OmO Native installed, but its omo did not answer. See above, then run ${outcome.setupCommand}.`;
+  return `OmO Native installed. Run ${outcome.setupCommand} to finish onboarding.`;
 }
 function nativeInstallFailureLines(failure) {
   return [
     `OmO Native install failed: ${failure.reason}`,
-    ...failure.hints ?? [],
     `Install it yourself with: ${failure.manualCommand}`,
     `Then run ${NATIVE_SETUP_COMMAND}.`
   ];
 }
 function defaultNativeInstallDependencies() {
+  const homeDir = userHomeDir();
   return {
-    isBunAvailable: () => bunWhich("bun") !== null,
-    environment: resolveOmoBinEnvironment({ env: process.env, platform: process.platform, homeDir: userHomeDir() }),
+    environment: resolveOmoBinEnvironment({ env: process.env, platform: process.platform, homeDir }),
+    homeDir,
     spawn: async (command, args) => {
       const proc = spawnWithWindowsHide([command, ...args], {
+        cwd: homeDir,
         env: process.env,
         stdout: "inherit",
         stderr: "inherit"
@@ -196984,6 +197877,7 @@ function defaultNativeInstallDependencies() {
     },
     probeVersion: async (command, args) => {
       const proc = spawnWithWindowsHide([command, ...args], {
+        cwd: homeDir,
         env: process.env,
         stdout: "pipe",
         stderr: "pipe"
@@ -196994,6 +197888,7 @@ function defaultNativeInstallDependencies() {
   };
 }
 // packages/omo-opencode/src/cli/install-native/offer-native-setup.ts
+init_home_directory();
 init_spawn_with_windows_hide();
 var NATIVE_SETUP_OFFER_QUESTION = "Run omo setup now to carry your OpenCode credentials, MCP servers and skills over?";
 async function offerNativeSetup(outcome, dependencies) {
@@ -197015,14 +197910,15 @@ function nativeSetupStartLine(binPath) {
 }
 function nativeSetupFollowUpLine(result) {
   if (result.kind === "failed") {
-    return `Could not start ${result.binPath} setup (${result.reason}). Run ${NATIVE_SETUP_COMMAND} to finish onboarding.`;
+    return `Could not start ${result.binPath} setup (${result.reason}). Run it yourself to finish onboarding.`;
   }
   if (result.kind !== "ran" || result.exitCode === 0)
     return null;
-  return `omo setup exited with code ${result.exitCode}. Run ${NATIVE_SETUP_COMMAND} again to finish onboarding.`;
+  return `omo setup exited with code ${result.exitCode}. Run ${result.binPath} setup again to finish onboarding.`;
 }
 async function runSetupInheritingTerminal(binPath, args) {
   const proc = spawnWithWindowsHide([binPath, ...args], {
+    cwd: userHomeDir(),
     env: process.env,
     stdin: "inherit",
     stdout: "inherit",
@@ -197031,7 +197927,7 @@ async function runSetupInheritingTerminal(binPath, args) {
   return proc.exited;
 }
 // packages/omo-opencode/src/cli/native-edition-hint.ts
-var NATIVE_EDITION_INSTALL_COMMAND = formatNativeInstallEntryCommand(resolveNativeInstallPlan(true));
+var NATIVE_EDITION_INSTALL_COMMAND = formatNativeInstallEntryCommand(true);
 var NATIVE_EDITION_GUIDE_URL = "https://github.com/code-yeongyu/oh-my-openagent/blob/dev/docs/guide/migrating-from-opencode.md";
 var NATIVE_EDITION_HINT_TITLE = "OmO Native (beta)";
 var PLAIN_PAINT = {
@@ -197082,13 +197978,13 @@ async function starGitHubRepositories(platform = "both", runCommand = runGitHubS
 init_provider_availability();
 
 // packages/omo-opencode/src/cli/config-manager/add-tui-plugin-to-tui-config.ts
-import { existsSync as existsSync33, mkdirSync as mkdirSync15, readFileSync as readFileSync19 } from "fs";
-import { join as join76 } from "path";
+import { existsSync as existsSync33, mkdirSync as mkdirSync15, readFileSync as readFileSync20 } from "fs";
+import { join as join78 } from "path";
 
 // packages/omo-opencode/src/cli/doctor/checks/tui-plugin-config.ts
 init_shared();
-import { existsSync as existsSync32, readFileSync as readFileSync18 } from "fs";
-import { join as join75 } from "path";
+import { existsSync as existsSync32, readFileSync as readFileSync19 } from "fs";
+import { join as join77 } from "path";
 var TUI_SUBPATH = "tui";
 var TUI_EXPORT_SUBPATH = `./${TUI_SUBPATH}`;
 function tuiPluginSpecName(entry) {
@@ -197108,13 +198004,13 @@ function fileEntryPackageJsonPath(entry) {
   let path = entry.slice("file:".length);
   if (path.startsWith("//"))
     path = path.slice(2);
-  return join75(path, "package.json");
+  return join77(path, "package.json");
 }
 function packageJsonExportsTui(pkgJsonPath) {
   if (!existsSync32(pkgJsonPath))
     return null;
   try {
-    const parsed = JSON.parse(readFileSync18(pkgJsonPath, "utf-8"));
+    const parsed = JSON.parse(readFileSync19(pkgJsonPath, "utf-8"));
     if (parsed.exports === undefined)
       return null;
     if (typeof parsed.exports === "string")
@@ -197147,7 +198043,7 @@ function packageExportsTuiForServerEntry(entry) {
   const packageName = packageNameFromServerEntry(entry);
   if (packageName === null)
     return null;
-  return packageJsonExportsTui(join75(getOpenCodeConfigDir({ binary: "opencode" }), "node_modules", packageName, "package.json"));
+  return packageJsonExportsTui(join77(getOpenCodeConfigDir({ binary: "opencode" }), "node_modules", packageName, "package.json"));
 }
 function isOurFilePluginEntry(entry) {
   if (typeof entry !== "string" || !entry.startsWith("file:"))
@@ -197156,7 +198052,7 @@ function isOurFilePluginEntry(entry) {
     const pkgJsonPath = fileEntryPackageJsonPath(entry);
     if (!existsSync32(pkgJsonPath))
       return false;
-    const parsed = JSON.parse(readFileSync18(pkgJsonPath, "utf-8"));
+    const parsed = JSON.parse(readFileSync19(pkgJsonPath, "utf-8"));
     return typeof parsed.name === "string" && ACCEPTED_PACKAGE_NAMES.includes(parsed.name);
   } catch (error) {
     log2("[tui-plugin-config] Failed to inspect file plugin package", {
@@ -197209,7 +198105,7 @@ function detectServerPluginRegistration() {
     return { registered: false, configPath: null, entry: null, packageExportsTui: null };
   }
   try {
-    const parsed = parseJsonc(readFileSync18(configPath, "utf-8"));
+    const parsed = parseJsonc(readFileSync19(configPath, "utf-8"));
     const plugins = parsed.plugin ?? [];
     let serverEntry;
     for (const entry of plugins) {
@@ -197234,7 +198130,7 @@ function detectServerPluginRegistration() {
   }
 }
 function detectTuiPluginRegistration() {
-  const tuiJsonPath = join75(getOpenCodeConfigDir({ binary: "opencode" }), "tui.json");
+  const tuiJsonPath = join77(getOpenCodeConfigDir({ binary: "opencode" }), "tui.json");
   if (!existsSync32(tuiJsonPath)) {
     return {
       registered: false,
@@ -197247,7 +198143,7 @@ function detectTuiPluginRegistration() {
     };
   }
   try {
-    const parsed = parseJsonc(readFileSync18(tuiJsonPath, "utf-8"));
+    const parsed = parseJsonc(readFileSync19(tuiJsonPath, "utf-8"));
     const plugins = parsed.plugin ?? [];
     return {
       registered: plugins.some(isTuiPluginEntry),
@@ -197399,7 +198295,7 @@ init_shared();
 init_write_file_atomically();
 function readConfig(path) {
   try {
-    const parsed = parseJsonc(readFileSync19(path, "utf-8"));
+    const parsed = parseJsonc(readFileSync20(path, "utf-8"));
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed;
     }
@@ -197410,10 +198306,10 @@ function readConfig(path) {
   return null;
 }
 function readServerConfig(configDir) {
-  const jsoncPath = join76(configDir, "opencode.jsonc");
+  const jsoncPath = join78(configDir, "opencode.jsonc");
   if (existsSync33(jsoncPath))
     return readConfig(jsoncPath);
-  const jsonPath = join76(configDir, "opencode.json");
+  const jsonPath = join78(configDir, "opencode.json");
   if (existsSync33(jsonPath))
     return readConfig(jsonPath);
   return null;
@@ -197470,7 +198366,7 @@ function ensureTuiPluginEntry(opts = {}) {
   if (!desiredEntry) {
     return { changed: false, reason: "no-server-entry" };
   }
-  const tuiJsonPath = join76(configDir, "tui.json");
+  const tuiJsonPath = join78(configDir, "tui.json");
   const { config, malformed } = readTuiConfig(tuiJsonPath);
   if (malformed || pluginFieldInvalid(config)) {
     return { changed: false, reason: "malformed" };
@@ -197490,15 +198386,15 @@ function ensureTuiPluginEntry(opts = {}) {
 // packages/omo-opencode/src/cli/config-manager/refresh-opencode-plugin-sandbox.ts
 init_shared();
 init_config_context();
-import { existsSync as existsSync34, readFileSync as readFileSync20 } from "fs";
-import { join as join77 } from "path";
+import { existsSync as existsSync34, readFileSync as readFileSync21 } from "fs";
+import { join as join79 } from "path";
 function readPluginEntries(configDir) {
   for (const name of ["opencode.jsonc", "opencode.json"]) {
-    const configPath = join77(configDir, name);
+    const configPath = join79(configDir, name);
     if (!existsSync34(configPath))
       continue;
     try {
-      const parsed = parseJsonc(readFileSync20(configPath, "utf-8"));
+      const parsed = parseJsonc(readFileSync21(configPath, "utf-8"));
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
         continue;
       return (parsed.plugin ?? []).filter((entry) => typeof entry === "string");
@@ -197542,7 +198438,7 @@ function refreshOpenCodePluginSandboxes(options = {}) {
 
 // packages/omo-opencode/src/cli/install-ast-grep-sg.ts
 init_home_directory();
-import { join as join78 } from "path";
+import { join as join80 } from "path";
 
 // packages/shared-skills/index.mjs
 import { existsSync as existsSync35 } from "fs";
@@ -197572,7 +198468,7 @@ async function installAstGrepForOpenCode(options = {}) {
   const platform = options.platform ?? process.platform;
   const baseDir = omoHomeDir(process.env, options.homeDir ?? userHomeDir());
   const targetDir = astGrepRuntimeDir(baseDir, platform, options.arch ?? process.arch);
-  const skillDir = join78(options.sharedSkillsRoot ?? sharedSkillsRootPath(), "ast-grep");
+  const skillDir = join80(options.sharedSkillsRoot ?? sharedSkillsRootPath(), "ast-grep");
   const installer = options.installer ?? runAstGrepSkillInstall;
   try {
     const result = await installer({ platform, skillDir, targetDir });
@@ -197723,7 +198619,7 @@ async function runCliInstaller(args, version) {
         printError(line);
       return 1;
     }
-    printSuccess(nativeInstallSuccessLine(outcome.verified));
+    printSuccess(nativeInstallSuccessLine(outcome));
     console.log();
   }
   if (config.hasNativeDev) {
@@ -199332,7 +200228,7 @@ async function runTuiInstaller(args, version) {
       outro(import_picocolors4.default.red("Installation failed."));
       return 1;
     }
-    spinner2.stop(nativeInstallSuccessLine(outcome.verified));
+    spinner2.stop(nativeInstallSuccessLine(outcome));
     for (const note of outcome.notes)
       log4.info(note);
     for (const warning of outcome.warnings)
@@ -200217,7 +201113,7 @@ async function processEvents(ctx, stream, state) {
   }
 }
 // packages/omo-opencode/src/config/validate.ts
-import { dirname as dirname31, isAbsolute as isAbsolute14, join as join83, relative as relative8 } from "path";
+import { dirname as dirname32, isAbsolute as isAbsolute14, join as join85, relative as relative8 } from "path";
 
 // packages/skills-loader-core/src/shared/skill-path-resolver.ts
 init_skill_path_resolver();
@@ -200227,22 +201123,22 @@ import { createRequire } from "module";
 
 // packages/skills-loader-core/src/features/opencode-skill-loader/skill-provenance.ts
 init_home_directory();
-import { basename as basename13, dirname as dirname30, join as join82, resolve as resolve27, sep as sep10 } from "path";
+import { basename as basename13, dirname as dirname31, join as join84, resolve as resolve28, sep as sep10 } from "path";
 
 // packages/skills-loader-core/src/shared/claude-config-dir.ts
 init_home_directory2();
-import { join as join79 } from "path";
+import { join as join81 } from "path";
 function getClaudeConfigDir() {
   const envConfigDir = process.env.CLAUDE_CONFIG_DIR;
   if (envConfigDir) {
     return envConfigDir;
   }
-  return join79(getHomeDirectory(), ".claude");
+  return join81(getHomeDirectory(), ".claude");
 }
 // packages/skills-loader-core/src/shared/opencode-config-dir.ts
 init_home_directory();
 import { existsSync as existsSync36, realpathSync as realpathSync11 } from "fs";
-import { join as join80, posix as posix10, resolve as resolve25, win32 as win326 } from "path";
+import { join as join82, posix as posix10, resolve as resolve26, win32 as win326 } from "path";
 
 // packages/skills-loader-core/src/shared/plugin-identity.ts
 var PRODUCT_IDENTITY = createProductIdentity({
@@ -200274,15 +201170,15 @@ function getTauriConfigDir2(identifier) {
   const platform = process.platform;
   switch (platform) {
     case "darwin":
-      return join80(userHomeDir(), "Library", "Application Support", identifier);
+      return join82(userHomeDir(), "Library", "Application Support", identifier);
     case "win32": {
-      const appData = process.env.APPDATA || join80(userHomeDir(), "AppData", "Roaming");
+      const appData = process.env.APPDATA || join82(userHomeDir(), "AppData", "Roaming");
       return win326.join(appData, identifier);
     }
     case "linux":
     default: {
-      const xdgConfig = process.env.XDG_CONFIG_HOME || join80(userHomeDir(), ".config");
-      return join80(xdgConfig, identifier);
+      const xdgConfig = process.env.XDG_CONFIG_HOME || join82(userHomeDir(), ".config");
+      return join82(xdgConfig, identifier);
     }
   }
 }
@@ -200290,7 +201186,7 @@ function resolveConfigPath2(pathValue) {
   if (isWslEnvironment2() && pathValue.startsWith("/")) {
     return posix10.normalize(pathValue);
   }
-  const resolvedPath = resolve25(pathValue);
+  const resolvedPath = resolve26(pathValue);
   if (!existsSync36(resolvedPath))
     return resolvedPath;
   try {
@@ -200325,8 +201221,8 @@ function getWslLinuxHomeDir2(windowsConfigRoot) {
 function getCliDefaultConfigDir2() {
   const envXdgConfig = process.env.XDG_CONFIG_HOME?.trim();
   const shouldIgnoreWindowsXdg = envXdgConfig !== undefined && envXdgConfig.length > 0 && isWslEnvironment2() && isWindowsUserConfigRoot2(envXdgConfig);
-  const xdgConfig = shouldIgnoreWindowsXdg ? posix10.join(getWslLinuxHomeDir2(envXdgConfig) ?? "/home", ".config") : envXdgConfig || join80(userHomeDir(), ".config");
-  const configDir = isWslEnvironment2() ? posix10.join(xdgConfig, "opencode") : join80(xdgConfig, "opencode");
+  const xdgConfig = shouldIgnoreWindowsXdg ? posix10.join(getWslLinuxHomeDir2(envXdgConfig) ?? "/home", ".config") : envXdgConfig || join82(userHomeDir(), ".config");
+  const configDir = isWslEnvironment2() ? posix10.join(xdgConfig, "opencode") : join82(xdgConfig, "opencode");
   return resolveConfigPath2(configDir);
 }
 function getCliCustomConfigDir2() {
@@ -200356,8 +201252,8 @@ function getOpenCodeConfigDir2(options) {
   const tauriDir = process.platform === "win32" ? win326.isAbsolute(tauriDirBase) ? win326.normalize(tauriDirBase) : win326.resolve(tauriDirBase) : resolveConfigPath2(tauriDirBase);
   if (checkExisting) {
     const legacyDir = getCliConfigDir2();
-    const legacyConfig = join80(legacyDir, "opencode.json");
-    const legacyConfigC = join80(legacyDir, "opencode.jsonc");
+    const legacyConfig = join82(legacyDir, "opencode.json");
+    const legacyConfigC = join82(legacyDir, "opencode.jsonc");
     if (existsSync36(legacyConfig) || existsSync36(legacyConfigC)) {
       return legacyDir;
     }
@@ -200367,10 +201263,10 @@ function getOpenCodeConfigDir2(options) {
 // packages/skills-loader-core/src/shared/project-discovery-dirs.ts
 import { execFileSync as execFileSync4 } from "child_process";
 import { existsSync as existsSync37, realpathSync as realpathSync12 } from "fs";
-import { dirname as dirname29, join as join81, resolve as resolve26, win32 as win327 } from "path";
+import { dirname as dirname30, join as join83, resolve as resolve27, win32 as win327 } from "path";
 var worktreePathCache2 = new Map;
 function normalizePath(path) {
-  const resolvedPath = process.platform !== "win32" && win327.isAbsolute(path) ? path : resolve26(path);
+  const resolvedPath = process.platform !== "win32" && win327.isAbsolute(path) ? path : resolve27(path);
   if (!existsSync37(resolvedPath)) {
     return resolvedPath;
   }
@@ -200395,18 +201291,18 @@ function pathKey2(path) {
   return process.platform === "win32" ? normalized.toLowerCase() : normalized;
 }
 function detectWorktreePath(directory) {
-  const resolvedDirectory = resolve26(directory);
+  const resolvedDirectory = resolve27(directory);
   const cacheKey = pathKey2(normalizePath(resolvedDirectory));
   if (worktreePathCache2.has(cacheKey)) {
     return worktreePathCache2.get(cacheKey);
   }
   let ancestor = normalizePath(resolvedDirectory);
   while (true) {
-    if (existsSync37(join81(ancestor, ".git"))) {
+    if (existsSync37(join83(ancestor, ".git"))) {
       worktreePathCache2.set(cacheKey, ancestor);
       return ancestor;
     }
-    const parent = dirname29(ancestor);
+    const parent = dirname30(ancestor);
     if (parent === ancestor)
       break;
     ancestor = parent;
@@ -200436,12 +201332,12 @@ var observers = new Set;
 function knownUserSkillRoots() {
   const home = userHomeDir();
   return [
-    join82(getClaudeConfigDir(), "skills"),
-    join82(home, ".agents", "skills"),
-    join82(omoHomeDir(process.env, home), "agent", "skills"),
-    join82(home, ".senpi", "agent", "skills"),
+    join84(getClaudeConfigDir(), "skills"),
+    join84(home, ".agents", "skills"),
+    join84(omoHomeDir(process.env, home), "agent", "skills"),
+    join84(home, ".senpi", "agent", "skills"),
     sharedSkillsRootPath(),
-    ...getOpenCodeConfigDirs2({ binary: "opencode" }).flatMap((dir) => [join82(dir, "skills"), join82(dir, "skill")])
+    ...getOpenCodeConfigDirs2({ binary: "opencode" }).flatMap((dir) => [join84(dir, "skills"), join84(dir, "skill")])
   ];
 }
 
@@ -201683,12 +202579,12 @@ function validatePluginConfig(directory, environment = process.env) {
         const path = typeof source === "string" ? source : source.path;
         if (/^https?:\/\//.test(path))
           continue;
-        userRoots.push(path.startsWith("~/") ? join83(homeDir ?? "", path.slice(2)) : isAbsolute14(path) ? path : join83(dirname31(view.path), path));
+        userRoots.push(path.startsWith("~/") ? join85(homeDir ?? "", path.slice(2)) : isAbsolute14(path) ? path : join85(dirname32(view.path), path));
       }
     }
     setSkillSourceProvenance(config.skills, {
       kind: owner?.scope === "user" ? "user" : "project-auto",
-      selectedRoot: owner ? dirname31(owner.path) : directory,
+      selectedRoot: owner ? dirname32(owner.path) : directory,
       projectRoot: detectWorktreePath(directory) ?? directory,
       userRoots
     });
@@ -201719,7 +202615,7 @@ import { randomBytes as randomBytes3 } from "crypto";
 // packages/omo-opencode/src/cli/run/opencode-binary-resolver.ts
 init_bun_which_shim();
 init_spawn_with_windows_hide();
-import { delimiter as delimiter2, dirname as dirname32, posix as posix11, win32 as win328 } from "path";
+import { delimiter as delimiter2, dirname as dirname33, posix as posix11, win32 as win328 } from "path";
 var OPENCODE_COMMANDS = ["opencode", "opencode-desktop"];
 var WINDOWS_SUFFIXES = ["", ".exe", ".cmd", ".bat", ".ps1"];
 function getCommandCandidates(platform) {
@@ -201777,7 +202673,7 @@ async function findWorkingOpencodeBinary(pathEnv = process.env.PATH, probe = can
   return null;
 }
 function buildPathWithBinaryFirst(pathEnv, binaryPath) {
-  const preferredDir = dirname32(binaryPath);
+  const preferredDir = dirname33(binaryPath);
   const existing = (pathEnv ?? "").split(delimiter2).filter((entry) => entry.length > 0 && entry !== preferredDir);
   return [preferredDir, ...existing].join(delimiter2);
 }
@@ -202435,29 +203331,29 @@ function buildTaskRef(section, label) {
   };
 }
 // packages/boulder-state/src/top-level-task.ts
-import { existsSync as existsSync38, readFileSync as readFileSync21 } from "fs";
+import { existsSync as existsSync38, readFileSync as readFileSync22 } from "fs";
 function readCurrentTopLevelTask(planPath) {
   if (!existsSync38(planPath)) {
     return null;
   }
   try {
-    const content = readFileSync21(planPath, "utf-8");
+    const content = readFileSync22(planPath, "utf-8");
     return parseCurrentTopLevelTask(content);
   } catch {
     return null;
   }
 }
 // packages/boulder-state/src/storage/read-state.ts
-import { existsSync as existsSync41, readFileSync as readFileSync23 } from "fs";
+import { existsSync as existsSync41, readFileSync as readFileSync24 } from "fs";
 
 // packages/boulder-state/src/storage/path.ts
 import { existsSync as existsSync39 } from "fs";
-import { isAbsolute as isAbsolute15, join as join84, relative as relative9, resolve as resolve28 } from "path";
+import { isAbsolute as isAbsolute15, join as join86, relative as relative9, resolve as resolve29 } from "path";
 function getBoulderFilePath(directory) {
-  return join84(directory, BOULDER_DIR, BOULDER_FILE);
+  return join86(directory, BOULDER_DIR, BOULDER_FILE);
 }
 function resolveTrackedPath(baseDirectory, trackedPath) {
-  return isAbsolute15(trackedPath) ? resolve28(trackedPath) : resolve28(baseDirectory, trackedPath);
+  return isAbsolute15(trackedPath) ? resolve29(trackedPath) : resolve29(baseDirectory, trackedPath);
 }
 function resolveBoulderPlanPath(directory, state) {
   const absolutePlanPath = resolveTrackedPath(directory, state.active_plan);
@@ -202465,13 +203361,13 @@ function resolveBoulderPlanPath(directory, state) {
   if (!worktreePath) {
     return absolutePlanPath;
   }
-  const absoluteDirectory = resolve28(directory);
+  const absoluteDirectory = resolve29(directory);
   const relativePlanPath = relative9(absoluteDirectory, absolutePlanPath);
   if (relativePlanPath.length === 0 || relativePlanPath.startsWith("..") || isAbsolute15(relativePlanPath)) {
     return absolutePlanPath;
   }
   const absoluteWorktreePath = resolveTrackedPath(directory, worktreePath);
-  const worktreePlanPath = resolve28(absoluteWorktreePath, relativePlanPath);
+  const worktreePlanPath = resolve29(absoluteWorktreePath, relativePlanPath);
   return existsSync39(worktreePlanPath) ? worktreePlanPath : absolutePlanPath;
 }
 function resolveBoulderPlanPathForWork(directory, work) {
@@ -202479,13 +203375,13 @@ function resolveBoulderPlanPathForWork(directory, work) {
 }
 
 // packages/boulder-state/src/storage/plan-progress.ts
-import { existsSync as existsSync40, readFileSync as readFileSync22, readdirSync as readdirSync10, statSync as statSync8 } from "fs";
+import { existsSync as existsSync40, readFileSync as readFileSync23, readdirSync as readdirSync10, statSync as statSync8 } from "fs";
 function getPlanProgress(planPath) {
   if (!existsSync40(planPath)) {
     return { total: 0, completed: 0, isComplete: false };
   }
   try {
-    const content = readFileSync22(planPath, "utf-8");
+    const content = readFileSync23(planPath, "utf-8");
     const checklist = parsePlanChecklist(content);
     return {
       total: checklist.total,
@@ -202572,7 +203468,7 @@ function readBoulderState(directory) {
     return null;
   }
   try {
-    const content = readFileSync23(filePath, "utf-8");
+    const content = readFileSync24(filePath, "utf-8");
     const parsed = JSON.parse(content);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length === 0) {
       return null;
@@ -202643,17 +203539,17 @@ init_state();
 // packages/omo-opencode/src/features/run-continuation-state/constants.ts
 var CONTINUATION_MARKER_DIR = ".omo/run-continuation";
 // packages/omo-opencode/src/features/run-continuation-state/storage.ts
-import { existsSync as existsSync42, mkdirSync as mkdirSync16, readFileSync as readFileSync24, rmSync as rmSync8, writeFileSync as writeFileSync11 } from "fs";
-import { join as join85 } from "path";
+import { existsSync as existsSync42, mkdirSync as mkdirSync16, readFileSync as readFileSync25, rmSync as rmSync9, writeFileSync as writeFileSync12 } from "fs";
+import { join as join87 } from "path";
 function getMarkerPath(directory, sessionID) {
-  return join85(directory, CONTINUATION_MARKER_DIR, `${sessionID}.json`);
+  return join87(directory, CONTINUATION_MARKER_DIR, `${sessionID}.json`);
 }
 function readContinuationMarker(directory, sessionID) {
   const markerPath = getMarkerPath(directory, sessionID);
   if (!existsSync42(markerPath))
     return null;
   try {
-    const raw = readFileSync24(markerPath, "utf-8");
+    const raw = readFileSync25(markerPath, "utf-8");
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
       return null;
@@ -202718,8 +203614,8 @@ async function isSessionInBoulderLineage(input) {
 // packages/omo-opencode/src/hooks/atlas/session-last-agent.ts
 init_shared();
 init_compaction_marker();
-import { readFileSync as readFileSync25, readdirSync as readdirSync11 } from "fs";
-import { join as join86 } from "path";
+import { readFileSync as readFileSync26, readdirSync as readdirSync11 } from "fs";
+import { join as join88 } from "path";
 var defaultSessionLastAgentDeps = {
   getMessageDir,
   isSqliteBackend,
@@ -202779,7 +203675,7 @@ async function getLastAgentFromSession(sessionID, client, deps = {}) {
   try {
     const messages = readdirSync11(messageDir).filter((fileName) => fileName.endsWith(".json")).map((fileName) => {
       try {
-        const content = readFileSync25(join86(messageDir, fileName), "utf-8");
+        const content = readFileSync26(join88(messageDir, fileName), "utf-8");
         const parsed = JSON.parse(content);
         return {
           fileName,
@@ -202822,8 +203718,8 @@ init_agent_display_names();
 
 // packages/omo-opencode/src/hooks/ralph-loop/storage.ts
 init_frontmatter2();
-import { existsSync as existsSync43, readFileSync as readFileSync26, writeFileSync as writeFileSync12, unlinkSync as unlinkSync8, mkdirSync as mkdirSync17 } from "fs";
-import { dirname as dirname33, join as join87 } from "path";
+import { existsSync as existsSync43, readFileSync as readFileSync27, writeFileSync as writeFileSync13, unlinkSync as unlinkSync8, mkdirSync as mkdirSync17 } from "fs";
+import { dirname as dirname34, join as join89 } from "path";
 
 // packages/omo-opencode/src/hooks/ralph-loop/constants.ts
 var DEFAULT_STATE_FILE = ".omo/ralph-loop.local.md";
@@ -202832,7 +203728,7 @@ var DEFAULT_COMPLETION_PROMISE = "DONE";
 
 // packages/omo-opencode/src/hooks/ralph-loop/storage.ts
 function getStateFilePath(directory, customPath) {
-  return customPath ? join87(directory, customPath) : join87(directory, DEFAULT_STATE_FILE);
+  return customPath ? join89(directory, customPath) : join89(directory, DEFAULT_STATE_FILE);
 }
 function readState(directory, customPath) {
   const filePath = getStateFilePath(directory, customPath);
@@ -202840,7 +203736,7 @@ function readState(directory, customPath) {
     return null;
   }
   try {
-    const content = readFileSync26(filePath, "utf-8");
+    const content = readFileSync27(filePath, "utf-8");
     const { data, body } = parseFrontmatter(content);
     const active = data.active;
     const iteration = data.iteration;
@@ -203970,14 +204866,14 @@ async function getLocalVersion(options = {}) {
   }
 }
 // packages/omo-opencode/src/cli/doctor/checks/system.ts
-import { existsSync as existsSync56, readFileSync as readFileSync36 } from "fs";
+import { existsSync as existsSync56, readFileSync as readFileSync37 } from "fs";
 
 // packages/omo-opencode/src/cli/doctor/checks/system-binary.ts
 init_home_directory();
 init_extract_semver();
 init_bun_which_shim();
 import { existsSync as existsSync53, accessSync as accessSync4, constants as constants13 } from "fs";
-import { join as join96 } from "path";
+import { join as join98 } from "path";
 
 // packages/omo-opencode/src/cli/doctor/framework/spawn-with-timeout.ts
 init_spawn_with_windows_hide();
@@ -204069,17 +204965,17 @@ function getDesktopAppPaths(platform) {
     case "darwin":
       return [
         "/Applications/OpenCode.app/Contents/MacOS/OpenCode",
-        join96(home, "Applications", "OpenCode.app", "Contents", "MacOS", "OpenCode")
+        join98(home, "Applications", "OpenCode.app", "Contents", "MacOS", "OpenCode")
       ];
     case "win32": {
       const programFiles = process.env.ProgramFiles;
       const localAppData = process.env.LOCALAPPDATA;
       const paths = [];
       if (programFiles) {
-        paths.push(join96(programFiles, "OpenCode", "OpenCode.exe"));
+        paths.push(join98(programFiles, "OpenCode", "OpenCode.exe"));
       }
       if (localAppData) {
-        paths.push(join96(localAppData, "OpenCode", "OpenCode.exe"));
+        paths.push(join98(localAppData, "OpenCode", "OpenCode.exe"));
       }
       return paths;
     }
@@ -204087,8 +204983,8 @@ function getDesktopAppPaths(platform) {
       return [
         "/usr/bin/opencode",
         "/usr/lib/opencode/opencode",
-        join96(home, "Applications", "opencode-desktop-linux-x86_64.AppImage"),
-        join96(home, "Applications", "opencode-desktop-linux-aarch64.AppImage")
+        join98(home, "Applications", "opencode-desktop-linux-x86_64.AppImage"),
+        join98(home, "Applications", "opencode-desktop-linux-aarch64.AppImage")
       ];
     default:
       return [];
@@ -204120,7 +205016,7 @@ async function findOpenCodeBinary(platform = process.platform, checkExists = exi
   const candidates = getCommandCandidates2(platform);
   for (const entry of pathEnv.split(delimiter).filter(Boolean)) {
     for (const command of candidates) {
-      const fullPath = join96(entry, command);
+      const fullPath = join98(entry, command);
       if (checkExists(fullPath) && isExecutable2(fullPath)) {
         return { binary: command, path: fullPath };
       }
@@ -204166,7 +205062,7 @@ function compareVersions4(current, minimum) {
 
 // packages/omo-opencode/src/cli/doctor/checks/system-plugin.ts
 init_shared();
-import { existsSync as existsSync54, readFileSync as readFileSync34 } from "fs";
+import { existsSync as existsSync54, readFileSync as readFileSync35 } from "fs";
 function detectConfigPath() {
   const paths = getOpenCodeConfigPaths({ binary: "opencode", version: null });
   if (existsSync54(paths.configJsonc))
@@ -204219,7 +205115,7 @@ function getPluginInfo() {
     };
   }
   try {
-    const content = readFileSync34(configPath, "utf-8");
+    const content = readFileSync35(configPath, "utf-8");
     const parsedConfig = parseJsonc(content);
     const pluginEntry = findPluginEntry2(parsedConfig.plugin ?? []);
     if (!pluginEntry) {
@@ -204262,24 +205158,24 @@ init_file_utils2();
 init_checker();
 init_auto_update_checker();
 init_package_json_locator();
-import { existsSync as existsSync55, readFileSync as readFileSync35, readdirSync as readdirSync14 } from "fs";
+import { existsSync as existsSync55, readFileSync as readFileSync36, readdirSync as readdirSync14 } from "fs";
 import { createRequire as createRequire2 } from "module";
-import { join as join97 } from "path";
+import { join as join99 } from "path";
 import { fileURLToPath as fileURLToPath6 } from "url";
 init_shared();
 function getPlatformDefaultCacheDir(platform = process.platform) {
   if (platform === "darwin")
-    return join97(userHomeDir(), "Library", "Caches");
+    return join99(userHomeDir(), "Library", "Caches");
   if (platform === "win32")
-    return process.env.LOCALAPPDATA ?? join97(userHomeDir(), "AppData", "Local");
-  return join97(userHomeDir(), ".cache");
+    return process.env.LOCALAPPDATA ?? join99(userHomeDir(), "AppData", "Local");
+  return join99(userHomeDir(), ".cache");
 }
 function resolveOpenCodeCacheDir() {
   const xdgCacheHome = process.env.XDG_CACHE_HOME;
   if (xdgCacheHome)
-    return join97(xdgCacheHome, "opencode");
+    return join99(xdgCacheHome, "opencode");
   const fromShared = getOpenCodeCacheDir();
-  const platformDefault = join97(getPlatformDefaultCacheDir(), "opencode");
+  const platformDefault = join99(getPlatformDefaultCacheDir(), "opencode");
   if (existsSync55(fromShared) || !existsSync55(platformDefault))
     return fromShared;
   return platformDefault;
@@ -204293,7 +205189,7 @@ function readPackageJson(filePath) {
   if (!existsSync55(filePath))
     return null;
   try {
-    const content = readFileSync35(filePath, "utf-8");
+    const content = readFileSync36(filePath, "utf-8");
     return parseJsonc(content);
   } catch (error) {
     if (!(error instanceof Error)) {
@@ -204311,11 +205207,11 @@ function normalizeVersion(value) {
 function createPackageCandidates(rootDir) {
   return ACCEPTED_PACKAGE_NAMES.map((packageName) => ({
     packageName,
-    installedPackagePath: join97(rootDir, "node_modules", packageName, "package.json")
+    installedPackagePath: join99(rootDir, "node_modules", packageName, "package.json")
   }));
 }
 function createTaggedInstallCandidates(rootDir) {
-  const packagesDir = join97(rootDir, "packages");
+  const packagesDir = join99(rootDir, "packages");
   if (!existsSync55(packagesDir))
     return [];
   const candidates = [];
@@ -204323,14 +205219,14 @@ function createTaggedInstallCandidates(rootDir) {
     const packageName = ACCEPTED_PACKAGE_NAMES.find((name) => entryName.startsWith(`${name}@`));
     if (packageName === undefined)
       continue;
-    const installDir = join97(packagesDir, entryName);
+    const installDir = join99(packagesDir, entryName);
     candidates.push({
       cacheDir: installDir,
-      cachePackagePath: join97(installDir, "package.json"),
+      cachePackagePath: join99(installDir, "package.json"),
       packageCandidates: [
         {
           packageName,
-          installedPackagePath: join97(installDir, "node_modules", packageName, "package.json")
+          installedPackagePath: join99(installDir, "node_modules", packageName, "package.json")
         }
       ]
     });
@@ -204375,13 +205271,13 @@ function getLoadedPluginVersion() {
   const candidates = [
     {
       cacheDir: configDir,
-      cachePackagePath: join97(configDir, "package.json"),
+      cachePackagePath: join99(configDir, "package.json"),
       packageCandidates: createPackageCandidates(configDir)
     },
     ...createTaggedInstallCandidates(configDir),
     {
       cacheDir,
-      cachePackagePath: join97(cacheDir, "package.json"),
+      cachePackagePath: join99(cacheDir, "package.json"),
       packageCandidates: createPackageCandidates(cacheDir)
     },
     ...createTaggedInstallCandidates(cacheDir)
@@ -204428,7 +205324,7 @@ var defaultDeps5 = {
   getLatestPluginVersion,
   getSuggestedInstallTag,
   configExists: existsSync56,
-  readConfigFile: (path) => readFileSync36(path, "utf-8"),
+  readConfigFile: (path) => readFileSync37(path, "utf-8"),
   parseConfigContent: (content) => parseJsonc(content)
 };
 function isConfigValid(configPath, deps) {
@@ -204573,22 +205469,22 @@ async function checkSystem(deps = defaultDeps5) {
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-cache.ts
 init_home_directory();
 init_shared();
-import { existsSync as existsSync57, readFileSync as readFileSync37 } from "fs";
-import { join as join98 } from "path";
+import { existsSync as existsSync57, readFileSync as readFileSync38 } from "fs";
+import { join as join100 } from "path";
 function getUserConfigDir2() {
   const xdgConfig = process.env.XDG_CONFIG_HOME;
   if (xdgConfig)
-    return join98(xdgConfig, "opencode");
-  return join98(userHomeDir(), ".config", "opencode");
+    return join100(xdgConfig, "opencode");
+  return join100(userHomeDir(), ".config", "opencode");
 }
 function loadCustomProviderNames() {
   const configDir = getUserConfigDir2();
-  const candidatePaths = [join98(configDir, "opencode.json"), join98(configDir, "opencode.jsonc")];
+  const candidatePaths = [join100(configDir, "opencode.json"), join100(configDir, "opencode.jsonc")];
   for (const configPath of candidatePaths) {
     if (!existsSync57(configPath))
       continue;
     try {
-      const content = readFileSync37(configPath, "utf-8");
+      const content = readFileSync38(configPath, "utf-8");
       const data = parseJsonc(content);
       if (data?.provider && typeof data.provider === "object") {
         return Object.keys(data.provider);
@@ -204603,7 +205499,7 @@ function loadCustomProviderNames() {
   return [];
 }
 function loadAvailableModelsFromCache() {
-  const cacheFile = join98(getOpenCodeCacheDir(), "models.json");
+  const cacheFile = join100(getOpenCodeCacheDir(), "models.json");
   const customProviders = loadCustomProviderNames();
   if (!existsSync57(cacheFile)) {
     if (customProviders.length > 0) {
@@ -204612,7 +205508,7 @@ function loadAvailableModelsFromCache() {
     return { providers: [], modelCount: 0, cacheExists: false };
   }
   try {
-    const content = readFileSync37(cacheFile, "utf-8");
+    const content = readFileSync38(cacheFile, "utf-8");
     const data = parseJsonc(content);
     const cacheProviders = Object.keys(data);
     let modelCount = 0;
@@ -205077,7 +205973,7 @@ function loadOmoConfig2() {
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-details.ts
 init_shared();
-import { join as join99 } from "path";
+import { join as join101 } from "path";
 
 // packages/omo-opencode/src/cli/doctor/checks/model-resolution-variant.ts
 function formatModelWithVariant(model, variant) {
@@ -205093,7 +205989,7 @@ function formatCapabilityResolutionLabel(mode) {
 }
 function buildModelResolutionDetails(options) {
   const details = [];
-  const cacheFile = join99(getOpenCodeCacheDir(), "models.json");
+  const cacheFile = join101(getOpenCodeCacheDir(), "models.json");
   details.push("\u2550\u2550\u2550 Available Models (from cache) \u2550\u2550\u2550");
   details.push("");
   if (options.available.cacheExists) {
@@ -205480,8 +206376,8 @@ init_src4();
 init_main();
 init_home_directory();
 init_config_migration();
-import { existsSync as existsSync58, readFileSync as readFileSync38 } from "fs";
-import { join as join100 } from "path";
+import { existsSync as existsSync58, readFileSync as readFileSync39 } from "fs";
+import { join as join102 } from "path";
 var CANONICAL_REPLACEMENT = new Map([
   ["variant", "reasoning"],
   ["reasoningEffort", "reasoning"],
@@ -205543,7 +206439,7 @@ function userConfigPaths() {
   if (home === undefined || home.length === 0)
     return [];
   const omoHome = omoHomeDir(process.env, home);
-  return [join100(omoHome, "omo.jsonc"), join100(omoHome, "omo.json")];
+  return [join102(omoHome, "omo.jsonc"), join102(omoHome, "omo.json")];
 }
 async function checkDeprecatedReasoningKeys() {
   const issues = [];
@@ -205552,7 +206448,7 @@ async function checkDeprecatedReasoningKeys() {
     if (!existsSync58(configPath))
       continue;
     scanned.push(configPath);
-    const parsed = parse2(readFileSync38(configPath, "utf-8"));
+    const parsed = parse2(readFileSync39(configPath, "utf-8"));
     issues.push(...collectIssues(configPath, parsed, "", migrateFixSuffix(parsed)));
   }
   return {
@@ -205568,9 +206464,9 @@ async function checkDeprecatedReasoningKeys() {
 init_home_directory();
 import { existsSync as existsSync59 } from "fs";
 import { createRequire as createRequire4 } from "module";
-import { join as join105 } from "path";
+import { join as join107 } from "path";
 // packages/comment-checker-core/src/release.ts
-import { join as join101 } from "path";
+import { join as join103 } from "path";
 var COMMENT_CHECKER_RELEASE_VERSION = "0.8.0";
 function commentCheckerBinaryName(platform) {
   return platform === "win32" ? "comment-checker.exe" : "comment-checker";
@@ -205578,26 +206474,26 @@ function commentCheckerBinaryName(platform) {
 function commentCheckerCacheDir(input) {
   if (input.platform === "win32") {
     const localAppData = input.env.LOCALAPPDATA || input.env.APPDATA;
-    const base = localAppData || join101(input.homedir, "AppData", "Local");
-    return join101(base, input.cacheDirName, "bin");
+    const base = localAppData || join103(input.homedir, "AppData", "Local");
+    return join103(base, input.cacheDirName, "bin");
   }
-  const base = input.env.XDG_CACHE_HOME || join101(input.homedir, ".cache");
-  return join101(base, input.cacheDirName, "bin");
+  const base = input.env.XDG_CACHE_HOME || join103(input.homedir, ".cache");
+  return join103(base, input.cacheDirName, "bin");
 }
 // packages/comment-checker-core/src/cached-release.ts
-import { readFileSync as readFileSync39, writeFileSync as writeFileSync16 } from "fs";
-import { join as join102 } from "path";
+import { readFileSync as readFileSync40, writeFileSync as writeFileSync17 } from "fs";
+import { join as join104 } from "path";
 var COMMENT_CHECKER_VERSION_MARKER = "comment-checker.version";
-function isCachedCommentCheckerCurrent(cacheDir, readFile = (path) => readFileSync39(path, "utf-8")) {
+function isCachedCommentCheckerCurrent(cacheDir, readFile = (path) => readFileSync40(path, "utf-8")) {
   try {
-    return readFile(join102(cacheDir, COMMENT_CHECKER_VERSION_MARKER)).trim() === COMMENT_CHECKER_RELEASE_VERSION;
+    return readFile(join104(cacheDir, COMMENT_CHECKER_VERSION_MARKER)).trim() === COMMENT_CHECKER_RELEASE_VERSION;
   } catch {
     return false;
   }
 }
 // packages/comment-checker-core/src/package-binary.ts
 import { createRequire as createRequire3 } from "module";
-import { dirname as dirname39, join as join103 } from "path";
+import { dirname as dirname40, join as join105 } from "path";
 var COMMENT_CHECKER_PACKAGE_NAME = "@code-yeongyu/comment-checker";
 function isModuleResolutionMiss(error) {
   return error instanceof Error || typeof error === "object" && error !== null && "name" in error && error.name === "ResolveMessage";
@@ -205605,18 +206501,18 @@ function isModuleResolutionMiss(error) {
 function findCommentCheckerPackageBinary(input) {
   const packageName = input.packageName ?? COMMENT_CHECKER_PACKAGE_NAME;
   const platformKey = `${input.platform ?? process.platform}-${input.arch ?? process.arch}`;
-  const packageDir = dirname39(input.packageJsonPath);
+  const packageDir = dirname40(input.packageJsonPath);
   const candidates = [
     resolvePlatformPackageBinary(input.packageJsonPath, `${packageName}-${platformKey}`, input.binaryName),
-    join103(packageDir, "vendor", platformKey, input.binaryName),
-    join103(packageDir, "bin", input.binaryName)
+    join105(packageDir, "vendor", platformKey, input.binaryName),
+    join105(packageDir, "bin", input.binaryName)
   ];
   return candidates.find((candidate) => candidate !== null && input.existsSync(candidate)) ?? null;
 }
 function resolvePlatformPackageBinary(packageJsonPath, platformPackageName, binaryName) {
   try {
     const manifestPath = createRequire3(packageJsonPath).resolve(`${platformPackageName}/package.json`);
-    return join103(dirname39(manifestPath), "bin", binaryName);
+    return join105(dirname40(manifestPath), "bin", binaryName);
   } catch (error) {
     if (isModuleResolutionMiss(error))
       return null;
@@ -205628,13 +206524,13 @@ init_src();
 
 // packages/omo-opencode/src/hooks/comment-checker/downloader.ts
 init_home_directory();
-import { join as join104 } from "path";
-import { tmpdir as tmpdir5 } from "os";
+import { join as join106 } from "path";
+import { tmpdir as tmpdir6 } from "os";
 init_binary_downloader();
 init_logger2();
 init_plugin_identity();
 var DEBUG = process.env.COMMENT_CHECKER_DEBUG === "1";
-var DEBUG_FILE = join104(tmpdir5(), "comment-checker-debug.log");
+var DEBUG_FILE = join106(tmpdir6(), "comment-checker-debug.log");
 function getCacheDir2() {
   return commentCheckerCacheDir({
     platform: process.platform,
@@ -205725,7 +206621,7 @@ function resolveCommentCheckerPackageJson() {
 function findCommentCheckerPackageBinary2(baseDirOverride, resolvePackageJsonPath = resolveCommentCheckerPackageJson) {
   const binaryName = process.platform === "win32" ? "comment-checker.exe" : "comment-checker";
   try {
-    const packageJsonPath = baseDirOverride === undefined ? resolvePackageJsonPath() : join105(baseDirOverride, "package.json");
+    const packageJsonPath = baseDirOverride === undefined ? resolvePackageJsonPath() : join107(baseDirOverride, "package.json");
     return findCommentCheckerPackageBinary({ packageJsonPath, binaryName, existsSync: existsSync59 });
   } catch (error) {
     if (!(error instanceof Error) && !isModuleResolutionFailure(error))
@@ -205875,8 +206771,8 @@ async function getGhCliInfo(dependencies = {}) {
 // packages/omo-opencode/src/mcp/lsp.ts
 init_zod();
 init_opencode_config_dir();
-import { existsSync as existsSync60, readFileSync as readFileSync40 } from "fs";
-import { delimiter as delimiter3, dirname as dirname41, resolve as resolve31 } from "path";
+import { existsSync as existsSync60, readFileSync as readFileSync41 } from "fs";
+import { delimiter as delimiter3, dirname as dirname42, resolve as resolve32 } from "path";
 import { fileURLToPath as fileURLToPath7 } from "url";
 
 // packages/omo-opencode/src/mcp/cli-suffix.ts
@@ -205923,14 +206819,14 @@ function resolveRuntimeExecutable(commandName, options = {}) {
 }
 
 // packages/omo-opencode/src/mcp/shared/ancestor-cli-resolver.ts
-import { resolve as resolve30 } from "path";
+import { resolve as resolve31 } from "path";
 function resolveBunRuntime(resolveExecutable, packageRoot) {
   return {
     ...resolveExecutable("bun"),
     args: [
-      `--config=${resolve30(packageRoot, "runtime.toml")}`,
+      `--config=${resolve31(packageRoot, "runtime.toml")}`,
       "--no-env-file",
-      `--tsconfig-override=${resolve30(packageRoot, "package.json")}`
+      `--tsconfig-override=${resolve31(packageRoot, "package.json")}`
     ]
   };
 }
@@ -205941,10 +206837,10 @@ function resolveJavaScriptRuntime(resolveExecutable, packageRoot) {
 function createAncestorCliCandidates(options) {
   const candidates = [];
   const seenPaths = new Set;
-  let currentDirectory = resolve30(options.startDirectory);
+  let currentDirectory = resolve31(options.startDirectory);
   while (true) {
-    const packageRoot = resolve30(currentDirectory, options.packageRel);
-    const distCliPath = resolve30(currentDirectory, options.packageRel, options.distCliRel);
+    const packageRoot = resolve31(currentDirectory, options.packageRel);
+    const distCliPath = resolve31(currentDirectory, options.packageRel, options.distCliRel);
     if (!seenPaths.has(distCliPath)) {
       const runtime = resolveJavaScriptRuntime(options.resolveExecutable, packageRoot);
       seenPaths.add(distCliPath);
@@ -205956,7 +206852,7 @@ function createAncestorCliCandidates(options) {
         runtimeAvailable: runtime.available
       });
     }
-    const sourceCliPath = resolve30(currentDirectory, options.packageRel, options.sourceCliRel);
+    const sourceCliPath = resolve31(currentDirectory, options.packageRel, options.sourceCliRel);
     if (!seenPaths.has(sourceCliPath)) {
       const runtime = resolveBunRuntime(options.resolveExecutable, packageRoot);
       const sourceCandidateAvailable = options.isSourceCandidateAvailable?.({
@@ -205973,7 +206869,7 @@ function createAncestorCliCandidates(options) {
         runtimeAvailable: runtime.available
       });
     }
-    const parentDirectory = resolve30(currentDirectory, "..");
+    const parentDirectory = resolve31(currentDirectory, "..");
     if (parentDirectory === currentDirectory)
       return candidates;
     currentDirectory = parentDirectory;
@@ -206018,7 +206914,7 @@ var LSP_BOOTSTRAP_SCRIPT = [
 ].join(";");
 function getModuleDirectory(moduleUrl) {
   try {
-    return dirname41(fileURLToPath7(moduleUrl));
+    return dirname42(fileURLToPath7(moduleUrl));
   } catch (error) {
     if (!(error instanceof Error))
       throw error;
@@ -206026,11 +206922,11 @@ function getModuleDirectory(moduleUrl) {
   }
 }
 function findBootstrapRoot(candidates, pathExists) {
-  return candidates.find((candidate) => pathExists(resolve31(candidate.root, "package.json")))?.root ?? process.cwd();
+  return candidates.find((candidate) => pathExists(resolve32(candidate.root, "package.json")))?.root ?? process.cwd();
 }
 function readDaemonPackageVersion(root) {
   try {
-    const packageJson = JSON.parse(readFileSync40(resolve31(root, PACKAGE_REL, "package.json"), "utf-8"));
+    const packageJson = JSON.parse(readFileSync41(resolve32(root, PACKAGE_REL, "package.json"), "utf-8"));
     return DaemonPackageSchema.parse(packageJson).version;
   } catch (error) {
     if (!(error instanceof Error))
@@ -206039,14 +206935,14 @@ function readDaemonPackageVersion(root) {
   }
 }
 function createBootstrapCandidate(root, pathExists, resolveExecutable) {
-  const runtime = resolveJavaScriptRuntime(resolveExecutable, resolve31(root, PACKAGE_REL));
+  const runtime = resolveJavaScriptRuntime(resolveExecutable, resolve32(root, PACKAGE_REL));
   const bun = resolveExecutable("bun");
   const npm = resolveExecutable("npm");
-  const packageManifestPath = resolve31(root, PACKAGE_REL, "package.json");
+  const packageManifestPath = resolve32(root, PACKAGE_REL, "package.json");
   return {
     command: [runtime.command, ...runtime.args, "-e", LSP_BOOTSTRAP_SCRIPT, root, npm.command, bun.command],
     root,
-    path: resolve31(root, PACKAGE_REL, DIST_CLI_REL),
+    path: resolve32(root, PACKAGE_REL, DIST_CLI_REL),
     exists: runtime.available && npm.available && pathExists(packageManifestPath),
     runtimeAvailable: runtime.available
   };
@@ -206062,7 +206958,7 @@ function resolveLspCommand(options = {}) {
     sourceCliRel: SOURCE_CLI_REL,
     pathExists,
     resolveExecutable,
-    isSourceCandidateAvailable: ({ root }) => pathExists(resolve31(root, LSP_TOOLS_PACKAGE_REL, DIST_CLI_REL)) && readDaemonPackageVersion(root) !== null
+    isSourceCandidateAvailable: ({ root }) => pathExists(resolve32(root, LSP_TOOLS_PACKAGE_REL, DIST_CLI_REL)) && readDaemonPackageVersion(root) !== null
   }) : [];
   const distCandidate = candidates.find((candidate) => hasCliSuffix(candidate.path, DIST_CLI_REL) && candidate.exists);
   if (distCandidate) {
@@ -206076,7 +206972,7 @@ function resolveLspCommand(options = {}) {
 }
 function createLspMcpConfig(options = {}) {
   const resolvedCommand = resolveLspCommand(options);
-  const cwd = resolve31(options.cwd ?? process.cwd());
+  const cwd = resolve32(options.cwd ?? process.cwd());
   const configDir = getOpenCodeConfigDir({ binary: "opencode" });
   const sourceVersion = hasCliSuffix(resolvedCommand.path, SOURCE_CLI_REL) ? readDaemonPackageVersion(resolvedCommand.root) : null;
   return {
@@ -206086,9 +206982,9 @@ function createLspMcpConfig(options = {}) {
     cwd,
     environment: {
       LSP_TOOLS_MCP_CWD: cwd,
-      LSP_TOOLS_MCP_PROJECT_CONFIG: PROJECT_LSP_CONFIGS.map((configPath) => resolve31(cwd, configPath)).join(delimiter3),
-      LSP_TOOLS_MCP_USER_CONFIG: resolve31(configDir, "lsp.json"),
-      LSP_TOOLS_MCP_INSTALL_DECISIONS: resolve31(configDir, "lsp-install-decisions.json"),
+      LSP_TOOLS_MCP_PROJECT_CONFIG: PROJECT_LSP_CONFIGS.map((configPath) => resolve32(cwd, configPath)).join(delimiter3),
+      LSP_TOOLS_MCP_USER_CONFIG: resolve32(configDir, "lsp.json"),
+      LSP_TOOLS_MCP_INSTALL_DECISIONS: resolve32(configDir, "lsp-install-decisions.json"),
       ...sourceVersion ? {
         [OMO_LSP_DAEMON_CLI]: resolvedCommand.path,
         [OMO_LSP_DAEMON_VERSION]: sourceVersion
@@ -206114,14 +207010,14 @@ function getInstalledLspServers(options = {}) {
 // packages/omo-opencode/src/cli/doctor/checks/tools-mcp.ts
 init_home_directory();
 init_shared();
-import { existsSync as existsSync61, readFileSync as readFileSync41 } from "fs";
-import { join as join106 } from "path";
+import { existsSync as existsSync61, readFileSync as readFileSync42 } from "fs";
+import { join as join108 } from "path";
 var BUILTIN_MCP_SERVERS = ["websearch", "context7", "grep_app", "lsp"];
 function getMcpConfigPaths() {
   return [
-    join106(userHomeDir(), ".claude", ".mcp.json"),
-    join106(process.cwd(), ".mcp.json"),
-    join106(process.cwd(), ".claude", ".mcp.json")
+    join108(userHomeDir(), ".claude", ".mcp.json"),
+    join108(process.cwd(), ".mcp.json"),
+    join108(process.cwd(), ".claude", ".mcp.json")
   ];
 }
 function loadUserMcpConfig() {
@@ -206130,7 +207026,7 @@ function loadUserMcpConfig() {
     if (!existsSync61(configPath))
       continue;
     try {
-      const content = readFileSync41(configPath, "utf-8");
+      const content = readFileSync42(configPath, "utf-8");
       const config = parseJsonc(content);
       if (config.mcpServers) {
         Object.assign(servers, config.mcpServers);
@@ -206265,7 +207161,7 @@ async function checkTools() {
 
 // packages/omo-opencode/src/cli/doctor/checks/telemetry.ts
 init_src5();
-import { existsSync as existsSync62, readFileSync as readFileSync42 } from "fs";
+import { existsSync as existsSync62, readFileSync as readFileSync43 } from "fs";
 function isTelemetryState(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -206275,7 +207171,7 @@ function readLastActiveDay(stateFilePath) {
   }
   let parsed;
   try {
-    parsed = JSON.parse(readFileSync42(stateFilePath, "utf-8"));
+    parsed = JSON.parse(readFileSync43(stateFilePath, "utf-8"));
   } catch (error) {
     if (error instanceof Error) {
       return "unreadable";
@@ -206403,7 +207299,7 @@ init_src();
 init_home_directory();
 import { existsSync as existsSync63 } from "fs";
 import { lstat as lstat15, readdir as readdir15, readFile as readFile29 } from "fs/promises";
-import { basename as basename17, join as join107, resolve as resolve32 } from "path";
+import { basename as basename17, join as join109, resolve as resolve33 } from "path";
 // packages/omo-opencode/package.json
 var package_default3 = {
   name: "@oh-my-opencode/omo-opencode",
@@ -206426,8 +207322,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.9.0",
-    "@code-yeongyu/senpi": "2026.12.30-9",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2026.12.30-9",
+    "@code-yeongyu/senpi": "2027.1.1",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2027.1.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -206477,13 +207373,13 @@ var CODEX_BIN_NAMES = [
   "omo-git-bash-hook"
 ];
 async function gatherCodexSummary(deps = {}) {
-  const codexHome = resolve32(deps.codexHome ?? process.env.CODEX_HOME ?? join107(userHomeDir(), ".codex"));
+  const codexHome = resolve33(deps.codexHome ?? process.env.CODEX_HOME ?? join109(userHomeDir(), ".codex"));
   const binDir = resolveCodexInstallerBinDir({ binDir: deps.binDir, codexHome, env: process.env });
   const detection = await (deps.detectCodexInstallation ?? detectCodexInstallation)();
   const pluginRoot = await resolveInstalledPluginRoot(codexHome);
-  const manifest = pluginRoot === null ? null : await readJson(join107(pluginRoot, ".codex-plugin", "plugin.json"));
-  const installSnapshot = pluginRoot === null ? null : await readJson(join107(pluginRoot, "lazycodex-install.json"));
-  const configPath = join107(codexHome, "config.toml");
+  const manifest = pluginRoot === null ? null : await readJson(join109(pluginRoot, ".codex-plugin", "plugin.json"));
+  const installSnapshot = pluginRoot === null ? null : await readJson(join109(pluginRoot, "lazycodex-install.json"));
+  const configPath = join109(codexHome, "config.toml");
   const pluginVersion = stringField(manifest, "version");
   return {
     codexPath: detection.found && "path" in detection ? detection.path : null,
@@ -206506,7 +207402,7 @@ async function gatherCodexSummary(deps = {}) {
 async function checkCodex(deps = {}) {
   const summary = await gatherCodexSummary(deps);
   const issues = buildCodexIssues(summary);
-  issues.push(...await legacyClaudeIssues(deps.claudeHome ?? resolveClaudeHome(), join107(summary.configPath, "..")));
+  issues.push(...await legacyClaudeIssues(deps.claudeHome ?? resolveClaudeHome(), join109(summary.configPath, "..")));
   const status = issues.some((issue) => issue.severity === "error") ? "fail" : issues.length > 0 ? "warn" : "pass";
   return {
     name: CHECK_NAMES[CHECK_IDS.CODEX],
@@ -206529,21 +207425,21 @@ async function checkCodex(deps = {}) {
 }
 async function legacyClaudeIssues(claudeHome, codexHome) {
   const affected = { severity: "warning", affects: ["claude-code hooks"] };
-  const settingsPath = join107(claudeHome, "settings.json");
+  const settingsPath = join109(claudeHome, "settings.json");
   try {
     const { removable, unclear } = await findLegacyClaudeHooks(claudeHome);
     const issues = [];
     if (removable > 0)
       issues.push({
         title: "An old lazycodex install still runs hooks in Claude Code",
-        description: `${removable} hook(s) in ${settingsPath} run from ${join107(claudeHome, "omo")}, which nothing updates any more.`,
+        description: `${removable} hook(s) in ${settingsPath} run from ${join109(claudeHome, "omo")}, which nothing updates any more.`,
         fix: isDefaultCodexHome(codexHome) ? "Run: npx lazycodex-ai install" : "Run with CODEX_HOME unset: npx lazycodex-ai install. This also installs the plugin into ~/.codex.",
         ...affected
       });
     if (unclear > 0)
       issues.push({
         title: "Claude Code hooks mention an old lazycodex install",
-        description: `${unclear} hook(s) in ${settingsPath} mention ${join107(claudeHome, "omo")}. They may be your own, so the installer keeps them.`,
+        description: `${unclear} hook(s) in ${settingsPath} mention ${join109(claudeHome, "omo")}. They may be your own, so the installer keeps them.`,
         fix: `Check them in ${settingsPath} by hand.`,
         ...affected
       });
@@ -206573,7 +207469,7 @@ function buildCodexIssues(summary) {
   if (summary.pluginRoot === null) {
     issues.push({
       title: "OMO Codex plugin is not installed",
-      description: `Expected cached plugin at ${join107("plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3, DEFAULT_PLUGIN_VERSION)} under CODEX_HOME.`,
+      description: `Expected cached plugin at ${join109("plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3, DEFAULT_PLUGIN_VERSION)} under CODEX_HOME.`,
       fix: "Run: npx lazycodex-ai install",
       severity: "error",
       affects: ["plugin loading"]
@@ -206638,12 +207534,12 @@ function buildCodexIssues(summary) {
   return issues;
 }
 async function resolveInstalledPluginRoot(codexHome) {
-  const pluginRoot = join107(codexHome, "plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3);
+  const pluginRoot = join109(codexHome, "plugins", "cache", MARKETPLACE_NAME, PLUGIN_NAME3);
   if (!existsSync63(pluginRoot))
     return null;
   const versions = await readdir15(pluginRoot, { withFileTypes: true });
   const candidates = versions.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compareVersionsDescending);
-  return candidates.length === 0 ? null : join107(pluginRoot, candidates[0] ?? DEFAULT_PLUGIN_VERSION);
+  return candidates.length === 0 ? null : join109(pluginRoot, candidates[0] ?? DEFAULT_PLUGIN_VERSION);
 }
 async function readCodexConfigSummary(configPath) {
   if (!existsSync63(configPath)) {
@@ -206671,13 +207567,13 @@ async function readCodexConfigSummary(configPath) {
 async function readLinkedBins(binDir) {
   const linked = [];
   for (const name of CODEX_BIN_NAMES) {
-    if (await pathExists3(join107(binDir, process.platform === "win32" ? `${name}.cmd` : name)))
+    if (await pathExists3(join109(binDir, process.platform === "win32" ? `${name}.cmd` : name)))
       linked.push(name);
   }
   return linked;
 }
 async function readLinkedAgents(codexHome) {
-  const agentsDir = join107(codexHome, "agents");
+  const agentsDir = join109(codexHome, "agents");
   if (!existsSync63(agentsDir))
     return [];
   const entries = await readdir15(agentsDir, { withFileTypes: true });
@@ -206811,7 +207707,7 @@ function resolveLatestVersion(input) {
 init_home_directory();
 init_src();
 import { readdir as readdir16, readFile as readFile30, stat as stat9 } from "fs/promises";
-import { dirname as dirname42, isAbsolute as isAbsolute16, join as join108, relative as relative10, resolve as resolve33, sep as sep11 } from "path";
+import { dirname as dirname43, isAbsolute as isAbsolute16, join as join110, relative as relative10, resolve as resolve34, sep as sep11 } from "path";
 var CODEX_COMPONENTS_CHECK_ID = "codex-components";
 var CODEX_COMPONENTS_CHECK_NAME = "codex-components";
 var PLUGIN_DATA_DIR_NAME = "omo-sisyphuslabs";
@@ -206821,7 +207717,7 @@ async function checkCodexComponents(deps = {}) {
   const env = deps.env ?? process.env;
   const platform = deps.platform ?? process.platform;
   const arch = deps.arch ?? process.arch;
-  const codexHome = resolve33(deps.codexHome ?? env["CODEX_HOME"] ?? join108(userHomeDir(), ".codex"));
+  const codexHome = resolve34(deps.codexHome ?? env["CODEX_HOME"] ?? join110(userHomeDir(), ".codex"));
   const summary = await gatherCodexSummary({ ...deps, codexHome });
   if (summary.pluginRoot === null) {
     return {
@@ -206846,7 +207742,7 @@ async function checkCodexComponents(deps = {}) {
     });
   }
   const runtimeSgDir = runtimeSgDirectory(codexHome, platform, arch);
-  const runtimeSgPath = join108(runtimeSgDir, sgBinaryName(platform));
+  const runtimeSgPath = join110(runtimeSgDir, sgBinaryName(platform));
   const sg = findSgBinarySync({
     arch,
     env,
@@ -206885,8 +207781,8 @@ async function auditBundleTargets(pluginRoot) {
     const manifest = await readJson2(manifestPath);
     if (manifest === null || !isRecord18(manifest["mcpServers"]))
       continue;
-    const manifestRoot = dirname42(manifestPath);
-    const isRootManifest = resolve33(manifestRoot) === resolve33(pluginRoot);
+    const manifestRoot = dirname43(manifestPath);
+    const isRootManifest = resolve34(manifestRoot) === resolve34(pluginRoot);
     for (const server of Object.values(manifest["mcpServers"])) {
       if (!isRecord18(server) || !Array.isArray(server["args"]))
         continue;
@@ -206906,7 +207802,7 @@ async function auditBundleTargets(pluginRoot) {
       continue;
     const commands = [];
     collectHookCommands(manifest, commands);
-    const hookPluginRoot = dirname42(dirname42(hookManifestPath));
+    const hookPluginRoot = dirname43(dirname43(hookManifestPath));
     for (const command of commands) {
       for (const relativePath of extractPluginRootPaths(command)) {
         referencedCount += 1;
@@ -206928,8 +207824,8 @@ function recordBrokenTarget(broken, classified, origin) {
   broken.push(entry);
 }
 async function classifyBundleTarget(bundleRoot, baseRoot, relativePath, allowEscape) {
-  const targetPath = resolve33(baseRoot, relativePath);
-  const bundleRootPath = resolve33(bundleRoot);
+  const targetPath = resolve34(baseRoot, relativePath);
+  const bundleRootPath = resolve34(bundleRoot);
   const bundleRootPrefix = bundleRootPath.endsWith(sep11) ? bundleRootPath : `${bundleRootPath}${sep11}`;
   if (targetPath !== bundleRootPath && !targetPath.startsWith(bundleRootPrefix)) {
     if (allowEscape)
@@ -206945,7 +207841,7 @@ async function classifyBundleTarget(bundleRoot, baseRoot, relativePath, allowEsc
 }
 async function findHookManifestPaths(root) {
   const paths = await findManifestPaths(root, "hooks.json");
-  return paths.filter((path) => dirname42(path).endsWith(`${sep11}hooks`));
+  return paths.filter((path) => dirname43(path).endsWith(`${sep11}hooks`));
 }
 async function findManifestPaths(root, manifestName) {
   let entries;
@@ -206958,7 +207854,7 @@ async function findManifestPaths(root, manifestName) {
   for (const entry of entries) {
     if (entry.name === "node_modules" || entry.name === ".git")
       continue;
-    const entryPath = join108(root, entry.name);
+    const entryPath = join110(root, entry.name);
     if (entry.isDirectory()) {
       paths.push(...await findManifestPaths(entryPath, manifestName));
       continue;
@@ -207002,18 +207898,18 @@ function isPluginRuntimePathArg(arg) {
   return normalized.endsWith(".js") && normalized.includes("/dist/") && (normalized.startsWith("./") || normalized.startsWith("../") || normalized.startsWith("components/") || normalized.startsWith("/") || isAbsolute16(arg));
 }
 function runtimeSgDirectory(codexHome, platform, arch) {
-  return join108(codexHome, "runtime", "ast-grep", runtimeSlug(platform, arch));
+  return join110(codexHome, "runtime", "ast-grep", runtimeSlug(platform, arch));
 }
 function describeSgSource(sgPath, env, runtimeSgDir, platform) {
   const override = env[SG_PATH_ENV_KEY]?.trim();
   if (override !== undefined && override.length > 0 && sgPath === override)
     return `env override ${SG_PATH_ENV_KEY}`;
-  if (sgPath === join108(runtimeSgDir, sgBinaryName(platform)))
+  if (sgPath === join110(runtimeSgDir, sgBinaryName(platform)))
     return "runtime dir";
   return "PATH";
 }
 async function readBootstrapStateSummary(codexHome) {
-  const statePath = join108(codexHome, "plugins", "data", PLUGIN_DATA_DIR_NAME, "bootstrap", "state.json");
+  const statePath = join110(codexHome, "plugins", "data", PLUGIN_DATA_DIR_NAME, "bootstrap", "state.json");
   const raw = await readJson2(statePath);
   if (raw === null)
     return null;
@@ -207094,16 +207990,16 @@ function isRecord18(value) {
 init_home_directory();
 import { existsSync as existsSync64 } from "fs";
 import { readFile as readFile31 } from "fs/promises";
-import { join as join109, resolve as resolve34 } from "path";
+import { join as join111, resolve as resolve35 } from "path";
 var RUNTIME_WRAPPER_MARKER2 = "OMO_GENERATED_RUNTIME_WRAPPER";
 var CHECK_NAME = "codex-runtime-wrapper";
 var REINSTALL_COMMAND = "npx --yes lazycodex-ai@latest install --no-tui";
 async function checkCodexRuntimeWrapper(deps = {}) {
-  const codexHome = resolve34(deps.codexHome ?? process.env.CODEX_HOME ?? join109(userHomeDir(), ".codex"));
+  const codexHome = resolve35(deps.codexHome ?? process.env.CODEX_HOME ?? join111(userHomeDir(), ".codex"));
   const binDir = resolveCodexInstallerBinDir({ binDir: deps.binDir, codexHome, env: process.env });
   const platform = deps.platform ?? process.platform;
-  const wrapperPath = join109(binDir, platform === "win32" ? "omo-agent-toolkit.cmd" : "omo-agent-toolkit");
-  const legacyWrapperPath = join109(binDir, platform === "win32" ? "omo.cmd" : "omo");
+  const wrapperPath = join111(binDir, platform === "win32" ? "omo-agent-toolkit.cmd" : "omo-agent-toolkit");
+  const legacyWrapperPath = join111(binDir, platform === "win32" ? "omo.cmd" : "omo");
   const [wrapper, legacyWrapper] = await Promise.all([
     readRuntimeWrapper(wrapperPath),
     readRuntimeWrapper(legacyWrapperPath)
@@ -207673,19 +208569,19 @@ import {
   existsSync as existsSync67,
   mkdirSync as mkdirSync20,
   readdirSync as readdirSync15,
-  readFileSync as readFileSync44,
+  readFileSync as readFileSync45,
   renameSync as renameSync11,
   unlinkSync as unlinkSync11,
-  writeFileSync as writeFileSync18
+  writeFileSync as writeFileSync19
 } from "fs";
-import { basename as basename18, dirname as dirname43, join as join112 } from "path";
+import { basename as basename18, dirname as dirname44, join as join114 } from "path";
 
 // packages/mcp-client-core/src/config-dir.ts
 init_home_directory();
 import { existsSync as existsSync65, realpathSync as realpathSync14 } from "fs";
-import { join as join110, resolve as resolve35 } from "path";
+import { join as join112, resolve as resolve36 } from "path";
 function resolveConfigPath3(pathValue) {
-  const resolvedPath = resolve35(pathValue);
+  const resolvedPath = resolve36(pathValue);
   if (!existsSync65(resolvedPath))
     return resolvedPath;
   try {
@@ -207701,13 +208597,13 @@ function getOpenCodeCliConfigDir(env = process.env) {
   if (customConfigDir) {
     return resolveConfigPath3(customConfigDir);
   }
-  const xdgConfigDir = env["XDG_CONFIG_HOME"]?.trim() || join110(userHomeDir(), ".config");
-  return resolveConfigPath3(join110(xdgConfigDir, "opencode"));
+  const xdgConfigDir = env["XDG_CONFIG_HOME"]?.trim() || join112(userHomeDir(), ".config");
+  return resolveConfigPath3(join112(xdgConfigDir, "opencode"));
 }
 
 // packages/mcp-client-core/src/mcp-oauth/storage-index.ts
-import { chmodSync as chmodSync6, existsSync as existsSync66, readFileSync as readFileSync43, renameSync as renameSync10, writeFileSync as writeFileSync17 } from "fs";
-import { join as join111 } from "path";
+import { chmodSync as chmodSync6, existsSync as existsSync66, readFileSync as readFileSync44, renameSync as renameSync10, writeFileSync as writeFileSync18 } from "fs";
+import { join as join113 } from "path";
 var INDEX_FILE_NAME = "index.json";
 function isTokenIndex(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value))
@@ -207715,14 +208611,14 @@ function isTokenIndex(value) {
   return Object.values(value).every((entry) => typeof entry === "string");
 }
 function getIndexPath(storageDir) {
-  return join111(storageDir, INDEX_FILE_NAME);
+  return join113(storageDir, INDEX_FILE_NAME);
 }
 function readTokenIndex(storageDir) {
   const indexPath = getIndexPath(storageDir);
   if (!existsSync66(indexPath))
     return {};
   try {
-    const parsed = JSON.parse(readFileSync43(indexPath, "utf-8"));
+    const parsed = JSON.parse(readFileSync44(indexPath, "utf-8"));
     return isTokenIndex(parsed) ? parsed : {};
   } catch (readError) {
     if (!(readError instanceof Error))
@@ -207734,7 +208630,7 @@ function writeTokenIndex(storageDir, index) {
   try {
     const indexPath = getIndexPath(storageDir);
     const tempPath = `${indexPath}.tmp.${Date.now()}`;
-    writeFileSync17(tempPath, JSON.stringify(index, null, 2), { encoding: "utf-8", mode: 384 });
+    writeFileSync18(tempPath, JSON.stringify(index, null, 2), { encoding: "utf-8", mode: 384 });
     chmodSync6(tempPath, 384);
     renameSync10(tempPath, indexPath);
     return true;
@@ -207759,16 +208655,16 @@ function deleteTokenIndexEntry(storageDir, hash) {
 var STORAGE_DIR_NAME = "mcp-oauth";
 var LEGACY_STORAGE_FILE_NAME = "mcp-oauth.json";
 function getMcpOauthStorageDir() {
-  return join112(getOpenCodeCliConfigDir(), STORAGE_DIR_NAME);
+  return join114(getOpenCodeCliConfigDir(), STORAGE_DIR_NAME);
 }
 function getMcpOauthServerHash(serverHost, resource) {
   return createHash10("sha256").update(buildKey(serverHost, resource)).digest("hex").slice(0, 32);
 }
 function getMcpOauthStoragePath(serverHost, resource) {
-  return join112(getMcpOauthStorageDir(), `${getMcpOauthServerHash(serverHost, resource)}.json`);
+  return join114(getMcpOauthStorageDir(), `${getMcpOauthServerHash(serverHost, resource)}.json`);
 }
 function getLegacyStoragePath() {
-  return join112(getOpenCodeCliConfigDir(), LEGACY_STORAGE_FILE_NAME);
+  return join114(getOpenCodeCliConfigDir(), LEGACY_STORAGE_FILE_NAME);
 }
 function normalizeHost2(serverHost) {
   let host = serverHost.trim();
@@ -207839,7 +208735,7 @@ function readTokenFile(filePath) {
   if (!existsSync67(filePath))
     return null;
   try {
-    const parsed = JSON.parse(readFileSync44(filePath, "utf-8"));
+    const parsed = JSON.parse(readFileSync45(filePath, "utf-8"));
     return isOAuthTokenData(parsed) ? parsed : null;
   } catch (readError) {
     if (!(readError instanceof Error))
@@ -207852,7 +208748,7 @@ function readLegacyStore() {
   if (!existsSync67(filePath))
     return null;
   try {
-    const parsed = JSON.parse(readFileSync44(filePath, "utf-8"));
+    const parsed = JSON.parse(readFileSync45(filePath, "utf-8"));
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
       return null;
     const result = {};
@@ -207869,12 +208765,12 @@ function readLegacyStore() {
 }
 function writeTokenFile(filePath, token) {
   try {
-    const dir = dirname43(filePath);
+    const dir = dirname44(filePath);
     if (!existsSync67(dir)) {
       mkdirSync20(dir, { recursive: true });
     }
     const tempPath = `${filePath}.tmp.${Date.now()}`;
-    writeFileSync18(tempPath, JSON.stringify(token, null, 2), { encoding: "utf-8", mode: 384 });
+    writeFileSync19(tempPath, JSON.stringify(token, null, 2), { encoding: "utf-8", mode: 384 });
     chmodSync7(tempPath, 384);
     renameSync11(tempPath, filePath);
     return true;
@@ -207932,7 +208828,7 @@ function deleteLegacyToken(serverHost, resource) {
 function writeLegacyStore(store) {
   try {
     const filePath = getLegacyStoragePath();
-    writeFileSync18(filePath, JSON.stringify(store, null, 2), { encoding: "utf-8", mode: 384 });
+    writeFileSync19(filePath, JSON.stringify(store, null, 2), { encoding: "utf-8", mode: 384 });
     chmodSync7(filePath, 384);
     return true;
   } catch (writeError) {
@@ -207956,7 +208852,7 @@ function listTokensByHost(serverHost) {
   for (const [hash, indexedKey] of Object.entries(index)) {
     if (!indexedKey.startsWith(prefix))
       continue;
-    const indexedToken = readTokenFile(join112(getMcpOauthStorageDir(), `${hash}.json`));
+    const indexedToken = readTokenFile(join114(getMcpOauthStorageDir(), `${hash}.json`));
     if (indexedToken)
       result[indexedKey] = indexedToken;
   }
@@ -207971,7 +208867,7 @@ function listAllTokens() {
   for (const entry of readdirSync15(dir, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".json") || entry.name === "index.json")
       continue;
-    const token = readTokenFile(join112(dir, entry.name));
+    const token = readTokenFile(join114(dir, entry.name));
     const hash = basename18(entry.name, ".json");
     if (token)
       result[index[hash] ?? hash] = token;
@@ -208557,7 +209453,7 @@ async function runAuthorizationCodeRedirect(options) {
 // packages/mcp-client-core/src/mcp-oauth/refresh-lock.ts
 var import_proper_lockfile = __toESM(require_proper_lockfile(), 1);
 import { mkdirSync as mkdirSync21 } from "fs";
-import { dirname as dirname44 } from "path";
+import { dirname as dirname45 } from "path";
 class McpOAuthRefreshLockError extends Error {
   constructor(cause) {
     super("Another process holds the OAuth token lock for this server; refresh was not attempted", { cause });
@@ -208565,7 +209461,7 @@ class McpOAuthRefreshLockError extends Error {
   }
 }
 async function withTokenFileLock(tokenPath, run) {
-  mkdirSync21(dirname44(tokenPath), { recursive: true, mode: 448 });
+  mkdirSync21(dirname45(tokenPath), { recursive: true, mode: 448 });
   let release;
   try {
     release = await import_proper_lockfile.default.lock(tokenPath, {
@@ -209038,7 +209934,7 @@ async function loadDeviceKeyring(store) {
 init_home_directory();
 init_secrets_gate();
 import { execFile as execFile5 } from "child_process";
-import { join as join113 } from "path";
+import { join as join115 } from "path";
 var DEFAULT_SERVICE = "omo-cli";
 function defaultRun(argv, input) {
   const [file, ...args] = argv;
@@ -209159,8 +210055,8 @@ function createLibsecretKeyStore(name, run) {
 }
 function createDpapiKeyStore(name, run) {
   const safeName = name.replace(/[^A-Za-z0-9._-]/g, "-");
-  const directory = join113(process.env.LOCALAPPDATA ?? join113(userHomeDir(), "AppData", "Local"), "omo");
-  const file = join113(directory, `device-keys-${safeName}.bin`);
+  const directory = join115(process.env.LOCALAPPDATA ?? join115(userHomeDir(), "AppData", "Local"), "omo");
+  const file = join115(directory, `device-keys-${safeName}.bin`);
   const ps = (literal) => `'${literal.replace(/'/g, "''")}'`;
   const prelude = "Add-Type -AssemblyName System.Security; ";
   const fail = () => new Error("omo account keys: Windows DPAPI is unavailable. Sign in with your Windows account (DPAPI needs the account credential) and try again. " + "Private keys are only ever stored through DPAPI (a per-user encrypted blob).");
@@ -209678,7 +210574,7 @@ async function boulder(options) {
 // packages/omo-opencode/src/cli/codex-ulw-loop.ts
 init_home_directory();
 import { spawn as spawn8 } from "child_process";
-import { existsSync as existsSync73, readFileSync as readFileSync50, realpathSync as realpathSync17 } from "fs";
+import { existsSync as existsSync73, readFileSync as readFileSync51, realpathSync as realpathSync17 } from "fs";
 var ULW_LOOP_DELEGATION_SENTINEL = "OMO_ULW_LOOP_DELEGATED";
 function resolveCodexUlwLoopCommand(input = {}) {
   const env = input.env ?? process.env;
@@ -209727,7 +210623,7 @@ function resolveLegacyLocalOmoBin(env, homeDir, currentExecutablePaths) {
 }
 function isGeneratedRuntimeWrapper(candidate) {
   try {
-    return readFileSync50(candidate, "utf8").includes(RUNTIME_WRAPPER_MARKER);
+    return readFileSync51(candidate, "utf8").includes(RUNTIME_WRAPPER_MARKER);
   } catch (error) {
     if (error instanceof Error)
       return false;

@@ -77,7 +77,7 @@ var package_default;
 var init_package = __esm(() => {
   package_default = {
     name: "oh-my-opencode",
-    version: "5.1.212",
+    version: "5.1.213",
     description: "The Best AI Agent Harness - Batteries-Included OpenCode Plugin with Multi-Model Orchestration, Parallel Background Agents, and Crafted LSP/AST Tools",
     main: "./dist/index.js",
     types: "dist/index.d.ts",
@@ -289,7 +289,7 @@ var init_package = __esm(() => {
     devDependencies: {
       "@actions/expressions": "^0.3.62",
       "@clack/prompts": "^1.9.0",
-      "@code-yeongyu/senpi": "2027.1.1-4",
+      "@code-yeongyu/senpi": "2027.1.2",
       "@modelcontextprotocol/sdk": "^1.32.3",
       "@oh-my-opencode/account-core": "workspace:*",
       "@oh-my-opencode/agents-md-core": "workspace:*",
@@ -362,18 +362,18 @@ var init_package = __esm(() => {
       typescript: "^7.1.2"
     },
     optionalDependencies: {
-      "oh-my-opencode-darwin-arm64": "5.1.212",
-      "oh-my-opencode-darwin-x64": "5.1.212",
-      "oh-my-opencode-darwin-x64-baseline": "5.1.212",
-      "oh-my-opencode-linux-arm64": "5.1.212",
-      "oh-my-opencode-linux-arm64-musl": "5.1.212",
-      "oh-my-opencode-linux-x64": "5.1.212",
-      "oh-my-opencode-linux-x64-baseline": "5.1.212",
-      "oh-my-opencode-linux-x64-musl": "5.1.212",
-      "oh-my-opencode-linux-x64-musl-baseline": "5.1.212",
-      "oh-my-opencode-windows-arm64": "5.1.212",
-      "oh-my-opencode-windows-x64": "5.1.212",
-      "oh-my-opencode-windows-x64-baseline": "5.1.212"
+      "oh-my-opencode-darwin-arm64": "5.1.213",
+      "oh-my-opencode-darwin-x64": "5.1.213",
+      "oh-my-opencode-darwin-x64-baseline": "5.1.213",
+      "oh-my-opencode-linux-arm64": "5.1.213",
+      "oh-my-opencode-linux-arm64-musl": "5.1.213",
+      "oh-my-opencode-linux-x64": "5.1.213",
+      "oh-my-opencode-linux-x64-baseline": "5.1.213",
+      "oh-my-opencode-linux-x64-musl": "5.1.213",
+      "oh-my-opencode-linux-x64-musl-baseline": "5.1.213",
+      "oh-my-opencode-windows-arm64": "5.1.213",
+      "oh-my-opencode-windows-x64": "5.1.213",
+      "oh-my-opencode-windows-x64-baseline": "5.1.213"
     },
     overrides: {
       "cross-spawn": "7.1.2",
@@ -128634,7 +128634,7 @@ var init_harness = __esm(() => {
 var OMO_MEMORY_AGREEMENTS_DEFAULTS, OmoMemoryAgreementsSchema, OmoMemoryAgreementsLayerSchema;
 var init_memory_agreements = __esm(() => {
   init_zod();
-  OMO_MEMORY_AGREEMENTS_DEFAULTS = { enabled: true, needs_human_threshold: 3, max_items: 64 };
+  OMO_MEMORY_AGREEMENTS_DEFAULTS = { enabled: true, needs_human_threshold: 3, max_items: 128 };
   OmoMemoryAgreementsSchema = object({
     enabled: boolean2().default(OMO_MEMORY_AGREEMENTS_DEFAULTS.enabled),
     needs_human_threshold: number2().int().min(1).default(OMO_MEMORY_AGREEMENTS_DEFAULTS.needs_human_threshold),
@@ -147738,7 +147738,7 @@ var package_default2;
 var init_package2 = __esm(() => {
   package_default2 = {
     name: "@oh-my-opencode/omo-codex",
-    version: "5.1.212",
+    version: "5.1.213",
     type: "module",
     private: true,
     description: "Codex harness adapter for oh-my-openagent. Vendored Codex plugin namespace (omo) + TypeScript installer + telemetry.",
@@ -147975,23 +147975,6 @@ var init_agent_home = __esm(() => {
 // packages/omo-senpi/src/components/agent-home/resolve-agent-home.ts
 var init_resolve_agent_home = __esm(() => {
   init_agent_home();
-});
-
-// packages/memory-core/src/personas/manifest.ts
-var PERSONA_ASSET_FILENAMES, PERSONA_ASSET_FILES;
-var init_manifest = __esm(() => {
-  PERSONA_ASSET_FILENAMES = {
-    reflection: "reflection-persona.md",
-    dream: "dream-persona.md",
-    facts: "facts-persona.md",
-    kibitzer: "kibitzer-persona.md"
-  };
-  PERSONA_ASSET_FILES = [
-    PERSONA_ASSET_FILENAMES.reflection,
-    PERSONA_ASSET_FILENAMES.dream,
-    PERSONA_ASSET_FILENAMES.facts,
-    PERSONA_ASSET_FILENAMES.kibitzer
-  ];
 });
 
 // packages/omo-opencode/src/hooks/auto-update-checker/checker/bundled-version.ts
@@ -185967,7 +185950,7 @@ var package_default4;
 var init_package3 = __esm(() => {
   package_default4 = {
     name: "omo-ai",
-    version: "5.1.212",
+    version: "5.1.213",
     type: "module",
     description: "OmO Native - the standalone omo command with the OMO extension built in: bun add -g omo-ai",
     bin: {
@@ -186003,7 +185986,7 @@ var init_package3 = __esm(() => {
       postinstall: "node bin/senpi-patch.mjs"
     },
     dependencies: {
-      "@code-yeongyu/senpi": "2027.1.1-4"
+      "@code-yeongyu/senpi": "2027.1.2"
     },
     repository: {
       type: "git",
@@ -196131,11 +196114,24 @@ function installLocalLauncher(options) {
 }
 
 // packages/omo-senpi/src/install/plugin-artifacts.ts
-init_manifest();
 import { createHash as createHash9 } from "crypto";
 import { constants as constants10 } from "fs";
 import { access as access3, readFile as readFile28, stat as stat8 } from "fs/promises";
 import { dirname as dirname26, join as join72 } from "path";
+
+// packages/memory-core/src/personas/manifest.ts
+var PERSONA_ASSET_FILENAMES = {
+  reflection: "reflection-persona.md",
+  dream: "dream-persona.md",
+  facts: "facts-persona.md",
+  kibitzer: "kibitzer-persona.md"
+};
+var PERSONA_ASSET_FILES = [
+  PERSONA_ASSET_FILENAMES.reflection,
+  PERSONA_ASSET_FILENAMES.dream,
+  PERSONA_ASSET_FILENAMES.facts,
+  PERSONA_ASSET_FILENAMES.kibitzer
+];
 
 // packages/omo-senpi/plugin/scripts/runtime-files.mjs
 import { join as join70 } from "path";
@@ -207322,8 +207318,8 @@ var package_default3 = {
   },
   dependencies: {
     "@clack/prompts": "^1.9.0",
-    "@code-yeongyu/senpi": "2027.1.1-4",
-    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2027.1.1-4",
+    "@code-yeongyu/senpi": "2027.1.2",
+    "@earendil-works/pi-ai": "npm:@code-yeongyu/senpi-ai@2027.1.2",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@oh-my-opencode/account-core": "workspace:*",
     "@oh-my-opencode/agents-md-core": "workspace:*",
